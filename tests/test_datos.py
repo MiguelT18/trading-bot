@@ -4,6 +4,7 @@ import asyncio
 
 import pytest
 
+from src import __main__ as programa
 from src import velas
 from src.api import deriv
 
@@ -19,8 +20,12 @@ def servidor(total, por_pagina=3):
     return pedir
 
 
-def descargar(pedir, desde, hasta):
-    return asyncio.run(deriv.descargar_velas(pedir, "BOOM500", 60, desde, hasta, pausa=0))
+def descargar(pedir, desde, hasta, **opciones):
+    return asyncio.run(deriv.descargar_velas(pedir, "BOOM500", 60, desde, hasta, **opciones))
+
+
+def vela(epoch):
+    return velas.Vela(epoch, 1, 2, 0, 1)
 
 
 def test_pagina_hacia_atras_sin_duplicar():
@@ -29,8 +34,7 @@ def test_pagina_hacia_atras_sin_duplicar():
 
 
 def test_descarta_la_vela_en_formacion():
-    resultado = descargar(servidor(10), desde=0, hasta=570)
-    assert resultado[-1].epoch == 480
+    assert descargar(servidor(10), desde=0, hasta=570)[-1].epoch == 480
 
 
 def test_avisa_de_los_errores_de_deriv():
@@ -39,6 +43,12 @@ def test_avisa_de_los_errores_de_deriv():
 
     with pytest.raises(deriv.ErrorDeriv, match="no válido"):
         descargar(pedir, 0, 600)
+
+
+def test_guarda_el_avance_por_paginas():
+    avances = []
+    descargar(servidor(10), 0, 600, al_avanzar=lambda v: avances.append(len(v)))
+    assert avances[:3] == [3, 6, 9]
 
 
 def test_guardar_y_cargar(tmp_path):
@@ -71,23 +81,43 @@ def test_reconecta_si_se_corta_la_conexion():
     async def trabajo(pedir):
         respuestas.append(await pedir({}))
 
-    asyncio.run(deriv.con_conexion(trabajo, conectar=conectar, espera=0))
+    asyncio.run(deriv.con_conexion(trabajo, conectar=conectar, intervalo=0, esperas=(0,)))
     assert respuestas == [{"ok": 1}]
     assert len(conexiones) == 2
 
 
-def vela(epoch):
-    return velas.Vela(epoch, 1, 2, 0, 1)
-
-
 def test_solo_se_pide_lo_que_falta():
-    guardadas = [vela(0), vela(60)]
-    assert velas.rango_pendiente(guardadas, 60, desde=0) == 120
-    assert velas.rango_pendiente([], 60, desde=0) == 0
-    # Faltan velas antiguas: se vuelve a bajar el periodo completo.
-    assert velas.rango_pendiente([vela(600)], 60, desde=0) == 0
+    assert velas.tramos_pendientes([], 60, 0, 600) == [(0, 600, True)]
+    assert velas.tramos_pendientes([vela(0), vela(60)], 60, 0, 600) == [(120, 600, False)]
+    # Faltan velas antiguas (descarga interrumpida): se pide solo ese hueco.
+    assert velas.tramos_pendientes([vela(300), vela(540)], 60, 0, 600) == [(0, 359, True)]
+
+
+def test_se_detiene_tras_dos_fallos_seguidos(tmp_path, monkeypatch):
+    monkeypatch.setattr(programa, "RAIZ", tmp_path)
+    pedidos = []
+
+    async def pedir(mensaje):
+        pedidos.append(mensaje)
+        return {"error": {"message": "caído"}}
+
+    async def conectar(trabajo):
+        await trabajo(pedir)
+
+    config = {"indices": ["BOOM500", "BOOM1000"], "historico": {"dias_1m": 1, "dias_1d": 1}}
+    fallos = asyncio.run(programa.descargar(config, conectar=conectar))
+    assert len(pedidos) == 2
+    assert "Detenido" in fallos[-1]
 
 
 def test_unir_sin_duplicados_y_recortando():
     resultado = velas.unir([vela(0), vela(60)], [vela(60), vela(120)], desde=60)
     assert [v.epoch for v in resultado] == [60, 120]
+
+
+def test_agrupar_solo_cierra_velas_completas():
+    minutos = [velas.Vela(i * 60, i, i + 1, i - 1, i) for i in range(12)]
+    assert velas.agrupar(minutos, 300) == [
+        velas.Vela(0, 0, 5, -1, 4),
+        velas.Vela(300, 5, 10, 4, 9),
+    ]

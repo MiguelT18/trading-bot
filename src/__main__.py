@@ -13,53 +13,78 @@ from src.api import deriv
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIA = 86400
-
-
 ERRORES = (deriv.ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException)
+MAXIMO_FALLOS_SEGUIDOS = 2
 
 
 async def descargar_archivo(pedir: deriv.Pedir, simbolo: str, granularidad: int, dias: int) -> None:
     ahora = int(time.time())
     desde = ahora - dias * DIA
     archivo = velas.ruta_historico(RAIZ, simbolo, granularidad)
-    guardadas = velas.cargar(archivo) if archivo.exists() else []
-    inicio = velas.rango_pendiente(guardadas, granularidad, desde)
-    nuevas = await deriv.descargar_velas(pedir, simbolo, granularidad, inicio, ahora)
-    todas = velas.unir(guardadas, nuevas, desde)
+    todas = velas.cargar(archivo) if archivo.exists() else []
+    nuevas_total = 0
+    for inicio, fin, a_medias in velas.tramos_pendientes(todas, granularidad, desde, ahora):
+        anteriores = todas
+
+        def guardar_avance(nuevas, anteriores=anteriores):
+            velas.guardar(archivo, velas.unir(anteriores, nuevas, desde))
+
+        nuevas = await deriv.descargar_velas(
+            pedir,
+            simbolo,
+            granularidad,
+            inicio,
+            min(fin, ahora),
+            al_avanzar=guardar_avance if a_medias else None,
+        )
+        nuevas_total += len(nuevas)
+        todas = velas.unir(anteriores, nuevas, desde)
+    todas = velas.unir(todas, [], desde)
     velas.guardar(archivo, todas)
     print(
         f"{simbolo:<10} {granularidad:>5}s  {len(todas):>6} velas "
-        f"({len(nuevas)} nuevas)  {archivo.name}"
+        f"({nuevas_total} nuevas)  {archivo.name}",
+        flush=True,
     )
 
 
-async def descargar(config: dict) -> list[str]:
-    """Descarga el histórico y devuelve los fallos, sin que uno detenga a los demás."""
-    periodos = ((60, config["historico"]["dias_1m"]), (DIA, config["historico"]["dias_1d"]))
+async def descargar(config: dict, conectar=deriv.con_conexion) -> list[str]:
+    """Descarga el histórico. Se detiene si fallan varios archivos seguidos."""
+    periodos = ((DIA, config["historico"]["dias_1d"]), (60, config["historico"]["dias_1m"]))
+    tareas = [(s, g, d) for s in config["indices"] for g, d in periodos]
+    # Primero lo que falta del todo, por si Deriv deja de responder a mitad.
+    tareas.sort(key=lambda t: velas.ruta_historico(RAIZ, t[0], t[1]).exists())
     fallos: list[str] = []
 
     async def trabajo(pedir: deriv.Pedir) -> None:
-        for simbolo in config["indices"]:
-            for granularidad, dias in periodos:
-                try:
-                    await descargar_archivo(pedir, simbolo, granularidad, dias)
-                except ERRORES as error:
-                    fallos.append(f"{simbolo} {granularidad}s: {error}")
-                    print(f"{simbolo:<10} {granularidad:>5}s  FALLÓ", flush=True)
+        seguidos = 0
+        for simbolo, granularidad, dias in tareas:
+            try:
+                await descargar_archivo(pedir, simbolo, granularidad, dias)
+                seguidos = 0
+            except ERRORES as error:
+                fallos.append(f"{simbolo} {granularidad}s: {error}")
+                print(f"{simbolo:<10} {granularidad:>5}s  FALLÓ", flush=True)
+                seguidos += 1
+                if seguidos >= MAXIMO_FALLOS_SEGUIDOS:
+                    fallos.append("Detenido: varios fallos seguidos. No conviene insistir.")
+                    return
 
-    await deriv.con_conexion(trabajo)
+    await conectar(trabajo)
     return fallos
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m src", description=__doc__)
-    parser.add_argument("orden", choices=["descargar"], help="descargar: baja el histórico de velas")
+    parser.add_argument("orden", choices=["descargar"], help="baja el histórico de velas")
     parser.parse_args()
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
+
     fallos = asyncio.run(descargar(config))
     if fallos:
         raise SystemExit(
-            "No se pudo completar la descarga de:\n  " + "\n  ".join(fallos)
+            "No se pudo completar la descarga de:\n  "
+            + "\n  ".join(fallos)
             + "\nLo ya guardado se conserva. Vuelve a ejecutar la orden más tarde."
         )
 

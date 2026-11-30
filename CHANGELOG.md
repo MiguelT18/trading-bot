@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.4.2] · 2026-11-30 · Descarga prudente
+
+### Cambiado
+- La descarga hace unas 20 peticiones por minuto, espera antes de reintentar, se detiene tras dos
+  fallos seguidos y reanuda lo que quedó a medias.
+
 ## [0.4.1] · 2026-11-30 · Forma de trabajar con Git
 
 ### Añadido

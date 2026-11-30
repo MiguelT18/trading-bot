@@ -8,7 +8,7 @@ la descripción de cada módulo sale de la primera línea de su docstring.
 ```
 src/                Bot de seguimiento de tendencia para los índices Boom y Crash de Deriv.
   __main__.py       Punto de entrada: python -m src <orden>.
-  velas.py          Velas: tipo de dato y lectura y escritura en CSV.
+  velas.py          Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   api/              Cliente WebSocket de Deriv.
     deriv.py        Descarga de velas por la API pública de Deriv (sin token, solo lectura).
   backtest/         Simulador con datos históricos.

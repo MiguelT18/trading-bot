@@ -1,4 +1,4 @@
-"""Velas: tipo de dato y lectura y escritura en CSV."""
+"""Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad."""
 
 import csv
 from pathlib import Path
@@ -33,15 +33,45 @@ def cargar(archivo: Path) -> list[Vela]:
         ]
 
 
-def rango_pendiente(guardadas: list[Vela], granularidad: int, desde: int) -> int:
-    """Desde cuándo hay que descargar para completar lo ya guardado."""
-    # Si lo guardado no llega hasta `desde` (se han pedido más días), se baja todo de nuevo.
-    if not guardadas or guardadas[0].epoch > desde + granularidad:
-        return desde
-    return max(desde, guardadas[-1].epoch + granularidad)
+def tramos_pendientes(
+    guardadas: list[Vela], granularidad: int, desde: int, ahora: int
+) -> list[tuple[int, int, bool]]:
+    """Tramos (inicio, fin, se_puede_guardar_a_medias) que faltan por descargar.
+
+    La descarga va hacia atrás, así que solo los tramos antiguos se pueden guardar a medias
+    sin dejar huecos en el medio.
+    """
+    if not guardadas:
+        return [(desde, ahora, True)]
+    tramos = []
+    primera, ultima = guardadas[0].epoch, guardadas[-1].epoch
+    if primera > desde + granularidad:
+        tramos.append((desde, primera - 1 + granularidad, True))
+    if ultima + 2 * granularidad <= ahora:
+        tramos.append((max(desde, ultima + granularidad), ahora, False))
+    return tramos
 
 
 def unir(guardadas: list[Vela], nuevas: list[Vela], desde: int) -> list[Vela]:
     """Une ambas listas sin duplicados y descarta lo anterior a `desde`."""
     por_epoch = {v.epoch: v for v in [*guardadas, *nuevas]}
     return [por_epoch[epoch] for epoch in sorted(por_epoch) if epoch >= desde]
+
+
+def agrupar(velas: list[Vela], granularidad: int, base: int = 60) -> list[Vela]:
+    """Construye velas mayores. La última solo se incluye si su periodo ya terminó."""
+    if not velas:
+        return []
+    grupos: list[list] = []
+    for v in velas:
+        inicio = v.epoch - v.epoch % granularidad
+        if grupos and grupos[-1][0] == inicio:
+            grupo = grupos[-1]
+            grupo[2] = max(grupo[2], v.high)
+            grupo[3] = min(grupo[3], v.low)
+            grupo[4] = v.close
+        else:
+            grupos.append([inicio, v.open, v.high, v.low, v.close])
+    if grupos[-1][0] + granularidad > velas[-1].epoch + base:
+        grupos.pop()
+    return [Vela(*grupo) for grupo in grupos]

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 from collections.abc import Awaitable, Callable
 
 import websockets
@@ -10,7 +11,9 @@ from src.velas import Vela
 
 URL_PUBLICA = "wss://api.derivws.com/trading/v1/options/ws/public"
 MAXIMO_POR_PETICION = 2000  # Comprobado en vivo: Deriv no devuelve más.
-PAUSA = 0.5  # Segundos entre peticiones, para no superar los límites de Deriv.
+# Para no ser bloqueados: unas 20 peticiones por minuto (el límite más estricto documentado es 30).
+INTERVALO = 3.0
+ESPERAS = (15, 60)  # Segundos antes del segundo y del tercer intento.
 
 Pedir = Callable[[dict], Awaitable[dict]]
 
@@ -20,7 +23,12 @@ class ErrorDeriv(RuntimeError):
 
 
 async def descargar_velas(
-    pedir: Pedir, simbolo: str, granularidad: int, desde: int, hasta: int, pausa: float = PAUSA
+    pedir: Pedir,
+    simbolo: str,
+    granularidad: int,
+    desde: int,
+    hasta: int,
+    al_avanzar: Callable[[list[Vela]], None] | None = None,
 ) -> list[Vela]:
     """Velas cerradas entre `desde` y `hasta`, paginando hacia atrás."""
     velas: dict[int, Vela] = {}
@@ -45,24 +53,33 @@ async def descargar_velas(
             # La vela en formación nunca se usa (ver docs/02-estrategia.md).
             if vela.epoch >= desde and vela.epoch + granularidad <= hasta:
                 velas[vela.epoch] = vela
+        if al_avanzar:
+            al_avanzar([velas[epoch] for epoch in sorted(velas)])
         primera = int(pagina[0]["epoch"])
         if primera > fin:
             break
         fin = primera - 1
-        await asyncio.sleep(pausa)
     return [velas[epoch] for epoch in sorted(velas)]
 
 
 async def con_conexion(
-    trabajo: Callable[[Pedir], Awaitable[None]], conectar=None, intentos: int = 5, espera: float = 2
+    trabajo: Callable[[Pedir], Awaitable[None]],
+    conectar=None,
+    intervalo: float = INTERVALO,
+    esperas: tuple[float, ...] = ESPERAS,
 ) -> None:
-    """Ejecuta `trabajo` con una función para pedir datos que reconecta si se corta."""
+    """Ejecuta `trabajo` con una función para pedir datos, a ritmo lento y que reconecta."""
     conectar = conectar or (lambda: websockets.connect(URL_PUBLICA, max_size=None))
     ws = None
+    ultima_peticion = float("-inf")
 
     async def pedir(mensaje: dict) -> dict:
-        nonlocal ws
+        nonlocal ws, ultima_peticion
+        intentos = len(esperas) + 1
         for intento in range(1, intentos + 1):
+            # El ritmo se respeta también en los reintentos.
+            await asyncio.sleep(max(0.0, ultima_peticion + intervalo - time.monotonic()))
+            ultima_peticion = time.monotonic()
             try:
                 if ws is None:
                     ws = await conectar()
@@ -71,7 +88,6 @@ async def con_conexion(
                 # Deriv también falla de forma temporal respondiendo con un error.
                 if "error" not in respuesta or intento == intentos:
                     return respuesta
-                await asyncio.sleep(espera * intento)
             except (OSError, TimeoutError, websockets.WebSocketException):
                 # Una conexión con fallos se descarta: podría tener una respuesta atrasada.
                 if ws is not None:
@@ -79,7 +95,7 @@ async def con_conexion(
                     ws = None
                 if intento == intentos:
                     raise
-                await asyncio.sleep(espera * intento)
+            await asyncio.sleep(esperas[intento - 1])
 
     try:
         await trabajo(pedir)
