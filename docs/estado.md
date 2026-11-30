@@ -13,7 +13,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
-- **Siguiente paso:** que Miguel revise operaciones (`python -m src backtest --ejemplo`) y diga en qué se diferencian de las suyas, antes de ajustar reglas o pasar a alertas.
+- **Siguiente paso:** que Miguel revise los gráficos de la `anticipada` y diga qué más miraba
+  para **descartar** una zona. La regla programada entra en todas y así no muestra ventaja.
 
 ## Fases
 
@@ -28,7 +29,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 
 ## Preguntas pendientes para Miguel
 - Operaba en MT5: ¿el bot debe pasar a MT5 o seguir con multiplicadores?
-- ¿Las operaciones de `--ejemplo` se parecen a las tuyas? ¿Qué harías distinto?
+- ¿Qué zonas descartabas? ¿Qué tenías que ver para no entrar?
+- ¿Está bien entendido que las 3 velas pequeñas se cuentan antes de llegar a la zona?
 - ¿En qué temporalidad mirabas el spike antes de decidir esperar?
 - Capturas de operaciones antiguas con sus dibujos (opcional, IDEA-006).
 - ¿Apruebas el panel web (IDEA-005) para la fase 2?

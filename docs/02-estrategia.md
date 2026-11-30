@@ -115,6 +115,16 @@ buenos, la elección se hace con una parte de los datos y se confirma con otra q
 
 Con estos resultados **no hay una combinación que recomendar**.
 
+## Resultado de la entrada anticipada (2026-11-30)
+Mismos 60 días. **Ninguna de las 72 combinaciones gana en los dos periodos.**
+- La mejor `anticipada` en la elección (30m, take profit `2R`, a favor de 1D) pierde 4,75 USD en
+  elección y 3,33 en comprobación, y en la comprobación solo supera al 42,5 % de las series al azar.
+- De sus 544 señales, 357 se descartan porque el stop bajo el mínimo anterior arriesga más de
+  0,50 USD con multiplicadores. El resultado en USD solo refleja las de stop corto.
+- Midiendo **todas** las señales, sin límites en dinero ni comisión (take profit `2R`): acierta
+  entre el 29 % y el 36 % según temporalidad, filtro y periodo, con una media de -0,14 a +0,07 veces
+  el riesgo. Sin ventaja se esperaría cerca del 33 %.
+
 ## Tipo de contrato
 Boom y Crash se operan en Deriv con **multiplicadores**. La pérdida máxima de una
 operación es el stake. Se usa el multiplicador más bajo disponible. Consultado el 2026-11-30:
