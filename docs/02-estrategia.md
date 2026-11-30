@@ -42,6 +42,10 @@ N = 2 en las bajas **(supuesto)**. Es la versión automática de lo que Miguel d
 - **Boom (compra):** la liquidez está **por debajo** de mínimos de giro anteriores, sobre todo
   de varios mínimos casi iguales (diferencia menor que una fracción del rango típico de vela).
 - **Crash (venta):** igual, pero **por encima** de máximos de giro anteriores.
+- Dos mínimos son "casi iguales" si difieren como mucho 0,25 veces el rango típico, la mediana
+  del rango de las 50 velas anteriores **(supuesto)**.
+- Basta un toque para marcar la zona. Caduca tras 100 velas sin tocarse, al barrerse o si el precio
+  cierra al otro lado **(supuesto)**.
 - El backtest compara en qué temporalidad (30m, 15m o 5m) funciona mejor **(variante)**.
 
 ### 4. Manipulación (barrida)
