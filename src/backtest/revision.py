@@ -7,10 +7,11 @@ from html import escape
 from pathlib import Path
 
 from src import velas as historico
-from src.backtest import graficos
+from src.backtest import calibracion, graficos
 from src.backtest.informe import cargar_mercados, es_venta, guardar_csv
 from src.backtest.simulador import resolver
 from src.estrategia.estructura import invertir
+from src.estrategia.medidas import medir
 from src.estrategia.senales import DIA, Mercado, Senal, generar
 from src.velas import Vela, agrupar
 
@@ -20,6 +21,9 @@ DIAS = 90
 LIQUIDEZ = 1800
 DECISIONES = ("entraria", "dudo", "no")
 NOMBRES = {"entraria": "Entraría", "dudo": "Dudo", "no": "No entraría"}
+# Temporalidades en las que además se marca tendencia y fuerza.
+ETIQUETADAS = {DIA: "1D", 14400: "4H", 1800: "30m"}
+CAMPOS = [f"{tf}_{c}" for tf in calibracion.TEMPORALIDADES for c in ("dir", "fuerza")]
 
 GUION = """
 const clave = "revision-" + SEMILLA;
@@ -27,8 +31,11 @@ let datos = {};
 try { datos = JSON.parse(localStorage.getItem(clave)) || {}; } catch (e) {}
 function guardar() {
   try { localStorage.setItem(clave, JSON.stringify(datos)); } catch (e) {}
-  const hechos = Object.values(datos).filter(d => d.decision).length;
-  document.getElementById("avance").textContent = hechos + " de " + TOTAL + " decididos";
+  const valores = Object.values(datos);
+  const hechos = valores.filter(d => d.decision).length;
+  const tendencias = valores.reduce((n, d) => n + CAMPOS.filter(c => c.endsWith("dir") && d[c]).length, 0);
+  document.getElementById("avance").textContent =
+    hechos + " de " + TOTAL + " decididos · " + tendencias + " tendencias marcadas";
 }
 document.querySelectorAll("section").forEach(caso => {
   const id = caso.dataset.id;
@@ -37,18 +44,20 @@ document.querySelectorAll("section").forEach(caso => {
     nota.value = datos[id].nota || "";
     const marcada = caso.querySelector('input[value="' + datos[id].decision + '"]');
     if (marcada) marcada.checked = true;
+    caso.querySelectorAll("select").forEach(s => { s.value = datos[id][s.dataset.campo] || ""; });
   }
   caso.addEventListener("input", () => {
     const marcada = caso.querySelector("input:checked");
     datos[id] = { decision: marcada ? marcada.value : "", nota: nota.value };
+    caso.querySelectorAll("select").forEach(s => { datos[id][s.dataset.campo] = s.value; });
     guardar();
   });
 });
 document.getElementById("descargar").addEventListener("click", () => {
   const comillas = t => '"' + String(t).replace(/"/g, '""') + '"';
-  const filas = ["id,decision,nota"];
+  const filas = [["id", "decision", "nota", ...CAMPOS].join(",")];
   for (const [id, d] of Object.entries(datos)) {
-    filas.push([id, d.decision, d.nota].map(comillas).join(","));
+    filas.push([id, d.decision, d.nota, ...CAMPOS.map(c => d[c] || "")].map(comillas).join(","));
   }
   const enlace = document.createElement("a");
   enlace.href = URL.createObjectURL(new Blob([filas.join("\\n")], { type: "text/csv" }));
@@ -59,7 +68,7 @@ guardar();
 """
 
 ESTILO_EXTRA = """
-label { margin-right:18px; cursor:pointer; } textarea { width:100%; box-sizing:border-box;
+label { margin-right:18px; cursor:pointer; } select { font:inherit; margin-left:6px; } textarea { width:100%; box-sizing:border-box;
   margin-top:8px; background:var(--fondo); color:var(--texto); border:1px solid var(--rejilla);
   font:inherit; padding:6px; }
 footer { position:sticky; bottom:0; background:var(--fondo); padding:10px 0;
@@ -78,12 +87,38 @@ def elegir(mercados: dict[str, Mercado], cantidad: int, semilla: int) -> list[tu
     return random.Random(semilla).sample(todas, min(cantidad, len(todas)))
 
 
+def velas_visibles(
+    mercado: Mercado, simbolo: str, senal: Senal, diarias: list[Vela]
+) -> dict[int, list[Vela]]:
+    """Lo que se sabía antes de la vela en la que se llena la orden, a precios reales."""
+    visto = mercado.minutos[: senal.indice]
+    reales = invertir(visto) if es_venta(simbolo) else visto
+    # En 1D, los días ya cerrados y el de hoy construido con lo visto hasta ahora.
+    hoy = agrupar(reales, DIA, base=DIA)[-1]
+    visibles = {DIA: [*(d for d in diarias if d.epoch < hoy.epoch), hoy][-DIAS:]}
+    for granularidad, cantidad in VISTAS:
+        # base=granularidad conserva la vela que todavía se está formando.
+        visibles[granularidad] = agrupar(reales, granularidad, base=granularidad)[-cantidad:]
+    return visibles
+
+
+def casillas(tf: str) -> str:
+    def lista(campo: str, titulo: str, opciones: list[tuple[str, str]]) -> str:
+        elementos = "".join(f'<option value="{v}">{n}</option>' for v, n in [("", "—"), *opciones])
+        return f'<label>{titulo}<select data-campo="{tf}_{campo}">{elementos}</select></label>'
+
+    return (
+        "<p>"
+        + lista("dir", f"Tendencia {tf}", [(d, d) for d in ("alcista", "bajista", "lateral")])
+        + lista("fuerza", "Fuerza", [("1", "1 débil"), ("2", "2 media"), ("3", "3 fuerte")])
+        + "</p>"
+    )
+
+
 def graficos_hasta_entrar(
     mercado: Mercado, simbolo: str, senal: Senal, diarias: list[Vela]
 ) -> str:
-    """Gráficos con lo que se sabía antes de la vela en la que se llena la orden."""
-    visto = mercado.minutos[: senal.indice]
-    reales = invertir(visto) if es_venta(simbolo) else visto
+    """Un gráfico por temporalidad, con sus casillas de tendencia."""
     niveles = [
         (abs(senal.barrida.nivel), "zona", "Zona"),
         (abs(senal.barrida.extremo), "zona", "Giro anterior"),
@@ -91,20 +126,32 @@ def graficos_hasta_entrar(
         (abs(senal.stop), "stop", "Stop loss"),
         (abs(senal.objetivo), "objetivo", "Take profit"),
     ]
-    # En 1D, los días ya cerrados y el de hoy construido con lo visto hasta ahora.
-    hoy = agrupar(reales, DIA, base=DIA)[-1]
-    dias = [*(d for d in diarias if d.epoch < hoy.epoch), hoy][-DIAS:]
-    partes = [
-        f"<h3>{graficos.TEMPORALIDADES[DIA]}</h3>",
-        graficos.dibujar(dias, DIA, [], [], []),
-    ]
-    for granularidad, cantidad in VISTAS:
-        # base=granularidad conserva la vela que todavía se está formando.
-        velas = agrupar(reales, granularidad, base=granularidad)[-cantidad:]
+    partes = []
+    for granularidad, velas in velas_visibles(mercado, simbolo, senal, diarias).items():
         propios = niveles if granularidad <= LIQUIDEZ else []
         partes.append(f"<h3>{graficos.TEMPORALIDADES[granularidad]}</h3>")
         partes.append(graficos.dibujar(velas, granularidad, propios, [], []))
+        if granularidad in ETIQUETADAS:
+            partes.append(casillas(ETIQUETADAS[granularidad]))
     return "".join(partes)
+
+
+def medir_caso(mercado: Mercado, simbolo: str, senal: Senal, diarias: list[Vela]) -> list[dict]:
+    """Medidas de lo que se ve en el caso, para cada ventana posible. No salen en la página."""
+    visibles = velas_visibles(mercado, simbolo, senal, diarias)
+    filas = []
+    for granularidad, tf in ETIQUETADAS.items():
+        for n in calibracion.VENTANAS:
+            medidas = medir(visibles[granularidad][-n:])
+            filas.append(
+                {
+                    "id": identificador(simbolo, senal),
+                    "tf": tf,
+                    "n": n,
+                    **{campo: round(valor, 4) for campo, valor in medidas._asdict().items()},
+                }
+            )
+    return filas
 
 
 def identificador(simbolo: str, senal: Senal) -> str:
@@ -136,9 +183,12 @@ def pagina(
         "orden: no se ve qué pasó después. Decide si entrarías y, si puedes, por qué. No busques "
         "esas fechas en MT5 ni en Deriv. Las respuestas se van guardando en este navegador. Al "
         "terminar, pulsa <b>Descargar respuestas</b>.</p>"
+        "<p>Bajo los gráficos de 1D, 4H y 30m marca la <b>tendencia del precio</b> (alcista "
+        "= sube, también en Crash) y su <b>fuerza</b> de 1 a 3, mirando el tramo que tú mirarías.</p>"
         f"{''.join(secciones)}"
         '<footer><button id="descargar">Descargar respuestas</button> <span id="avance"></span>'
-        f"</footer><script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)};"
+        f"</footer><script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)}, "
+        f"CAMPOS = {json.dumps(CAMPOS)};"
         f"{GUION}</script></body></html>"
     )
 
@@ -172,6 +222,12 @@ def preparar(raiz: Path, config: dict, cantidad: int, semilla: int) -> None:
             }
         )
     guardar_csv(destino / "soluciones.csv", soluciones)
+    medidas = [
+        fila
+        for simbolo, senal in casos
+        for fila in medir_caso(mercados[simbolo], simbolo, senal, diarias[simbolo])
+    ]
+    guardar_csv(destino / "medidas.csv", medidas)
     print(f"{len(casos)} casos. Ábrelo en el navegador: {destino / 'revision.html'}")
 
 
@@ -207,5 +263,10 @@ def corregir(raiz: Path, respuestas: Path) -> None:
     soluciones = carpeta(raiz) / "soluciones.csv"
     if not soluciones.exists() or not respuestas.exists():
         raise SystemExit("Faltan las soluciones (python -m src revisar) o el archivo de respuestas.")
-    print("\n".join(resumir(leer(respuestas), leer(soluciones))))
+    filas = leer(respuestas)
+    print("\n".join(resumir(filas, leer(soluciones))))
     print("Con menos de 30 casos en un grupo, la diferencia puede ser pura suerte.")
+    medidas = carpeta(raiz) / "medidas.csv"
+    if medidas.exists():
+        print("\nTendencia: fórmulas ajustadas a lo que marcaste")
+        print("\n".join(calibracion.informe(filas, leer(medidas))))

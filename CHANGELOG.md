@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.10.0] · 2026-11-30 · Tendencia y fuerza
+
+### Añadido
+- La revisión a ciegas pide la tendencia y la fuerza en 1D, 4H y 30m.
+- Al corregir, se ajustan las fórmulas (F, ER, R²) a esas marcas y se mide cuánto coinciden.
+
 ## [0.9.0] · 2026-11-30 · Alineación de tendencias
 
 ### Cambiado

@@ -91,6 +91,8 @@ Lista viva de ideas. Cada idea avanza por estos estados:
   los umbrales se ajustan con el 70 % y se mide el acuerdo con el 30 % restante.
 - **Primera prueba (ocho operaciones comentadas, N = 30 en 1D y 4H, 48 en 30m):** coincide en
   1D y en los casos laterales; discrepa en algunos de 4H y 30m, probablemente por la ventana.
+- **Programado:** `src/estrategia/medidas.py` y `src/backtest/calibracion.py`. La estrategia aún
+  **no** las usa: primero hay que ver cuánto coinciden con sus marcas.
 - **Límite:** parecerse a lo que ve Miguel no implica ganar; después hay que probarlo con datos nuevos.
 
 ## Preguntas pendientes

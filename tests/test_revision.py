@@ -33,3 +33,15 @@ def test_el_resumen_agrupa_por_decision():
     assert lineas[0] == "Entraría: 1 casos, 1 ganadores (100 %), media +2.00 veces el riesgo"
     assert lineas[1] == "Dudo: ningún caso"
     assert "2 casos, 1 ganadores" in lineas[3]
+
+
+def test_cada_caso_pide_tendencia_y_guarda_sus_medidas():
+    mercado = crear(mercado_aleatorio(9000))
+    diarias = serie(*[plana(1000 + i) for i in range(30)], paso=86400)
+    simbolo, senal = revision.elegir({"BOOM500": mercado}, 1, 1)[0]
+    html = revision.graficos_hasta_entrar(mercado, simbolo, senal, diarias)
+    for campo in revision.CAMPOS:
+        assert f'data-campo="{campo}"' in html
+    filas = revision.medir_caso(mercado, simbolo, senal, diarias)
+    assert len(filas) == 3 * 6
+    assert {"id", "tf", "n", "fuerza", "eficiencia", "r2"} == set(filas[0])
