@@ -25,6 +25,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 | 5 | Dinero real con importes pequeños (solo si Miguel lo decide) | Pendiente |
 
 ## Preguntas pendientes para Miguel
+- Operaba en MT5: ¿el bot debe pasar a MT5 o seguir con multiplicadores?
 - ¿Las operaciones de `--ejemplo` se parecen a las tuyas? ¿Qué harías distinto?
 - ¿En qué temporalidad mirabas el spike antes de decidir esperar?
 - Capturas de operaciones antiguas con sus dibujos (opcional, IDEA-006).
@@ -36,5 +37,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   comprobación sobre eso **antes** del modo automático.
 - **Token de Deriv expuesto:** Miguel pegó uno en el chat el 2026-11-30 y después dijo que ya
   guardó el suyo en `.env`. Falta confirmar que revocó el expuesto y que es otro.
+- **Contraseña de MT5 expuesta:** Miguel pegó la de su cuenta demo en el chat el 2026-11-30.
+  Debe cambiarla.
 - **OneDrive:** la carpeta del proyecto se sincroniza con la nube, también un futuro `.env`.
   Decidir cómo evitarlo antes del modo automático (afecta a DEC-007).

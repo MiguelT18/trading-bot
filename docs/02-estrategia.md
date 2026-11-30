@@ -5,6 +5,8 @@
 
 ## Cómo operaba Miguel
 - **Índices:** Boom y Crash 300, 500 y 1000 (DEC-013).
+- **Plataforma:** operaba en **MetaTrader 5**, por lotes. El backtest simula **multiplicadores** de
+  Deriv (otros costes y límites), así que no reproduce sus resultados en MT5.
 - **Dirección:** a favor del spike. En Boom **solo compra** y en Crash **solo venta** (DEC-013).
 - **Sin indicadores:** todo con herramientas de dibujo, por acción del precio.
 - **De arriba hacia abajo** (DEC-014):
