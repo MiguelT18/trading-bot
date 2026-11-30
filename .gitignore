@@ -1,0 +1,18 @@
+# Secretos: el token de Deriv y Telegram NUNCA se suben
+.env
+
+# Datos y resultados generados
+datos/historico/*
+!datos/historico/.gitkeep
+modelos/*
+!modelos/.gitkeep
+resultados/*
+!resultados/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

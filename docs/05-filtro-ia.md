@@ -1,0 +1,48 @@
+# 5. Filtro de IA
+
+> Estado: **Aprobada (IDEA-001 / DEC-004)**. Se implementará en la fase 2.
+
+## Idea
+La IA **no sustituye** a la estrategia de tendencia: actúa como **filtro**.
+1. La estrategia genera una señal (compra o venta).
+2. El modelo le da una **nota de 0 a 100**: la probabilidad estimada de que la operación
+   llegue al take profit antes que al stop loss.
+3. Solo se opera (o se avisa) si la nota supera un **umbral** (inicial: 60 **(supuesto)**).
+
+## Modelo
+- **LightGBM** (gradient boosting). Funciona bien con pocos datos, entrena en segundos en un
+  ordenador normal y permite ver qué datos pesan más en cada decisión.
+- Se reentrena periódicamente (p. ej., cada mes) con datos nuevos.
+
+## Datos que usa en cada señal (características)
+- Distancia del precio a la EMA 20 y a la EMA 50.
+- Pendiente de las EMAs y separación entre ellas.
+- Volatilidad reciente (rango típico de vela).
+- Velas transcurridas desde el último spike o caída.
+- Hora del día y día de la semana.
+- Índice (BOOM1000, CRASH1000...) y dirección de la señal.
+
+**Etiqueta:** 1 si la operación habría ganado y 0 si habría perdido, calculada con las mismas
+reglas de stop loss y take profit del backtest.
+
+## Cómo se comprueba si sirve
+1. **Separación por fechas:** el modelo se entrena con los meses más antiguos y se evalúa en
+   meses que **nunca ha visto** (validación *walk-forward*). Mezclar fechas daría resultados
+   falsamente buenos.
+2. **Comparación lado a lado** en esos meses no vistos, con las mismas reglas de riesgo:
+
+   | Métrica | Estrategia sola | Estrategia + IA |
+   |---|---|---|
+   | Nº de operaciones | | |
+   | % de aciertos | | |
+   | Beneficio neto | | |
+   | Peor racha / máxima caída | | |
+
+3. **Criterio de aceptación:** la IA se activa solo si mejora el beneficio neto o reduce
+   claramente la caída máxima en el periodo no visto. Si no, queda **desactivada**
+   (`ia.activa: false`) y se documenta el resultado.
+
+## Expectativa realista
+Como Boom y Crash se generan con números aleatorios, es muy posible que la IA **no encuentre
+patrones útiles**. Donde más puede aportar es en **evitar entradas malas** (por ejemplo, en
+momentos de volatilidad extrema), lo que reduciría pérdidas aunque no aumente los aciertos.
