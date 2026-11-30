@@ -17,5 +17,8 @@
 7. **Backtest:** `python -m src backtest`. El informe queda en `datos/resultados/`. Con
    `--ejemplo` narra operaciones de principio a fin y crea `datos/resultados/graficos.html`,
    que se abre en el navegador con doble clic.
+   **Revisión a ciegas:** `python -m src revisar` crea `datos/revision/revision.html`. Decide en
+   cada caso, pulsa «Descargar respuestas» y ejecuta
+   `python -m src revisar --respuestas <ruta de respuestas.csv>`. No abras `soluciones.csv`.
    Para ver solo tu forma de entrar: `python -m src backtest --entrada anticipada --ejemplo`.
 8. **Modo alertas** (todavía no disponible): `python -m src alertas`.

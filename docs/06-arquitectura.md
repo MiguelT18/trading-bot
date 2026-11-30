@@ -14,6 +14,7 @@ src/                  Bot de seguimiento de tendencia para los índices Boom y C
   backtest/           Simulador con datos históricos.
     graficos.py       Página HTML con el gráfico de velas de cada operación de ejemplo.
     informe.py        Compara las variantes, controla contra el azar y escribe el informe.
+    revision.py       Revisión a ciegas: Miguel decide sin ver el desenlace y después se comparan sus decisiones.
     simulador.py      Simula las operaciones de una lista de señales y calcula sus métricas.
   estrategia/         Estructura de mercado, liquidez, barridas y señales de entrada.
     estructura.py     Puntos de giro, tendencia, rango típico y spikes.
@@ -32,6 +33,7 @@ tests/
   test_estructura.py  Pruebas de la tendencia y el reflejo de precios.
   test_graficos.py    Pruebas de la página de gráficos.
   test_liquidez.py    Pruebas de las zonas de liquidez y las barridas.
+  test_revision.py    Pruebas de la revisión a ciegas.
   test_riesgo.py      Pruebas de los límites de riesgo.
   test_senales.py     Pruebas de las señales: no pueden usar información posterior.
   test_simulador.py   Pruebas del simulador de operaciones.

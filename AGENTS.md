@@ -19,6 +19,7 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 - Descargar velas: `python -m src descargar`
 - Backtest: `python -m src backtest` (con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se
   centra en un tipo de entrada)
+- Revisión a ciegas: `python -m src revisar` (con `--respuestas <archivo>` la corrige)
 - Pruebas: `python -m pytest`
 - Estilo: `ruff check .`
 - Regenerar el mapa: `python scripts/contexto.py actualizar`

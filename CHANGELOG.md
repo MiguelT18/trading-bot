@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.8.0] · 2026-11-30 · Revisión a ciegas
+
+### Añadido
+- `python -m src revisar`: 40 entradas anticipadas al azar con los gráficos cortados antes de
+  entrar, para decidir sin ver el desenlace, y comparación de esas decisiones con lo ocurrido.
+
 ## [0.7.0] · 2026-11-30 · Entrada anticipada
 
 ### Añadido

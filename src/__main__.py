@@ -10,7 +10,7 @@ import yaml
 
 from src import velas
 from src.api import deriv
-from src.backtest import informe
+from src.backtest import informe, revision
 from src.estrategia import senales
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -87,9 +87,19 @@ def main() -> None:
     backtest.add_argument(
         "--entrada", choices=senales.ENTRADAS, help="centrar el informe en un tipo de entrada"
     )
+    revisar = ordenes.add_parser("revisar", help="revisión a ciegas de entradas anticipadas")
+    revisar.add_argument("--casos", type=int, default=40)
+    revisar.add_argument("--semilla", type=int, default=1)
+    revisar.add_argument("--respuestas", type=Path, help="compara tus respuestas con lo ocurrido")
     argumentos = parser.parse_args()
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
 
+    if argumentos.orden == "revisar":
+        if argumentos.respuestas:
+            revision.corregir(RAIZ, argumentos.respuestas)
+        else:
+            revision.preparar(RAIZ, config, argumentos.casos, argumentos.semilla)
+        return
     if argumentos.orden == "backtest":
         informe.ejecutar(
             RAIZ, config, ejemplo=argumentos.ejemplo, entrada=argumentos.entrada

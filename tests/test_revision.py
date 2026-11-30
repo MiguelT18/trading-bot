@@ -1,0 +1,32 @@
+"""Pruebas de la revisión a ciegas."""
+
+from src.backtest import revision
+from src.estrategia.senales import Mercado
+from tests.ayudas import PARAMETROS, plana, serie
+from tests.test_senales import mercado_aleatorio
+
+
+def crear(minutos):
+    parametros = {**PARAMETROS, "velas_rango": 20}
+    return Mercado(minutos, serie(plana(1000), paso=86400), parametros)
+
+
+def test_los_graficos_no_cambian_con_lo_que_pasa_despues():
+    minutos = mercado_aleatorio(9000)
+    completo = crear(minutos)
+    casos = revision.elegir({"BOOM500": completo}, 5, 1)
+    assert len(casos) == 5
+    for simbolo, senal in casos:
+        cortado = crear(minutos[: senal.indice])
+        assert revision.graficos_hasta_entrar(
+            completo, simbolo, senal
+        ) == revision.graficos_hasta_entrar(cortado, simbolo, senal)
+
+
+def test_el_resumen_agrupa_por_decision():
+    soluciones = [{"id": "a", "r": "2.0"}, {"id": "b", "r": "-1.0"}]
+    respuestas = [{"id": "a", "decision": "entraria"}, {"id": "b", "decision": "no"}]
+    lineas = revision.resumir(respuestas, soluciones)
+    assert lineas[0] == "Entraría: 1 casos, 1 ganadores (100 %), media +2.00 veces el riesgo"
+    assert lineas[1] == "Dudo: ningún caso"
+    assert "2 casos, 1 ganadores" in lineas[3]
