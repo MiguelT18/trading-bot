@@ -6,21 +6,24 @@ la descripción de cada módulo sale de la primera línea de su docstring.
 
 <!-- mapa:inicio -->
 ```
-src/                Bot de seguimiento de tendencia para los índices Boom y Crash de Deriv.
-  __main__.py       Punto de entrada: python -m src <orden>.
-  velas.py          Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
-  api/              Cliente WebSocket de Deriv.
-    deriv.py        Descarga de velas por la API pública de Deriv (sin token, solo lectura).
-  backtest/         Simulador con datos históricos.
-  estrategia/       Estructura de mercado, liquidez, barridas y señales de entrada.
-  ia/               Características, entrenamiento y puntuación del filtro de IA.
-  notificaciones/   Avisos por pantalla, log y notificaciones push (ntfy).
-  riesgo/           Reglas de riesgo y control de cuenta demo.
+src/                  Bot de seguimiento de tendencia para los índices Boom y Crash de Deriv.
+  __main__.py         Punto de entrada: python -m src <orden>.
+  velas.py            Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
+  api/                Cliente WebSocket de Deriv.
+    deriv.py          Descarga de velas por la API pública de Deriv (sin token, solo lectura).
+  backtest/           Simulador con datos históricos.
+  estrategia/         Estructura de mercado, liquidez, barridas y señales de entrada.
+    estructura.py     Puntos de giro, tendencia, rango típico y spikes.
+  ia/                 Características, entrenamiento y puntuación del filtro de IA.
+  notificaciones/     Avisos por pantalla, log y notificaciones push (ntfy).
+  riesgo/             Reglas de riesgo y control de cuenta demo.
 scripts/
-  contexto.py       Mantiene al día el contexto del proyecto para los agentes de IA.
+  contexto.py         Mantiene al día el contexto del proyecto para los agentes de IA.
 tests/
-  test_contexto.py  Pruebas del mecanismo de contexto (scripts/contexto.py).
-  test_datos.py     Pruebas de la descarga y el guardado de velas.
+  ayudas.py           Utilidades comunes de las pruebas con velas inventadas.
+  test_contexto.py    Pruebas del mecanismo de contexto (scripts/contexto.py).
+  test_datos.py       Pruebas de la descarga y el guardado de velas.
+  test_estructura.py  Pruebas de la tendencia y el reflejo de precios.
 ```
 <!-- mapa:fin -->
 
