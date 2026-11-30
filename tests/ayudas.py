@@ -8,6 +8,8 @@ PARAMETROS = {
     "tolerancia_iguales": 0.25,
     "velas_rango": 3,
     "vida_zona": 100,
+    "velas_antes": 3,
+    "ventana_vela_pequena": 200,
     "retroceso": 0.5,
     "plazo_pullback_min": 60,
     "margen_stop": 0.1,

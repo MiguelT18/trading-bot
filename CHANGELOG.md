@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.7.0] · 2026-11-30 · Entrada anticipada
+
+### Añadido
+- Variante de entrada `anticipada`, la de Miguel: orden 3 velas pequeñas antes de la zona y stop
+  bajo el mínimo anterior. El backtest compara ahora 72 combinaciones.
+- `python -m src backtest --entrada anticipada` centra el informe y los gráficos en ella.
+
 ## [0.6.0] · 2026-11-30 · Gráficos de las operaciones
 
 ### Añadido

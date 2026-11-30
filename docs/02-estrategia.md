@@ -18,6 +18,9 @@
 - **Las temporalidades no tienen que coincidir todas.** La tendencia de 1D no basta: la
   oportunidad tiene que dibujarse en las temporalidades bajas.
 - **Salida:** stop loss y take profit según el análisis, no un importe fijo.
+- Al revisar los gráficos (2026-11-30) confirmó que las zonas se parecen a las suyas y que
+  normalmente **entraba antes**: 3 velas pequeñas (las contrarias al spike, a las que llama
+  pips) antes del spike, con el stop bajo el mínimo anterior (DEC-018).
 - Miguel no recuerda todos los detalles con precisión (operaba hace tiempo). Por eso las partes
   dudosas se programan como **variantes** y el backtest decide (DEC-016).
 
@@ -55,11 +58,15 @@ N = 2 en las bajas **(supuesto)**. Es la versión automática de lo que Miguel d
 - **Crash:** una vela perfora la zona por arriba y **cierra de nuevo por debajo**.
 - Si el precio atraviesa la zona y **se queda al otro lado**, no es manipulación: no se entra.
 
-### 5. Entrada (dos variantes, DEC-016)
+### 5. Entrada (tres variantes, DEC-016 y DEC-018)
 | Variante | Regla |
 |---|---|
 | `directa` | Se entra al cierre de la vela que confirma la barrida. |
 | `pullback` | Tras la barrida, en 5m o 1m el precio rompe el último máximo menor (Boom) o mínimo mayor (Crash), lo que se llama **cambio de carácter**. Después se espera a que el precio **retroceda** a la zona del impulso (**(supuesto)** hasta el 50 %) y ahí se entra. Si no retrocede en un plazo máximo, se cancela. |
+| `anticipada` | **La de Miguel.** Orden pendiente 3 velas pequeñas **antes** de que el precio llegue a la zona (por encima en Boom, por debajo en Crash). No espera la barrida. |
+
+En `anticipada` **(supuesto)**: el spike se espera en la zona; la vela pequeña es la mediana del
+cuerpo de las velas de 1m contrarias al spike (últimas 200); cada zona se usa una vez.
 
 Valores usados **(supuesto)**: la barrida la confirma la vela de la temporalidad de la liquidez; el
 cambio de carácter y el retroceso se miran en 1m, con un plazo de 60 minutos; la señal se anula si
@@ -68,6 +75,8 @@ antes se pierde el extremo de la barrida.
 ### 6. Salida
 - **Stop loss:** detrás del extremo de la barrida (por debajo de la mecha en Boom, por encima en
   Crash), con un margen de 0,1 veces el rango típico **(supuesto)**.
+- En la entrada `anticipada`, el stop va detrás del **mínimo de giro anterior** a la zona (máximo
+  en Crash), con el mismo margen. Sin un giro anterior no hay operación.
 - **Take profit (dos variantes):**
   - `liquidez`: en la siguiente zona de liquidez del lado contrario (el máximo de giro anterior
     en Boom, el mínimo de giro anterior en Crash).
@@ -81,14 +90,15 @@ antes se pierde el extremo de la barrida.
   volver a entrar **(variante)**.
 
 ## Cómo se simula
-- La entrada `directa` es la apertura de la vela de 1m siguiente; la `pullback`, el nivel del retroceso.
+- La entrada `directa` es la apertura de la vela de 1m siguiente; la `pullback`, el nivel del retroceso; la
+  `anticipada`, el precio de la orden pendiente.
 - Si una vela toca el stop y el take profit, cuenta el stop. Si abre más allá del stop, se sale a
   ese precio, peor.
 - Se descuenta la comisión y nunca se pierde más que el stake.
 
 ## Cómo se elige la combinación
 El backtest prueba todas las combinaciones de variantes (temporalidad de liquidez, entrada
-`directa` o `pullback`, take profit `liquidez` o `2R`, con o sin filtro de tendencia de 1D) en cada
+`directa`, `pullback` o `anticipada`, take profit `liquidez` o `2R`, con o sin filtro de tendencia de 1D) en cada
 índice, con las mismas reglas de riesgo. Muestra operaciones, % de aciertos, beneficio neto y
 peor racha. **Miguel elige** la combinación con la que seguir. Para evitar resultados falsamente
 buenos, la elección se hace con una parte de los datos y se confirma con otra que no se usó.

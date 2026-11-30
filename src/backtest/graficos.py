@@ -36,6 +36,8 @@ liquidez y el de abajo, la entrada y la salida de cerca. Vela <b>hueca</b>: sube
 precios.</p>
 <ul><li><b>Zona</b>: el mínimo (Boom) o máximo (Crash) anterior donde se acumula liquidez.</li>
 <li><b>Barrida</b>: la vela que perfora la zona con la mecha y cierra de vuelta.</li>
+<li><b>Orden llena</b> y <b>giro anterior</b> (entrada anticipada): cuándo se activa la orden
+pendiente y el punto tras el que va el stop.</li>
 <li><b>Entrada</b>, <b>stop loss</b> y <b>take profit</b>: los niveles de la operación.</li></ul>"""
 
 
@@ -127,7 +129,13 @@ def graficos_operacion(minutos: list[Vela], op, granularidad: int) -> str:
     ]
     salida = op.salida_momento - 60
     puntos = [(senal.momento, abs(senal.entrada), "Entrada"), (salida, abs(op.salida), "Salida")]
-    vela_barrida = barrida.momento - granularidad
+    if senal.anticipada:
+        vela_barrida, marca = senal.momento - senal.momento % granularidad, "Orden llena"
+        niveles.append((abs(barrida.extremo), "zona", "Giro anterior"))
+        confirmacion = (senal.momento, "Orden llena")
+    else:
+        vela_barrida, marca = barrida.momento - granularidad, "Barrida"
+        confirmacion = (barrida.momento, "Barrida confirmada")
 
     contexto = ventana(agrupar(minutos, granularidad), vela_barrida - 60 * granularidad,
                        salida + 10 * granularidad)[:MAXIMO_VELAS]
@@ -141,10 +149,10 @@ def graficos_operacion(minutos: list[Vela], op, granularidad: int) -> str:
     partes = [f"<h3>Contexto en {TEMPORALIDADES[granularidad]}</h3>"]
     visibles = [p for p in puntos if p[0] <= contexto[-1].epoch + granularidad]
     partes.append(
-        dibujar(contexto, granularidad, niveles, [(vela_barrida, "Barrida")], visibles)
+        dibujar(contexto, granularidad, niveles, [(vela_barrida, marca)], visibles)
     )
     partes.append(f"<h3>Entrada y salida en {TEMPORALIDADES[fina]}</h3>")
-    momentos = [(barrida.momento, "Barrida confirmada")]
+    momentos = [confirmacion]
     if senal.cambio:
         momentos.append((senal.cambio, "Cambio de carácter"))
     partes.append(dibujar(detalle, fina, niveles, momentos, puntos))

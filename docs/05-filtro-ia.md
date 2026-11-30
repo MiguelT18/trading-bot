@@ -18,7 +18,7 @@ La IA **no sustituye** a la estrategia de estructura y liquidez: actúa como **f
 - Tendencia en 1D y 4H (alcista, bajista o sin tendencia clara) y si la señal va a su favor.
 - Temporalidad de la liquidez (30m, 15m o 5m) y cuántos mínimos o máximos casi iguales la forman.
 - Profundidad de la barrida (cuánto perforó la mecha) y fuerza del cierre de vuelta.
-- Variante de entrada (`directa` o `pullback`) y distancia al stop y al take profit.
+- Variante de entrada (`directa`, `pullback` o `anticipada`) y distancia al stop y al take profit.
 - Volatilidad reciente (rango típico de vela).
 - Velas transcurridas desde el último spike o caída.
 - Hora del día y día de la semana.

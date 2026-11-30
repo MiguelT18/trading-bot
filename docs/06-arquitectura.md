@@ -18,7 +18,7 @@ src/                  Bot de seguimiento de tendencia para los índices Boom y C
   estrategia/         Estructura de mercado, liquidez, barridas y señales de entrada.
     estructura.py     Puntos de giro, tendencia, rango típico y spikes.
     liquidez.py       Zonas de liquidez y barridas (manipulación), en sentido de compra.
-    senales.py        Señales de entrada: directa o tras pullback, con stop loss y take profit.
+    senales.py        Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
   ia/                 Características, entrenamiento y puntuación del filtro de IA.
   notificaciones/     Avisos por pantalla, log y notificaciones push (ntfy).
   riesgo/             Reglas de riesgo y control de cuenta demo.

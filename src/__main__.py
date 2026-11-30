@@ -11,6 +11,7 @@ import yaml
 from src import velas
 from src.api import deriv
 from src.backtest import informe
+from src.estrategia import senales
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIA = 86400
@@ -83,11 +84,16 @@ def main() -> None:
     backtest.add_argument(
         "--ejemplo", action="store_true", help="narra operaciones de la mejor combinación"
     )
+    backtest.add_argument(
+        "--entrada", choices=senales.ENTRADAS, help="centrar el informe en un tipo de entrada"
+    )
     argumentos = parser.parse_args()
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
 
     if argumentos.orden == "backtest":
-        informe.ejecutar(RAIZ, config, ejemplo=argumentos.ejemplo)
+        informe.ejecutar(
+            RAIZ, config, ejemplo=argumentos.ejemplo, entrada=argumentos.entrada
+        )
         return
     fallos = asyncio.run(descargar(config))
     if fallos:

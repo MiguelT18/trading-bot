@@ -16,6 +16,8 @@ estrategia:
   velas_rango: 50          # velas para calcular el rango típico
   tolerancia_iguales: 0.25 # mínimos "casi iguales", en rangos típicos
   vida_zona: 100           # velas sin tocarse tras las que caduca una zona
+  velas_antes: 3           # anticipada: velas pequeñas antes de la zona (regla de Miguel)
+  ventana_vela_pequena: 200 # velas de 1m para medir el tamaño de la vela pequeña
   retroceso: 0.5           # pullback: parte del impulso que debe retroceder
   plazo_pullback_min: 60
   margen_stop: 0.1         # margen tras el extremo de la barrida, en rangos típicos

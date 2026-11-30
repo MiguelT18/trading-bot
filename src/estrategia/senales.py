@@ -1,13 +1,14 @@
-"""Señales de entrada: directa o tras pullback, con stop loss y take profit."""
+"""Señales de entrada: directa, tras pullback o anticipada, con stop y take profit."""
 
 from bisect import bisect_left
+from statistics import median
 from typing import NamedTuple
 
 from src.estrategia.estructura import SerieTendencia, es_maximo_giro
-from src.estrategia.liquidez import Barrida, buscar_barridas
+from src.estrategia.liquidez import Barrida, buscar_barridas, recorrer
 from src.velas import Vela, agrupar
 
-ENTRADAS = ("directa", "pullback")
+ENTRADAS = ("directa", "pullback", "anticipada")
 OBJETIVOS = ("liquidez", "2R")
 DIA = 86400
 CUATRO_HORAS = 14400
@@ -24,6 +25,9 @@ class Senal(NamedTuple):
     tendencia_4h: str
     barrida: Barrida
     cambio: int | None  # Momento del cambio de carácter (solo pullback).
+    # En la anticipada, `barrida` describe la zona todavía sin barrer y su `extremo`
+    # es el mínimo anterior, bajo el que va el stop.
+    anticipada: bool = False
 
 
 class Entrada(NamedTuple):
@@ -95,12 +99,63 @@ class Mercado:
         return None
 
 
+def vela_pequena(minutos: list[Vela], j: int, ventana: int) -> float | None:
+    """Tamaño normal de las velas contrarias al spike antes de `j`: el "pip" de Miguel."""
+    cuerpos = [v.open - v.close for v in minutos[max(0, j - ventana) : j] if v.close < v.open]
+    return median(cuerpos) if cuerpos else None
+
+
+def entradas_anticipadas(mercado: Mercado, granularidad: int) -> list[tuple[Barrida, Entrada]]:
+    """Orden pendiente unas velas pequeñas antes de la zona; una sola vez por zona."""
+    parametros = mercado.parametros
+    minutos = mercado.minutos
+    usadas: set[int] = set()
+    halladas = []
+    for estado in recorrer(agrupar(minutos, granularidad), granularidad, parametros):
+        if not estado.rango:
+            continue
+        # La orden vale mientras se forma la vela siguiente.
+        inicio = bisect_left(mercado.epochs, estado.momento)
+        fin = bisect_left(mercado.epochs, estado.momento + granularidad)
+        cuerpo = vela_pequena(minutos, inicio, parametros["ventana_vela_pequena"])
+        if cuerpo is None:
+            continue
+        for nivel, toques, _, numero in estado.zonas:
+            margen = parametros["tolerancia_iguales"] * estado.rango
+            anteriores = [m for m in estado.minimos if m < nivel - margen]
+            if numero in usadas or not anteriores:
+                continue
+            orden = nivel + parametros["velas_antes"] * cuerpo
+            for j in range(max(inicio, 1), fin):
+                # Solo cuenta si el precio llega a la orden bajando.
+                if minutos[j - 1].close > orden and minutos[j].low <= orden:
+                    precio = min(orden, minutos[j].open)
+                    alto = max([precio, *(v.high for v in minutos[inicio:j])])
+                    zona = Barrida(
+                        momento=estado.momento,
+                        nivel=nivel,
+                        toques=toques,
+                        extremo=max(anteriores),
+                        rango=estado.rango,
+                        objetivos=estado.maximos,
+                        tras_spike=estado.tras_spike,
+                    )
+                    halladas.append((zona, Entrada(j, precio, True, alto, None)))
+                    usadas.add(numero)
+                    break
+    return halladas
+
+
 def generar(mercado: Mercado, granularidad: int, entrada: str, objetivo: str) -> list[Senal]:
     parametros = mercado.parametros
-    buscar = mercado.entrada_directa if entrada == "directa" else mercado.entrada_pullback
+    anticipada = entrada == "anticipada"
+    if anticipada:
+        candidatas = entradas_anticipadas(mercado, granularidad)
+    else:
+        buscar = mercado.entrada_directa if entrada == "directa" else mercado.entrada_pullback
+        candidatas = [(b, buscar(b)) for b in mercado.barridas(granularidad)]
     senales = []
-    for barrida in mercado.barridas(granularidad):
-        hallada = buscar(barrida)
+    for barrida, hallada in candidatas:
         if hallada is None:
             continue
         stop = barrida.extremo - parametros["margen_stop"] * barrida.rango
@@ -115,6 +170,8 @@ def generar(mercado: Mercado, granularidad: int, entrada: str, objetivo: str) ->
         else:
             precio_objetivo = hallada.precio + parametros["objetivo_r"] * (hallada.precio - stop)
         momento = mercado.epochs[hallada.indice]
+        # La anticipada solo conoce lo ocurrido hasta que se llena la orden.
+        conocido = momento if anticipada else barrida.momento
         senales.append(
             Senal(
                 momento=momento,
@@ -123,10 +180,11 @@ def generar(mercado: Mercado, granularidad: int, entrada: str, objetivo: str) ->
                 stop=stop,
                 objetivo=precio_objetivo,
                 intravela=hallada.intravela,
-                tendencia_1d=mercado.diaria.en(barrida.momento),
-                tendencia_4h=mercado.cuatro_horas.en(barrida.momento),
+                tendencia_1d=mercado.diaria.en(conocido),
+                tendencia_4h=mercado.cuatro_horas.en(conocido),
                 barrida=barrida,
                 cambio=hallada.cambio,
+                anticipada=anticipada,
             )
         )
     # Con pullback, una barrida posterior puede llenarse antes que una anterior.

@@ -17,4 +17,5 @@
 7. **Backtest:** `python -m src backtest`. El informe queda en `datos/resultados/`. Con
    `--ejemplo` narra operaciones de principio a fin y crea `datos/resultados/graficos.html`,
    que se abre en el navegador con doble clic.
+   Para ver solo tu forma de entrar: `python -m src backtest --entrada anticipada --ejemplo`.
 8. **Modo alertas** (todavía no disponible): `python -m src alertas`.

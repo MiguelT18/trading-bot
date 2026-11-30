@@ -197,12 +197,22 @@ def narrar(op: Operacion, combinacion: Combinacion) -> str:
         f"1. Tendencia: 1D {tendencias[s.tendencia_1d]}, 4H {tendencias[s.tendencia_4h]}.",
         (f"2. Liquidez en {combinacion.liquidez}: zona en {precio(b.nivel)} ({lado}, "
         f"{b.toques} toque(s))."),
-        (f"3. Barrida confirmada al cierre de las {fecha(b.momento)}: la mecha llegó a "
-        f"{precio(b.extremo)} y cerró de vuelta."),
     ]
+    if s.anticipada:
+        anterior = "máximo" if venta else "mínimo"
+        pasos += [
+            "3. Orden pendiente unas velas pequeñas antes de la zona, sin esperar la barrida.",
+            (f"4. Se llena a las {fecha(s.momento)}. El stop va pasado el {anterior} anterior "
+            f"({precio(b.extremo)})."),
+        ]
+    else:
+        pasos.append(
+            f"3. Barrida confirmada al cierre de las {fecha(b.momento)}: la mecha llegó a "
+            f"{precio(b.extremo)} y cerró de vuelta."
+        )
     if s.cambio:
         pasos.append(f"4. Cambio de carácter en 1m a las {fecha(s.cambio)}; se espera el retroceso.")
-    else:
+    elif not s.anticipada:
         pasos.append("4. Entrada directa tras la barrida.")
     pasos += [
         (f"5. Entrada a {precio(s.entrada)}. Stop {precio(s.stop)}. Take profit "
@@ -229,7 +239,9 @@ def guardar_csv(archivo: Path, filas: list[dict]) -> None:
         escritor.writerows(filas)
 
 
-def ejecutar(raiz: Path, config: dict, ejemplo: bool = False) -> None:
+def ejecutar(
+    raiz: Path, config: dict, ejemplo: bool = False, entrada: str | None = None
+) -> None:
     inicio = time.monotonic()
     mercados, sin_datos = cargar_mercados(raiz, config)
     if not mercados:
@@ -239,6 +251,9 @@ def ejecutar(raiz: Path, config: dict, ejemplo: bool = False) -> None:
     ajustes = config["backtest"]
     filas, detalle, corte = evaluar(mercados, costes, config)
     orden = ordenar_por_eleccion(detalle, mercados, ajustes["minimo_operaciones"])
+    if entrada:
+        # El informe y los ejemplos se centran en ese tipo de entrada.
+        orden = [c for c in orden if c.entrada == entrada]
     mejor = orden[0]
 
     ranking = []
