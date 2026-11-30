@@ -20,8 +20,13 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 
 ## Regla de Miguel (pendiente de aplicar)
 Arriesgar como mucho el **1 % del capital al día**, repartido en 3, 4 o las operaciones necesarias.
-Para programarla falta saber el capital; mientras tanto el backtest usa la tabla de arriba, cuyos
-5 USD diarios solo equivalen al 1 % con 500 USD de capital.
+El capital es **dinámico**: cambia según lo que recargue (por ejemplo 20 o 50 USD), así que el
+límite debe calcularse sobre el saldo y no ser fijo. Todavía no está programada; el backtest usa
+la tabla de arriba, cuyos 5 USD diarios solo equivalen al 1 % con 500 USD.
+
+**Mínimo con multiplicadores:** cada operación arriesga al menos unos 0,12 USD (stop mínimo de
+0,10 más 0,02 de comisión). Con el 1 % diario hacen falta unos 12 USD de capital por cada
+operación del día: con 20 USD cabe una; con 50 USD, cuatro.
 
 ## Condiciones de Deriv
 Consultadas el 2026-11-30 en los 6 índices, con stake de 1 USD y multiplicador 100:

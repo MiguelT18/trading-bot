@@ -29,7 +29,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 | 5 | Dinero real con importes pequeños (solo si Miguel lo decide) | Pendiente |
 
 ## Preguntas pendientes para Miguel
-- ¿Con qué capital se calcula tu 1 % de riesgo diario?
+- Si recargas a mitad del día, ¿el 1 % se recalcula en el momento o al día siguiente?
 - Operaba en MT5: ¿el bot debe pasar a MT5 o seguir con multiplicadores?
 - ¿Está bien entendido que las 3 velas pequeñas se cuentan antes de llegar a la zona?
 - ¿En qué temporalidad mirabas el spike antes de decidir esperar?
