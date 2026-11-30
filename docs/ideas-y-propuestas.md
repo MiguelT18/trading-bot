@@ -11,6 +11,8 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-004 | 2026-11-30 | Alertas como notificación push al celular (ntfy) en lugar de Telegram | Miguel | Aprobada | DEC-008, [Modos](04-modos-de-funcionamiento.md) |
 | IDEA-005 | 2026-11-30 | Panel web (dashboard) para ver y controlar el bot desde el navegador | Miguel | Propuesta (fase 2) | Ver detalle |
 | IDEA-006 | 2026-11-30 | Ajustar las reglas con capturas de operaciones antiguas de Miguel | Claude | Propuesta | Ver detalle |
+| IDEA-007 | 2026-11-30 | Que el bot aprenda de sus errores: revisar cada pérdida y no repetirla | Miguel | Propuesta (fase 2, con la IA) | Ver detalle, [Filtro de IA](05-filtro-ia.md) |
+| IDEA-008 | 2026-11-30 | Vender el bot en el futuro y que se adapte a la forma de operar de cada usuario | Miguel | Propuesta (después de la fase 5) | Ver detalle |
 
 ## Detalle
 
@@ -45,6 +47,39 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 - **Qué:** Miguel comparte capturas de gráficos con sus dibujos para comparar lo que marcaba él
   con lo que marca el bot (swings, liquidez, barridas).
 - **Pendiente:** que Miguel las tenga disponibles. Es opcional.
+
+### IDEA-007 · Aprender de los errores
+- **Qué:** que el bot opere de forma parecida a un humano y, cuando se equivoque en una entrada,
+  analice dónde y por qué falló y qué **no** hacer la próxima vez, para reducir pérdidas.
+- **Cómo se haría (propuesta):**
+  1. **Diario de operaciones:** cada operación se guarda con todo su contexto (tendencia,
+     liquidez, barrida, variante de entrada, resultado).
+  2. **Revisión de cada pérdida:** un modelo de lenguaje (por ejemplo, Claude) recibe el gráfico
+     y los datos de la operación perdida y escribe por qué falló y qué evitar. Esas conclusiones
+     se guardan en un **diario de lecciones**.
+  3. **Uso de las lecciones:** antes de cada entrada se consultan las lecciones parecidas, y el
+     filtro de IA (IDEA-001) se **reentrena** con las operaciones nuevas, ganadoras y perdedoras.
+  4. **Control:** el bot **nunca cambia sus reglas solo**. Cada lección que implique cambiar una
+     regla se propone a Miguel; si la aprueba, el backtest confirma que mejora antes de aplicarla.
+- **Por qué con control:** con pocas operaciones es fácil sacar conclusiones falsas de la mala
+  suerte (en índices aleatorios, una pérdida puede no tener una causa). El backtest separa las
+  lecciones útiles de las que solo encajan con el pasado.
+- **Coste:** la revisión con un modelo de lenguaje tiene un pequeño coste por operación revisada.
+
+### IDEA-008 · Comercializar el bot y adaptarlo a cada usuario
+- **Qué:** si el bot funciona bien, venderlo u ofrecerlo a otros traders, y que se adapte a la
+  forma de operar de cada uno.
+- **Cómo se haría (propuesta):**
+  1. **Adaptación por configuración:** cada usuario elige índices, temporalidades, variantes de
+     entrada y nivel de riesgo (la base ya está en `config.yaml`).
+  2. **Adaptación con IA (más adelante):** aprender del historial de operaciones del usuario para
+     proponerle sus propios parámetros.
+  3. **Modelo de negocio posible:** suscripción, o comisiones mediante el programa de
+     aplicaciones de Deriv (*markup* sobre las operaciones de los usuarios de la app).
+- **Requisitos antes de plantearlo:** resultados sólidos durante meses (primero en demo y luego
+  en real), aspectos legales y regulatorios de vender software de trading en cada país, términos
+  de Deriv, soporte y seguridad de las cuentas de los usuarios.
+- **Cuándo:** solo después de la fase 5.
 
 ## Preguntas pendientes
 Están en [Estado del proyecto](estado.md).
