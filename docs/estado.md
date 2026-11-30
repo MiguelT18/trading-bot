@@ -13,6 +13,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Revisión a ciegas:** muestra 1D, 4H, 30m y 1m antes de cada entrada.
+- **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
 - **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
 - **Siguiente paso:** que Miguel haga la revisión a ciegas (`python -m src revisar`). Dirá si su
   criterio separa las entradas buenas de las malas antes de programar sus filtros.

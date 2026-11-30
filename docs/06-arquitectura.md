@@ -19,6 +19,7 @@ src/                  Bot de seguimiento de tendencia para los índices Boom y C
   estrategia/         Estructura de mercado, liquidez, barridas y señales de entrada.
     estructura.py     Puntos de giro, tendencia, rango típico y spikes.
     liquidez.py       Zonas de liquidez y barridas (manipulación), en sentido de compra.
+    medidas.py        Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas.
     senales.py        Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
   ia/                 Características, entrenamiento y puntuación del filtro de IA.
   notificaciones/     Avisos por pantalla, log y notificaciones push (ntfy).
@@ -33,6 +34,7 @@ tests/
   test_estructura.py  Pruebas de la tendencia y el reflejo de precios.
   test_graficos.py    Pruebas de la página de gráficos.
   test_liquidez.py    Pruebas de las zonas de liquidez y las barridas.
+  test_medidas.py     Pruebas de las medidas de tendencia.
   test_revision.py    Pruebas de la revisión a ciegas.
   test_riesgo.py      Pruebas de los límites de riesgo.
   test_senales.py     Pruebas de las señales: no pueden usar información posterior.
