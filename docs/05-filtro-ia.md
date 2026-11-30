@@ -3,8 +3,8 @@
 > Estado: **Aprobada (IDEA-001 / DEC-004)**. Se implementará en la fase 2.
 
 ## Idea
-La IA **no sustituye** a la estrategia de tendencia: actúa como **filtro**.
-1. La estrategia genera una señal (compra o venta).
+La IA **no sustituye** a la estrategia de estructura y liquidez: actúa como **filtro**.
+1. La estrategia genera una señal (compra en Boom o venta en Crash).
 2. El modelo le da una **nota de 0 a 100**: la probabilidad estimada de que la operación
    llegue al take profit antes que al stop loss.
 3. Solo se opera (o se avisa) si la nota supera un **umbral** (inicial: 60 **(supuesto)**).
@@ -15,8 +15,10 @@ La IA **no sustituye** a la estrategia de tendencia: actúa como **filtro**.
 - Se reentrena periódicamente (p. ej., cada mes) con datos nuevos.
 
 ## Datos que usa en cada señal (características)
-- Distancia del precio a la EMA 20 y a la EMA 50.
-- Pendiente de las EMAs y separación entre ellas.
+- Tendencia en 1D y 4H (alcista, bajista o sin tendencia clara) y si la señal va a su favor.
+- Temporalidad de la liquidez (30m, 15m o 5m) y cuántos mínimos o máximos casi iguales la forman.
+- Profundidad de la barrida (cuánto perforó la mecha) y fuerza del cierre de vuelta.
+- Variante de entrada (`directa` o `pullback`) y distancia al stop y al take profit.
 - Volatilidad reciente (rango típico de vela).
 - Velas transcurridas desde el último spike o caída.
 - Hora del día y día de la semana.

@@ -13,13 +13,13 @@ Se elige con una línea en `config.yaml`: `modo: alertas` o `modo: automatico`.
   - Prioridad alta para las señales y las operaciones cerradas; prioridad normal para los avisos
     del sistema (arranque, reconexión, límite diario alcanzado).
 - Ejemplo de aviso:
-  `[13:25] CRASH1000 · Tendencia ALCISTA · Señal de COMPRA · Nota IA: 72/100`
+  `[13:25] BOOM500 · Barrida de liquidez en 15m · COMPRA a 5733,6 · SL 5728,1 · TP 5744,0 · Nota IA: 72/100`
 
   En modo automático también avisa al celular cuando abre o cierra una operación y cuando
   se alcanza el límite de pérdida diaria.
 
 ## Modo automático
-- Además de avisar, abre la operación con stop loss y take profit y la cierra si cambia la tendencia.
+- Además de avisar, abre la operación con el stop loss y el take profit que salen del análisis.
 - Necesita el token de Deriv en `.env`.
 - Aplica todas las reglas de [gestión de riesgo](03-gestion-de-riesgo.md).
 - Al arrancar, revisa si ya hay operaciones abiertas (por ejemplo, después de un corte de

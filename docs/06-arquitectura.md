@@ -7,9 +7,12 @@ la descripción de cada módulo sale de la primera línea de su docstring.
 <!-- mapa:inicio -->
 ```
 src/                Bot de seguimiento de tendencia para los índices Boom y Crash de Deriv.
+  __main__.py       Punto de entrada: python -m src <orden>.
+  velas.py          Velas: tipo de dato y lectura y escritura en CSV.
   api/              Cliente WebSocket de Deriv.
+    deriv.py        Descarga de velas por la API pública de Deriv (sin token, solo lectura).
   backtest/         Simulador con datos históricos.
-  estrategia/       EMAs, tendencia y detección de spikes.
+  estrategia/       Estructura de mercado, liquidez, barridas y señales de entrada.
   ia/               Características, entrenamiento y puntuación del filtro de IA.
   notificaciones/   Avisos por pantalla, log y notificaciones push (ntfy).
   riesgo/           Reglas de riesgo y control de cuenta demo.
@@ -17,13 +20,15 @@ scripts/
   contexto.py       Mantiene al día el contexto del proyecto para los agentes de IA.
 tests/
   test_contexto.py  Pruebas del mecanismo de contexto (scripts/contexto.py).
+  test_datos.py     Pruebas de la descarga y el guardado de velas.
 ```
 <!-- mapa:fin -->
 
 - `src/` es el paquete del bot: se importa como `from src.estrategia import ...`.
-- Los puntos de entrada estarán en `src/__main__.py` (fase 1): `python -m src alertas|backtest|entrenar`.
+- Los puntos de entrada están en `src/__main__.py`: hoy `python -m src descargar`; después
+  `alertas`, `backtest` y `entrenar`.
 - `scripts/` es solo para herramientas de desarrollo.
-- `config.yaml`, `.env.example` y `.env` van en la raíz (los dos primeros llegan en la fase 1).
+- `config.yaml`, `.env.example` y `.env` van en la raíz (`.env` lo creas tú a partir de la plantilla).
 - `datos/` guarda todo lo generado y no se sube a Git: `historico/` (velas de Deriv), `modelos/`,
   `resultados/` y `logs/`. El código debe crear estas carpetas si no existen.
 

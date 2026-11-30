@@ -2,12 +2,13 @@
 
 ## Objetivo
 Automatizar el trading manual que hacía Miguel en los índices **Boom y Crash** de Deriv,
-que consistía en **seguir la tendencia del mercado**, porque ya no tiene tiempo de
-analizar el mercado a mano.
+que consistía en **seguir la tendencia del mercado** leyendo la estructura y la liquidez, sin
+indicadores, porque ya no tiene tiempo de analizar el mercado a mano.
 
 ## Qué hace el bot
-- Vigila uno o varios índices (por defecto BOOM1000 y CRASH1000 **(supuesto)**).
-- Detecta cuándo empieza una tendencia alcista o bajista.
+- Vigila uno o varios índices (Boom y Crash 300, 500 y 1000).
+- Lee la tendencia (1D y 4H), marca las zonas de liquidez (30m, 15m y 5m) y detecta las barridas
+  (manipulación) para proponer una entrada, como hacía Miguel. Detalle en [Estrategia](02-estrategia.md).
 - **Modo alertas:** avisa de la señal (en pantalla y como notificación en el celular, con ntfy). **Modo automático:** abre y cierra la operación.
 - Aplica reglas de riesgo prudentes y, por defecto, solo opera en **cuenta demo**.
 - Opcionalmente, un **filtro de IA** puntúa cada señal y descarta las de baja calidad.

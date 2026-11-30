@@ -12,5 +12,7 @@
 5. **Notificaciones al celular (ntfy):** instalar la app **ntfy** (Play Store / App Store),
    suscribirse a un tema con un nombre largo y difícil de adivinar, y poner ese mismo nombre
    en `.env` (`NTFY_TOPIC`).
-6. **Probar:** ejecutar el backtest (`python -m src backtest`) y después el bot en modo
-   alertas (`python -m src alertas`). Estos comandos llegarán en la fase 1.
+6. **Descargar el histórico:** `python -m src descargar` (no necesita token). Si Deriv corta la
+   conexión, vuelve a ejecutarlo: solo pide lo que falta.
+7. **Probar** (todavía no disponible): el backtest (`python -m src backtest`) y después el bot en
+   modo alertas (`python -m src alertas`).

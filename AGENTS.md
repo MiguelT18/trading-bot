@@ -16,6 +16,7 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 - Cada paquete y módulo empieza con un docstring de una línea: alimenta el mapa.
 
 ## Comandos
+- Descargar velas: `python -m src descargar`
 - Pruebas: `python -m pytest`
 - Estilo: `ruff check .`
 - Regenerar el mapa: `python scripts/contexto.py actualizar`

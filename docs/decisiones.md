@@ -4,7 +4,7 @@ Cada decisión aprobada se anota aquí con su motivo, para no tener que volver a
 
 | Código | Fecha | Decisión | Motivo |
 |---|---|---|---|
-| DEC-001 | 2026-11-30 | Estrategia de seguimiento de tendencia simple (EMAs) | Es lo que Miguel hacía manualmente, sin "magia" |
+| DEC-001 | 2026-11-30 | Estrategia de seguimiento de tendencia simple (EMAs). **Sustituida por DEC-015** | Es lo que Miguel hacía manualmente, sin "magia" |
 | DEC-002 | 2026-11-30 | Dos modos: alertas y automático | Miguel quiere ambas cosas |
 | DEC-003 | 2026-11-30 | Riesgo prudente y solo demo por defecto | Petición de Miguel; proteger el capital mientras se valida |
 | DEC-004 | 2026-11-30 | Añadir un filtro de IA (LightGBM), activo solo si mejora con datos no vistos | Petición de Miguel (IDEA-001); se mide antes de confiar en él |
@@ -15,3 +15,8 @@ Cada decisión aprobada se anota aquí con su motivo, para no tener que volver a
 | DEC-009 | 2026-11-30 | Fase 1: el bot se maneja desde la terminal; panel web propuesto para más adelante (IDEA-005) | Más simple y fiable para empezar; las notificaciones cubren el seguimiento diario |
 | DEC-010 | 2026-11-30 | `src/` es el paquete; `config.yaml` y `.env` en la raíz; lo generado en `datos/` | Evitar niveles y carpetas redundantes (petición de Miguel) |
 | DEC-011 | 2026-11-30 | Contexto de agentes en `AGENTS.md` y `docs/estado.md`, vigilado por `scripts/contexto.py` | Que cualquier agente de IA arranque al día y actualice el contexto |
+| DEC-012 | 2026-11-30 | La primera versión solo genera señales y hace backtest, sin token ni operaciones | Elección de Miguel: saber si habría ganado antes de recibir avisos |
+| DEC-013 | 2026-11-30 | Boom y Crash 300, 500 y 1000, a favor del spike (compra en Boom, venta en Crash) | Es como operaba Miguel |
+| DEC-014 | 2026-11-30 | Análisis de 1 día a 1 minuto; stop loss y take profit según el análisis (reglas en DEC-015 y DEC-016) | Es como operaba Miguel |
+| DEC-015 | 2026-11-30 | Estrategia por estructura de mercado y liquidez, sin indicadores: tendencia en 1D/4H, liquidez en 30m/15m/5m, barrida (manipulación) y entrada | Es como operaba Miguel, con herramientas de dibujo |
+| DEC-016 | 2026-11-30 | Programar las dos entradas (`directa` y `pullback`) y dos take profit (`liquidez` y `2R`), con el stop detrás de la barrida; el backtest las compara y Miguel elige | Miguel no recuerda el detalle exacto; mejor medirlo con datos reales |

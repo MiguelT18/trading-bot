@@ -1,1 +1,1 @@
-"""EMAs, tendencia y detección de spikes."""
+"""Estructura de mercado, liquidez, barridas y señales de entrada."""

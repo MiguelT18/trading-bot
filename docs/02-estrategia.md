@@ -1,41 +1,83 @@
-# 2. Estrategia: seguimiento de tendencia
+# 2. Estrategia: estructura de mercado y liquidez
 
-> Parámetros iniciales **(supuesto)**: se ajustarán cuando Miguel confirme qué temporalidad
-> e índices usaba, y con los resultados del backtest.
+> Método de Miguel pasado a reglas (DEC-015, DEC-016). Los parámetros marcados como
+> **(supuesto)** son el punto de partida y se ajustarán con el backtest.
+
+## Cómo operaba Miguel
+- **Índices:** Boom y Crash 300, 500 y 1000 (DEC-013).
+- **Dirección:** a favor del spike. En Boom **solo compra** y en Crash **solo venta** (DEC-013).
+- **Sin indicadores:** todo con herramientas de dibujo, por acción del precio.
+- **De arriba hacia abajo** (DEC-014):
+  1. En **1D** mira la tendencia de la semana (estructura del mercado).
+  2. En **30m, 15m o 5m** busca **puntos de liquidez** que el precio pueda volver a tomar.
+  3. Espera a ver si hay **manipulación** (barrida de esa liquidez) o no.
+  4. Entra: a veces espera a que se dibuje un **pullback**; otras veces entra **directamente**
+     en la zona de liquidez.
+- **Las temporalidades no tienen que coincidir todas.** La tendencia de 1D no basta: la
+  oportunidad tiene que dibujarse en las temporalidades bajas.
+- **Salida:** stop loss y take profit según el análisis, no un importe fijo.
+- Miguel no recuerda todos los detalles con precisión (operaba hace tiempo). Por eso las partes
+  dudosas se programan como **variantes** y el backtest decide (DEC-016).
 
 ## Datos
-- Velas de **5 minutos** (configurable: 1, 5 o 15 minutos).
-- Se usan solo velas **cerradas**. La vela en formación nunca genera señales.
+- Velas de **1 minuto** descargadas de Deriv; con ellas se construyen 5m, 15m, 30m, 1H y 4H.
+  Las velas diarias se descargan aparte.
+- Solo se usan velas **cerradas**. La vela en formación nunca genera señales.
 
-## Indicadores
-| Indicador | Valor inicial | Para qué sirve |
-|---|---|---|
-| EMA rápida | 20 velas | Dirección a corto plazo |
-| EMA lenta | 50 velas | Dirección de fondo |
-| Pendiente de la EMA lenta | comparada con hace 5 velas | Confirma que la tendencia avanza |
-| Rango típico de vela | mediana de las últimas 50 velas | Referencia para detectar spikes |
+## Reglas
 
-## Definición de tendencia
-- **Alcista:** EMA 20 > EMA 50, la EMA 50 sube y el cierre está por encima de la EMA 50.
-- **Bajista:** EMA 20 < EMA 50, la EMA 50 baja y el cierre está por debajo de la EMA 50.
-- **Lateral:** cualquier otro caso. No se opera.
+### 1. Puntos de giro (swings)
+Un **máximo de giro** es una vela cuyo máximo es mayor que el de las N velas anteriores y las N
+siguientes; un **mínimo de giro**, lo mismo con los mínimos. N = 3 en temporalidades altas y
+N = 2 en las bajas **(supuesto)**. Es la versión automática de lo que Miguel dibujaba a mano.
 
-## Entrada
-- Solo en las **primeras 3 velas** de una tendencia nueva, para no entrar tarde.
-- Como máximo **una operación por tramo de tendencia**.
-- Alcista → **COMPRA** (contrato MULTUP). Bajista → **VENTA** (contrato MULTDOWN).
-- Direcciones permitidas por índice: `ambas`, `solo_compra` o `solo_venta` **(pendiente de confirmar con Miguel)**.
+### 2. Tendencia (1D y 4H)
+- **Alcista:** máximos y mínimos de giro cada vez más altos.
+- **Bajista:** máximos y mínimos de giro cada vez más bajos.
+- **Sin tendencia clara:** cualquier otro caso.
+- Sirve de **contexto**, no de condición obligatoria: el backtest comparará operar solo a favor
+  de la tendencia de 1D frente a no exigirla **(variante)**.
 
-## Spikes (Boom) y caídas (Crash)
-- Un spike o caída es una vela cuyo rango supera **4 veces** el rango típico.
-- Después de uno, el bot **espera 3 velas** antes de poder entrar.
-- Motivo: el precio justo después de un spike es poco fiable y las EMAs se distorsionan.
+### 3. Liquidez (30m, 15m y 5m)
+- **Boom (compra):** la liquidez está **por debajo** de mínimos de giro anteriores, sobre todo
+  de varios mínimos casi iguales (diferencia menor que una fracción del rango típico de vela).
+- **Crash (venta):** igual, pero **por encima** de máximos de giro anteriores.
+- El backtest compara en qué temporalidad (30m, 15m o 5m) funciona mejor **(variante)**.
 
-## Salida
-1. **Stop loss** o **take profit** (los gestiona Deriv dentro del contrato).
-2. **Cambio de tendencia:** si la tendencia se da la vuelta, el bot cierra la operación (configurable).
+### 4. Manipulación (barrida)
+- **Boom:** una vela perfora la zona de liquidez con la mecha y **cierra de nuevo por encima**.
+- **Crash:** una vela perfora la zona por arriba y **cierra de nuevo por debajo**.
+- Si el precio atraviesa la zona y **se queda al otro lado**, no es manipulación: no se entra.
+
+### 5. Entrada (dos variantes, DEC-016)
+| Variante | Regla |
+|---|---|
+| `directa` | Se entra al cierre de la vela que confirma la barrida. |
+| `pullback` | Tras la barrida, en 5m o 1m el precio rompe el último máximo menor (Boom) o mínimo mayor (Crash), lo que se llama **cambio de carácter**. Después se espera a que el precio **retroceda** a la zona del impulso (**(supuesto)** hasta el 50 %) y ahí se entra. Si no retrocede en un plazo máximo, se cancela. |
+
+### 6. Salida
+- **Stop loss:** detrás del extremo de la barrida (por debajo de la mecha en Boom, por encima en
+  Crash), con un pequeño margen **(supuesto)**.
+- **Take profit (dos variantes):**
+  - `liquidez`: en la siguiente zona de liquidez del lado contrario (el máximo de giro anterior
+    en Boom, el mínimo de giro anterior en Crash).
+  - `2R`: al doble de la distancia del stop.
+- Los límites de riesgo de [Gestión de riesgo](03-gestion-de-riesgo.md) se aplican siempre.
+
+### 7. Spikes (Boom) y caídas (Crash)
+- Un spike o caída es una vela cuyo rango supera **4 veces** el rango típico **(supuesto)**.
+- Como se opera **a favor** del spike, un spike suele ser el que lleva la operación al take
+  profit. Se medirá en el backtest si conviene esperar unas velas después de uno antes de
+  volver a entrar **(variante)**.
+
+## Cómo se elige la combinación
+El backtest prueba todas las combinaciones de variantes (temporalidad de liquidez, entrada
+`directa` o `pullback`, take profit `liquidez` o `2R`, con o sin filtro de tendencia de 1D) en cada
+índice, con las mismas reglas de riesgo. Muestra operaciones, % de aciertos, beneficio neto y
+peor racha. **Miguel elige** la combinación con la que seguir. Para evitar resultados falsamente
+buenos, la elección se hace con una parte de los datos y se confirma con otra que no se usó.
 
 ## Tipo de contrato
 Boom y Crash se operan en Deriv con **multiplicadores**. La pérdida máxima de una
-operación es el stake. Se usa el multiplicador más bajo disponible **(supuesto: se consulta
-a Deriv al arrancar)**.
+operación es el stake. Se usa el multiplicador más bajo disponible. Consultado el 2026-11-30:
+100 es el mínimo en BOOM1000 y CRASH500.

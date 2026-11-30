@@ -3,6 +3,29 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.4.0] · 2026-11-30 · Estrategia de estructura y liquidez
+
+### Cambiado
+- La estrategia deja las EMAs y pasa a reproducir el método de Miguel: tendencia en 1D/4H,
+  liquidez en 30m/15m/5m, barrida y entrada (DEC-015).
+- Stop loss detrás de la barrida y take profit en la siguiente liquidez o a 2R; el límite en
+  dólares pasa a ser la pérdida máxima hasta el stop.
+- Actualizados: visión general, gestión de riesgo, modos, filtro de IA y estado.
+
+### Añadido
+- DEC-015 y DEC-016: reglas de la estrategia y variantes que comparará el backtest.
+- IDEA-006: ajustar las reglas con capturas de operaciones antiguas.
+
+## [0.3.0] · 2026-11-30 · Descarga de histórico
+
+### Añadido
+- `python -m src descargar`: velas de Deriv sin token, con reconexión y descarga incremental.
+- `config.yaml` con los índices y los días de histórico, y la plantilla `.env.example`.
+- DEC-012, DEC-013 y DEC-014: alcance de la primera versión y forma de operar de Miguel.
+
+### Cambiado
+- La estrategia pasa a operar solo a favor del spike y sus reglas quedan en revisión.
+
 ## [0.2.0] · 2026-11-30 · Reorganización y contexto para agentes
 
 ### Añadido

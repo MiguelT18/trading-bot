@@ -1,2 +1,6 @@
+pyyaml
+websockets
+
+# Desarrollo
 pytest
 ruff
