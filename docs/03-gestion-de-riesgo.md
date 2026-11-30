@@ -18,10 +18,11 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 > Los stop loss y take profit son **niveles de precio** según el análisis (DEC-014, DEC-016). Lo que
 > se limita en dólares es cuánto se pierde si salta el stop.
 
-## Regla de Miguel (pendiente de aplicar)
+## Regla de Miguel (DEC-019, pendiente de programar)
 Arriesgar como mucho el **1 % del capital al día**, repartido en 3, 4 o las operaciones necesarias.
 El capital es **dinámico**: cambia según lo que recargue (por ejemplo 20 o 50 USD), así que el
-límite debe calcularse sobre el saldo y no ser fijo. Todavía no está programada; el backtest usa
+límite se calcula sobre el **saldo al empezar el día** y no es fijo; una recarga a mitad del día
+cuenta desde el siguiente. Todavía no está programada; el backtest usa
 la tabla de arriba, cuyos 5 USD diarios solo equivalen al 1 % con 500 USD.
 
 **Mínimo con multiplicadores:** cada operación arriesga al menos unos 0,12 USD (stop mínimo de
