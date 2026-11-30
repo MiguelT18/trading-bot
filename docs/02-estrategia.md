@@ -59,9 +59,13 @@ N = 2 en las bajas **(supuesto)**. Es la versión automática de lo que Miguel d
 | `directa` | Se entra al cierre de la vela que confirma la barrida. |
 | `pullback` | Tras la barrida, en 5m o 1m el precio rompe el último máximo menor (Boom) o mínimo mayor (Crash), lo que se llama **cambio de carácter**. Después se espera a que el precio **retroceda** a la zona del impulso (**(supuesto)** hasta el 50 %) y ahí se entra. Si no retrocede en un plazo máximo, se cancela. |
 
+Valores usados **(supuesto)**: la barrida la confirma la vela de la temporalidad de la liquidez; el
+cambio de carácter y el retroceso se miran en 1m, con un plazo de 60 minutos; la señal se anula si
+antes se pierde el extremo de la barrida.
+
 ### 6. Salida
 - **Stop loss:** detrás del extremo de la barrida (por debajo de la mecha en Boom, por encima en
-  Crash), con un pequeño margen **(supuesto)**.
+  Crash), con un margen de 0,1 veces el rango típico **(supuesto)**.
 - **Take profit (dos variantes):**
   - `liquidez`: en la siguiente zona de liquidez del lado contrario (el máximo de giro anterior
     en Boom, el mínimo de giro anterior en Crash).
