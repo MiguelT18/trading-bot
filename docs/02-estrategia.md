@@ -21,6 +21,11 @@
 - Al revisar los gráficos (2026-11-30) confirmó que las zonas se parecen a las suyas y que
   normalmente **entraba antes**: 3 velas pequeñas (las contrarias al spike, a las que llama
   pips) antes del spike, con el stop bajo el mínimo anterior (DEC-018).
+- **Criterios para descartar** que describió al revisar cuatro gráficos (todavía sin programar):
+  - Fuerza de compra débil, que sugiere un cambio de tendencia: no entra.
+  - Pullback demasiado perfecto: sospecha manipulación y duda, incluso a favor de la tendencia.
+  - Manipulación primero y pullback claro después: es su mejor entrada.
+  - Lateralización con piso y techo claros: no entra (incertidumbre, riesgo alto).
 - Miguel no recuerda todos los detalles con precisión (operaba hace tiempo). Por eso las partes
   dudosas se programan como **variantes** y el backtest decide (DEC-016).
 
