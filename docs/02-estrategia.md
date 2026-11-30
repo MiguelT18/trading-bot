@@ -135,6 +135,16 @@ Mismos 60 días. **Ninguna de las 72 combinaciones gana en los dos periodos.**
   entre el 29 % y el 36 % según temporalidad, filtro y periodo, con una media de -0,14 a +0,07 veces
   el riesgo. Sin ventaja se esperaría cerca del 33 %.
 
+## Resultado del filtro de alineación (2026-11-30)
+Mismos 60 días. **Ninguna de las 108 combinaciones gana en los dos periodos.**
+- Exigir 1D y 4H a favor no mejora: midiendo todas las señales (take profit `2R`, sin límites en
+  dinero ni comisión), en el periodo de comprobación el resultado medio es negativo en las 9
+  combinaciones de entrada y temporalidad, y en varias con muy pocas operaciones (de 6 a 61).
+- La mejor combinación en la elección usa este filtro (5m, `pullback`, `2R`): gana 1,37 USD en
+  elección y pierde 2,40 en comprobación (9 operaciones).
+- Alcance: solo prueba la tendencia **como la calcula el bot** (puntos de giro), que puede no
+  coincidir con la que ve Miguel, y no mide su «fuerza».
+
 ## Tipo de contrato
 Boom y Crash se operan en Deriv con **multiplicadores**. La pérdida máxima de una
 operación es el stake. Se usa el multiplicador más bajo disponible. Consultado el 2026-11-30:

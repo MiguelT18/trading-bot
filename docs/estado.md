@@ -8,7 +8,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Hecho:** `python -m src descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
-- **Backtest:** ninguna de las 72 combinaciones gana en los dos periodos. Cifras en
+- **Backtest:** ninguna de las 108 combinaciones gana en los dos periodos. Cifras en
   [Estrategia](02-estrategia.md).
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
