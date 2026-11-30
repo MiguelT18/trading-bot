@@ -12,6 +12,7 @@ src/                  Bot de seguimiento de tendencia para los índices Boom y C
   api/                Cliente WebSocket de Deriv.
     deriv.py          Descarga de velas por la API pública de Deriv (sin token, solo lectura).
   backtest/           Simulador con datos históricos.
+    simulador.py      Simula las operaciones de una lista de señales y calcula sus métricas.
   estrategia/         Estructura de mercado, liquidez, barridas y señales de entrada.
     estructura.py     Puntos de giro, tendencia, rango típico y spikes.
     liquidez.py       Zonas de liquidez y barridas (manipulación), en sentido de compra.
@@ -30,6 +31,7 @@ tests/
   test_liquidez.py    Pruebas de las zonas de liquidez y las barridas.
   test_riesgo.py      Pruebas de los límites de riesgo.
   test_senales.py     Pruebas de las señales: no pueden usar información posterior.
+  test_simulador.py   Pruebas del simulador de operaciones.
 ```
 <!-- mapa:fin -->
 

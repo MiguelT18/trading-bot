@@ -78,6 +78,12 @@ antes se pierde el extremo de la barrida.
   profit. Se medirá en el backtest si conviene esperar unas velas después de uno antes de
   volver a entrar **(variante)**.
 
+## Cómo se simula
+- La entrada `directa` es la apertura de la vela de 1m siguiente; la `pullback`, el nivel del retroceso.
+- Si una vela toca el stop y el take profit, cuenta el stop. Si abre más allá del stop, se sale a
+  ese precio, peor.
+- Se descuenta la comisión y nunca se pierde más que el stake.
+
 ## Cómo se elige la combinación
 El backtest prueba todas las combinaciones de variantes (temporalidad de liquidez, entrada
 `directa` o `pullback`, take profit `liquidez` o `2R`, con o sin filtro de tendencia de 1D) en cada
