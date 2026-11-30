@@ -15,26 +15,31 @@ from src.estrategia.senales import DIA, ENTRADAS, OBJETIVOS, Mercado, Senal, gen
 
 TEMPORALIDADES = {"30m": 1800, "15m": 900, "5m": 300}
 PERIODOS = ("eleccion", "comprobacion")
+FILTROS = {
+    "ninguno": "sin filtro de tendencia",
+    "1D": "solo a favor de 1D",
+    "1D y 4H": "solo con 1D y 4H a favor",
+}
 
 
 class Combinacion(NamedTuple):
     liquidez: str
     entrada: str
     objetivo: str
-    filtro_1d: bool
+    tendencia: str  # Filtro de tendencia: clave de FILTROS.
     esperar_spike: bool
 
     def texto(self) -> str:
         return (
             f"liquidez {self.liquidez}, entrada {self.entrada}, take profit {self.objetivo}, "
-            f"{'solo a favor de 1D' if self.filtro_1d else 'sin filtro de 1D'}, "
+            f"{FILTROS[self.tendencia]}, "
             f"{'esperando tras spike' if self.esperar_spike else 'sin esperar tras spike'}"
         )
 
 
 COMBINACIONES = [
     Combinacion(*c)
-    for c in product(TEMPORALIDADES, ENTRADAS, OBJETIVOS, (False, True), (False, True))
+    for c in product(TEMPORALIDADES, ENTRADAS, OBJETIVOS, FILTROS, (False, True))
 ]
 
 
@@ -57,11 +62,19 @@ def cargar_mercados(raiz: Path, config: dict) -> tuple[dict[str, Mercado], list[
     return mercados, sin_datos
 
 
+def a_favor(senal: Senal, filtro: str) -> bool:
+    if filtro == "ninguno":
+        return True
+    if senal.tendencia_1d != "a_favor":
+        return False
+    return filtro == "1D" or senal.tendencia_4h == "a_favor"
+
+
 def filtrar(senales: list[Senal], combinacion: Combinacion) -> list[Senal]:
     return [
         s
         for s in senales
-        if (not combinacion.filtro_1d or s.tendencia_1d == "a_favor")
+        if a_favor(s, combinacion.tendencia)
         and not (combinacion.esperar_spike and s.barrida.tras_spike)
     ]
 

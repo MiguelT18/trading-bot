@@ -18,6 +18,11 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 > Los stop loss y take profit son **niveles de precio** según el análisis (DEC-014, DEC-016). Lo que
 > se limita en dólares es cuánto se pierde si salta el stop.
 
+## Regla de Miguel (pendiente de aplicar)
+Arriesgar como mucho el **1 % del capital al día**, repartido en 3, 4 o las operaciones necesarias.
+Para programarla falta saber el capital; mientras tanto el backtest usa la tabla de arriba, cuyos
+5 USD diarios solo equivalen al 1 % con 500 USD de capital.
+
 ## Condiciones de Deriv
 Consultadas el 2026-11-30 en los 6 índices, con stake de 1 USD y multiplicador 100:
 

@@ -1,5 +1,6 @@
 """Pruebas del simulador de operaciones."""
 
+from src.backtest.informe import a_favor
 from src.backtest.simulador import Costes, resolver, resultado_usd, simular
 from src.estrategia.liquidez import Barrida
 from src.estrategia.senales import Senal
@@ -58,3 +59,12 @@ def test_deriv_rechaza_stop_o_take_profit_demasiado_pequenos():
     )
     assert operaciones == []
     assert descartes["stop_demasiado_cerca"] == 1
+
+
+def test_el_filtro_de_alineacion_exige_1d_y_4h():
+    base = senal()
+    contraria = base._replace(tendencia_4h="en_contra")
+    assert a_favor(base, "1D y 4H")
+    assert a_favor(contraria, "1D")
+    assert not a_favor(contraria, "1D y 4H")
+    assert a_favor(contraria._replace(tendencia_1d="en_contra"), "ninguno")

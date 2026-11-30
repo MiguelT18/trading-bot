@@ -3,6 +3,11 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.9.0] · 2026-11-30 · Alineación de tendencias
+
+### Cambiado
+- El backtest compara tres filtros de tendencia (ninguno, 1D, 1D y 4H): 108 combinaciones.
+
 ## [0.8.1] · 2026-11-30 · Revisión con 1D
 
 ### Corregido

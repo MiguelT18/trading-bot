@@ -26,6 +26,11 @@
   - Pullback demasiado perfecto: sospecha manipulación y duda, incluso a favor de la tendencia.
   - Manipulación primero y pullback claro después: es su mejor entrada.
   - Lateralización con piso y techo claros: no entra (incertidumbre, riesgo alto).
+  - **«Alineación de planetas»** (1D y 4H en la misma dirección que la operación) es la entrada
+    que busca, en el pullback y atento a la manipulación. Con 4H en contra, el riesgo sube.
+  - También valora la **fuerza** de la tendencia: si es poca, más riesgo.
+- **Objetivo:** no se considera experto; quiere que la IA le ayude a mejorar y actualizar su
+  estrategia.
 - Miguel no recuerda todos los detalles con precisión (operaba hace tiempo). Por eso las partes
   dudosas se programan como **variantes** y el backtest decide (DEC-016).
 
@@ -103,7 +108,7 @@ antes se pierde el extremo de la barrida.
 
 ## Cómo se elige la combinación
 El backtest prueba todas las combinaciones de variantes (temporalidad de liquidez, entrada
-`directa`, `pullback` o `anticipada`, take profit `liquidez` o `2R`, con o sin filtro de tendencia de 1D) en cada
+`directa`, `pullback` o `anticipada`, take profit `liquidez` o `2R`, sin filtro de tendencia, a favor de 1D o con 1D y 4H a favor) en cada
 índice, con las mismas reglas de riesgo. Muestra operaciones, % de aciertos, beneficio neto y
 peor racha. **Miguel elige** la combinación con la que seguir. Para evitar resultados falsamente
 buenos, la elección se hace con una parte de los datos y se confirma con otra que no se usó.
