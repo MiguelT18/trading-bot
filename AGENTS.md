@@ -23,6 +23,24 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 - Comprobar el contexto: `python scripts/contexto.py comprobar`
 - Activar el hook de Git (una vez por copia): `git config core.hooksPath .githooks`
 
+## Trabajar por commits (obligatorio, DEC-017)
+Miguel quiere ver el avance paso a paso en GitHub. Nunca hagas todos los cambios de una vez.
+
+1. **Divide la tarea en porciones pequeñas** con sentido propio: un módulo o una función con sus
+   pruebas, un ajuste de configuración, un documento. Cada porción es **un commit**.
+2. **Cada commit deja el proyecto funcionando:** antes de confirmarlo pasan `python -m pytest`,
+   `ruff check .` y `python scripts/contexto.py comprobar`.
+3. **Cada commit lleva su documentación:** los documentos que indica la tabla de
+   "Mantener el contexto al día" van en el mismo commit que el cambio, no en uno aparte al final.
+4. **Añade solo los archivos de esa porción** (`git add <archivos>`), nunca `git add -A` ni `git add .`.
+   Si al empezar ya hay cambios sin confirmar que no son tuyos, no los incluyas y avisa.
+5. **Mensaje en español**, en imperativo y concreto: `Añadir detección de barridas en liquidez.py`.
+   Si hace falta, un párrafo debajo con el porqué.
+6. **Haz `git push` después de cada commit**, para que GitHub (`origin`, rama `main`) siempre esté
+   al día. Si el push falla, para y avisa a Miguel. **Nunca** uses `--force` ni reescribas
+   commits ya subidos.
+7. Nunca subas `.env`, tokens ni nada de `datos/`.
+
 ## Reglas de seguridad
 - Solo cuenta demo, salvo que Miguel cambie la configuración a propósito.
 - No leas, muestres ni subas `.env`. No pidas el token en el chat.

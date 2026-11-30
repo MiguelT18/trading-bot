@@ -36,3 +36,6 @@ Cuando propones un cambio o una idea nueva:
   para poder enlazarlas entre sí.
 - Lo que todavía es una suposición se marca con **(supuesto)** hasta confirmarlo.
 - Versiones: `0.x` mientras se prueba en demo; `1.0` cuando esté listo para uso estable.
+- **Commits pequeños y push a GitHub después de cada uno** (DEC-017). Cada cambio de la
+  documentación va en el mismo commit que el código que describe. Detalle en
+  [AGENTS.md](../AGENTS.md#trabajar-por-commits-obligatorio-dec-017).

@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.4.1] · 2026-11-30 · Forma de trabajar con Git
+
+### Añadido
+- Regla para agentes y personas: commits pequeños, uno por porción de cambios con su
+  documentación, y `git push` a GitHub después de cada commit (DEC-017, `AGENTS.md`).
+- IDEA-007 (aprender de los errores) e IDEA-008 (comercializar el bot y adaptarlo a cada usuario).
+
 ## [0.4.0] · 2026-11-30 · Estrategia de estructura y liquidez
 
 ### Cambiado
