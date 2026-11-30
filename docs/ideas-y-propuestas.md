@@ -13,6 +13,7 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-006 | 2026-11-30 | Ajustar las reglas con capturas de operaciones antiguas de Miguel | Claude | Propuesta | Ver detalle |
 | IDEA-007 | 2026-11-30 | Que el bot aprenda de sus errores: revisar cada pérdida y no repetirla | Miguel | Propuesta (fase 2, con la IA) | Ver detalle, [Filtro de IA](05-filtro-ia.md) |
 | IDEA-008 | 2026-11-30 | Vender el bot en el futuro y que se adapte a la forma de operar de cada usuario | Miguel | Propuesta (después de la fase 5) | Ver detalle |
+| IDEA-009 | 2026-11-30 | Medir la tendencia y su fuerza con fórmulas calibradas con lo que ve Miguel | Miguel | Propuesta | Ver detalle |
 
 ## Detalle
 
@@ -80,6 +81,17 @@ Lista viva de ideas. Cada idea avanza por estos estados:
   en real), aspectos legales y regulatorios de vender software de trading en cada país, términos
   de Deriv, soporte y seguridad de las cuentas de los usuarios.
 - **Cuándo:** solo después de la fase 5.
+
+### IDEA-009 · Tendencia y fuerza como las ve Miguel
+- **Qué:** sustituir la regla de los dos últimos giros por medidas sobre una ventana de N velas:
+  - Dirección y fuerza: `F = (cierre_final - cierre_inicial) / (rango_típico * raíz(N - 1))`.
+  - Limpieza: `ER = |cierre_final - cierre_inicial| / suma de |cambios entre cierres|`.
+  - Rectitud: `R²` de la recta de mínimos cuadrados sobre los cierres.
+- **Calibración:** Miguel etiqueta gráficos (alcista, bajista o lateral, y fuerza de 1 a 3); N y
+  los umbrales se ajustan con el 70 % y se mide el acuerdo con el 30 % restante.
+- **Primera prueba (ocho operaciones comentadas, N = 30 en 1D y 4H, 48 en 30m):** coincide en
+  1D y en los casos laterales; discrepa en algunos de 4H y 30m, probablemente por la ventana.
+- **Límite:** parecerse a lo que ve Miguel no implica ganar; después hay que probarlo con datos nuevos.
 
 ## Preguntas pendientes
 Están en [Estado del proyecto](estado.md).
