@@ -14,6 +14,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Revisión a ciegas:** muestra 1D, 4H, 30m y 1m antes de cada entrada.
 - **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
+  `src/backtest/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.
 - **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
 - **Siguiente paso:** que Miguel haga la revisión a ciegas (`python -m src revisar`). Dirá si su
   criterio separa las entradas buenas de las malas antes de programar sus filtros.
