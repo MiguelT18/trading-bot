@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from src import velas
+from src.backtest import graficos
 from src.backtest.simulador import Costes, Operacion, metricas, simular
 from src.estrategia.estructura import invertir
 from src.estrategia.senales import DIA, ENTRADAS, OBJETIVOS, Mercado, Senal, generar
@@ -360,11 +361,23 @@ def ejecutar(raiz: Path, config: dict, ejemplo: bool = False) -> None:
     print(texto)
     if ejemplo:
         # Una ganadora y una perdedora por índice, las más recientes.
-        for simbolo in mercados:
+        secciones_graficas = []
+        for simbolo, mercado in mercados.items():
+            reales = invertir(mercado.minutos) if es_venta(simbolo) else mercado.minutos
             for ganadora in (True, False):
                 casos = [
                     o for o in elegidas if o.simbolo == simbolo and (o.resultado > 0) == ganadora
                 ]
                 if casos:
-                    print(narrar(casos[-1], mejor) + "\n")
+                    relato = narrar(casos[-1], mejor)
+                    print(f"{relato}\n")
+                    dibujo = graficos.graficos_operacion(
+                        reales, casos[-1], TEMPORALIDADES[mejor.liquidez]
+                    )
+                    secciones_graficas.append((relato, dibujo))
+        archivo = resultados / "graficos.html"
+        archivo.write_text(
+            graficos.pagina(secciones_graficas, "Combinación: " + mejor.texto()), encoding="utf-8"
+        )
+        print(f"Gráficos (ábrelo en el navegador): {archivo}")
     print(f"Guardado en datos/resultados/ ({time.monotonic() - inicio:.0f} s).")

@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.6.0] · 2026-11-30 · Gráficos de las operaciones
+
+### Añadido
+- `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html` con las velas, la zona,
+  la barrida, la entrada y la salida de cada operación de ejemplo.
+
 ## [0.5.0] · 2026-11-30 · Estrategia y backtest
 
 ### Añadido

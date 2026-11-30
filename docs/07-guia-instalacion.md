@@ -15,5 +15,6 @@
 6. **Descargar el histórico:** `python -m src descargar` (no necesita token). Si Deriv corta la
    conexión, vuelve a ejecutarlo: solo pide lo que falta.
 7. **Backtest:** `python -m src backtest`. El informe queda en `datos/resultados/`. Con
-   `--ejemplo` narra operaciones de principio a fin.
+   `--ejemplo` narra operaciones de principio a fin y crea `datos/resultados/graficos.html`,
+   que se abre en el navegador con doble clic.
 8. **Modo alertas** (todavía no disponible): `python -m src alertas`.

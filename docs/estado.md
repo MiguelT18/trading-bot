@@ -10,6 +10,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Backtest terminado:** ninguna de las 48 combinaciones gana en los dos periodos. Cifras en
   [Estrategia](02-estrategia.md).
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
+- **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
 - **Siguiente paso:** que Miguel revise operaciones (`python -m src backtest --ejemplo`) y diga en qué se diferencian de las suyas, antes de ajustar reglas o pasar a alertas.
 
 ## Fases
