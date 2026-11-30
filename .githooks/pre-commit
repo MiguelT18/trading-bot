@@ -1,0 +1,3 @@
+#!/bin/sh
+# Impide confirmar cambios de código sin actualizar el contexto (ver AGENTS.md).
+exec python scripts/contexto.py comprobar --commit

@@ -40,8 +40,5 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 - **Qué:** un VPS (~5 USD/mes) para que el bot no dependa de tener el ordenador encendido.
 - **Cuándo:** solo después de validar el bot en demo.
 
-## Preguntas pendientes para Miguel
-- ¿Qué temporalidad usabas: 1, 5 o 15 minutos?
-- En Boom y en Crash, ¿operabas en las dos direcciones o solo en una?
-- ¿Qué índices operabas (1000, 500, 300...)?
-- ¿Apruebas el panel web (IDEA-005) para la fase 2?
+## Preguntas pendientes
+Están en [Estado del proyecto](estado.md).

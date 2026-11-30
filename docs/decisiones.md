@@ -13,3 +13,5 @@ Cada decisión aprobada se anota aquí con su motivo, para no tener que volver a
 | DEC-007 | 2026-11-30 | El token solo se guarda en `.env` local, nunca en el chat ni en Git | Seguridad de la cuenta |
 | DEC-008 | 2026-11-30 | Alertas como notificaciones push al celular con **ntfy**, en lugar de Telegram (IDEA-004) | Petición de Miguel: quiere los avisos como notificación del celular; ntfy es gratis y no necesita cuenta |
 | DEC-009 | 2026-11-30 | Fase 1: el bot se maneja desde la terminal; panel web propuesto para más adelante (IDEA-005) | Más simple y fiable para empezar; las notificaciones cubren el seguimiento diario |
+| DEC-010 | 2026-11-30 | `src/` es el paquete; `config.yaml` y `.env` en la raíz; lo generado en `datos/` | Evitar niveles y carpetas redundantes (petición de Miguel) |
+| DEC-011 | 2026-11-30 | Contexto de agentes en `AGENTS.md` y `docs/estado.md`, vigilado por `scripts/contexto.py` | Que cualquier agente de IA arranque al día y actualice el contexto |

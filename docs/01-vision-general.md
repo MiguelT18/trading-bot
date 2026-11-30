@@ -25,15 +25,7 @@ analizar el mercado a mano.
 - **Dónde se ejecuta:** en tu ordenador al principio. Más adelante, opcionalmente, en un servidor (VPS).
 
 ## Fases
-
-| Fase | Descripción | Estado |
-|---|---|---|
-| 0 | Diseño, estructura y documentación | En curso |
-| 1 | Bot de tendencia + backtest con histórico real | Pendiente |
-| 2 | Filtro de IA y comparación con la estrategia sola | Pendiente |
-| 3 | 1-2 semanas en modo alertas | Pendiente |
-| 4 | 1-2 semanas en modo automático en demo | Pendiente |
-| 5 | Dinero real con importes pequeños (solo si Miguel lo decide) | Pendiente |
+Las fases del proyecto y su avance están en [Estado del proyecto](estado.md).
 
 ## Avisos importantes
 - Boom y Crash son **índices sintéticos** generados por Deriv con un generador de números

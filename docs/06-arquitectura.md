@@ -1,24 +1,31 @@
 # 6. Arquitectura
 
 ## Estructura de carpetas
+El bloque siguiente lo genera `python scripts/contexto.py actualizar`. No lo edites a mano:
+la descripción de cada módulo sale de la primera línea de su docstring.
+
+<!-- mapa:inicio -->
 ```
-trading-bot/
-├── docs/                  Documentación
-├── config/                config.yaml y plantilla .env.example
-├── src/trading_bot/       Código fuente
-│   ├── api/               Cliente WebSocket de Deriv
-│   ├── estrategia/        EMAs, tendencia, detección de spikes
-│   ├── riesgo/            Reglas de riesgo y control de cuenta demo
-│   ├── ia/                Características, entrenamiento y puntuación
-│   ├── backtest/          Simulador con histórico
-│   └── notificaciones/    Pantalla, log y notificaciones push (ntfy)
-├── scripts/               Puntos de entrada (bot, backtest, entrenar IA)
-├── tests/                 Pruebas automáticas
-├── datos/historico/       Velas descargadas de Deriv (no se sube a Git)
-├── modelos/               Modelos de IA entrenados (no se sube a Git)
-├── resultados/            Informes y operaciones (no se sube a Git)
-└── logs/                  Registros de ejecución (no se sube a Git)
+src/                Bot de seguimiento de tendencia para los índices Boom y Crash de Deriv.
+  api/              Cliente WebSocket de Deriv.
+  backtest/         Simulador con datos históricos.
+  estrategia/       EMAs, tendencia y detección de spikes.
+  ia/               Características, entrenamiento y puntuación del filtro de IA.
+  notificaciones/   Avisos por pantalla, log y notificaciones push (ntfy).
+  riesgo/           Reglas de riesgo y control de cuenta demo.
+scripts/
+  contexto.py       Mantiene al día el contexto del proyecto para los agentes de IA.
+tests/
+  test_contexto.py  Pruebas del mecanismo de contexto (scripts/contexto.py).
 ```
+<!-- mapa:fin -->
+
+- `src/` es el paquete del bot: se importa como `from src.estrategia import ...`.
+- Los puntos de entrada estarán en `src/__main__.py` (fase 1): `python -m src alertas|backtest|entrenar`.
+- `scripts/` es solo para herramientas de desarrollo.
+- `config.yaml`, `.env.example` y `.env` van en la raíz (los dos primeros llegan en la fase 1).
+- `datos/` guarda todo lo generado y no se sube a Git: `historico/` (velas de Deriv), `modelos/`,
+  `resultados/` y `logs/`. El código debe crear estas carpetas si no existen.
 
 ## Flujo en vivo
 ```
@@ -31,7 +38,7 @@ Deriv (WebSocket) → api → velas cerradas → estrategia → señal
 ## Flujo de backtest
 ```
 api descarga histórico → datos/historico/*.csv → estrategia + riesgo (+ ia) simulados
-    → resultados/informe
+    → datos/resultados/informe
 ```
 
 ## Principios

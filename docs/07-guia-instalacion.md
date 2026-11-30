@@ -5,11 +5,12 @@
 1. **Instalar Python 3.11+** desde python.org (marcar "Add Python to PATH").
 2. **Crear un entorno virtual** en la carpeta del proyecto e instalar las dependencias
    (`pip install -r requirements.txt`).
-3. **Configurar** `config/config.yaml` (modo, índices, riesgo).
+3. **Configurar** `config.yaml` (modo, índices, riesgo).
 4. **Solo para el modo automático:** crear el token de API de Deriv **desde la cuenta demo**
-   (permisos *Read* y *Trade*), copiar `config/.env.example` como `.env` y pegar el token
+   (permisos *Read* y *Trade*), copiar `.env.example` como `.env` y pegar el token
    **en ese archivo**, nunca en un chat.
 5. **Notificaciones al celular (ntfy):** instalar la app **ntfy** (Play Store / App Store),
    suscribirse a un tema con un nombre largo y difícil de adivinar, y poner ese mismo nombre
    en `.env` (`NTFY_TOPIC`).
-6. **Probar:** ejecutar el backtest, y después el bot en modo alertas.
+6. **Probar:** ejecutar el backtest (`python -m src backtest`) y después el bot en modo
+   alertas (`python -m src alertas`). Estos comandos llegarán en la fase 1.

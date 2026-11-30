@@ -1,6 +1,6 @@
 # 4. Modos de funcionamiento
 
-Se elige con una línea en `config/config.yaml`: `modo: alertas` o `modo: automatico`.
+Se elige con una línea en `config.yaml`: `modo: alertas` o `modo: automatico`.
 
 ## Modo alertas
 - Vigila el mercado y avisa cuando hay una señal. **No abre operaciones.**
@@ -25,7 +25,7 @@ Se elige con una línea en `config/config.yaml`: `modo: alertas` o `modo: automa
 - Al arrancar, revisa si ya hay operaciones abiertas (por ejemplo, después de un corte de
   conexión) para no duplicarlas.
 - Se reconecta solo si se corta Internet.
-- Guarda cada operación en `resultados/operaciones.csv`.
+- Guarda cada operación en `datos/resultados/operaciones.csv`.
 
 ## Recomendación de uso
 1. Primero, **alertas** durante 1-2 semanas, comparando los avisos con tu criterio.

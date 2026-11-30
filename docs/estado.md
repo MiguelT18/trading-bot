@@ -5,7 +5,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 
 ## Ahora
 - **Fase actual:** 0, diseño, estructura y documentación.
-- **Código:** solo los paquetes vacíos de `src/`. Todavía no hay nada funcional.
+- **Código:** el bot todavía no tiene nada funcional (paquetes vacíos en `src/`). Sí funciona el
+  mecanismo de contexto para agentes (`scripts/contexto.py` y sus pruebas).
 - **Siguiente paso:** empezar la fase 1 (bot de tendencia y backtest con histórico real).
 
 ## Fases
@@ -23,7 +24,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - ¿Qué temporalidad usabas: 1, 5 o 15 minutos?
 - En Boom y en Crash, ¿operabas en las dos direcciones o solo en una?
 - ¿Qué índices operabas (1000, 500, 300...)?
-- ¿Quieres alertas por Telegram?
+- ¿Apruebas el panel web (IDEA-005) para la fase 2?
 
 ## Por comprobar
 - **Control de cuenta demo:** [Gestión de riesgo](03-gestion-de-riesgo.md) dice que un token demo
