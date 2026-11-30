@@ -8,3 +8,43 @@ historico:
   dias_1m: 60
   # Días de velas diarias, para la visión de fondo
   dias_1d: 365
+
+# Valores que la documentación no fija: son supuestos y se ajustarán con el backtest.
+estrategia:
+  giro_altas: 3            # velas a cada lado de un giro en 1D y 4H
+  giro_bajas: 2            # igual en 30m, 15m, 5m y 1m
+  velas_rango: 50          # velas para calcular el rango típico
+  tolerancia_iguales: 0.25 # mínimos "casi iguales", en rangos típicos
+  vida_zona: 100           # velas sin tocarse tras las que caduca una zona
+  retroceso: 0.5           # pullback: parte del impulso que debe retroceder
+  plazo_pullback_min: 60
+  margen_stop: 0.1         # margen tras el extremo de la barrida, en rangos típicos
+  objetivo_r: 2            # take profit "2R"
+  spike_veces: 4
+  spike_espera: 3          # velas de la temporalidad de liquidez
+
+riesgo:                    # docs/03-gestion-de-riesgo.md
+  stake: 1
+  perdida_maxima_stop: 0.5
+  perdida_diaria: 5
+  operaciones_dia: 15
+  racha: 3
+  pausa_min: 60
+  # Importes mínimos que Deriv acepta como stop loss y take profit (consultado el 2026-11-30).
+  stop_minimo_usd: 0.10
+  objetivo_minimo_usd: 0.10
+
+backtest:
+  fraccion_eleccion: 0.7
+  minimo_operaciones: 30
+  repeticiones_azar: 200
+  semilla: 1
+
+# Propuesta de Deriv del 2026-11-30: comisión de 0,02 USD con stake 1 y multiplicador 100.
+mercado:
+  BOOM300N: {multiplicador: 100, comision: 0.0002}
+  BOOM500: {multiplicador: 100, comision: 0.0002}
+  BOOM1000: {multiplicador: 100, comision: 0.0002}
+  CRASH300N: {multiplicador: 100, comision: 0.0002}
+  CRASH500: {multiplicador: 100, comision: 0.0002}
+  CRASH1000: {multiplicador: 100, comision: 0.0002}

@@ -17,6 +17,7 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 
 ## Comandos
 - Descargar velas: `python -m src descargar`
+- Backtest: `python -m src backtest` (con `--ejemplo` narra operaciones)
 - Pruebas: `python -m pytest`
 - Estilo: `ruff check .`
 - Regenerar el mapa: `python scripts/contexto.py actualizar`

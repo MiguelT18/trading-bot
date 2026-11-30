@@ -12,6 +12,7 @@ src/                  Bot de seguimiento de tendencia para los índices Boom y C
   api/                Cliente WebSocket de Deriv.
     deriv.py          Descarga de velas por la API pública de Deriv (sin token, solo lectura).
   backtest/           Simulador con datos históricos.
+    informe.py        Compara las variantes, controla contra el azar y escribe el informe.
     simulador.py      Simula las operaciones de una lista de señales y calcula sus métricas.
   estrategia/         Estructura de mercado, liquidez, barridas y señales de entrada.
     estructura.py     Puntos de giro, tendencia, rango típico y spikes.
@@ -36,8 +37,8 @@ tests/
 <!-- mapa:fin -->
 
 - `src/` es el paquete del bot: se importa como `from src.estrategia import ...`.
-- Los puntos de entrada están en `src/__main__.py`: hoy `python -m src descargar`; después
-  `alertas`, `backtest` y `entrenar`.
+- Los puntos de entrada están en `src/__main__.py`: `descargar` y `backtest`; después
+  `alertas` y `entrenar`.
 - `scripts/` es solo para herramientas de desarrollo.
 - `config.yaml`, `.env.example` y `.env` van en la raíz (`.env` lo creas tú a partir de la plantilla).
 - `datos/` guarda todo lo generado y no se sube a Git: `historico/` (velas de Deriv), `modelos/`,
@@ -54,7 +55,7 @@ Deriv (WebSocket) → api → velas cerradas → estrategia → señal
 ## Flujo de backtest
 ```
 api descarga histórico → datos/historico/*.csv → estrategia + riesgo (+ ia) simulados
-    → datos/resultados/informe
+    → datos/resultados/ (informe.md, variantes.csv, operaciones_backtest.csv)
 ```
 
 ## Principios

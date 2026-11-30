@@ -10,6 +10,7 @@ import yaml
 
 from src import velas
 from src.api import deriv
+from src.backtest import informe
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIA = 86400
@@ -76,10 +77,18 @@ async def descargar(config: dict, conectar=deriv.con_conexion) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m src", description=__doc__)
-    parser.add_argument("orden", choices=["descargar"], help="baja el histórico de velas")
-    parser.parse_args()
+    ordenes = parser.add_subparsers(dest="orden", required=True)
+    ordenes.add_parser("descargar", help="baja el histórico de velas")
+    backtest = ordenes.add_parser("backtest", help="compara las variantes con el histórico")
+    backtest.add_argument(
+        "--ejemplo", action="store_true", help="narra operaciones de la mejor combinación"
+    )
+    argumentos = parser.parse_args()
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
 
+    if argumentos.orden == "backtest":
+        informe.ejecutar(RAIZ, config, ejemplo=argumentos.ejemplo)
+        return
     fallos = asyncio.run(descargar(config))
     if fallos:
         raise SystemExit(

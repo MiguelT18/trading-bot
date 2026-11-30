@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.5.0] · 2026-11-30 · Estrategia y backtest
+
+### Añadido
+- `python -m src backtest`: compara 48 combinaciones de la estrategia en los 6 índices, con
+  periodo de comprobación y control contra el azar. `--ejemplo` narra operaciones.
+- Límites de riesgo, comisión e importes mínimos de Deriv en la simulación.
+
 ## [0.4.2] · 2026-11-30 · Descarga prudente
 
 ### Cambiado
