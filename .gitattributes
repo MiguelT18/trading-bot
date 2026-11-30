@@ -1,0 +1,2 @@
+# Los hooks de Git se ejecutan con sh: necesitan finales de línea LF
+.githooks/* text eol=lf

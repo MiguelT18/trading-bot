@@ -1,6 +1,6 @@
 # 3. Gestión de riesgo
 
-Perfil elegido: **prudente**. Todos los valores se cambian en `config/config.yaml`.
+Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 
 | Regla | Valor inicial | Qué hace |
 |---|---|---|

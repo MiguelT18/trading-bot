@@ -11,7 +11,7 @@ trading-bot/
 │   ├── riesgo/            Reglas de riesgo y control de cuenta demo
 │   ├── ia/                Características, entrenamiento y puntuación
 │   ├── backtest/          Simulador con histórico
-│   └── notificaciones/    Pantalla, log y Telegram
+│   └── notificaciones/    Pantalla, log y notificaciones push (ntfy)
 ├── scripts/               Puntos de entrada (bot, backtest, entrenar IA)
 ├── tests/                 Pruebas automáticas
 ├── datos/historico/       Velas descargadas de Deriv (no se sube a Git)

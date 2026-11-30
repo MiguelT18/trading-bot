@@ -5,6 +5,8 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 
 ## Documentos
 
+- [Estado del proyecto](estado.md): fase actual, siguiente paso y preguntas pendientes
+
 1. [Visión general](01-vision-general.md)
 2. [Estrategia](02-estrategia.md)
 3. [Gestión de riesgo](03-gestion-de-riesgo.md)

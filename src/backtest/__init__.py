@@ -1,0 +1,1 @@
+"""Simulador con datos históricos."""

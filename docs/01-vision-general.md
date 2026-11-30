@@ -8,7 +8,7 @@ analizar el mercado a mano.
 ## Qué hace el bot
 - Vigila uno o varios índices (por defecto BOOM1000 y CRASH1000 **(supuesto)**).
 - Detecta cuándo empieza una tendencia alcista o bajista.
-- **Modo alertas:** avisa de la señal. **Modo automático:** abre y cierra la operación.
+- **Modo alertas:** avisa de la señal (en pantalla y como notificación en el celular, con ntfy). **Modo automático:** abre y cierra la operación.
 - Aplica reglas de riesgo prudentes y, por defecto, solo opera en **cuenta demo**.
 - Opcionalmente, un **filtro de IA** puntúa cada señal y descarta las de baja calidad.
 
