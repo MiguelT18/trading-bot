@@ -7,9 +7,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Fase actual:** 1, bot de tendencia y backtest.
 - **Hecho:** `python -m src descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
-- **Programado:** giros, tendencia, liquidez, barridas y señales de entrada.
+- **Programado:** estrategia completa y límites de riesgo.
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
-- **Siguiente paso:** los límites de riesgo y el simulador.
+- **Siguiente paso:** el simulador y el informe.
 
 ## Fases
 

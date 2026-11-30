@@ -18,6 +18,19 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 > Los stop loss y take profit son **niveles de precio** según el análisis (DEC-014, DEC-016). Lo que
 > se limita en dólares es cuánto se pierde si salta el stop.
 
+## Condiciones de Deriv
+Consultadas el 2026-11-30 en los 6 índices, con stake de 1 USD y multiplicador 100:
+
+| Condición | Valor |
+|---|---|
+| Comisión por operación | 0,02 USD |
+| Stake mínimo | 1 USD |
+| Stop loss admitido | de 0,10 a 0,90 USD |
+| Take profit mínimo | 0,10 USD |
+
+Las señales con un stop o un take profit por debajo del mínimo se descartan **(supuesto: se
+compara el importe sin la comisión)**.
+
 ## Efecto del multiplicador
 Con multiplicador 100, un movimiento del 1 % en contra pierde el stake completo. El stop loss que
 salga del análisis tiene que caber en ese margen. Ejemplo: stake 1 USD con multiplicador 100 y

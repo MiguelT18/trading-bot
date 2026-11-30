@@ -1,0 +1,52 @@
+"""Límites de riesgo de docs/03: deciden si una señal se puede operar."""
+
+DIA = 86400
+
+
+def motivo_importes(importe_stop: float, importe_objetivo: float, reglas: dict) -> str | None:
+    """Deriv no acepta un stop loss o un take profit por debajo de un importe mínimo."""
+    if importe_stop < reglas.get("stop_minimo_usd", 0):
+        return "stop_demasiado_cerca"
+    if importe_objetivo < reglas.get("objetivo_minimo_usd", 0):
+        return "objetivo_demasiado_cerca"
+    return None
+
+
+class Limites:
+    """Estado de los límites. Las señales deben llegar en orden de tiempo."""
+
+    def __init__(self, reglas: dict):
+        self.reglas = reglas
+        self._libre_desde = 0  # Hasta entonces hay una operación abierta.
+        self._pausa_hasta = 0
+        self._racha = 0
+        self._abiertas_por_dia: dict[int, int] = {}
+        self._resultado_por_dia: dict[int, float] = {}
+
+    def motivo_rechazo(self, momento: int, perdida_hasta_stop: float) -> str | None:
+        dia = momento // DIA
+        if perdida_hasta_stop > self.reglas["perdida_maxima_stop"]:
+            return "stop_demasiado_lejos"
+        if momento < self._libre_desde:
+            return "operacion_abierta"
+        if momento < self._pausa_hasta:
+            return "pausa_por_racha"
+        if self._resultado_por_dia.get(dia, 0.0) <= -self.reglas["perdida_diaria"]:
+            return "perdida_diaria"
+        if self._abiertas_por_dia.get(dia, 0) >= self.reglas["operaciones_dia"]:
+            return "operaciones_dia"
+        return None
+
+    def registrar(self, apertura: int, cierre: int, resultado: float) -> None:
+        """Anota una operación. Como solo hay una a la vez, se registra al abrirla."""
+        self._libre_desde = cierre
+        dia = apertura // DIA
+        self._abiertas_por_dia[dia] = self._abiertas_por_dia.get(dia, 0) + 1
+        dia_cierre = cierre // DIA
+        self._resultado_por_dia[dia_cierre] = (
+            self._resultado_por_dia.get(dia_cierre, 0.0) + resultado
+        )
+        self._racha = self._racha + 1 if resultado < 0 else 0
+        if self._racha >= self.reglas["racha"]:
+            self._pausa_hasta = cierre + self.reglas["pausa_min"] * 60
+            self._racha = 0

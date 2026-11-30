@@ -19,6 +19,7 @@ src/                  Bot de seguimiento de tendencia para los índices Boom y C
   ia/                 Características, entrenamiento y puntuación del filtro de IA.
   notificaciones/     Avisos por pantalla, log y notificaciones push (ntfy).
   riesgo/             Reglas de riesgo y control de cuenta demo.
+    reglas.py         Límites de riesgo de docs/03: deciden si una señal se puede operar.
 scripts/
   contexto.py         Mantiene al día el contexto del proyecto para los agentes de IA.
 tests/
@@ -27,6 +28,7 @@ tests/
   test_datos.py       Pruebas de la descarga y el guardado de velas.
   test_estructura.py  Pruebas de la tendencia y el reflejo de precios.
   test_liquidez.py    Pruebas de las zonas de liquidez y las barridas.
+  test_riesgo.py      Pruebas de los límites de riesgo.
   test_senales.py     Pruebas de las señales: no pueden usar información posterior.
 ```
 <!-- mapa:fin -->
