@@ -7,9 +7,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Fase actual:** 1, bot de tendencia y backtest.
 - **Hecho:** `python -m src descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
-- **Programado:** estrategia, riesgo, simulador e informe (`python -m src backtest`).
+- **Backtest terminado:** ninguna de las 48 combinaciones gana en los dos periodos. Cifras en
+  [Estrategia](02-estrategia.md).
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
-- **Siguiente paso:** revisar los primeros resultados.
+- **Siguiente paso:** que Miguel revise operaciones (`python -m src backtest --ejemplo`) y diga en qué se diferencian de las suyas, antes de ajustar reglas o pasar a alertas.
 
 ## Fases
 
@@ -23,6 +24,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 | 5 | Dinero real con importes pequeños (solo si Miguel lo decide) | Pendiente |
 
 ## Preguntas pendientes para Miguel
+- ¿Las operaciones de `--ejemplo` se parecen a las tuyas? ¿Qué harías distinto?
+- ¿En qué temporalidad mirabas el spike antes de decidir esperar?
 - Capturas de operaciones antiguas con sus dibujos (opcional, IDEA-006).
 - ¿Apruebas el panel web (IDEA-005) para la fase 2?
 

@@ -91,6 +91,18 @@ El backtest prueba todas las combinaciones de variantes (temporalidad de liquide
 peor racha. **Miguel elige** la combinación con la que seguir. Para evitar resultados falsamente
 buenos, la elección se hace con una parte de los datos y se confirma con otra que no se usó.
 
+## Primer resultado (2026-11-30)
+60 días de datos, 42 para elegir y 18 para comprobar.
+- **Ninguna de las 48 combinaciones gana en los dos periodos.**
+- La mejor en la elección (liquidez 30m, `directa`, take profit `liquidez`, a favor de 1D) pierde
+  0,52 USD en elección y 0,10 en comprobación, con muestra insuficiente en esta última.
+- En la comprobación supera al 70,5 % de las series al azar: no se distingue de la suerte.
+- La comisión pesa: esa combinación suma +1,10 USD sin ella y -0,62 USD con ella.
+- La variante "esperar tras spike" casi no se activa en 30m y 15m, así que no aporta información.
+  Habría que decidir en qué temporalidad se mide el spike.
+
+Con estos resultados **no hay una combinación que recomendar**.
+
 ## Tipo de contrato
 Boom y Crash se operan en Deriv con **multiplicadores**. La pérdida máxima de una
 operación es el stake. Se usa el multiplicador más bajo disponible. Consultado el 2026-11-30:
