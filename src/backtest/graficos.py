@@ -9,7 +9,7 @@ ANCHO, ALTO = 960, 360
 MARGEN_DERECHO, MARGEN_INFERIOR, MARGEN_SUPERIOR = 170, 26, 18
 MAXIMO_VELAS = 140
 TEMPORALIDADES = {60: "1 minuto", 300: "5 minutos", 900: "15 minutos", 1800: "30 minutos",
-                  3600: "1 hora", 14400: "4 horas"}
+                  3600: "1 hora", 14400: "4 horas", 86400: "1 día"}
 
 ESTILO = """
 :root { --fondo:#fcfcfb; --texto:#0b0b0b; --suave:#52514e; --rejilla:#e6e5e0;

@@ -3,6 +3,11 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.8.1] · 2026-11-30 · Revisión con 1D
+
+### Corregido
+- La revisión a ciegas muestra también el gráfico de 1 día.
+
 ## [0.8.0] · 2026-11-30 · Revisión a ciegas
 
 ### Añadido

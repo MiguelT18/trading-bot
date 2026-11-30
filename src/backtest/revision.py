@@ -6,15 +6,17 @@ import random
 from html import escape
 from pathlib import Path
 
+from src import velas as historico
 from src.backtest import graficos
 from src.backtest.informe import cargar_mercados, es_venta, guardar_csv
 from src.backtest.simulador import resolver
 from src.estrategia.estructura import invertir
-from src.estrategia.senales import Mercado, Senal, generar
-from src.velas import agrupar
+from src.estrategia.senales import DIA, Mercado, Senal, generar
+from src.velas import Vela, agrupar
 
 # Temporalidad, velas que se muestran: de la visión amplia a la entrada.
 VISTAS = ((14400, 90), (1800, 120), (60, 120))
+DIAS = 90
 LIQUIDEZ = 1800
 DECISIONES = ("entraria", "dudo", "no")
 NOMBRES = {"entraria": "Entraría", "dudo": "Dudo", "no": "No entraría"}
@@ -76,7 +78,9 @@ def elegir(mercados: dict[str, Mercado], cantidad: int, semilla: int) -> list[tu
     return random.Random(semilla).sample(todas, min(cantidad, len(todas)))
 
 
-def graficos_hasta_entrar(mercado: Mercado, simbolo: str, senal: Senal) -> str:
+def graficos_hasta_entrar(
+    mercado: Mercado, simbolo: str, senal: Senal, diarias: list[Vela]
+) -> str:
     """Gráficos con lo que se sabía antes de la vela en la que se llena la orden."""
     visto = mercado.minutos[: senal.indice]
     reales = invertir(visto) if es_venta(simbolo) else visto
@@ -87,7 +91,13 @@ def graficos_hasta_entrar(mercado: Mercado, simbolo: str, senal: Senal) -> str:
         (abs(senal.stop), "stop", "Stop loss"),
         (abs(senal.objetivo), "objetivo", "Take profit"),
     ]
-    partes = []
+    # En 1D, los días ya cerrados y el de hoy construido con lo visto hasta ahora.
+    hoy = agrupar(reales, DIA, base=DIA)[-1]
+    dias = [*(d for d in diarias if d.epoch < hoy.epoch), hoy][-DIAS:]
+    partes = [
+        f"<h3>{graficos.TEMPORALIDADES[DIA]}</h3>",
+        graficos.dibujar(dias, DIA, [], [], []),
+    ]
     for granularidad, cantidad in VISTAS:
         # base=granularidad conserva la vela que todavía se está formando.
         velas = agrupar(reales, granularidad, base=granularidad)[-cantidad:]
@@ -101,7 +111,9 @@ def identificador(simbolo: str, senal: Senal) -> str:
     return f"{simbolo}-{senal.momento}"
 
 
-def pagina(mercados: dict[str, Mercado], casos: list[tuple[str, Senal]], semilla: int) -> str:
+def pagina(
+    mercados: dict[str, Mercado], casos: list[tuple[str, Senal]], diarias: dict, semilla: int
+) -> str:
     secciones = []
     for numero, (simbolo, senal) in enumerate(casos, 1):
         clave = escape(identificador(simbolo, senal))
@@ -112,7 +124,8 @@ def pagina(mercados: dict[str, Mercado], casos: list[tuple[str, Senal]], semilla
         secciones.append(
             f'<section data-id="{clave}"><h2>Caso {numero} · {escape(simbolo)} · '
             f"{'VENTA' if es_venta(simbolo) else 'COMPRA'}</h2>"
-            f"{graficos_hasta_entrar(mercados[simbolo], simbolo, senal)}<p>{botones}</p>"
+            f"{graficos_hasta_entrar(mercados[simbolo], simbolo, senal, diarias[simbolo])}"
+            f"<p>{botones}</p>"
             '<textarea rows="2" placeholder="¿Por qué? (opcional)"></textarea></section>'
         )
     return (
@@ -141,7 +154,12 @@ def preparar(raiz: Path, config: dict, cantidad: int, semilla: int) -> None:
     casos = elegir(mercados, cantidad, semilla)
     destino = carpeta(raiz)
     destino.mkdir(parents=True, exist_ok=True)
-    (destino / "revision.html").write_text(pagina(mercados, casos, semilla), encoding="utf-8")
+    diarias = {
+        s: historico.cargar(historico.ruta_historico(raiz, s, DIA)) for s in mercados
+    }
+    (destino / "revision.html").write_text(
+        pagina(mercados, casos, diarias, semilla), encoding="utf-8"
+    )
     soluciones = []
     for simbolo, senal in casos:
         _, salida, motivo = resolver(mercados[simbolo].minutos, senal)

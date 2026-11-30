@@ -16,11 +16,14 @@ def test_los_graficos_no_cambian_con_lo_que_pasa_despues():
     completo = crear(minutos)
     casos = revision.elegir({"BOOM500": completo}, 5, 1)
     assert len(casos) == 5
+    # Incluye días posteriores a las entradas, que no deben dibujarse.
+    diarias = serie(*[plana(1000 + i) for i in range(30)], paso=86400)
     for simbolo, senal in casos:
         cortado = crear(minutos[: senal.indice])
+        pasadas = [d for d in diarias if d.epoch + 86400 <= senal.momento]
         assert revision.graficos_hasta_entrar(
-            completo, simbolo, senal
-        ) == revision.graficos_hasta_entrar(cortado, simbolo, senal)
+            completo, simbolo, senal, diarias
+        ) == revision.graficos_hasta_entrar(cortado, simbolo, senal, pasadas)
 
 
 def test_el_resumen_agrupa_por_decision():
