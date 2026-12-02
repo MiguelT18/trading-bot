@@ -13,7 +13,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Revisión a ciegas (DEC-021):** solo BOOM500. Muestra momentos al azar (sin ver el futuro) y pide
-  tendencia y fuerza en 1D, 4H y 30m (ampliación a las 7 temporalidades en curso). Sin decisión de entrada.
+  tendencia y fuerza en 1D, 4H, 1H, 30m, 15m, 5m y 1m (14 casillas por caso). Sin decisión de entrada.
   Las fórmulas de tendencia aún no las usa la estrategia.
 - **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
   `src/backtest/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.

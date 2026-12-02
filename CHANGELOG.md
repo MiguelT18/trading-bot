@@ -8,6 +8,7 @@ Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado
 ### Cambiado
 - `python -m src revisar` usa solo BOOM500 (`--indice` cambia el activo) y muestra momentos al azar,
   no entradas. Se quitan Entraría/Dudo/No y `soluciones.csv`; solo se marca tendencia y fuerza.
+- Se marca tendencia y fuerza en 1D, 4H, 1H, 30m, 15m, 5m y 1m, y las fórmulas se ajustan a cada una.
 - El `revision.html` anterior deja de valer: hay que volver a generarlo.
 
 ## [0.11.0] · 2026-12-02 · Temporalidades por activo

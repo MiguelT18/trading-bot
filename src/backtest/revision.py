@@ -15,13 +15,13 @@ from src.estrategia.senales import DIA, Mercado
 from src.velas import Vela, agrupar
 
 # Temporalidad, velas que se muestran: de la visión amplia a la entrada.
-VISTAS = ((14400, 90), (1800, 120), (60, 120))
+VISTAS = ((14400, 90), (3600, 120), (1800, 120), (900, 120), (300, 120), (60, 120))
 DIAS = 90
 ACTIVO = "BOOM500"
 HISTORIA_MINIMA = 15 * 1440  # Minutos previos: 90 velas de 4H.
 SEPARACION = 240  # Minutos mínimos entre dos casos, para que no se solapen.
-# Temporalidades en las que además se marca tendencia y fuerza.
-ETIQUETADAS = {DIA: "1D", 14400: "4H", 1800: "30m"}
+# Temporalidades en las que se marca tendencia y fuerza.
+ETIQUETADAS = {DIA: "1D", 14400: "4H", 3600: "1H", 1800: "30m", 900: "15m", 300: "5m", 60: "1m"}
 CAMPOS = [f"{tf}_{c}" for tf in calibracion.TEMPORALIDADES for c in ("dir", "fuerza")]
 
 GUION = """

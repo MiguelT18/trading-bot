@@ -46,6 +46,7 @@ def test_cada_caso_pide_tendencia_y_guarda_sus_medidas():
         assert f'data-campo="{campo}"' in html
     assert 'type="radio"' not in html
     filas = revision.medir_caso(mercado, "BOOM500", indice, diarias)
-    assert len(filas) == 3 * 6
+    assert len(filas) == 7 * 6
+    assert len(revision.CAMPOS) == 14
     assert {"id", "tf", "n", "fuerza", "eficiencia", "r2"} == set(filas[0])
     assert filas[0]["id"].startswith("BOOM500-")
