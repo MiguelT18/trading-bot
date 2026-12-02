@@ -23,6 +23,8 @@ SEPARACION = 240  # Minutos mínimos entre dos casos, para que no se solapen.
 # Temporalidades en las que se marca tendencia y fuerza.
 ETIQUETADAS = {DIA: "1D", 14400: "4H", 3600: "1H", 1800: "30m", 900: "15m", 300: "5m", 60: "1m"}
 CAMPOS = [f"{tf}_{c}" for tf in calibracion.TEMPORALIDADES for c in ("dir", "fuerza")]
+DESCRIPCIONES = [f"{tf}_desc" for tf in calibracion.TEMPORALIDADES]
+COLUMNAS = [c for tf in calibracion.TEMPORALIDADES for c in (f"{tf}_dir", f"{tf}_fuerza", f"{tf}_desc")]
 
 GUION = """
 const clave = "revision-momentos-" + SEMILLA;
@@ -37,22 +39,19 @@ function guardar() {
 }
 document.querySelectorAll("section").forEach(caso => {
   const id = caso.dataset.id;
-  const nota = caso.querySelector("textarea");
-  if (datos[id]) {
-    nota.value = datos[id].nota || "";
-    caso.querySelectorAll("select").forEach(s => { s.value = datos[id][s.dataset.campo] || ""; });
-  }
+  const campos = caso.querySelectorAll("[data-campo]");
+  if (datos[id]) campos.forEach(c => { c.value = datos[id][c.dataset.campo] || ""; });
   caso.addEventListener("input", () => {
-    datos[id] = { nota: nota.value };
-    caso.querySelectorAll("select").forEach(s => { datos[id][s.dataset.campo] = s.value; });
+    datos[id] = {};
+    campos.forEach(c => { datos[id][c.dataset.campo] = c.value; });
     guardar();
   });
 });
 document.getElementById("descargar").addEventListener("click", () => {
   const comillas = t => '"' + String(t).replace(/"/g, '""') + '"';
-  const filas = [["id", "nota", ...CAMPOS].join(",")];
+  const filas = [["id", ...COLUMNAS].join(",")];
   for (const [id, d] of Object.entries(datos)) {
-    filas.push([id, d.nota, ...CAMPOS.map(c => d[c] || "")].map(comillas).join(","));
+    filas.push([id, ...COLUMNAS.map(c => d[c] || "")].map(comillas).join(","));
   }
   const enlace = document.createElement("a");
   enlace.href = URL.createObjectURL(new Blob([filas.join("\\n")], { type: "text/csv" }));
@@ -110,6 +109,8 @@ def casillas(tf: str) -> str:
         + lista("dir", f"Tendencia {tf}", [(d, d) for d in ("alcista", "bajista", "lateral")])
         + lista("fuerza", "Fuerza", [("1", "1 débil"), ("2", "2 media"), ("3", "3 fuerte")])
         + "</p>"
+        + f'<textarea rows="2" data-campo="{tf}_desc" '
+        f'placeholder="Describe lo que ves en {tf} (opcional)"></textarea>'
     )
 
 
@@ -154,8 +155,7 @@ def pagina(simbolo: str, mercado: Mercado, casos: list[int], diarias: list[Vela]
         clave = escape(identificador(simbolo, mercado, indice))
         secciones.append(
             f'<section data-id="{clave}"><h2>Caso {numero} · {escape(simbolo)}</h2>'
-            f"{graficos_hasta_entrar(mercado, simbolo, indice, diarias)}"
-            '<textarea rows="2" placeholder="Nota (opcional)"></textarea></section>'
+            f"{graficos_hasta_entrar(mercado, simbolo, indice, diarias)}</section>"
         )
     return (
         '<!doctype html><html lang="es"><head><meta charset="utf-8">'
@@ -166,11 +166,11 @@ def pagina(simbolo: str, mercado: Mercado, casos: list[int], diarias: list[Vela]
         "Deriv. Las respuestas se van guardando en este navegador. Al terminar, pulsa "
         "<b>Descargar respuestas</b>.</p>"
         "<p>Bajo cada gráfico marca la <b>tendencia del precio</b> (alcista = sube) y su "
-        "<b>fuerza</b> de 1 a 3, mirando el tramo que tú mirarías.</p>"
+        "<b>fuerza</b> de 1 a 3, mirando el tramo que tú mirarías, y describe con tus palabras el escenario que ves en esa temporalidad.</p>"
         f"{''.join(secciones)}"
         '<footer><button id="descargar">Descargar respuestas</button> <span id="avance"></span>'
         f"</footer><script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)}, "
-        f"CAMPOS = {json.dumps(CAMPOS)};"
+        f"CAMPOS = {json.dumps(CAMPOS)}, COLUMNAS = {json.dumps(COLUMNAS)};"
         f"{GUION}</script></body></html>"
     )
 

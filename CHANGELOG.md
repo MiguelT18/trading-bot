@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.12.1] · 2026-12-02 · Descripción por temporalidad
+
+### Cambiado
+- La revisión a ciegas pide una descripción libre del escenario en cada temporalidad de cada caso, en
+  lugar de una sola nota por caso. El `respuestas.csv` tiene `<tf>_desc` además de `<tf>_dir` y `<tf>_fuerza`.
+
 ## [0.12.0] · 2026-12-02 · Revisión a ciegas de BOOM500
 
 ### Cambiado

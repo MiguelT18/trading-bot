@@ -44,9 +44,12 @@ def test_cada_caso_pide_tendencia_y_guarda_sus_medidas():
     html = revision.graficos_hasta_entrar(mercado, "BOOM500", indice, diarias)
     for campo in revision.CAMPOS:
         assert f'data-campo="{campo}"' in html
-    assert 'type="radio"' not in html
+    assert "type=\"radio\"" not in html
     filas = revision.medir_caso(mercado, "BOOM500", indice, diarias)
     assert len(filas) == 7 * 6
     assert len(revision.CAMPOS) == 14
+    for campo in revision.DESCRIPCIONES:
+        assert f'data-campo="{campo}"' in html
+    assert html.count("<textarea") == 7  # Una descripción por temporalidad.
     assert {"id", "tf", "n", "fuerza", "eficiencia", "r2"} == set(filas[0])
     assert filas[0]["id"].startswith("BOOM500-")
