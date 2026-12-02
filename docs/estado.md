@@ -16,6 +16,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Las fórmulas de tendencia aún no las usa la estrategia.
 - **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
   `src/backtest/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.
+- **Temporalidades:** `src/backtest/temporalidades.py` compara la tendencia de un activo en 1D, 4H,
+  1H, 30m, 15m y 1m (un activo cada vez, sin mezclar). Aún sin comando propio.
 - **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
 - **Siguiente paso:** que Miguel haga la revisión a ciegas (`python -m src revisar`). Dirá si su
   criterio separa las entradas buenas de las malas y cuánto coinciden las fórmulas con su ojo.
