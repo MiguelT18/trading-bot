@@ -14,6 +14,7 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-007 | 2026-11-30 | Que el bot aprenda de sus errores: revisar cada pérdida y no repetirla | Miguel | Propuesta (fase 2, con la IA) | Ver detalle, [Filtro de IA](05-filtro-ia.md) |
 | IDEA-008 | 2026-11-30 | Vender el bot en el futuro y que se adapte a la forma de operar de cada usuario | Miguel | Propuesta (después de la fase 5) | Ver detalle |
 | IDEA-009 | 2026-11-30 | Medir la tendencia y su fuerza con fórmulas calibradas con lo que ve Miguel | Miguel | Aprobada | DEC-020, ver detalle |
+| IDEA-010 | 2026-12-02 | Revisión a ciegas solo con BOOM500, en momentos al azar y con 7 temporalidades | Miguel | Aprobada | DEC-021, ver detalle |
 
 ## Detalle
 
@@ -94,6 +95,15 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 - **Programado:** `src/estrategia/medidas.py` y `src/backtest/calibracion.py`. La estrategia aún
   **no** las usa: primero hay que ver cuánto coinciden con sus marcas.
 - **Límite:** parecerse a lo que ve Miguel no implica ganar; después hay que probarlo con datos nuevos.
+
+### IDEA-010 · Revisión a ciegas de un solo activo
+- **Qué:** centrarse en BOOM500. La revisión muestra **momentos al azar** (separados al menos 4 h),
+  no entradas, y Miguel marca tendencia y fuerza en 1D, 4H, 1H, 30m, 15m, 5m y 1m. Ya no hay decisión
+  Entraría/Dudo/No ni `soluciones.csv`.
+- **Por qué:** cada índice se comporta distinto; con un activo y 60 días habría pocas entradas, y
+  los momentos al azar dan muchas marcas por temporalidad para calibrar las fórmulas.
+- **Límite:** ya no mide si su criterio separa entradas buenas de malas; eso se comprueba aparte
+  con el backtest.
 
 ## Preguntas pendientes
 Están en [Estado del proyecto](estado.md).

@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.12.0] · 2026-12-02 · Revisión a ciegas de BOOM500
+
+### Cambiado
+- `python -m src revisar` usa solo BOOM500 (`--indice` cambia el activo) y muestra momentos al azar,
+  no entradas. Se quitan Entraría/Dudo/No y `soluciones.csv`; solo se marca tendencia y fuerza.
+- El `revision.html` anterior deja de valer: hay que volver a generarlo.
+
 ## [0.11.0] · 2026-12-02 · Temporalidades por activo
 
 ### Añadido

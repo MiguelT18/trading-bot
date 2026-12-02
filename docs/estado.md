@@ -12,7 +12,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   [Estrategia](02-estrategia.md).
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
-- **Revisión a ciegas:** muestra 1D, 4H, 30m y 1m antes de cada entrada y pide tendencia y fuerza.
+- **Revisión a ciegas (DEC-021):** solo BOOM500. Muestra momentos al azar (sin ver el futuro) y pide
+  tendencia y fuerza en 1D, 4H y 30m (ampliación a las 7 temporalidades en curso). Sin decisión de entrada.
   Las fórmulas de tendencia aún no las usa la estrategia.
 - **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
   `src/backtest/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.
@@ -20,8 +21,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   1H, 30m, 15m y 1m (un activo cada vez, sin mezclar). Se usa con `python -m src temporalidades --indice BOOM500`.
   Resultado en [Estrategia](02-estrategia.md): 1H, 30m y 15m se parecen; 1D y 1m casi no.
 - **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
-- **Siguiente paso:** que Miguel haga la revisión a ciegas (`python -m src revisar`). Dirá si su
-  criterio separa las entradas buenas de las malas y cuánto coinciden las fórmulas con su ojo.
+- **Siguiente paso:** que Miguel haga la revisión a ciegas (`python -m src revisar`). Se medirá
+  cuánto coinciden las fórmulas con su ojo en BOOM500.
 
 ## Fases
 

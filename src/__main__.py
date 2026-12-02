@@ -90,6 +90,7 @@ def main() -> None:
     revisar = ordenes.add_parser("revisar", help="revisión a ciegas de entradas anticipadas")
     revisar.add_argument("--casos", type=int, default=40)
     revisar.add_argument("--semilla", type=int, default=1)
+    revisar.add_argument("--indice", default=revision.ACTIVO, help="activo que se revisa")
     revisar.add_argument("--respuestas", type=Path, help="compara tus respuestas con lo ocurrido")
     tendencia = ordenes.add_parser(
         "temporalidades", help="compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m"
@@ -103,7 +104,9 @@ def main() -> None:
         if argumentos.respuestas:
             revision.corregir(RAIZ, argumentos.respuestas)
         else:
-            revision.preparar(RAIZ, config, argumentos.casos, argumentos.semilla)
+            revision.preparar(
+                RAIZ, config, argumentos.casos, argumentos.semilla, argumentos.indice
+            )
         return
     if argumentos.orden == "temporalidades":
         activos = [argumentos.indice] if argumentos.indice else config["indices"]

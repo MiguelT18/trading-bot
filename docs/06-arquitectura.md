@@ -15,7 +15,7 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
     calibracion.py        Ajusta las medidas de tendencia a lo que Miguel marcó y mide cuánto coinciden.
     graficos.py           Página HTML con el gráfico de velas de cada operación de ejemplo.
     informe.py            Compara las variantes, controla contra el azar y escribe el informe.
-    revision.py           Revisión a ciegas: Miguel decide sin ver el desenlace y después se comparan sus decisiones.
+    revision.py           Revisión a ciegas: Miguel marca la tendencia de momentos al azar de un activo, sin ver el futuro.
     simulador.py          Simula las operaciones de una lista de señales y calcula sus métricas.
     temporalidades.py     Compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m, un activo cada vez.
   estrategia/             Estructura de mercado, liquidez, barridas y señales de entrada.
