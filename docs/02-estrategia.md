@@ -145,6 +145,21 @@ Mismos 60 días. **Ninguna de las 108 combinaciones gana en los dos periodos.**
 - Alcance: solo prueba la tendencia **como la calcula el bot** (puntos de giro), que puede no
   coincidir con la que ve Miguel, y no mide su «fuerza».
 
+## Tendencia por temporalidades (2026-12-02)
+`python -m src temporalidades` mide, **activo por activo** (sin mezclar índices) y sin juicio, las
+últimas 20 velas de 1D, 4H, 1H, 30m, 15m y 1m (1.359 muestras por activo, una por hora). El acuerdo
+es el porcentaje de momentos en que dos temporalidades marcan el mismo signo de F; el azar es 50 %.
+- **Se parecen entre sí 1H, 30m y 15m** en los 6 activos: 1H–30m 72-77 % y 30m–15m 73-75 %.
+  Cada una coincide 65-74 % con la mayoría del resto.
+- **4H** coincide 59-66 % con la mayoría y **1D** 51-56 %: se parecen poco a las demás.
+- **1m** queda en torno al azar con todas (45-61 %). Su |F| medio (2,2-4,1) está inflado por los
+  spikes, no indica más tendencia.
+- Con 20 velas la eficiencia media es parecida de 1D a 15m (0,15-0,29): ninguna temporalidad
+  intermedia tiene claramente más tendencia propia. El 1D es el más flojo en CRASH300N y CRASH500
+  (ER 0,15-0,16; R² 0,24-0,36) y el más fuerte en BOOM300N y BOOM500 (|F| 0,69-0,70).
+- Alcance: solo el signo de F con N = 20 y sin umbral de lateral (aún sin calibrar); las muestras
+  del 1D se solapan mucho y los datos de 1m cubren solo 60 días.
+
 ## Tipo de contrato
 Boom y Crash se operan en Deriv con **multiplicadores**. La pérdida máxima de una
 operación es el stake. Se usa el multiplicador más bajo disponible. Consultado el 2026-11-30:
