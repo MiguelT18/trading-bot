@@ -10,7 +10,7 @@ import yaml
 
 from src import velas
 from src.api import deriv
-from src.backtest import informe, revision
+from src.backtest import informe, revision, temporalidades
 from src.estrategia import senales
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -91,6 +91,11 @@ def main() -> None:
     revisar.add_argument("--casos", type=int, default=40)
     revisar.add_argument("--semilla", type=int, default=1)
     revisar.add_argument("--respuestas", type=Path, help="compara tus respuestas con lo ocurrido")
+    tendencia = ordenes.add_parser(
+        "temporalidades", help="compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m"
+    )
+    tendencia.add_argument("--indice", help="un solo activo; sin él, cada uno por separado")
+    tendencia.add_argument("--n", type=int, default=20, help="velas medidas en cada temporalidad")
     argumentos = parser.parse_args()
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
 
@@ -99,6 +104,13 @@ def main() -> None:
             revision.corregir(RAIZ, argumentos.respuestas)
         else:
             revision.preparar(RAIZ, config, argumentos.casos, argumentos.semilla)
+        return
+    if argumentos.orden == "temporalidades":
+        activos = [argumentos.indice] if argumentos.indice else config["indices"]
+        for activo in activos:
+            datos = temporalidades.series(RAIZ, activo)
+            resumen = temporalidades.analizar(activo, datos, argumentos.n)
+            print("\n".join(temporalidades.mostrar(resumen)), end="\n\n")
         return
     if argumentos.orden == "backtest":
         informe.ejecutar(

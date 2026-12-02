@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.11.0] · 2026-12-02 · Temporalidades por activo
+
+### Añadido
+- `python -m src temporalidades --indice BOOM500`: compara la tendencia de un activo en 1D, 4H, 1H,
+  30m, 15m y 1m (fuerza, eficiencia, R² y acuerdo de signo entre temporalidades). Cada activo se
+  mide por separado, sin mezclar índices.
+
 ## [0.10.0] · 2026-11-30 · Tendencia y fuerza
 
 ### Añadido
