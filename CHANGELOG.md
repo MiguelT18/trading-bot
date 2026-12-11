@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.15.0] · 2026-12-11 · Revisión en 1H, 15m, 5m y 1m
+
+### Cambiado
+- La revisión a ciegas muestra y pide solo 1H, 15m, 5m y 1m (se quitan 1D, 4H y 30m).
+- El `revision.html` anterior deja de valer: hay que volver a generarlo.
+
 ## [0.14.0] · 2026-12-11 · Guardar en el mismo archivo
 
 ### Cambiado

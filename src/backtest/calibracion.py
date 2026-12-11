@@ -6,7 +6,7 @@ from statistics import median
 
 from src.estrategia.medidas import Medidas, direccion
 
-TEMPORALIDADES = ("1D", "4H", "1H", "30m", "15m", "5m", "1m")
+TEMPORALIDADES = ("1H", "15m", "5m", "1m")
 VENTANAS = (12, 20, 30, 48, 60, 90)  # N posibles, en velas.
 UMBRALES = tuple(i / 20 for i in range(41))  # De 0 a 2.
 FRACCION_AJUSTE = 0.7

@@ -7,22 +7,20 @@ import re
 from html import escape
 from pathlib import Path
 
-from src import velas as historico
 from src.backtest import calibracion, graficos
 from src.backtest.informe import cargar_mercados, es_venta, guardar_csv
 from src.estrategia.estructura import invertir
 from src.estrategia.medidas import medir
-from src.estrategia.senales import DIA, Mercado
+from src.estrategia.senales import Mercado
 from src.velas import Vela, agrupar
 
 # Temporalidad, velas que se muestran: de la visión amplia a la entrada.
-VISTAS = ((14400, 90), (3600, 120), (1800, 120), (900, 120), (300, 120), (60, 120))
-DIAS = 90
+VISTAS = ((3600, 120), (900, 120), (300, 120), (60, 120))
 ACTIVO = "BOOM500"
-HISTORIA_MINIMA = 15 * 1440  # Minutos previos: 90 velas de 4H.
+HISTORIA_MINIMA = 5 * 1440  # Minutos previos: 120 velas de 1H.
 SEPARACION = 240  # Minutos mínimos entre dos casos, para que no se solapen.
 # Temporalidades en las que se marca tendencia y fuerza.
-ETIQUETADAS = {DIA: "1D", 14400: "4H", 3600: "1H", 1800: "30m", 900: "15m", 300: "5m", 60: "1m"}
+ETIQUETADAS = {3600: "1H", 900: "15m", 300: "5m", 60: "1m"}
 CAMPOS = [f"{tf}_{c}" for tf in calibracion.TEMPORALIDADES for c in ("dir", "fuerza")]
 DESCRIPCIONES = [f"{tf}_desc" for tf in calibracion.TEMPORALIDADES]
 COLUMNAS = [c for tf in calibracion.TEMPORALIDADES for c in (f"{tf}_dir", f"{tf}_fuerza", f"{tf}_desc")]
@@ -31,7 +29,7 @@ GUION = """
 const incrustado = document.getElementById("guardado");
 const guardado = JSON.parse(incrustado.textContent);
 // Cada copia guardada usa su propio hueco: no se mezcla con lo que ya tenga este navegador.
-const hueco = copia => "revision-momentos-" + SEMILLA + (copia ? "-" + copia : "");
+const hueco = copia => "revision-v2-" + SEMILLA + (copia ? "-" + copia : "");
 let clave = hueco(guardado.copia);
 let datos = guardado.datos;
 try { datos = JSON.parse(localStorage.getItem(clave)) || datos; } catch (e) {}
@@ -118,19 +116,15 @@ def elegir_momentos(mercado: Mercado, cantidad: int, semilla: int) -> list[int]:
     return sorted(elegidos)
 
 
-def velas_visibles(
-    mercado: Mercado, simbolo: str, indice: int, diarias: list[Vela]
-) -> dict[int, list[Vela]]:
+def velas_visibles(mercado: Mercado, simbolo: str, indice: int) -> dict[int, list[Vela]]:
     """Lo que se sabía antes de la vela de 1m en la posición `indice`, a precios reales."""
     visto = mercado.minutos[:indice]
     reales = invertir(visto) if es_venta(simbolo) else visto
-    # En 1D, los días ya cerrados y el de hoy construido con lo visto hasta ahora.
-    hoy = agrupar(reales, DIA, base=DIA)[-1]
-    visibles = {DIA: [*(d for d in diarias if d.epoch < hoy.epoch), hoy][-DIAS:]}
-    for granularidad, cantidad in VISTAS:
-        # base=granularidad conserva la vela que todavía se está formando.
-        visibles[granularidad] = agrupar(reales, granularidad, base=granularidad)[-cantidad:]
-    return visibles
+    # base=granularidad conserva la vela que todavía se está formando.
+    return {
+        granularidad: agrupar(reales, granularidad, base=granularidad)[-cantidad:]
+        for granularidad, cantidad in VISTAS
+    }
 
 
 def casillas(tf: str) -> str:
@@ -148,22 +142,19 @@ def casillas(tf: str) -> str:
     )
 
 
-def graficos_hasta_entrar(
-    mercado: Mercado, simbolo: str, indice: int, diarias: list[Vela]
-) -> str:
+def graficos_hasta_entrar(mercado: Mercado, simbolo: str, indice: int) -> str:
     """Un gráfico por temporalidad, con sus casillas de tendencia."""
     partes = []
-    for granularidad, velas in velas_visibles(mercado, simbolo, indice, diarias).items():
+    for granularidad, velas in velas_visibles(mercado, simbolo, indice).items():
         partes.append(f"<h3>{graficos.TEMPORALIDADES[granularidad]}</h3>")
         partes.append(graficos.dibujar(velas, granularidad, [], [], []))
-        if granularidad in ETIQUETADAS:
-            partes.append(casillas(ETIQUETADAS[granularidad]))
+        partes.append(casillas(ETIQUETADAS[granularidad]))
     return "".join(partes)
 
 
-def medir_caso(mercado: Mercado, simbolo: str, indice: int, diarias: list[Vela]) -> list[dict]:
+def medir_caso(mercado: Mercado, simbolo: str, indice: int) -> list[dict]:
     """Medidas de lo que se ve en el caso, para cada ventana posible. No salen en la página."""
-    visibles = velas_visibles(mercado, simbolo, indice, diarias)
+    visibles = velas_visibles(mercado, simbolo, indice)
     filas = []
     for granularidad, tf in ETIQUETADAS.items():
         for n in calibracion.VENTANAS:
@@ -183,13 +174,13 @@ def identificador(simbolo: str, mercado: Mercado, indice: int) -> str:
     return f"{simbolo}-{mercado.minutos[indice].epoch}"
 
 
-def pagina(simbolo: str, mercado: Mercado, casos: list[int], diarias: list[Vela], semilla: int) -> str:
+def pagina(simbolo: str, mercado: Mercado, casos: list[int], semilla: int) -> str:
     secciones = []
     for numero, indice in enumerate(casos, 1):
         clave = escape(identificador(simbolo, mercado, indice))
         secciones.append(
             f'<section data-id="{clave}"><h2>Caso {numero} · {escape(simbolo)}</h2>'
-            f"{graficos_hasta_entrar(mercado, simbolo, indice, diarias)}</section>"
+            f"{graficos_hasta_entrar(mercado, simbolo, indice)}</section>"
         )
     return (
         '<!doctype html><html lang="es"><head><meta charset="utf-8">'
@@ -234,18 +225,17 @@ def preparar(raiz: Path, config: dict, cantidad: int, semilla: int, simbolo: str
     if simbolo not in mercados:
         raise SystemExit(f"No hay datos de {simbolo}. Ejecuta antes: python -m src descargar")
     mercado = mercados[simbolo]
-    diarias = historico.cargar(historico.ruta_historico(raiz, simbolo, DIA))
     casos = elegir_momentos(mercado, cantidad, semilla)
     destino = carpeta(raiz)
     destino.mkdir(parents=True, exist_ok=True)
     if apartada := apartar_respuestas(destino / "revision.html"):
         print(f"La página anterior tenía respuestas; se conserva en {apartada}")
     (destino / "revision.html").write_text(
-        pagina(simbolo, mercado, casos, diarias, semilla), encoding="utf-8"
+        pagina(simbolo, mercado, casos, semilla), encoding="utf-8"
     )
     guardar_csv(
         destino / "medidas.csv",
-        [fila for indice in casos for fila in medir_caso(mercado, simbolo, indice, diarias)],
+        [fila for indice in casos for fila in medir_caso(mercado, simbolo, indice)],
     )
     print(f"{len(casos)} casos de {simbolo}. Ábrelo en el navegador: {destino / 'revision.html'}")
 

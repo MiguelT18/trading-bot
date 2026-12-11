@@ -18,7 +18,7 @@ def test_recupera_la_ventana_y_el_umbral_que_explican_las_marcas():
 
 
 def test_avisa_si_hay_pocas_marcas():
-    lineas = informe([{"id": "a", "1D_dir": "alcista"}], [
-        {"tf": "1D", "id": "a", "n": "12", "fuerza": "1", "eficiencia": "1", "r2": "1"}
+    lineas = informe([{"id": "a", "1H_dir": "alcista"}], [
+        {"tf": "1H", "id": "a", "n": "12", "fuerza": "1", "eficiencia": "1", "r2": "1"}
     ])
-    assert lineas[0].startswith("1D: 1 marcadas; hacen falta")
+    assert lineas[0].startswith("1H: 1 marcadas; hacen falta")
