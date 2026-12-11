@@ -27,9 +27,18 @@ DESCRIPCIONES = [f"{tf}_desc" for tf in calibracion.TEMPORALIDADES]
 COLUMNAS = [c for tf in calibracion.TEMPORALIDADES for c in (f"{tf}_dir", f"{tf}_fuerza", f"{tf}_desc")]
 
 GUION = """
-const clave = "revision-momentos-" + SEMILLA;
-let datos = {};
-try { datos = JSON.parse(localStorage.getItem(clave)) || {}; } catch (e) {}
+const incrustado = document.getElementById("guardado");
+const guardado = JSON.parse(incrustado.textContent);
+// Cada copia guardada usa su propio hueco: no se mezcla con lo que ya tenga este navegador.
+const clave = "revision-momentos-" + SEMILLA + (guardado.copia ? "-" + guardado.copia : "");
+let datos = guardado.datos;
+try { datos = JSON.parse(localStorage.getItem(clave)) || datos; } catch (e) {}
+function bajar(nombre, tipo, texto) {
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
+  enlace.download = nombre;
+  enlace.click();
+}
 function guardar() {
   try { localStorage.setItem(clave, JSON.stringify(datos)); } catch (e) {}
   const valores = Object.values(datos);
@@ -53,10 +62,14 @@ document.getElementById("descargar").addEventListener("click", () => {
   for (const [id, d] of Object.entries(datos)) {
     filas.push([id, ...COLUMNAS.map(c => d[c] || "")].map(comillas).join(","));
   }
-  const enlace = document.createElement("a");
-  enlace.href = URL.createObjectURL(new Blob([filas.join("\\n")], { type: "text/csv" }));
-  enlace.download = "respuestas.csv";
-  enlace.click();
+  bajar("respuestas.csv", "text/csv", filas.join("\\n"));
+});
+document.getElementById("copia").addEventListener("click", () => {
+  // Sin escapar "<", una descripción podría cerrar la etiqueta que guarda las respuestas.
+  incrustado.textContent =
+    JSON.stringify({ copia: Date.now(), datos: datos }).replace(/</g, "\\\\u003c");
+  bajar("revision-con-respuestas.html", "text/html",
+    "<!doctype html>" + document.documentElement.outerHTML);
 });
 guardar();
 """
@@ -163,13 +176,17 @@ def pagina(simbolo: str, mercado: Mercado, casos: list[int], diarias: list[Vela]
         f"<title>Revisión a ciegas</title><style>{graficos.ESTILO}{ESTILO_EXTRA}</style></head>"
         f"<body><h1>Revisión a ciegas · {escape(simbolo)}</h1><p>Cada caso es un momento al azar: "
         "los gráficos se cortan ahí y no se ve qué pasó después. No busques esas fechas en MT5 ni en "
-        "Deriv. Las respuestas se van guardando en este navegador. Al terminar, pulsa "
+        "Deriv. Las respuestas se van guardando solo en este navegador, no dentro de este archivo. "
+        "Para pasar el archivo con lo que llevas marcado, o seguir en otro equipo, pulsa "
+        "<b>Guardar copia con respuestas</b> y envía la copia. Al terminar, pulsa "
         "<b>Descargar respuestas</b>.</p>"
         "<p>Bajo cada gráfico marca la <b>tendencia del precio</b> (alcista = sube) y su "
         "<b>fuerza</b> de 1 a 3, mirando el tramo que tú mirarías, y describe con tus palabras el escenario que ves en esa temporalidad.</p>"
         f"{''.join(secciones)}"
-        '<footer><button id="descargar">Descargar respuestas</button> <span id="avance"></span>'
-        f"</footer><script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)}, "
+        '<footer><button id="descargar">Descargar respuestas</button> '
+        '<button id="copia">Guardar copia con respuestas</button> <span id="avance"></span></footer>'
+        '<script type="application/json" id="guardado">{"copia": "", "datos": {}}</script>'
+        f"<script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)}, "
         f"CAMPOS = {json.dumps(CAMPOS)}, COLUMNAS = {json.dumps(COLUMNAS)};"
         f"{GUION}</script></body></html>"
     )

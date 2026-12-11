@@ -53,3 +53,15 @@ def test_cada_caso_pide_tendencia_y_guarda_sus_medidas():
     assert html.count("<textarea") == 7  # Una descripción por temporalidad.
     assert {"id", "tf", "n", "fuerza", "eficiencia", "r2"} == set(filas[0])
     assert filas[0]["id"].startswith("BOOM500-")
+
+
+def test_la_pagina_permite_guardar_una_copia_con_las_respuestas():
+    mercado = crear(mercado_aleatorio(40000))
+    diarias = serie(*[plana(1000 + i) for i in range(60)], paso=86400)
+    casos = revision.elegir_momentos(mercado, 1, 1)
+    html = revision.pagina("BOOM500", mercado, casos, diarias, 1)
+    assert 'id="copia"' in html
+    # El hueco de las respuestas va antes del guion que lo lee.
+    assert html.index('id="guardado"') < html.index("const SEMILLA")
+    # En el navegador debe quedar la barra: sin ella, "<" no se escapa.
+    assert r'.replace(/</g, "\\u003c")' in html

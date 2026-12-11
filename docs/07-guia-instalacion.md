@@ -20,5 +20,7 @@
    **Revisión a ciegas:** `python -m src revisar` crea `datos/revision/revision.html`. Son
    momentos al azar de BOOM500: marca la tendencia y fuerza de cada gráfico, pulsa «Descargar
    respuestas» y ejecuta `python -m src revisar --respuestas <ruta de respuestas.csv>`.
+   Lo marcado queda en tu navegador, no en el archivo: para pasarlo a otra persona con tus
+   respuestas, pulsa «Guardar copia con respuestas» y envía esa copia.
    Para ver solo tu forma de entrar: `python -m src backtest --entrada anticipada --ejemplo`.
 8. **Modo alertas** (todavía no disponible): `python -m src alertas`.

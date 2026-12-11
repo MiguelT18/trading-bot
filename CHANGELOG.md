@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.13.0] · 2026-12-11 · Copia de la revisión con respuestas
+
+### Añadido
+- Botón **Guardar copia con respuestas** en `revision.html`: descarga el archivo con lo marcado
+  dentro, para pasarlo a otra persona o seguir en otro equipo.
+
 ## [0.12.1] · 2026-12-02 · Descripción por temporalidad
 
 ### Cambiado
