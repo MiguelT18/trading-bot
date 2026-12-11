@@ -124,6 +124,34 @@ numeros.forEach((boton, i) => boton.addEventListener("click", () => {
 }));
 document.getElementById("anterior").addEventListener("click", () => ver(actual - 1));
 document.getElementById("siguiente").addEventListener("click", () => ver(actual + 1));
+// Atajos: A, B, L marcan la tendencia; 1, 2, 3 la fuerza; las flechas cambian de caso.
+const ATAJOS = { a: ["dir", "alcista"], b: ["dir", "bajista"], l: ["dir", "lateral"],
+  1: ["fuerza", "1"], 2: ["fuerza", "2"], 3: ["fuerza", "3"] };
+document.addEventListener("keydown", e => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.querySelector(":popover-open")) return;
+  if (e.target.matches("textarea")) {
+    if (e.key === "Escape") e.target.blur();
+    return;
+  }
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    // Con el foco puesto por teclado en una opción, las flechas se mueven entre opciones.
+    if (e.target.matches("[type=radio]")) return;
+    e.preventDefault();
+    ver(actual + (e.key === "ArrowLeft" ? -1 : 1));
+    return;
+  }
+  const atajo = ATAJOS[e.key.toLowerCase()];
+  if (!atajo || e.repeat) return;
+  const panel = casos[actual].querySelector("[role=tabpanel]:not([hidden])");
+  panel.querySelector(`[data-campo$="_${atajo[0]}"][value="${atajo[1]}"]`).click();
+});
+// Tras un clic con el ratón se suelta el foco, para que las flechas sigan cambiando de caso.
+document.addEventListener("pointerup", e => {
+  if (e.target.closest("button:not([popovertarget]), .opcion")) {
+    setTimeout(() => document.activeElement.blur());
+  }
+});
 document.getElementById("descargar").addEventListener("click", () => {
   const comillas = t => '"' + String(t).replace(/"/g, '""') + '"';
   const filas = [["id", ...COLUMNAS].join(",")];

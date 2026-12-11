@@ -45,8 +45,13 @@ h1 { font-size:18px; margin:0 auto 0 0; } h1 span { color:var(--suave); font-wei
 .marcas { display:flex; flex-direction:column; gap:12px; padding:14px; }
 fieldset { border:0; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
 legend { padding:0; margin-bottom:6px; font-weight:600; }
-.opcion { display:flex; flex-direction:column; align-items:center; gap:2px; border:1px solid var(--rejilla);
+.opcion { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; border:1px solid var(--rejilla);
   border-radius:8px; padding:6px 2px; cursor:pointer; }
+.opcion input { position:absolute; opacity:0; }
+.opcion:has(:focus-visible) { outline:2px solid var(--entrada); outline-offset:2px; }
+kbd { font:11px/1.4 ui-monospace, monospace; padding:0 5px; border:1px solid var(--rejilla);
+  border-bottom-width:2px; border-radius:4px; color:var(--suave); }
+.opcion:has(:checked) kbd { background:var(--entrada); border-color:var(--entrada); color:#fff; }
 .opcion:hover { border-color:var(--entrada); }
 .opcion:has(:checked) { border-color:var(--entrada); box-shadow:inset 0 0 0 2px var(--entrada); }
 .borrar { align-self:flex-start; font-size:12px; padding:0; border:0; color:var(--suave);

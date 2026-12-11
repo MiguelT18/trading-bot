@@ -12,6 +12,7 @@ Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado
 - Se cambia de caso con una píldora flotante; en su centro se abre la cuadrícula de casos, con el
   avance de cada uno y en verde los completos.
 - «Cómo se rellena» se abre en un panel lateral que se desliza, sin mover el resto.
+- Atajos de teclado: A, B, L (tendencia), 1, 2, 3 (fuerza) y flechas para cambiar de caso.
 - Un caso solo cuenta como completo si además tiene la descripción en las 4 temporalidades.
 - Transiciones al cambiar de caso o de temporalidad y al abrir la cuadrícula y la ayuda.
 

@@ -18,7 +18,8 @@
    `--ejemplo` narra operaciones de principio a fin y crea `datos/resultados/graficos.html`,
    que se abre en el navegador con doble clic.
    **Revisión a ciegas:** `python -m src revisar` crea `datos/revision/revision.html`. Son
-   momentos al azar de BOOM500: marca la tendencia y fuerza en cada pestaña (se ve un caso cada vez), pulsa «Descargar
+   momentos al azar de BOOM500: marca la tendencia, la fuerza y la descripción en cada pestaña (se ve un caso cada vez; los
+   atajos están en «Cómo se rellena»), pulsa «Descargar
    respuestas» y ejecuta `python -m src revisar --respuestas <ruta de respuestas.csv>`.
    Lo marcado queda en tu navegador, no en el archivo: para meterlo en el archivo y
    pasarlo, pulsa «Guardar en el archivo», elige el mismo `revision.html` y acepta reemplazarlo.

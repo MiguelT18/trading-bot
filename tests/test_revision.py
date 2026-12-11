@@ -105,3 +105,8 @@ def test_hay_una_ficha_por_caso_y_un_control_para_moverse():
     for marca in ("anterior", "abrir", "siguiente"):
         assert f'id="{marca}"' in html
     assert 'popovertarget="casos"' in html and 'popovertarget="ayuda"' in html
+
+
+def test_cada_opcion_muestra_su_atajo():
+    html = revision.casillas("1H", 1)
+    assert re.findall(r"<kbd>(.)</kbd>", html) == ["A", "B", "L", "1", "2", "3"]

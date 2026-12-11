@@ -19,6 +19,7 @@ VISTAS = ((3600, 120), (900, 120), (300, 120), (60, 120))
 ACTIVO = "BOOM500"
 HISTORIA_MINIMA = 5 * 1440  # Minutos previos: 120 velas de 1H.
 SEPARACION = 1440  # Minutos mínimos entre dos casos, para que no se parezcan.
+DIRECCIONES = ("alcista", "bajista", "lateral")
 # Temporalidades en las que se marca tendencia y fuerza.
 ETIQUETADAS = {3600: "1H", 900: "15m", 300: "5m", 60: "1m"}
 CAMPOS = [f"{tf}_{c}" for tf in calibracion.TEMPORALIDADES for c in ("dir", "fuerza")]
@@ -60,18 +61,18 @@ def velas_visibles(mercado: Mercado, simbolo: str, indice: int) -> dict[int, lis
 def casillas(tf: str, numero: int) -> str:
     """Tendencia, fuerza y descripción de una temporalidad."""
 
-    def opciones(campo: str, titulo: str, valores: list[tuple[str, str]]) -> str:
+    def opciones(campo: str, titulo: str, valores: list[tuple[str, str, str]]) -> str:
         botones = "".join(
             f'<label class="opcion"><input type="radio" name="c{numero}-{tf}_{campo}" '
-            f'value="{valor}" data-campo="{tf}_{campo}"> {nombre}</label>'
-            for valor, nombre in valores
+            f'value="{valor}" data-campo="{tf}_{campo}"><span>{nombre}</span><kbd>{tecla}</kbd></label>'
+            for valor, nombre, tecla in valores
         )
         return f"<fieldset><legend>{titulo}</legend>{botones}</fieldset>"
 
     return (
         '<div class="marcas">'
-        + opciones("dir", f"Tendencia {tf}", [(d, d) for d in ("alcista", "bajista", "lateral")])
-        + opciones("fuerza", "Fuerza", [("1", "1 débil"), ("2", "2 media"), ("3", "3 fuerte")])
+        + opciones("dir", f"Tendencia {tf}", [(d, d, d[0].upper()) for d in DIRECCIONES])
+        + opciones("fuerza", "Fuerza", [("1", "débil", "1"), ("2", "media", "2"), ("3", "fuerte", "3")])
         + '<button type="button" class="borrar">Borrar marcas</button>'
         + f'<textarea rows="5" data-campo="{tf}_desc" aria-label="Descripción de {tf}" '
         f'placeholder="Describe lo que ves en {tf}"></textarea></div>'
@@ -132,6 +133,9 @@ AYUDA = (
     "guardando solo en este navegador. Para meterlas en el archivo (y poder pasarlo), pulsa "
     "<b>Guardar en el archivo</b> y, la primera vez, elige este mismo archivo y acepta reemplazarlo. "
     "Al terminar, pulsa <b>Descargar respuestas</b>.</p>"
+    "<p><b>Atajos:</b> <kbd>A</kbd> alcista, <kbd>B</kbd> bajista, <kbd>L</kbd> lateral, "
+    "<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fuerza, <kbd>←</kbd> <kbd>→</kbd> cambiar de caso. Al "
+    "escribir no actúan; pulsa <kbd>Esc</kbd> para salir de la descripción.</p>"
     '<button type="button" popovertarget="ayuda" popovertargetaction="hide">Cerrar</button></aside>'
 )
 
@@ -160,10 +164,10 @@ def pagina(simbolo: str, mercado: Mercado, casos: list[int], semilla: int) -> st
         '</div><span id="avance"></span></div>'
         f"<main>{''.join(secciones)}</main>"
         '<nav class="pildora" aria-label="Casos">'
-        '<button type="button" id="anterior" aria-label="Caso anterior">‹</button>'
+        '<button type="button" id="anterior" aria-label="Caso anterior" title="Caso anterior (←)">‹</button>'
         '<button type="button" id="abrir" popovertarget="casos" title="Ver todos los casos">'
         '<span id="actual"></span> ▴</button>'
-        '<button type="button" id="siguiente" aria-label="Caso siguiente">›</button></nav>'
+        '<button type="button" id="siguiente" aria-label="Caso siguiente" title="Caso siguiente (→)">›</button></nav>'
         f'<div id="casos" popover aria-label="Todos los casos"><div id="numeros">{"".join(numeros)}'
         f"</div></div>{AYUDA}"
         '<script type="application/json" id="guardado">{"copia": "", "datos": {}}</script>'
