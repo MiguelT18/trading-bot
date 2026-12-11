@@ -11,7 +11,8 @@ Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado
 - Las pestañas de temporalidad resumen lo marcado y dicen qué falta.
 - Se cambia de caso con una píldora flotante; en su centro se abre la cuadrícula de casos, con el
   avance de cada uno y en verde los completos.
-- «Cómo se rellena» se abre en un panel lateral, sin mover el resto.
+- «Cómo se rellena» se abre en un panel lateral que se desliza, sin mover el resto.
+- Transiciones al cambiar de caso o de temporalidad y al abrir la cuadrícula y la ayuda.
 
 ## [0.16.0] · 2026-12-11 · Un caso cada vez
 

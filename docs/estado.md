@@ -17,7 +17,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   La página muestra un caso cada vez (píldora flotante con la cuadrícula de casos; las pestañas
   resumen lo marcado y lo que falta) y permite guardar las
   respuestas dentro del propio archivo, para pasarlo a otra persona. Regenerarla las conserva.
-  Su guion y su estilo están en `src/backtest/revision.js` y `revision.css`.
+  Su guion y su estilo están en `src/backtest/revision.js` y `revision.css`. Las
+  transiciones se reducen si el sistema pide menos movimiento.
   Las fórmulas de tendencia aún no las usa la estrategia.
 - **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
   `src/backtest/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.

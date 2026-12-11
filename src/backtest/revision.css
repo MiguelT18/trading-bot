@@ -91,3 +91,23 @@ textarea { width:100%; box-sizing:border-box; padding:8px; flex:1; min-height:70
   .grafico { height:auto; } .grafico svg { height:auto; }
   #numeros { grid-template-columns:repeat(5, minmax(0,52px)); }
 }
+
+/* Transiciones. Cuadrícula y panel entran y salen de la capa superior (popover). */
+button, .opcion, #segmentos span, [role="tab"], .pildora, .puntos i {
+  transition:background-color .2s, border-color .2s, color .2s, opacity .2s, height .2s, box-shadow .2s; }
+[popover] { opacity:0; transition-property:opacity, transform, display, overlay; transition-duration:.25s;
+  transition-timing-function:ease-out; transition-behavior:allow-discrete; }
+[popover]::backdrop { background:transparent; transition-property:background-color, display, overlay;
+  transition-duration:.25s; transition-behavior:allow-discrete; }
+[popover]:popover-open { opacity:1; @starting-style { opacity:0; } }
+#ayuda:popover-open::backdrop { background:rgb(0 0 0 / .45);
+  @starting-style { background:transparent; } }
+@media (prefers-reduced-motion: no-preference) {
+  #casos { transform:translateY(16px) scale(.96); transform-origin:bottom center; }
+  #ayuda { transform:translateX(100%); }
+  #casos:popover-open { transform:none; @starting-style { transform:translateY(16px) scale(.96); } }
+  #ayuda:popover-open { transform:none; @starting-style { transform:translateX(100%); } }
+  section:not([hidden]), [role="tabpanel"]:not([hidden]) { animation:entrar .25s ease-out; }
+  @keyframes entrar { from { opacity:0; translate:0 8px; } }
+}
+@media (prefers-reduced-motion: reduce) { [popover] { transition-duration:.1s; } }
