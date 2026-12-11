@@ -14,7 +14,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Revisión a ciegas (DEC-021, DEC-022):** solo BOOM500. Muestra 40 momentos al azar, separados al menos un día (sin ver el futuro), y pide
   tendencia y fuerza, y una descripción libre, en 1H, 15m, 5m y 1m (12 campos por caso). Sin decisión de entrada.
-  La página permite guardar las respuestas dentro del propio archivo, para pasarlo a otra persona.
+  La página muestra un caso cada vez, con una pestaña por temporalidad, y permite guardar las
+  respuestas dentro del propio archivo, para pasarlo a otra persona.
   Las fórmulas de tendencia aún no las usa la estrategia.
 - **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
   `src/backtest/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.

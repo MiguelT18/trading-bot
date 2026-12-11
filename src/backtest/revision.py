@@ -39,23 +39,81 @@ function bajar(nombre, tipo, texto) {
   enlace.download = nombre;
   enlace.click();
 }
+const casos = [...document.querySelectorAll("section")];
+const numeros = [...document.querySelectorAll("#numeros button")];
+const temporalidades = CAMPOS.filter(c => c.endsWith("_dir")).map(c => c.slice(0, -4));
+let actual = 0;
+// En una tendencia lateral la fuerza no hace falta.
+const marcada = (d, tf) => d[tf + "_dir"] === "lateral" || Boolean(d[tf + "_dir"] && d[tf + "_fuerza"]);
+const completo = caso => temporalidades.every(tf => marcada(datos[caso.dataset.id] || {}, tf));
 function guardar() {
   try { localStorage.setItem(clave, JSON.stringify(datos)); } catch (e) {}
   const valores = Object.values(datos);
   const tendencias = valores.reduce((n, d) => n + CAMPOS.filter(c => c.endsWith("dir") && d[c]).length, 0);
   document.getElementById("avance").textContent =
     tendencias + " de " + TOTAL * CAMPOS.length / 2 + " tendencias marcadas";
+  casos.forEach((caso, i) => {
+    numeros[i].classList.toggle("hecho", completo(caso));
+    numeros[i].title = "Caso " + (i + 1) + (completo(caso) ? " (completo)" : "");
+    caso.querySelectorAll("[role=tab]").forEach(pestana => {
+      pestana.classList.toggle("hecha", marcada(datos[caso.dataset.id] || {}, pestana.dataset.tf));
+    });
+  });
 }
-document.querySelectorAll("section").forEach(caso => {
+function elegir(caso, elegida) {
+  const paneles = caso.querySelectorAll("[role=tabpanel]");
+  caso.querySelectorAll("[role=tab]").forEach((pestana, i) => {
+    pestana.setAttribute("aria-selected", i === elegida);
+    pestana.tabIndex = i === elegida ? 0 : -1;
+    paneles[i].hidden = i !== elegida;
+  });
+}
+function ver(n) {
+  actual = Math.min(Math.max(n, 0), casos.length - 1);
+  casos.forEach((caso, i) => { caso.hidden = i !== actual; });
+  numeros.forEach((boton, i) => boton.setAttribute("aria-current", i === actual));
+  document.getElementById("anterior").disabled = actual === 0;
+  document.getElementById("siguiente").disabled = actual === casos.length - 1;
+  elegir(casos[actual], 0);
+}
+casos.forEach(caso => {
   const id = caso.dataset.id;
   const campos = caso.querySelectorAll("[data-campo]");
-  if (datos[id]) campos.forEach(c => { c.value = datos[id][c.dataset.campo] || ""; });
-  caso.addEventListener("input", () => {
-    datos[id] = {};
-    campos.forEach(c => { datos[id][c.dataset.campo] = c.value; });
-    guardar();
+  campos.forEach(c => {
+    const valor = (datos[id] || {})[c.dataset.campo] || "";
+    if (c.type === "radio") c.checked = c.value === valor;
+    else c.value = valor;
   });
+  const anotar = () => {
+    datos[id] = {};
+    campos.forEach(c => {
+      const campo = c.dataset.campo;
+      if (c.type !== "radio") datos[id][campo] = c.value;
+      else datos[id][campo] = c.checked ? c.value : datos[id][campo] || "";
+    });
+    guardar();
+  };
+  caso.addEventListener("input", anotar);
+  const pestanas = [...caso.querySelectorAll("[role=tab]")];
+  pestanas.forEach((pestana, i) => {
+    pestana.addEventListener("click", () => elegir(caso, i));
+    pestana.addEventListener("keydown", e => {
+      const destino = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: pestanas.length - 1 }[e.key];
+      if (destino === undefined) return;
+      e.preventDefault();
+      const nueva = (destino + pestanas.length) % pestanas.length;
+      elegir(caso, nueva);
+      pestanas[nueva].focus();
+    });
+  });
+  caso.querySelectorAll(".borrar").forEach(boton => boton.addEventListener("click", () => {
+    boton.closest("[role=tabpanel]").querySelectorAll("[type=radio]").forEach(c => { c.checked = false; });
+    anotar();
+  }));
 });
+numeros.forEach((boton, i) => boton.addEventListener("click", () => ver(i)));
+document.getElementById("anterior").addEventListener("click", () => ver(actual - 1));
+document.getElementById("siguiente").addEventListener("click", () => ver(actual + 1));
 document.getElementById("descargar").addEventListener("click", () => {
   const comillas = t => '"' + String(t).replace(/"/g, '""') + '"';
   const filas = [["id", ...COLUMNAS].join(",")];
@@ -74,7 +132,7 @@ document.getElementById("copia").addEventListener("click", async () => {
   const texto = "<!doctype html>" + document.documentElement.outerHTML;
   // Sin ventana de guardar (Firefox, Safari) solo se puede descargar.
   if (!window.showSaveFilePicker) return bajar(propio, "text/html", texto);
-  const aviso = document.getElementById("avance");
+  const aviso = document.getElementById("aviso");
   try {
     archivo = archivo || await window.showSaveFilePicker({
       suggestedName: propio, types: [{ accept: { "text/html": [".html"] } }] });
@@ -91,14 +149,40 @@ document.getElementById("copia").addEventListener("click", async () => {
   aviso.textContent = "Guardado en " + archivo.name;
 });
 guardar();
+ver(Math.max(casos.findIndex(caso => !completo(caso)), 0));
 """
 
 ESTILO_EXTRA = """
-label { margin-right:18px; } select { font:inherit; margin-left:6px; } textarea { width:100%; box-sizing:border-box;
-  margin-top:8px; background:var(--fondo); color:var(--texto); border:1px solid var(--rejilla);
-  font:inherit; padding:6px; }
-footer { position:sticky; bottom:0; background:var(--fondo); padding:10px 0;
-  border-top:1px solid var(--rejilla); } button { font:inherit; padding:6px 14px; }
+[hidden] { display:none !important; }
+body { max-width:1280px; padding:8px 16px 0; }
+h1 { font-size:18px; margin:0; } h2 { font-size:15px; margin:0 12px 0 0; }
+header { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 20px; }
+details { color:var(--suave); } details[open] { width:100%; } summary { cursor:pointer; }
+button, textarea { font:inherit; color:var(--texto); background:var(--fondo);
+  border:1px solid var(--rejilla); border-radius:6px; }
+button { padding:4px 12px; cursor:pointer; } button:disabled { opacity:.4; cursor:default; }
+nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; }
+#numeros { display:flex; flex-wrap:wrap; gap:3px; width:100%; }
+#numeros button { width:28px; padding:1px 0; font-size:12px; }
+#numeros .hecho { background:var(--sube); border-color:var(--sube); color:#fff; }
+#numeros [aria-current="true"] { outline:2px solid var(--entrada); outline-offset:1px; }
+.pestanas { display:flex; align-items:center; gap:4px; border-bottom:1px solid var(--rejilla); }
+[role="tab"] { border:0; border-bottom:3px solid transparent; border-radius:0; padding:6px 14px; }
+[role="tab"]::after { content:" ✓"; color:var(--sube); visibility:hidden; }
+[role="tab"].hecha::after { visibility:visible; }
+[role="tab"][aria-selected="true"] { border-bottom-color:var(--entrada); }
+[role="tabpanel"] { display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:16px; padding-top:10px; }
+.grafico svg { max-height:max(260px, calc(100dvh - 240px)); }
+.marcas { display:flex; flex-direction:column; gap:10px; }
+fieldset { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+legend { padding:0; margin-bottom:4px; color:var(--suave); }
+.opcion { border:1px solid var(--rejilla); border-radius:6px; padding:4px 8px; cursor:pointer; }
+.opcion:has(:checked) { border-color:var(--entrada); box-shadow:inset 0 0 0 1px var(--entrada); }
+.borrar { align-self:flex-start; font-size:12px; }
+textarea { width:100%; box-sizing:border-box; padding:6px; flex:1; min-height:90px; resize:vertical; }
+footer { position:sticky; bottom:0; background:var(--fondo); padding:8px 0; margin-top:8px;
+  border-top:1px solid var(--rejilla); display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+@media (max-width:800px) { [role="tabpanel"] { grid-template-columns:minmax(0,1fr); } }
 """
 
 
@@ -129,29 +213,46 @@ def velas_visibles(mercado: Mercado, simbolo: str, indice: int) -> dict[int, lis
     }
 
 
-def casillas(tf: str) -> str:
-    def lista(campo: str, titulo: str, opciones: list[tuple[str, str]]) -> str:
-        elementos = "".join(f'<option value="{v}">{n}</option>' for v, n in [("", "—"), *opciones])
-        return f'<label>{titulo}<select data-campo="{tf}_{campo}">{elementos}</select></label>'
+def casillas(tf: str, numero: int) -> str:
+    """Tendencia, fuerza y descripción de una temporalidad."""
+
+    def opciones(campo: str, titulo: str, valores: list[tuple[str, str]]) -> str:
+        botones = "".join(
+            f'<label class="opcion"><input type="radio" name="c{numero}-{tf}_{campo}" '
+            f'value="{valor}" data-campo="{tf}_{campo}"> {nombre}</label>'
+            for valor, nombre in valores
+        )
+        return f"<fieldset><legend>{titulo}</legend>{botones}</fieldset>"
 
     return (
-        "<p>"
-        + lista("dir", f"Tendencia {tf}", [(d, d) for d in ("alcista", "bajista", "lateral")])
-        + lista("fuerza", "Fuerza", [("1", "1 débil"), ("2", "2 media"), ("3", "3 fuerte")])
-        + "</p>"
-        + f'<textarea rows="2" data-campo="{tf}_desc" '
-        f'placeholder="Describe lo que ves en {tf} (opcional)"></textarea>'
+        '<div class="marcas">'
+        + opciones("dir", f"Tendencia {tf}", [(d, d) for d in ("alcista", "bajista", "lateral")])
+        + opciones("fuerza", "Fuerza", [("1", "1 débil"), ("2", "2 media"), ("3", "3 fuerte")])
+        + '<button type="button" class="borrar">Borrar marcas</button>'
+        + f'<textarea rows="5" data-campo="{tf}_desc" aria-label="Descripción de {tf}" '
+        f'placeholder="Describe lo que ves en {tf} (opcional)"></textarea></div>'
     )
 
 
-def graficos_hasta_entrar(mercado: Mercado, simbolo: str, indice: int) -> str:
-    """Un gráfico por temporalidad, con sus casillas de tendencia."""
-    partes = []
-    for granularidad, velas in velas_visibles(mercado, simbolo, indice).items():
-        partes.append(f"<h3>{graficos.TEMPORALIDADES[granularidad]}</h3>")
-        partes.append(graficos.dibujar(velas, granularidad, [], [], []))
-        partes.append(casillas(ETIQUETADAS[granularidad]))
-    return "".join(partes)
+def graficos_hasta_entrar(mercado: Mercado, simbolo: str, indice: int, numero: int = 1) -> str:
+    """Una pestaña por temporalidad, con su gráfico y sus casillas."""
+    pestanas, paneles = [], []
+    for orden, (granularidad, velas) in enumerate(velas_visibles(mercado, simbolo, indice).items()):
+        tf = ETIQUETADAS[granularidad]
+        marca = f"p{numero}-{tf}"
+        pestanas.append(
+            f'<button type="button" role="tab" id="{marca}" data-tf="{tf}" '
+            f'aria-selected="{"false" if orden else "true"}">{tf}</button>'
+        )
+        dibujo = graficos.dibujar(velas, granularidad, [], [], [], alto=500, margen_derecho=8)
+        paneles.append(
+            f'<div role="tabpanel" aria-labelledby="{marca}"{" hidden" if orden else ""}>'
+            f'<div class="grafico">{dibujo}</div>{casillas(tf, numero)}</div>'
+        )
+    return (
+        f'<div class="pestanas" role="tablist" aria-label="Temporalidad del caso {numero}">'
+        f"<h2>Caso {numero}</h2>{''.join(pestanas)}</div>{''.join(paneles)}"
+    )
 
 
 def medir_caso(mercado: Mercado, simbolo: str, indice: int) -> list[dict]:
@@ -177,28 +278,35 @@ def identificador(simbolo: str, mercado: Mercado, indice: int) -> str:
 
 
 def pagina(simbolo: str, mercado: Mercado, casos: list[int], semilla: int) -> str:
-    secciones = []
+    secciones, numeros = [], []
     for numero, indice in enumerate(casos, 1):
         clave = escape(identificador(simbolo, mercado, indice))
+        oculto = " hidden" if numero > 1 else ""
         secciones.append(
-            f'<section data-id="{clave}"><h2>Caso {numero} · {escape(simbolo)}</h2>'
-            f"{graficos_hasta_entrar(mercado, simbolo, indice)}</section>"
+            f'<section data-id="{clave}"{oculto}>'
+            f"{graficos_hasta_entrar(mercado, simbolo, indice, numero)}</section>"
         )
+        numeros.append(f'<button type="button">{numero}</button>')
     return (
         '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>Revisión a ciegas</title><style>{graficos.ESTILO}{ESTILO_EXTRA}</style></head>"
-        f"<body><h1>Revisión a ciegas · {escape(simbolo)}</h1><p>Cada caso es un momento al azar: "
-        "los gráficos se cortan ahí y no se ve qué pasó después. No busques esas fechas en MT5 ni en "
-        "Deriv. Las respuestas se van guardando solo en este navegador, no dentro de este archivo. "
-        "Para meterlas en el archivo (y poder pasarlo), pulsa <b>Guardar en el archivo</b> y, la "
-        "primera vez, elige este mismo archivo y acepta reemplazarlo. Al terminar, pulsa "
-        "<b>Descargar respuestas</b>.</p>"
-        "<p>Bajo cada gráfico marca la <b>tendencia del precio</b> (alcista = sube) y su "
-        "<b>fuerza</b> de 1 a 3, mirando el tramo que tú mirarías, y describe con tus palabras el escenario que ves en esa temporalidad.</p>"
-        f"{''.join(secciones)}"
-        '<footer><button id="descargar">Descargar respuestas</button> '
-        '<button id="copia">Guardar en el archivo</button> <span id="avance"></span></footer>'
+        f"<body><header><h1>Revisión a ciegas · {escape(simbolo)}</h1><span id=\"avance\"></span>"
+        "<details><summary>Cómo se rellena</summary><p>Cada caso es un momento al azar: los gráficos "
+        "se cortan ahí y no se ve qué pasó después. No busques esas fechas en MT5 ni en Deriv.</p>"
+        "<p>En cada pestaña marca la <b>tendencia del precio</b> (alcista = sube) y su <b>fuerza</b> "
+        "de 1 a 3, mirando el tramo que tú mirarías, y describe con tus palabras el escenario que "
+        "ves.</p><p>Las respuestas se van guardando solo en este navegador, no dentro de este "
+        "archivo. Para meterlas en el archivo (y poder pasarlo), pulsa <b>Guardar en el archivo</b> "
+        "y, la primera vez, elige este mismo archivo y acepta reemplazarlo. Al terminar, pulsa "
+        "<b>Descargar respuestas</b>.</p></details></header>"
+        '<nav aria-label="Casos"><button type="button" id="anterior">← Anterior</button>'
+        '<button type="button" id="siguiente">Siguiente →</button>'
+        f'<div id="numeros">{"".join(numeros)}</div></nav>'
+        f"<main>{''.join(secciones)}</main>"
+        '<footer><button type="button" id="copia">Guardar en el archivo</button>'
+        '<button type="button" id="descargar">Descargar respuestas</button>'
+        '<span id="aviso" role="status"></span></footer>'
         '<script type="application/json" id="guardado">{"copia": "", "datos": {}}</script>'
         f"<script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)}, "
         f"CAMPOS = {json.dumps(CAMPOS)}, COLUMNAS = {json.dumps(COLUMNAS)};"

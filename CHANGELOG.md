@@ -3,6 +3,14 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.16.0] · 2026-12-11 · Un caso cada vez
+
+### Cambiado
+- La revisión a ciegas muestra un caso cada vez, sin el scroll interminable: botones para pasar o
+  saltar de caso (los completos se pintan en verde) y una pestaña por temporalidad.
+- Tendencia y fuerza se marcan con un clic, en lugar de con desplegables.
+- Al abrir la página se va al primer caso sin completar. Las instrucciones quedan en «Cómo se rellena».
+
 ## [0.15.0] · 2026-12-11 · Revisión en 1H, 15m, 5m y 1m
 
 ### Cambiado

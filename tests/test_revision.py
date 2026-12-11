@@ -1,5 +1,6 @@
 """Pruebas de la revisión a ciegas."""
 
+import re
 from itertools import pairwise
 
 from src.backtest import revision
@@ -41,7 +42,8 @@ def test_cada_caso_pide_tendencia_y_guarda_sus_medidas():
     html = revision.graficos_hasta_entrar(mercado, "BOOM500", indice)
     for campo in revision.CAMPOS:
         assert f'data-campo="{campo}"' in html
-    assert "type=\"radio\"" not in html
+    assert html.count('role="tab"') == 4
+    assert "<select" not in html
     filas = revision.medir_caso(mercado, "BOOM500", indice)
     assert len(filas) == 4 * 6
     assert len(revision.CAMPOS) == 8
@@ -72,3 +74,15 @@ def test_no_se_sobrescriben_las_respuestas_guardadas(tmp_path):
     apartada = revision.apartar_respuestas(archivo)
     assert apartada.name == "revision-respondida-5.html"
     assert apartada.exists() and not archivo.exists()
+
+
+def test_al_abrir_solo_se_ve_el_primer_caso_y_su_primera_temporalidad():
+    mercado = crear(mercado_aleatorio(40000))
+    html = revision.pagina("BOOM500", mercado, revision.elegir_momentos(mercado, 3, 1), 1)
+    secciones = re.findall(r"<section [^>]*>", html)
+    assert [" hidden" in s for s in secciones] == [False, True, True]
+    paneles = re.findall(r'<div role="tabpanel"[^>]*>', html)
+    assert [" hidden" in p for p in paneles[:4]] == [False, True, True, True]
+    # Cada caso tiene sus propios grupos de botones: marcar uno no desmarca otro.
+    assert len(set(re.findall(r'name="(c\d+-[^"]+)"', html))) == 3 * len(revision.CAMPOS)
+
