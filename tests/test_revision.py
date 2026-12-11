@@ -86,3 +86,12 @@ def test_al_abrir_solo_se_ve_el_primer_caso_y_su_primera_temporalidad():
     # Cada caso tiene sus propios grupos de botones: marcar uno no desmarca otro.
     assert len(set(re.findall(r'name="(c\d+-[^"]+)"', html))) == 3 * len(revision.CAMPOS)
 
+
+def test_las_respuestas_pasan_a_la_pagina_nueva_si_son_de_los_mismos_casos():
+    hueco = '<script type="application/json" id="guardado">{}</script>'
+    vacia = '<section data-id="a"></section>' + hueco.format('{"copia": "", "datos": {}}')
+    marcada = hueco.format('{"copia": 5, "datos": {"a": {"1H_desc": "x \\u003c y"}}}')
+    nueva = revision.conservar_respuestas(marcada, vacia)
+    assert revision.leer_guardado(nueva) == revision.leer_guardado(marcada)
+    de_otros_casos = hueco.format('{"copia": 5, "datos": {"z": {}}}')
+    assert revision.conservar_respuestas(de_otros_casos, vacia) == vacia

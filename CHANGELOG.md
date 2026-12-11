@@ -10,6 +10,8 @@ Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado
   saltar de caso (los completos se pintan en verde) y una pestaña por temporalidad.
 - Tendencia y fuerza se marcan con un clic, en lugar de con desplegables.
 - Al abrir la página se va al primer caso sin completar. Las instrucciones quedan en «Cómo se rellena».
+- Al volver a ejecutar `python -m src revisar`, las respuestas guardadas en el archivo pasan a la
+  página nueva si los casos son los mismos.
 
 ## [0.15.0] · 2026-12-11 · Revisión en 1H, 15m, 5m y 1m
 

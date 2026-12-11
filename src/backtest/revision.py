@@ -318,16 +318,31 @@ def carpeta(raiz: Path) -> Path:
     return raiz / "datos" / "revision"
 
 
+def leer_guardado(texto: str) -> tuple[str, dict]:
+    """Bloque de respuestas incrustado en una página: su texto y su contenido."""
+    hueco = re.search(r'id="guardado">(.*?)</script>', texto, re.DOTALL)
+    bloque = hueco[1] if hueco else '{"copia": "", "datos": {}}'
+    return bloque, json.loads(bloque)
+
+
 def apartar_respuestas(pagina_anterior: Path) -> Path | None:
     """Si la página tiene respuestas dentro, la renombra para no sobrescribirlas."""
     if not pagina_anterior.exists():
         return None
-    texto = pagina_anterior.read_text(encoding="utf-8")
-    hueco = re.search(r'id="guardado">(.*?)</script>', texto, re.DOTALL)
-    if not hueco or not json.loads(hueco[1])["datos"]:
+    guardado = leer_guardado(pagina_anterior.read_text(encoding="utf-8"))[1]
+    if not guardado["datos"]:
         return None
-    marca = json.loads(hueco[1])["copia"]
-    return pagina_anterior.replace(pagina_anterior.with_name(f"revision-respondida-{marca}.html"))
+    destino = pagina_anterior.with_name(f"revision-respondida-{guardado['copia']}.html")
+    return pagina_anterior.replace(destino)
+
+
+def conservar_respuestas(anterior: str, nueva: str) -> str:
+    """Pasa a la página nueva las respuestas de la anterior, solo si son de los mismos casos."""
+    bloque, guardado = leer_guardado(anterior)
+    casos = set(re.findall(r'<section data-id="([^"]+)"', nueva))
+    if not guardado["datos"] or not set(guardado["datos"]) <= casos:
+        return nueva
+    return nueva.replace(leer_guardado(nueva)[0], bloque, 1)
 
 
 def preparar(raiz: Path, config: dict, cantidad: int, semilla: int, simbolo: str = ACTIVO) -> None:
@@ -338,11 +353,11 @@ def preparar(raiz: Path, config: dict, cantidad: int, semilla: int, simbolo: str
     casos = elegir_momentos(mercado, cantidad, semilla)
     destino = carpeta(raiz)
     destino.mkdir(parents=True, exist_ok=True)
+    nueva = pagina(simbolo, mercado, casos, semilla)
     if apartada := apartar_respuestas(destino / "revision.html"):
+        nueva = conservar_respuestas(apartada.read_text(encoding="utf-8"), nueva)
         print(f"La página anterior tenía respuestas; se conserva en {apartada}")
-    (destino / "revision.html").write_text(
-        pagina(simbolo, mercado, casos, semilla), encoding="utf-8"
-    )
+    (destino / "revision.html").write_text(nueva, encoding="utf-8")
     guardar_csv(
         destino / "medidas.csv",
         [fila for indice in casos for fila in medir_caso(mercado, simbolo, indice)],
