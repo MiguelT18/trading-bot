@@ -3,6 +3,7 @@
 import csv
 import json
 import random
+import re
 from html import escape
 from pathlib import Path
 
@@ -30,7 +31,8 @@ GUION = """
 const incrustado = document.getElementById("guardado");
 const guardado = JSON.parse(incrustado.textContent);
 // Cada copia guardada usa su propio hueco: no se mezcla con lo que ya tenga este navegador.
-const clave = "revision-momentos-" + SEMILLA + (guardado.copia ? "-" + guardado.copia : "");
+const hueco = copia => "revision-momentos-" + SEMILLA + (copia ? "-" + copia : "");
+let clave = hueco(guardado.copia);
 let datos = guardado.datos;
 try { datos = JSON.parse(localStorage.getItem(clave)) || datos; } catch (e) {}
 function bajar(nombre, tipo, texto) {
@@ -64,12 +66,31 @@ document.getElementById("descargar").addEventListener("click", () => {
   }
   bajar("respuestas.csv", "text/csv", filas.join("\\n"));
 });
-document.getElementById("copia").addEventListener("click", () => {
+const propio = decodeURIComponent(location.pathname.split("/").pop()) || "revision.html";
+let archivo = null;  // El elegido en la ventana de guardar; después se reutiliza sin preguntar.
+document.getElementById("copia").addEventListener("click", async () => {
+  const copia = Date.now();
   // Sin escapar "<", una descripción podría cerrar la etiqueta que guarda las respuestas.
   incrustado.textContent =
-    JSON.stringify({ copia: Date.now(), datos: datos }).replace(/</g, "\\\\u003c");
-  bajar("revision-con-respuestas.html", "text/html",
-    "<!doctype html>" + document.documentElement.outerHTML);
+    JSON.stringify({ copia: copia, datos: datos }).replace(/</g, "\\\\u003c");
+  const texto = "<!doctype html>" + document.documentElement.outerHTML;
+  // Sin ventana de guardar (Firefox, Safari) solo se puede descargar.
+  if (!window.showSaveFilePicker) return bajar(propio, "text/html", texto);
+  const aviso = document.getElementById("avance");
+  try {
+    archivo = archivo || await window.showSaveFilePicker({
+      suggestedName: propio, types: [{ accept: { "text/html": [".html"] } }] });
+    const flujo = await archivo.createWritable();
+    await flujo.write(texto);
+    await flujo.close();
+  } catch (e) {
+    archivo = null;
+    if (e.name !== "AbortError") aviso.textContent = "No se pudo guardar: " + e.message;
+    return;
+  }
+  // Si se ha sobrescrito esta página, lo que se marque desde ahora va con la versión guardada.
+  if (archivo.name === propio) { clave = hueco(copia); guardar(); }
+  aviso.textContent = "Guardado en " + archivo.name;
 });
 guardar();
 """
@@ -177,14 +198,14 @@ def pagina(simbolo: str, mercado: Mercado, casos: list[int], diarias: list[Vela]
         f"<body><h1>Revisión a ciegas · {escape(simbolo)}</h1><p>Cada caso es un momento al azar: "
         "los gráficos se cortan ahí y no se ve qué pasó después. No busques esas fechas en MT5 ni en "
         "Deriv. Las respuestas se van guardando solo en este navegador, no dentro de este archivo. "
-        "Para pasar el archivo con lo que llevas marcado, o seguir en otro equipo, pulsa "
-        "<b>Guardar copia con respuestas</b> y envía la copia. Al terminar, pulsa "
+        "Para meterlas en el archivo (y poder pasarlo), pulsa <b>Guardar en el archivo</b> y, la "
+        "primera vez, elige este mismo archivo y acepta reemplazarlo. Al terminar, pulsa "
         "<b>Descargar respuestas</b>.</p>"
         "<p>Bajo cada gráfico marca la <b>tendencia del precio</b> (alcista = sube) y su "
         "<b>fuerza</b> de 1 a 3, mirando el tramo que tú mirarías, y describe con tus palabras el escenario que ves en esa temporalidad.</p>"
         f"{''.join(secciones)}"
         '<footer><button id="descargar">Descargar respuestas</button> '
-        '<button id="copia">Guardar copia con respuestas</button> <span id="avance"></span></footer>'
+        '<button id="copia">Guardar en el archivo</button> <span id="avance"></span></footer>'
         '<script type="application/json" id="guardado">{"copia": "", "datos": {}}</script>'
         f"<script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)}, "
         f"CAMPOS = {json.dumps(CAMPOS)}, COLUMNAS = {json.dumps(COLUMNAS)};"
@@ -196,6 +217,18 @@ def carpeta(raiz: Path) -> Path:
     return raiz / "datos" / "revision"
 
 
+def apartar_respuestas(pagina_anterior: Path) -> Path | None:
+    """Si la página tiene respuestas dentro, la renombra para no sobrescribirlas."""
+    if not pagina_anterior.exists():
+        return None
+    texto = pagina_anterior.read_text(encoding="utf-8")
+    hueco = re.search(r'id="guardado">(.*?)</script>', texto, re.DOTALL)
+    if not hueco or not json.loads(hueco[1])["datos"]:
+        return None
+    marca = json.loads(hueco[1])["copia"]
+    return pagina_anterior.replace(pagina_anterior.with_name(f"revision-respondida-{marca}.html"))
+
+
 def preparar(raiz: Path, config: dict, cantidad: int, semilla: int, simbolo: str = ACTIVO) -> None:
     mercados, _ = cargar_mercados(raiz, config)
     if simbolo not in mercados:
@@ -205,6 +238,8 @@ def preparar(raiz: Path, config: dict, cantidad: int, semilla: int, simbolo: str
     casos = elegir_momentos(mercado, cantidad, semilla)
     destino = carpeta(raiz)
     destino.mkdir(parents=True, exist_ok=True)
+    if apartada := apartar_respuestas(destino / "revision.html"):
+        print(f"La página anterior tenía respuestas; se conserva en {apartada}")
     (destino / "revision.html").write_text(
         pagina(simbolo, mercado, casos, diarias, semilla), encoding="utf-8"
     )

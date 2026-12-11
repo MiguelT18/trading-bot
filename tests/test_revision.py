@@ -65,3 +65,14 @@ def test_la_pagina_permite_guardar_una_copia_con_las_respuestas():
     assert html.index('id="guardado"') < html.index("const SEMILLA")
     # En el navegador debe quedar la barra: sin ella, "<" no se escapa.
     assert r'.replace(/</g, "\\u003c")' in html
+
+
+def test_no_se_sobrescriben_las_respuestas_guardadas(tmp_path):
+    archivo = tmp_path / "revision.html"
+    hueco = '<script type="application/json" id="guardado">{}</script>'
+    archivo.write_text(hueco.format('{"copia": "", "datos": {}}'), encoding="utf-8")
+    assert revision.apartar_respuestas(archivo) is None
+    archivo.write_text(hueco.format('{"copia": 5, "datos": {"a": {}}}'), encoding="utf-8")
+    apartada = revision.apartar_respuestas(archivo)
+    assert apartada.name == "revision-respondida-5.html"
+    assert apartada.exists() and not archivo.exists()

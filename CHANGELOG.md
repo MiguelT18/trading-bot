@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.14.0] · 2026-12-11 · Guardar en el mismo archivo
+
+### Cambiado
+- El botón pasa a llamarse **Guardar en el archivo** y en Chrome y Edge escribe en el propio
+  `revision.html`, en lugar de descargar otro archivo.
+- `python -m src revisar` no sobrescribe una página con respuestas: la renombra y la conserva.
+
 ## [0.13.0] · 2026-12-11 · Copia de la revisión con respuestas
 
 ### Añadido
