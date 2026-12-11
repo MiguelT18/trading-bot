@@ -16,6 +16,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   tendencia y fuerza, y una descripción libre, en 1H, 15m, 5m y 1m (12 campos por caso). Sin decisión de entrada.
   La página muestra un caso cada vez, con una pestaña por temporalidad, y permite guardar las
   respuestas dentro del propio archivo, para pasarlo a otra persona. Regenerarla las conserva.
+  Su guion y su estilo están en `src/backtest/revision.js` y `revision.css`.
   Las fórmulas de tendencia aún no las usa la estrategia.
 - **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
   `src/backtest/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.

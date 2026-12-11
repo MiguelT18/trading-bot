@@ -1,0 +1,30 @@
+[hidden] { display:none !important; }
+body { max-width:1280px; padding:8px 16px 0; }
+h1 { font-size:18px; margin:0; } h2 { font-size:15px; margin:0 12px 0 0; }
+header { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 20px; }
+details { color:var(--suave); } details[open] { width:100%; } summary { cursor:pointer; }
+button, textarea { font:inherit; color:var(--texto); background:var(--fondo);
+  border:1px solid var(--rejilla); border-radius:6px; }
+button { padding:4px 12px; cursor:pointer; } button:disabled { opacity:.4; cursor:default; }
+nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; }
+#numeros { display:flex; flex-wrap:wrap; gap:3px; width:100%; }
+#numeros button { width:28px; padding:1px 0; font-size:12px; }
+#numeros .hecho { background:var(--sube); border-color:var(--sube); color:#fff; }
+#numeros [aria-current="true"] { outline:2px solid var(--entrada); outline-offset:1px; }
+.pestanas { display:flex; align-items:center; gap:4px; border-bottom:1px solid var(--rejilla); }
+[role="tab"] { border:0; border-bottom:3px solid transparent; border-radius:0; padding:6px 14px; }
+[role="tab"]::after { content:" ✓"; color:var(--sube); visibility:hidden; }
+[role="tab"].hecha::after { visibility:visible; }
+[role="tab"][aria-selected="true"] { border-bottom-color:var(--entrada); }
+[role="tabpanel"] { display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:16px; padding-top:10px; }
+.grafico svg { max-height:max(260px, calc(100dvh - 240px)); }
+.marcas { display:flex; flex-direction:column; gap:10px; }
+fieldset { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+legend { padding:0; margin-bottom:4px; color:var(--suave); }
+.opcion { border:1px solid var(--rejilla); border-radius:6px; padding:4px 8px; cursor:pointer; }
+.opcion:has(:checked) { border-color:var(--entrada); box-shadow:inset 0 0 0 1px var(--entrada); }
+.borrar { align-self:flex-start; font-size:12px; }
+textarea { width:100%; box-sizing:border-box; padding:6px; flex:1; min-height:90px; resize:vertical; }
+footer { position:sticky; bottom:0; background:var(--fondo); padding:8px 0; margin-top:8px;
+  border-top:1px solid var(--rejilla); display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+@media (max-width:800px) { [role="tabpanel"] { grid-template-columns:minmax(0,1fr); } }
