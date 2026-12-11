@@ -49,15 +49,23 @@ def ventana(velas: list[Vela], desde: int, hasta: int) -> list[Vela]:
     return [v for v in velas if desde <= v.epoch <= hasta]
 
 
-def dibujar(velas: list[Vela], granularidad: int, niveles: list, momentos: list, puntos: list) -> str:
+def dibujar(
+    velas: list[Vela],
+    granularidad: int,
+    niveles: list,
+    momentos: list,
+    puntos: list,
+    alto: int = ALTO,
+    margen_derecho: int = MARGEN_DERECHO,
+) -> str:
     """SVG de velas. niveles: (precio, clase, nombre); momentos: (epoch, nombre);
     puntos: (epoch, precio, nombre)."""
     precios = [p for v in velas for p in (v.high, v.low)] + [n[0] for n in niveles]
     minimo, maximo = min(precios), max(precios)
     holgura = (maximo - minimo) * 0.06 or 1
     minimo, maximo = minimo - holgura, maximo + holgura
-    ancho_util = ANCHO - MARGEN_DERECHO
-    alto_util = ALTO - MARGEN_INFERIOR - MARGEN_SUPERIOR
+    ancho_util = ANCHO - margen_derecho
+    alto_util = alto - MARGEN_INFERIOR - MARGEN_SUPERIOR
     paso = ancho_util / len(velas)
 
     def y(precio):
@@ -68,7 +76,7 @@ def dibujar(velas: list[Vela], granularidad: int, niveles: list, momentos: list,
         indice = sum(v.epoch <= epoch for v in velas) - 1
         return round((max(indice, 0) + 0.5) * paso, 1)
 
-    partes = [f'<svg viewBox="0 0 {ANCHO} {ALTO}" role="img">']
+    partes = [f'<svg viewBox="0 0 {ANCHO} {alto}" role="img">']
     for i in range(5):
         precio = minimo + (maximo - minimo) * (i + 0.5) / 5
         partes.append(
@@ -76,12 +84,12 @@ def dibujar(velas: list[Vela], granularidad: int, niveles: list, momentos: list,
             f'<text x="2" y="{y(precio) - 3}">{precio:.1f}</text>'
         )
     for i in range(0, len(velas), max(1, len(velas) // 6)):
-        partes.append(f'<text x="{round(i * paso, 1)}" y="{ALTO - 8}">{hora(velas[i].epoch)}</text>')
+        partes.append(f'<text x="{round(i * paso, 1)}" y="{alto - 8}">{hora(velas[i].epoch)}</text>')
     # Antes que las velas, para no tapar las mechas.
     for epoch, nombre in momentos:
         partes.append(
             f'<line class="momento" x1="{x(epoch)}" x2="{x(epoch)}" y1="{MARGEN_SUPERIOR}" '
-            f'y2="{ALTO - MARGEN_INFERIOR}"/><text x="{x(epoch) + 3}" y="12">{escape(nombre)}</text>'
+            f'y2="{alto - MARGEN_INFERIOR}"/><text x="{x(epoch) + 3}" y="12">{escape(nombre)}</text>'
         )
     cuerpo = max(paso * 0.65, 1)
     for i, v in enumerate(velas):

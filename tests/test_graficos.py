@@ -21,3 +21,11 @@ def test_pagina_de_una_venta_con_precios_reales():
     for nombre in ("Zona 1003.00", "Entrada 1001.00", "Stop loss 1005.00", "Take profit 995.00"):
         assert nombre in html
     assert "Paso &lt;uno&gt;." in html
+
+
+def test_el_grafico_admite_otro_alto_y_margen():
+    velas = [Vela(i * 60, 1000, 1002, 998, 1001) for i in range(10)]
+    assert 'viewBox="0 0 960 360"' in graficos.dibujar(velas, 60, [], [], [])
+    ancho = graficos.dibujar(velas, 60, [], [], [], alto=480, margen_derecho=0)
+    assert 'viewBox="0 0 960 480"' in ancho
+    assert 'x2="960"' in ancho  # La rejilla llega hasta el borde.
