@@ -3,6 +3,16 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.17.0] · 2026-12-11 · Rediseño de la revisión
+
+### Cambiado
+- Nueva estructura: acciones arriba, barra de avance de los 40 casos, gráfico grande y tarjeta de
+  respuestas.
+- Las pestañas de temporalidad resumen lo marcado y dicen qué falta.
+- Se cambia de caso con una píldora flotante; en su centro se abre la cuadrícula de casos, con el
+  avance de cada uno y en verde los completos.
+- «Cómo se rellena» se abre en un panel lateral, sin mover el resto.
+
 ## [0.16.0] · 2026-12-11 · Un caso cada vez
 
 ### Cambiado

@@ -95,3 +95,13 @@ def test_las_respuestas_pasan_a_la_pagina_nueva_si_son_de_los_mismos_casos():
     assert revision.leer_guardado(nueva) == revision.leer_guardado(marcada)
     de_otros_casos = hueco.format('{"copia": 5, "datos": {"z": {}}}')
     assert revision.conservar_respuestas(de_otros_casos, vacia) == vacia
+
+
+def test_hay_una_ficha_por_caso_y_un_control_para_moverse():
+    mercado = crear(mercado_aleatorio(40000))
+    html = revision.pagina("BOOM500", mercado, revision.elegir_momentos(mercado, 3, 1), 1)
+    assert html.count('<span class="puntos"><i></i><i></i><i></i><i></i></span>') == 3
+    assert html.count("<span></span>") == 3  # Un tramo de avance por caso.
+    for marca in ("anterior", "abrir", "siguiente"):
+        assert f'id="{marca}"' in html
+    assert 'popovertarget="casos"' in html and 'popovertarget="ayuda"' in html

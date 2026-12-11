@@ -13,24 +13,57 @@ function bajar(nombre, tipo, texto) {
 }
 const casos = [...document.querySelectorAll("section")];
 const numeros = [...document.querySelectorAll("#numeros button")];
+const segmentos = [...document.querySelectorAll("#segmentos span")];
+const rejilla = document.getElementById("casos");
 const temporalidades = CAMPOS.filter(c => c.endsWith("_dir")).map(c => c.slice(0, -4));
+const FLECHAS = { alcista: "↑", bajista: "↓", lateral: "→" };
 let actual = 0;
-// En una tendencia lateral la fuerza no hace falta.
-const marcada = (d, tf) => d[tf + "_dir"] === "lateral" || Boolean(d[tf + "_dir"] && d[tf + "_fuerza"]);
-const completo = caso => temporalidades.every(tf => marcada(datos[caso.dataset.id] || {}, tf));
-function guardar() {
-  try { localStorage.setItem(clave, JSON.stringify(datos)); } catch (e) {}
-  const valores = Object.values(datos);
-  const tendencias = valores.reduce((n, d) => n + CAMPOS.filter(c => c.endsWith("dir") && d[c]).length, 0);
-  document.getElementById("avance").textContent =
-    tendencias + " de " + TOTAL * CAMPOS.length / 2 + " tendencias marcadas";
+const respuestas = caso => datos[caso.dataset.id] || {};
+// Lo que queda por responder en una temporalidad. En lateral la fuerza no hace falta.
+function faltan(d, tf) {
+  const pendiente = [];
+  if (!d[tf + "_dir"]) pendiente.push("tendencia");
+  if (!d[tf + "_fuerza"] && d[tf + "_dir"] !== "lateral") pendiente.push("fuerza");
+  return pendiente;
+}
+const marcada = (d, tf) => faltan(d, tf).length === 0;
+const completo = caso => temporalidades.every(tf => marcada(respuestas(caso), tf));
+const empezado = caso => Object.values(respuestas(caso)).some(Boolean);
+function resumen(d, tf) {
+  const dir = d[tf + "_dir"], fuerza = d[tf + "_fuerza"];
+  if (!dir) return "Sin marcar";
+  return FLECHAS[dir] + " " + dir + (fuerza && dir !== "lateral" ? " · fuerza " + fuerza : "");
+}
+function pintar() {
   casos.forEach((caso, i) => {
-    numeros[i].classList.toggle("hecho", completo(caso));
-    numeros[i].title = "Caso " + (i + 1) + (completo(caso) ? " (completo)" : "");
-    caso.querySelectorAll("[role=tab]").forEach(pestana => {
-      pestana.classList.toggle("hecha", marcada(datos[caso.dataset.id] || {}, pestana.dataset.tf));
+    const d = respuestas(caso), hecho = completo(caso);
+    const estado = hecho ? " (completo)" : "";
+    [numeros[i], segmentos[i]].forEach(marca => {
+      marca.classList.toggle("hecho", hecho);
+      marca.classList.toggle("empezado", !hecho && empezado(caso));
+    });
+    numeros[i].title = "Caso " + (i + 1) + estado;
+    const puntos = numeros[i].querySelectorAll("i");
+    caso.querySelectorAll("[role=tab]").forEach((pestana, n) => {
+      const tf = pestana.dataset.tf, pendiente = faltan(d, tf);
+      pestana.classList.toggle("hecha", marcada(d, tf));
+      puntos[n].classList.toggle("hecha", marcada(d, tf));
+      pestana.querySelector(".marcado").textContent = resumen(d, tf);
+      pestana.querySelector(".falta").textContent =
+        pendiente.length ? "Falta: " + pendiente.join(" y ") : "✓ Completa";
     });
   });
+  segmentos.forEach((marca, i) => marca.classList.toggle("actual", i === actual));
+  const hecho = completo(casos[actual]);
+  document.querySelector(".pildora").classList.toggle("completo", hecho);
+  document.getElementById("actual").textContent =
+    (hecho ? "✓ " : "") + "Caso " + (actual + 1) + " de " + TOTAL;
+  document.getElementById("avance").textContent =
+    casos.filter(completo).length + " de " + TOTAL + " casos completos";
+}
+function guardar() {
+  try { localStorage.setItem(clave, JSON.stringify(datos)); } catch (e) {}
+  pintar();
 }
 function elegir(caso, elegida) {
   const paneles = caso.querySelectorAll("[role=tabpanel]");
@@ -47,6 +80,7 @@ function ver(n) {
   document.getElementById("anterior").disabled = actual === 0;
   document.getElementById("siguiente").disabled = actual === casos.length - 1;
   elegir(casos[actual], 0);
+  pintar();
 }
 casos.forEach(caso => {
   const id = caso.dataset.id;
@@ -83,7 +117,10 @@ casos.forEach(caso => {
     anotar();
   }));
 });
-numeros.forEach((boton, i) => boton.addEventListener("click", () => ver(i)));
+numeros.forEach((boton, i) => boton.addEventListener("click", () => {
+  ver(i);
+  rejilla.hidePopover();
+}));
 document.getElementById("anterior").addEventListener("click", () => ver(actual - 1));
 document.getElementById("siguiente").addEventListener("click", () => ver(actual + 1));
 document.getElementById("descargar").addEventListener("click", () => {

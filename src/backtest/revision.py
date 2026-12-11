@@ -86,7 +86,8 @@ def graficos_hasta_entrar(mercado: Mercado, simbolo: str, indice: int, numero: i
         marca = f"p{numero}-{tf}"
         pestanas.append(
             f'<button type="button" role="tab" id="{marca}" data-tf="{tf}" '
-            f'aria-selected="{"false" if orden else "true"}">{tf}</button>'
+            f'aria-selected="{"false" if orden else "true"}"><strong>{tf}</strong>'
+            '<span class="marcado"></span><span class="falta"></span></button>'
         )
         dibujo = graficos.dibujar(velas, granularidad, [], [], [], alto=500, margen_derecho=8)
         paneles.append(
@@ -95,7 +96,7 @@ def graficos_hasta_entrar(mercado: Mercado, simbolo: str, indice: int, numero: i
         )
     return (
         f'<div class="pestanas" role="tablist" aria-label="Temporalidad del caso {numero}">'
-        f"<h2>Caso {numero}</h2>{''.join(pestanas)}</div>{''.join(paneles)}"
+        f"{''.join(pestanas)}</div>{''.join(paneles)}"
     )
 
 
@@ -121,36 +122,49 @@ def identificador(simbolo: str, mercado: Mercado, indice: int) -> str:
     return f"{simbolo}-{mercado.minutos[indice].epoch}"
 
 
+AYUDA = (
+    '<aside id="ayuda" popover aria-labelledby="titulo-ayuda"><h2 id="titulo-ayuda">Cómo se rellena'
+    "</h2><p>Cada caso es un momento al azar: los gráficos se cortan ahí y no se ve qué pasó "
+    "después. No busques esas fechas en MT5 ni en Deriv.</p><p>En cada temporalidad marca la "
+    "<b>tendencia del precio</b> (alcista = sube) y su <b>fuerza</b> de 1 a 3, mirando el tramo que "
+    "tú mirarías, y describe con tus palabras el escenario que ves.</p><p>Las respuestas se van "
+    "guardando solo en este navegador. Para meterlas en el archivo (y poder pasarlo), pulsa "
+    "<b>Guardar en el archivo</b> y, la primera vez, elige este mismo archivo y acepta reemplazarlo. "
+    "Al terminar, pulsa <b>Descargar respuestas</b>.</p>"
+    '<button type="button" popovertarget="ayuda" popovertargetaction="hide">Cerrar</button></aside>'
+)
+
+
 def pagina(simbolo: str, mercado: Mercado, casos: list[int], semilla: int) -> str:
     secciones, numeros = [], []
+    puntos = f'<span class="puntos">{"<i></i>" * len(ETIQUETADAS)}</span>'
     for numero, indice in enumerate(casos, 1):
         clave = escape(identificador(simbolo, mercado, indice))
         oculto = " hidden" if numero > 1 else ""
         secciones.append(
-            f'<section data-id="{clave}"{oculto}>'
+            f'<section data-id="{clave}" aria-label="Caso {numero}"{oculto}>'
             f"{graficos_hasta_entrar(mercado, simbolo, indice, numero)}</section>"
         )
-        numeros.append(f'<button type="button">{numero}</button>')
+        numeros.append(f'<button type="button">{numero}{puntos}</button>')
     return (
         '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>Revisión a ciegas</title><style>{graficos.ESTILO}\n{ESTILO_EXTRA}</style></head>"
-        f"<body><header><h1>Revisión a ciegas · {escape(simbolo)}</h1><span id=\"avance\"></span>"
-        "<details><summary>Cómo se rellena</summary><p>Cada caso es un momento al azar: los gráficos "
-        "se cortan ahí y no se ve qué pasó después. No busques esas fechas en MT5 ni en Deriv.</p>"
-        "<p>En cada pestaña marca la <b>tendencia del precio</b> (alcista = sube) y su <b>fuerza</b> "
-        "de 1 a 3, mirando el tramo que tú mirarías, y describe con tus palabras el escenario que "
-        "ves.</p><p>Las respuestas se van guardando solo en este navegador, no dentro de este "
-        "archivo. Para meterlas en el archivo (y poder pasarlo), pulsa <b>Guardar en el archivo</b> "
-        "y, la primera vez, elige este mismo archivo y acepta reemplazarlo. Al terminar, pulsa "
-        "<b>Descargar respuestas</b>.</p></details></header>"
-        '<nav aria-label="Casos"><button type="button" id="anterior">← Anterior</button>'
-        '<button type="button" id="siguiente">Siguiente →</button>'
-        f'<div id="numeros">{"".join(numeros)}</div></nav>'
-        f"<main>{''.join(secciones)}</main>"
-        '<footer><button type="button" id="copia">Guardar en el archivo</button>'
+        f'<body><header class="barra"><h1>Revisión a ciegas<span>{escape(simbolo)}</span></h1>'
+        '<span id="aviso" role="status"></span>'
+        '<button type="button" class="fantasma" popovertarget="ayuda">Cómo se rellena</button>'
         '<button type="button" id="descargar">Descargar respuestas</button>'
-        '<span id="aviso" role="status"></span></footer>'
+        '<button type="button" id="copia" class="principal">Guardar en el archivo</button></header>'
+        f'<div class="progreso"><div id="segmentos" aria-hidden="true">{"<span></span>" * len(casos)}'
+        '</div><span id="avance"></span></div>'
+        f"<main>{''.join(secciones)}</main>"
+        '<nav class="pildora" aria-label="Casos">'
+        '<button type="button" id="anterior" aria-label="Caso anterior">‹</button>'
+        '<button type="button" id="abrir" popovertarget="casos" title="Ver todos los casos">'
+        '<span id="actual"></span> ▴</button>'
+        '<button type="button" id="siguiente" aria-label="Caso siguiente">›</button></nav>'
+        f'<div id="casos" popover aria-label="Todos los casos"><div id="numeros">{"".join(numeros)}'
+        f"</div></div>{AYUDA}"
         '<script type="application/json" id="guardado">{"copia": "", "datos": {}}</script>'
         f"<script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)}, "
         f"CAMPOS = {json.dumps(CAMPOS)}, COLUMNAS = {json.dumps(COLUMNAS)};"
