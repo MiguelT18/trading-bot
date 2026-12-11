@@ -74,7 +74,7 @@ def casillas(tf: str, numero: int) -> str:
         + opciones("fuerza", "Fuerza", [("1", "1 débil"), ("2", "2 media"), ("3", "3 fuerte")])
         + '<button type="button" class="borrar">Borrar marcas</button>'
         + f'<textarea rows="5" data-campo="{tf}_desc" aria-label="Descripción de {tf}" '
-        f'placeholder="Describe lo que ves en {tf} (opcional)"></textarea></div>'
+        f'placeholder="Describe lo que ves en {tf}"></textarea></div>'
     )
 
 
@@ -127,7 +127,8 @@ AYUDA = (
     "</h2><p>Cada caso es un momento al azar: los gráficos se cortan ahí y no se ve qué pasó "
     "después. No busques esas fechas en MT5 ni en Deriv.</p><p>En cada temporalidad marca la "
     "<b>tendencia del precio</b> (alcista = sube) y su <b>fuerza</b> de 1 a 3, mirando el tramo que "
-    "tú mirarías, y describe con tus palabras el escenario que ves.</p><p>Las respuestas se van "
+    "tú mirarías, y describe con tus palabras el escenario que ves. Un caso se pone en verde cuando las 4 "
+    "temporalidades tienen tendencia, fuerza y descripción (en lateral no hace falta la fuerza).</p><p>Las respuestas se van "
     "guardando solo en este navegador. Para meterlas en el archivo (y poder pasarlo), pulsa "
     "<b>Guardar en el archivo</b> y, la primera vez, elige este mismo archivo y acepta reemplazarlo. "
     "Al terminar, pulsa <b>Descargar respuestas</b>.</p>"

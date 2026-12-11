@@ -24,6 +24,7 @@ function faltan(d, tf) {
   const pendiente = [];
   if (!d[tf + "_dir"]) pendiente.push("tendencia");
   if (!d[tf + "_fuerza"] && d[tf + "_dir"] !== "lateral") pendiente.push("fuerza");
+  if (!(d[tf + "_desc"] || "").trim()) pendiente.push("descripción");
   return pendiente;
 }
 const marcada = (d, tf) => faltan(d, tf).length === 0;
@@ -50,7 +51,7 @@ function pintar() {
       puntos[n].classList.toggle("hecha", marcada(d, tf));
       pestana.querySelector(".marcado").textContent = resumen(d, tf);
       pestana.querySelector(".falta").textContent =
-        pendiente.length ? "Falta: " + pendiente.join(" y ") : "✓ Completa";
+        pendiente.length ? "Falta: " + pendiente.join(", ").replace(/, ([^,]*)$/, " y $1") : "✓ Completa";
     });
   });
   segmentos.forEach((marca, i) => marca.classList.toggle("actual", i === actual));

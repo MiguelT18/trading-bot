@@ -12,6 +12,7 @@ Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado
 - Se cambia de caso con una píldora flotante; en su centro se abre la cuadrícula de casos, con el
   avance de cada uno y en verde los completos.
 - «Cómo se rellena» se abre en un panel lateral que se desliza, sin mover el resto.
+- Un caso solo cuenta como completo si además tiene la descripción en las 4 temporalidades.
 - Transiciones al cambiar de caso o de temporalidad y al abrir la cuadrícula y la ayuda.
 
 ## [0.16.0] · 2026-12-11 · Un caso cada vez

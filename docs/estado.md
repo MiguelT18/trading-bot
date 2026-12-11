@@ -14,6 +14,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Revisión a ciegas (DEC-021, DEC-022):** solo BOOM500. Muestra 40 momentos al azar, separados al menos un día (sin ver el futuro), y pide
   tendencia y fuerza, y una descripción libre, en 1H, 15m, 5m y 1m (12 campos por caso). Sin decisión de entrada.
+  Un caso está completo con tendencia, fuerza y descripción en las 4 (DEC-023).
   La página muestra un caso cada vez (píldora flotante con la cuadrícula de casos; las pestañas
   resumen lo marcado y lo que falta) y permite guardar las
   respuestas dentro del propio archivo, para pasarlo a otra persona. Regenerarla las conserva.
