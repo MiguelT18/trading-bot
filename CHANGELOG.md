@@ -9,6 +9,10 @@ Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado
 - La revisión a ciegas muestra y pide solo 1H, 15m, 5m y 1m (se quitan 1D, 4H y 30m).
 - El `revision.html` anterior deja de valer: hay que volver a generarlo.
 
+### Corregido
+- Los casos se parecían demasiado: ahora hay al menos un día entre dos (antes 4 horas) y salen
+  mezclados, no por fecha.
+
 ## [0.14.0] · 2026-12-11 · Guardar en el mismo archivo
 
 ### Cambiado

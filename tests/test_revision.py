@@ -15,11 +15,13 @@ def crear(minutos):
 
 def test_los_momentos_estan_separados_y_se_repiten_con_la_misma_semilla():
     mercado = crear(mercado_aleatorio(40000))
+    assert len(revision.elegir_momentos(mercado, 100, 1)) < 100  # Solo los que caben.
     casos = revision.elegir_momentos(mercado, 20, 1)
     assert casos == revision.elegir_momentos(mercado, 20, 1)
     assert len(casos) == 20
-    assert all(c >= revision.HISTORIA_MINIMA for c in casos)
-    assert all(b - a >= revision.SEPARACION for a, b in pairwise(casos))
+    assert all(revision.HISTORIA_MINIMA <= c < len(mercado.minutos) for c in casos)
+    assert all(b - a >= revision.SEPARACION for a, b in pairwise(sorted(casos)))
+    assert casos != sorted(casos)
 
 
 def test_los_graficos_no_cambian_con_lo_que_pasa_despues():

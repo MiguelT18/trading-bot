@@ -97,7 +97,7 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 - **Límite:** parecerse a lo que ve Miguel no implica ganar; después hay que probarlo con datos nuevos.
 
 ### IDEA-010 · Revisión a ciegas de un solo activo
-- **Qué:** centrarse en BOOM500. La revisión muestra **momentos al azar** (separados al menos 4 h),
+- **Qué:** centrarse en BOOM500. La revisión muestra **momentos al azar** (separados al menos 1 día),
   no entradas, y Miguel marca tendencia, fuerza y una descripción libre en 1D, 4H, 1H, 30m, 15m, 5m y 1m. Ya no hay decisión
   Entraría/Dudo/No ni `soluciones.csv`.
 - **Por qué:** cada índice se comporta distinto; con un activo y 60 días habría pocas entradas, y

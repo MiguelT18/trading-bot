@@ -18,7 +18,7 @@ from src.velas import Vela, agrupar
 VISTAS = ((3600, 120), (900, 120), (300, 120), (60, 120))
 ACTIVO = "BOOM500"
 HISTORIA_MINIMA = 5 * 1440  # Minutos previos: 120 velas de 1H.
-SEPARACION = 240  # Minutos mínimos entre dos casos, para que no se solapen.
+SEPARACION = 1440  # Minutos mínimos entre dos casos, para que no se parezcan.
 # Temporalidades en las que se marca tendencia y fuerza.
 ETIQUETADAS = {3600: "1H", 900: "15m", 300: "5m", 60: "1m"}
 CAMPOS = [f"{tf}_{c}" for tf in calibracion.TEMPORALIDADES for c in ("dir", "fuerza")]
@@ -29,7 +29,7 @@ GUION = """
 const incrustado = document.getElementById("guardado");
 const guardado = JSON.parse(incrustado.textContent);
 // Cada copia guardada usa su propio hueco: no se mezcla con lo que ya tenga este navegador.
-const hueco = copia => "revision-v2-" + SEMILLA + (copia ? "-" + copia : "");
+const hueco = copia => "revision-v3-" + SEMILLA + (copia ? "-" + copia : "");
 let clave = hueco(guardado.copia);
 let datos = guardado.datos;
 try { datos = JSON.parse(localStorage.getItem(clave)) || datos; } catch (e) {}
@@ -103,17 +103,19 @@ footer { position:sticky; bottom:0; background:var(--fondo); padding:10px 0;
 
 
 def elegir_momentos(mercado: Mercado, cantidad: int, semilla: int) -> list[int]:
-    """Posiciones de vela de 1m al azar, con historia suficiente y separadas entre sí."""
+    """Posiciones de vela de 1m al azar, separadas entre sí y en orden mezclado."""
     azar = random.Random(semilla)
-    candidatos = list(range(HISTORIA_MINIMA, len(mercado.minutos)))
-    azar.shuffle(candidatos)
-    elegidos: list[int] = []
-    for indice in candidatos:
-        if all(abs(indice - otro) >= SEPARACION for otro in elegidos):
-            elegidos.append(indice)
-            if len(elegidos) == cantidad:
-                break
-    return sorted(elegidos)
+    tramo = len(mercado.minutos) - 1 - HISTORIA_MINIMA
+    if tramo < 0:
+        return []
+    cantidad = min(cantidad, tramo // SEPARACION + 1)
+    # Se reparte al azar lo que sobra tras reservar la separación: así siempre caben todos.
+    sobrante = tramo - (cantidad - 1) * SEPARACION
+    huecos = sorted(azar.randint(0, sobrante) for _ in range(cantidad))
+    elegidos = [HISTORIA_MINIMA + h + n * SEPARACION for n, h in enumerate(huecos)]
+    # Sin orden de fecha: dos casos seguidos no deben ser días seguidos.
+    azar.shuffle(elegidos)
+    return elegidos
 
 
 def velas_visibles(mercado: Mercado, simbolo: str, indice: int) -> dict[int, list[Vela]]:
