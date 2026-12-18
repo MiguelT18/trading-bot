@@ -20,7 +20,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E1.4-a · Reforzar pruebas del azar | Devuelta una vez: ignorar el inicio del tramo no hacía fallar ninguna prueba. Se reescribió `test_las_entradas_al_azar_caen_dentro_del_tramo`: con una bajada seguida de una subida y una estrategia a 0, el porcentaje «supera» es 100 % en la bajada y 0 % en la subida, y una sola entrada fuera del tramo lo cambia. Comprobado con 4 mutaciones en `src/backtest/azar.py` (`randrange(0, hasta)`, `randrange(desde, hasta + 1000)`, `escala = 1.0`, `if True` en lugar de `if simuladas`): las cuatro hacen fallar alguna prueba. Commit: `test(backtest): detectar si el azar ignora el inicio del tramo` | `python -m pytest tests/test_azar.py` (7); aplicar cada mutación con `sed` en `src/backtest/azar.py`, ver el fallo y restaurar con `git checkout -- src/backtest/azar.py` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -29,6 +28,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E1.4-a · Reforzar pruebas del azar | 2026-12-18 | Revisor (agente). 2.ª revisión: pytest 111 ok, ruff ok, contexto ok. Mutaciones en `azar.py`: `randrange(0, hasta)`, `randrange(desde, hasta + 1000)`, `escala = 1.0` y `if True:` hacen fallar pruebas; `randrange(desde, hasta - 1)` también falla. La prueba del tramo no es tautológica (100 % en la bajada, 0 % en la subida) y sus comentarios explican «supera». El informe avisa de las series omitidas. Solo `test`: no se publica versión |
 | E1.3-a · Quitar código muerto | 2026-12-18 | Revisor (agente). pytest 111 ok, ruff ok, contexto ok; `motivo_importes`, `stop_minimo_usd` y `objetivo_minimo_usd` ya no aparecen en código, pruebas, docs vigentes ni config. Solo `refactor`: no se publica versión |
 | E1.4 · Referencia al azar | 2026-12-18 | Revisor (agente). pytest 108 ok, ruff ok, contexto ok; mismo nº de operaciones, distancias escaladas por precio, costes y tramo por índice; promedios por operación (correcto); cifras de los documentos (16 de 108; 90 % y 81 %; 98,5 % y 78 %) coinciden con `python -m src backtest`; no se crea reserva_usada.json. Sin sesgo que invalide: el azar conserva la dirección pero no el filtro de tendencia; las series sin operaciones se omiten; sus resultados pueden usar velas del tramo siguiente (como las reales, ya anotado en E1.2); semilla fija y «supera» estricto. Publicada la 0.25.0 |
 | E1.3 · Simulador de MT5 | 2026-12-18 | Revisor (agente). pytest 104 ok, ruff ok, contexto ok; P&L por lotes, spread una vez al abrir, swap por noche con peso del día que termina (comprobado a mano) y distancia mínima 1,173 correctos; el modo por defecto no crea reserva_usada.json. El hallazgo del stop de 0,50 USD está explicado en docs 02 y 03 (decisión de Miguel). Publicada la 0.24.0 |
