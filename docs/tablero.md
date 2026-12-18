@@ -12,12 +12,12 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | Tarea | Notas |
 |---|---|
 | E1.3-a · Quitar código muerto | Borrar `motivo_importes` en `src/riesgo/reglas.py` (usa `stop_minimo_usd`, ya sin config ni llamadas) |
-| E1.4 · Referencia al azar | Depende de E1.3 |
 | E1.5 · Criterio de éxito escrito | Miguel lo confirma |
 
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E1.4 · Referencia al azar | 2026-12-18 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
