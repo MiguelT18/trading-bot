@@ -59,8 +59,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Referencia al azar (E1.4):** el informe del backtest compara cada combinación con entradas al azar
   (`src/backtest/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
   validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
-- **Criterio de éxito (DEC-038, E1.5):** aprobado por Miguel; está en [Estrategia](02-estrategia.md). Lo ya medido no llega a las 200 operaciones.
-- **Siguiente paso:** cerrar el sprint 1 (E1.5 en revisión) y proponer el sprint 2 (estrategia de spikes: E1.6, E1.7 y quizá E1.8). Antes de abrir la reserva hay que recalibrar la tendencia con casos de entrenamiento.
+- **Criterio de éxito (DEC-038, E1.5, hecha):** aprobado por Miguel; está en [Estrategia](02-estrategia.md). Lo ya medido no llega a las 200 operaciones.
+- **Siguiente paso:** el sprint 1 está cerrado (resumen en el [Tablero](tablero.md)). Espera que Miguel apruebe el sprint 2 (E1.6, E1.7 y quizá E1.8) y decida dos cosas: casos de entrenamiento para recalibrar la tendencia antes de abrir la reserva, y qué hacer con las 200 operaciones, que lo medido hasta ahora no alcanza.
 
 ## Etapas
 
