@@ -6,7 +6,8 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Sprint activo
 - **Sprint 1 · Prueba justa** (etapa 1). Objetivo: que `python -m src backtest` mida con costes de
   MT5, por tramos de fecha y contra la referencia al azar, con más historial.
-- Tareas: E1.1 a E1.5, más E1.3-a y E1.4-a. **Cerrado** (ver el resumen abajo); el sprint 2 espera el visto bueno de Miguel.
+- Tareas: E1.1 a E1.5, más E1.3-a y E1.4-a. **Cerrado** (ver el resumen abajo).
+- **Sprint 2 · Estrategia de spikes** (etapa 1), empezado el 2026-12-18 con el visto bueno de Miguel para E1.6. Detalle en «Siguientes sprints».
 
 ## Por hacer
 | Tarea | Notas |
@@ -15,6 +16,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E1.6 · Criterios de descarte de Miguel como filtros | 2026-12-18 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
