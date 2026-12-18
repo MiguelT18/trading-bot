@@ -39,8 +39,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.21.0) en `src/__init__.py`.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
-- **Acceso a Zentora (DEC-034):** preparado sin crear aún el proyecto de Supabase. El esquema de
-  solicitudes con sus reglas RLS está en `supabase/migrations/0001_acceso.sql`. `python scripts/alta_usuario.py <correo> "<nombre>"`
+- **Acceso a Zentora (DEC-034):** el proyecto `zentora` de Supabase existe (organización Personal
+  Projects, plan gratuito, región São Paulo), con el registro público desactivado y
+  `supabase/migrations/0001_acceso.sql` aplicado (tabla `solicitudes` con RLS: el público solo
+  inserta). Falta que Miguel ponga `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en su `.env`. `python scripts/alta_usuario.py <correo> "<nombre>"`
   crea la cuenta de una persona aceptada con usuario y contraseña al azar (lee `SUPABASE_URL` y
   `SUPABASE_SERVICE_ROLE_KEY` del `.env`).
 - **Siguiente paso:** sprint 1 (prueba justa), empezando por E1.1, más historial.
