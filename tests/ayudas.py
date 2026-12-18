@@ -3,7 +3,7 @@
 from src.velas import Vela
 
 PARAMETROS = {
-    "giro_altas": 3,
+    "tendencia": {"1H": {"n": 3, "umbral": 0.3}, "15m": {"n": 3, "umbral": 0.3}},
     "giro_bajas": 2,
     "tolerancia_iguales": 0.25,
     "velas_rango": 3,

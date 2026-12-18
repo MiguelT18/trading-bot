@@ -4,14 +4,15 @@ from bisect import bisect_left
 from statistics import median
 from typing import NamedTuple
 
-from src.estrategia.estructura import SerieTendencia, es_maximo_giro
+from src.estrategia.estructura import es_maximo_giro
 from src.estrategia.liquidez import Barrida, buscar_barridas, recorrer
+from src.estrategia.medidas import SerieDireccion
 from src.velas import Vela, agrupar
 
 ENTRADAS = ("directa", "pullback", "anticipada")
 OBJETIVOS = ("liquidez", "2R")
-DIA = 86400
-CUATRO_HORAS = 14400
+HORA = 3600
+QUINCE_MINUTOS = 900
 
 
 class Senal(NamedTuple):
@@ -21,8 +22,8 @@ class Senal(NamedTuple):
     stop: float
     objetivo: float
     intravela: bool  # La entrada ocurre a mitad de vela (orden en el retroceso).
-    tendencia_1d: str
-    tendencia_4h: str
+    tendencia_1h: str
+    tendencia_15m: str
     barrida: Barrida
     cambio: int | None  # Momento del cambio de carácter (solo pullback).
     # En la anticipada, `barrida` describe la zona todavía sin barrer y su `extremo`
@@ -41,13 +42,15 @@ class Entrada(NamedTuple):
 class Mercado:
     """Datos de un índice ya preparados, en sentido de compra."""
 
-    def __init__(self, minutos: list[Vela], diarias: list[Vela], parametros: dict):
+    def __init__(self, minutos: list[Vela], parametros: dict):
         self.minutos = minutos
         self.parametros = parametros
         self.epochs = [v.epoch for v in minutos]
-        self.diaria = SerieTendencia(diarias, DIA, parametros["giro_altas"])
-        self.cuatro_horas = SerieTendencia(
-            agrupar(minutos, CUATRO_HORAS), CUATRO_HORAS, parametros["giro_altas"]
+        # Tendencia por fuerza (DEC-024), con N y umbral ajustados a las marcas de Miguel.
+        tendencia = parametros["tendencia"]
+        self.hora = SerieDireccion(agrupar(minutos, HORA), HORA, **tendencia["1H"])
+        self.quince = SerieDireccion(
+            agrupar(minutos, QUINCE_MINUTOS), QUINCE_MINUTOS, **tendencia["15m"]
         )
         n = parametros["giro_bajas"]
         # Máximos menores de 1m: (primera vela en la que ya se conocen, precio).
@@ -180,8 +183,8 @@ def generar(mercado: Mercado, granularidad: int, entrada: str, objetivo: str) ->
                 stop=stop,
                 objetivo=precio_objetivo,
                 intravela=hallada.intravela,
-                tendencia_1d=mercado.diaria.en(conocido),
-                tendencia_4h=mercado.cuatro_horas.en(conocido),
+                tendencia_1h=mercado.hora.en(conocido),
+                tendencia_15m=mercado.quince.en(conocido),
                 barrida=barrida,
                 cambio=hallada.cambio,
                 anticipada=anticipada,

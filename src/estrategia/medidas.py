@@ -1,5 +1,6 @@
 """Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas."""
 
+from bisect import bisect_right
 from itertools import pairwise
 from statistics import median
 from typing import NamedTuple
@@ -11,6 +12,9 @@ class Medidas(NamedTuple):
     fuerza: float  # F = avance / (rango típico * raíz(N - 1)). El signo es la dirección.
     eficiencia: float  # ER = avance / camino recorrido, de 0 a 1.
     r2: float  # Parecido de los cierres a una recta, de 0 a 1.
+
+
+ESTADOS = {"alcista": "a_favor", "bajista": "en_contra", "lateral": "sin_tendencia"}
 
 
 def medir(velas: list[Vela]) -> Medidas:
@@ -38,3 +42,20 @@ def direccion(fuerza: float, umbral: float) -> str:
     if abs(fuerza) < umbral or fuerza == 0:
         return "lateral"
     return "alcista" if fuerza > 0 else "bajista"
+
+
+class SerieDireccion:
+    """Dirección medida con fuerza en cada momento, sin usar velas aún no cerradas."""
+
+    def __init__(self, velas: list[Vela], granularidad: int, n: int, umbral: float):
+        self._momentos = [v.epoch + granularidad for v in velas]
+        self._estados = [
+            "sin_tendencia"
+            if i + 1 < n
+            else ESTADOS[direccion(medir(velas[i + 1 - n : i + 1]).fuerza, umbral)]
+            for i in range(len(velas))
+        ]
+
+    def en(self, momento: int) -> str:
+        posicion = bisect_right(self._momentos, momento) - 1
+        return self._estados[posicion] if posicion >= 0 else "sin_tendencia"

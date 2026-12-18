@@ -11,8 +11,12 @@ historico:
 
 # Valores que la documentación no fija: son supuestos y se ajustarán con el backtest.
 estrategia:
-  giro_altas: 3            # velas a cada lado de un giro en 1D y 4H
-  giro_bajas: 2            # igual en 30m, 15m, 5m y 1m
+  giro_bajas: 2            # velas a cada lado de un giro en 30m, 15m, 5m y 1m
+  # Tendencia por fuerza (DEC-024): N velas medidas y |F| mínimo para no ser lateral.
+  # Ajustados a las marcas de Miguel en BOOM500 (2026-12-18).
+  tendencia:
+    1H: {n: 90, umbral: 0.30}
+    15m: {n: 90, umbral: 0.45}
   velas_rango: 50          # velas para calcular el rango típico
   tolerancia_iguales: 0.25 # mínimos "casi iguales", en rangos típicos
   vida_zona: 100           # velas sin tocarse tras las que caduca una zona

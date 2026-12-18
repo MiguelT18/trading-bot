@@ -8,7 +8,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Hecho:** `python -m src descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
-- **Backtest:** ninguna de las 108 combinaciones gana en los dos periodos. Cifras en
+- **Backtest:** con la tendencia por fuerza en 1H y 15m (DEC-024), 8 de 108 combinaciones ganan en los dos periodos,
+  pero N y umbral se ajustaron con los mismos días: hay que comprobarlo con datos nuevos. Cifras en
   [Estrategia](02-estrategia.md).
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
@@ -29,9 +30,11 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Resultado en [Estrategia](02-estrategia.md): 1H, 30m y 15m se parecen; 1D y 1m casi no.
 - **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
   El alto y el margen derecho de cada gráfico se pueden ajustar.
-- **Siguiente paso:** Miguel ya respondió 40 casos de BOOM500 en 1H, 15m y 5m (1m sin marcar).
-  Con ellos se ajustan las fórmulas (`--respuestas`); la coincidencia con casos no usados es
-  baja (1H 58 %, 15m 67 %, 5m 36 %), así que falta decidir qué medida usar.
+- **Tendencia de la estrategia (DEC-024):** fuerza F en 1H y 15m, N y umbral en `config.yaml`, ajustados
+  a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
+  36 %, descartada). Los datos diarios ya no se usan en el backtest.
+- **Siguiente paso:** comprobar la estrategia con datos nuevos y en otros índices, o ampliar la revisión
+  (más casos, también CRASH) para afinar N y umbrales.
 
 ## Fases
 

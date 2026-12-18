@@ -15,7 +15,7 @@ La IA **no sustituye** a la estrategia de estructura y liquidez: actúa como **f
 - Se reentrena periódicamente (p. ej., cada mes) con datos nuevos.
 
 ## Datos que usa en cada señal (características)
-- Tendencia en 1D y 4H (alcista, bajista o sin tendencia clara) y si la señal va a su favor.
+- Tendencia en 1H y 15m (alcista, bajista o sin tendencia clara) y si la señal va a su favor.
 - Temporalidad de la liquidez (30m, 15m o 5m) y cuántos mínimos o máximos casi iguales la forman.
 - Profundidad de la barrida (cuánto perforó la mecha) y fuerza del cierre de vuelta.
 - Variante de entrada (`directa`, `pullback` o `anticipada`) y distancia al stop y al take profit.

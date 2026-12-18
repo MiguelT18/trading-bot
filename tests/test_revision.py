@@ -5,13 +5,13 @@ from itertools import pairwise
 
 from src.backtest import revision
 from src.estrategia.senales import Mercado
-from tests.ayudas import PARAMETROS, plana, serie
+from tests.ayudas import PARAMETROS
 from tests.test_senales import mercado_aleatorio
 
 
 def crear(minutos):
     parametros = {**PARAMETROS, "velas_rango": 20}
-    return Mercado(minutos, serie(plana(1000), paso=86400), parametros)
+    return Mercado(minutos, parametros)
 
 
 def test_los_momentos_estan_separados_y_se_repiten_con_la_misma_semilla():

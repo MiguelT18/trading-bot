@@ -11,14 +11,14 @@ from src import velas
 from src.backtest import graficos
 from src.backtest.simulador import Costes, Operacion, metricas, simular
 from src.estrategia.estructura import invertir
-from src.estrategia.senales import DIA, ENTRADAS, OBJETIVOS, Mercado, Senal, generar
+from src.estrategia.senales import ENTRADAS, OBJETIVOS, Mercado, Senal, generar
 
 TEMPORALIDADES = {"30m": 1800, "15m": 900, "5m": 300}
 PERIODOS = ("eleccion", "comprobacion")
 FILTROS = {
     "ninguno": "sin filtro de tendencia",
-    "1D": "solo a favor de 1D",
-    "1D y 4H": "solo con 1D y 4H a favor",
+    "1H": "solo a favor de 1H",
+    "1H y 15m": "solo con 1H y 15m a favor",
 }
 
 
@@ -51,23 +51,22 @@ def cargar_mercados(raiz: Path, config: dict) -> tuple[dict[str, Mercado], list[
     mercados, sin_datos = {}, []
     for simbolo in config["indices"]:
         minutos = velas.ruta_historico(raiz, simbolo, 60)
-        diarias = velas.ruta_historico(raiz, simbolo, DIA)
-        if not (minutos.exists() and diarias.exists()):
+        if not minutos.exists():
             sin_datos.append(simbolo)
             continue
-        datos = [velas.cargar(minutos), velas.cargar(diarias)]
+        datos = velas.cargar(minutos)
         if es_venta(simbolo):
-            datos = [invertir(d) for d in datos]
-        mercados[simbolo] = Mercado(*datos, config["estrategia"])
+            datos = invertir(datos)
+        mercados[simbolo] = Mercado(datos, config["estrategia"])
     return mercados, sin_datos
 
 
 def a_favor(senal: Senal, filtro: str) -> bool:
     if filtro == "ninguno":
         return True
-    if senal.tendencia_1d != "a_favor":
+    if senal.tendencia_1h != "a_favor":
         return False
-    return filtro == "1D" or senal.tendencia_4h == "a_favor"
+    return filtro == "1H" or senal.tendencia_15m == "a_favor"
 
 
 def filtrar(senales: list[Senal], combinacion: Combinacion) -> list[Senal]:
@@ -207,7 +206,7 @@ def narrar(op: Operacion, combinacion: Combinacion) -> str:
     }
     pasos = [
         f"### {op.simbolo} · {'VENTA' if venta else 'COMPRA'} · {fecha(s.momento)}",
-        f"1. Tendencia: 1D {tendencias[s.tendencia_1d]}, 4H {tendencias[s.tendencia_4h]}.",
+        f"1. Tendencia: 1H {tendencias[s.tendencia_1h]}, 15m {tendencias[s.tendencia_15m]}.",
         (f"2. Liquidez en {combinacion.liquidez}: zona en {precio(b.nivel)} ({lado}, "
         f"{b.toques} toque(s))."),
     ]

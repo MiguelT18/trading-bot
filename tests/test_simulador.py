@@ -12,7 +12,7 @@ COSTES = Costes(multiplicador=100, comision=0)
 def senal(**cambios):
     datos = {
         "momento": 0, "indice": 0, "entrada": 1000.0, "stop": 998.0, "objetivo": 1004.0, "intravela": False,
-        "tendencia_1d": "a_favor", "tendencia_4h": "a_favor",
+        "tendencia_1h": "a_favor", "tendencia_15m": "a_favor",
         "barrida": Barrida(0, 999, 1, 998.5, 1, (), False), "cambio": None,
     }
     return Senal(**{**datos, **cambios})
@@ -61,10 +61,10 @@ def test_deriv_rechaza_stop_o_take_profit_demasiado_pequenos():
     assert descartes["stop_demasiado_cerca"] == 1
 
 
-def test_el_filtro_de_alineacion_exige_1d_y_4h():
+def test_el_filtro_de_alineacion_exige_1h_y_15m():
     base = senal()
-    contraria = base._replace(tendencia_4h="en_contra")
-    assert a_favor(base, "1D y 4H")
-    assert a_favor(contraria, "1D")
-    assert not a_favor(contraria, "1D y 4H")
-    assert a_favor(contraria._replace(tendencia_1d="en_contra"), "ninguno")
+    contraria = base._replace(tendencia_15m="en_contra")
+    assert a_favor(base, "1H y 15m")
+    assert a_favor(contraria, "1H")
+    assert not a_favor(contraria, "1H y 15m")
+    assert a_favor(contraria._replace(tendencia_1h="en_contra"), "ninguno")

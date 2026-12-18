@@ -3,6 +3,16 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.18.0] · 2026-12-18 · Tendencia por fuerza en 1H y 15m
+
+### Cambiado
+- La estrategia mide la tendencia con la fuerza F en 1H y 15m (N y umbral en
+  `estrategia.tendencia` de `config.yaml`), en lugar de los giros de 1D y 4H (DEC-024).
+- Los filtros del backtest pasan a «1H» y «1H y 15m»; el informe cita 1H y 15m en cada operación.
+- El backtest ya no exige velas diarias.
+- Resultado: 8 de 108 combinaciones ganan en los dos periodos (antes ninguna), con la salvedad de
+  que N y umbral se ajustaron con los mismos días.
+
 ## [0.17.1] · 2026-12-18 · Corregir leyendo la página guardada
 
 ### Cambiado

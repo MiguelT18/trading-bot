@@ -7,7 +7,7 @@ indicadores, porque ya no tiene tiempo de analizar el mercado a mano.
 
 ## Qué hace el bot
 - Vigila uno o varios índices (Boom y Crash 300, 500 y 1000).
-- Lee la tendencia (1D y 4H), marca las zonas de liquidez (30m, 15m y 5m) y detecta las barridas
+- Lee la tendencia (1H y 15m), marca las zonas de liquidez (30m, 15m y 5m) y detecta las barridas
   (manipulación) para proponer una entrada, como hacía Miguel. Detalle en [Estrategia](02-estrategia.md).
 - **Modo alertas:** avisa de la señal (en pantalla y como notificación en el celular, con ntfy). **Modo automático:** abre y cierra la operación.
 - Aplica reglas de riesgo prudentes y, por defecto, solo opera en **cuenta demo**.

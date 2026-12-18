@@ -10,12 +10,12 @@
 - **Dirección:** a favor del spike. En Boom **solo compra** y en Crash **solo venta** (DEC-013).
 - **Sin indicadores:** todo con herramientas de dibujo, por acción del precio.
 - **De arriba hacia abajo** (DEC-014):
-  1. En **1D** mira la tendencia de la semana (estructura del mercado).
+  1. En **1H y 15m** mira la tendencia (DEC-024; antes miraba 1D y 4H).
   2. En **30m, 15m o 5m** busca **puntos de liquidez** que el precio pueda volver a tomar.
   3. Espera a ver si hay **manipulación** (barrida de esa liquidez) o no.
   4. Entra: a veces espera a que se dibuje un **pullback**; otras veces entra **directamente**
      en la zona de liquidez.
-- **Las temporalidades no tienen que coincidir todas.** La tendencia de 1D no basta: la
+- **Las temporalidades no tienen que coincidir todas.** La tendencia de 1H no basta: la
   oportunidad tiene que dibujarse en las temporalidades bajas.
 - **Salida:** stop loss y take profit según el análisis, no un importe fijo.
 - Al revisar los gráficos (2026-11-30) confirmó que las zonas se parecen a las suyas y que
@@ -26,7 +26,7 @@
   - Pullback demasiado perfecto: sospecha manipulación y duda, incluso a favor de la tendencia.
   - Manipulación primero y pullback claro después: es su mejor entrada.
   - Lateralización con piso y techo claros: no entra (incertidumbre, riesgo alto).
-  - **«Alineación de planetas»** (1D y 4H en la misma dirección que la operación) es la entrada
+  - **«Alineación de planetas»** (hoy 1H y 15m en la misma dirección que la operación) es la entrada
     que busca, en el pullback y atento a la manipulación. Con 4H en contra, el riesgo sube.
   - También valora la **fuerza** de la tendencia: si es poca, más riesgo.
 - **Objetivo:** no se considera experto; quiere que la IA le ayude a mejorar y actualizar su
@@ -46,12 +46,14 @@ Un **máximo de giro** es una vela cuyo máximo es mayor que el de las N velas a
 siguientes; un **mínimo de giro**, lo mismo con los mínimos. N = 3 en temporalidades altas y
 N = 2 en las bajas **(supuesto)**. Es la versión automática de lo que Miguel dibujaba a mano.
 
-### 2. Tendencia (1D y 4H)
-- **Alcista:** máximos y mínimos de giro cada vez más altos.
-- **Bajista:** máximos y mínimos de giro cada vez más bajos.
-- **Sin tendencia clara:** cualquier otro caso.
-- Sirve de **contexto**, no de condición obligatoria: el backtest comparará operar solo a favor
-  de la tendencia de 1D frente a no exigirla **(variante)**.
+### 2. Tendencia (1H y 15m) (DEC-024)
+- Se mide con la **fuerza** F de [medidas.py](../src/estrategia/medidas.py) sobre las últimas N
+  velas **cerradas**: alcista si F ≥ umbral, bajista si F ≤ -umbral, **sin tendencia** si |F| es menor.
+- N y umbral salen de las marcas de Miguel en BOOM500 (`config.yaml`, `estrategia.tendencia`):
+  1H N = 90, umbral 0,30; 15m N = 90, umbral 0,45.
+- Sirve de **contexto**, no de condición obligatoria: el backtest compara no exigirla, exigir 1H a
+  favor, o exigir 1H y 15m a favor **(variante)**.
+- Las reglas de giros (1D y 4H) quedan en `estructura.py`, sin uso en la estrategia.
 
 ### 3. Liquidez (30m, 15m y 5m)
 - **Boom (compra):** la liquidez está **por debajo** de mínimos de giro anteriores, sobre todo
@@ -108,7 +110,7 @@ antes se pierde el extremo de la barrida.
 
 ## Cómo se elige la combinación
 El backtest prueba todas las combinaciones de variantes (temporalidad de liquidez, entrada
-`directa`, `pullback` o `anticipada`, take profit `liquidez` o `2R`, sin filtro de tendencia, a favor de 1D o con 1D y 4H a favor) en cada
+`directa`, `pullback` o `anticipada`, take profit `liquidez` o `2R`, sin filtro de tendencia, a favor de 1H o con 1H y 15m a favor) en cada
 índice, con las mismas reglas de riesgo. Muestra operaciones, % de aciertos, beneficio neto y
 peor racha. **Miguel elige** la combinación con la que seguir. Para evitar resultados falsamente
 buenos, la elección se hace con una parte de los datos y se confirma con otra que no se usó.
@@ -134,6 +136,16 @@ Mismos 60 días. **Ninguna de las 72 combinaciones gana en los dos periodos.**
 - Midiendo **todas** las señales, sin límites en dinero ni comisión (take profit `2R`): acierta
   entre el 29 % y el 36 % según temporalidad, filtro y periodo, con una media de -0,14 a +0,07 veces
   el riesgo. Sin ventaja se esperaría cerca del 33 %.
+
+## Resultado con la tendencia por fuerza en 1H y 15m (2026-12-18)
+Mismos 60 días, 108 combinaciones. **8 ganan en los dos periodos**, antes ninguna. Las dos con
+muestra suficiente: 15m, `directa`, take profit `liquidez`, 1H y 15m a favor (+0,56 USD en
+elección, 54 operaciones; +2,19 en comprobación, 36) y 30m, `directa`, `liquidez`, 1H a favor
+(pierde en comprobación: no cuenta). Las demás tienen menos de 30 operaciones en algún periodo.
+- **Cuidado:** N y umbral se ajustaron con 40 momentos al azar de BOOM500 de esos mismos 60 días,
+  así que la comprobación no es del todo limpia. Falta repetirlo con datos nuevos y en otros índices.
+- La mejor combinación supera al 55 % de las series al azar en la comprobación: no se distingue de
+  la suerte.
 
 ## Resultado del filtro de alineación (2026-11-30)
 Mismos 60 días. **Ninguna de las 108 combinaciones gana en los dos periodos.**
