@@ -123,9 +123,9 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.9 | **Solicitud de acceso:** formulario con nombre completo y correo que se guarda en una tabla `solicitudes` (RLS: el público solo puede insertar), con límite de envíos y captcha **(supuesto)**. Miguel revisa cada solicitud y la acepta o la rechaza. Tabla y reglas ya preparadas en [`supabase/migrations/0001_acceso.sql`](../supabase/migrations/0001_acceso.sql) | Formulario y tabla con pruebas |
 | E7.10 | **Alta de un usuario aceptado:** un script de administración (con la clave de servicio, nunca dentro de la app) genera el usuario `e` + 6 dígitos (como `e136928`) y la contraseña `LLLL-DDD` (4 letras mayúsculas o minúsculas, guion y 3 dígitos, como `UdDX-633`) con un generador criptográfico (`secrets`), crea la cuenta y se la entrega a la persona. Ya hecho en [`scripts/alta_usuario.py`](../scripts/alta_usuario.py) | Script con pruebas |
 
-**Nota de seguridad (propuesta, decide Miguel):** una contraseña con el formato `LLLL-DDD` tiene
-unos 33 bits de azar, poco para una clave fija. Se propone pedir cambiarla en el primer inicio de
-sesión y limitar los intentos fallidos.
+**Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
+con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de
+azar, el inicio de sesión se bloquea un rato tras varios intentos fallidos (parte de E7.8).
 
 **Criterio de paso:** Miguel lo usa en demo y entiende cada entrada solo con el gráfico y el chat.
 

@@ -151,8 +151,8 @@ Lista viva de ideas. Cada idea avanza por estos estados:
   un perfil que conviene a la empresa.
 - **Alta:** a cada persona aceptada se le genera al azar un usuario como `e136928` y una
   contraseña como `UdDX-633` (E7.10).
-- **Seguridad (propuesta):** esa contraseña tiene unos 33 bits; conviene pedir cambiarla en el
-  primer inicio de sesión y limitar los intentos fallidos. Lo decide Miguel.
+- **Seguridad (DEC-035):** cada persona recibe su propia contraseña aleatoria, que no tiene que
+  cambiar; como tiene unos 33 bits, el inicio de sesión se bloquea un rato tras varios fallos.
 
 ## Preguntas pendientes
 Están en [Estado del proyecto](estado.md).
