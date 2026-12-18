@@ -29,6 +29,12 @@
   - **«Alineación de planetas»** (hoy 1H y 15m en la misma dirección que la operación) es la entrada
     que busca, en el pullback y atento a la manipulación. Con 4H en contra, el riesgo sube.
   - También valora la **fuerza** de la tendencia: si es poca, más riesgo.
+- **Dos estilos** (2026-12-18): **cazar spikes** intradía, con muchas operaciones al día, y
+  buscar **entradas de largo plazo** que se mantienen varios días. Al principio cazaba spikes y
+  últimamente holdeaba. Las **3 velas pequeñas antes de la zona** (DEC-018) son del estilo spikes,
+  y la temporalidad en que mira el spike depende del estilo. El bot empieza con spikes; el largo
+  plazo es la etapa 5 del [Plan de trabajo](08-plan-de-trabajo.md) (DEC-026).
+- **El bot opera en MT5 por lotes**, como él (DEC-025). El cambio del simulador es la tarea E1.3.
 - **Objetivo:** no se considera experto; quiere que la IA le ayude a mejorar y actualizar su
   estrategia.
 - Miguel no recuerda todos los detalles con precisión (operaba hace tiempo). Por eso las partes

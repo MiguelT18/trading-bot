@@ -15,6 +15,10 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-008 | 2026-11-30 | Vender el bot en el futuro y que se adapte a la forma de operar de cada usuario | Miguel | Propuesta (después de la fase 5) | Ver detalle |
 | IDEA-009 | 2026-11-30 | Medir la tendencia y su fuerza con fórmulas calibradas con lo que ve Miguel | Miguel | Aprobada | DEC-020, ver detalle |
 | IDEA-010 | 2026-12-02 | Revisión a ciegas solo con BOOM500, en momentos al azar y con 7 temporalidades | Miguel | Aprobada | DEC-021, ver detalle |
+| IDEA-011 | 2026-12-18 | Aprendizaje por refuerzo de vez en cuando, además del filtro de IA | Miguel | Aprobada como experimento (etapa 3) | DEC-026, [Filtro de IA](05-filtro-ia.md#aprendizaje-por-refuerzo) |
+| IDEA-012 | 2026-12-18 | Estilo largo plazo: entradas que se mantienen varios días | Miguel | Aprobada (etapa 5) | DEC-026, [Plan de trabajo](08-plan-de-trabajo.md) |
+| IDEA-013 | 2026-12-18 | Agentes en ciclo continuo con Scrum, Kanban y un revisor | Miguel | Aprobada | DEC-029, [Proceso de trabajo](10-proceso-de-trabajo.md) |
+| IDEA-014 | 2026-12-18 | Zentora: gráfico de velas propio (motor en C++) con chat de IA al lado que explica y dibuja cada entrada en tiempo real | Miguel | Aprobada (etapa 7) | DEC-030, [Visión general](01-vision-general.md#visión-zentora) |
 
 ## Detalle
 
@@ -104,6 +108,33 @@ Lista viva de ideas. Cada idea avanza por estos estados:
   los momentos al azar dan muchas marcas por temporalidad para calibrar las fórmulas.
 - **Límite:** ya no mide si su criterio separa entradas buenas de malas; eso se comprueba aparte
   con el backtest.
+
+### IDEA-011 · Aprendizaje por refuerzo
+- **Qué:** además del filtro de aprendizaje automático, un agente que aprende por refuerzo.
+- **Análisis:** en índices generados al azar se sobreajusta con facilidad; por eso solo decide
+  dentro de la operación o el tamaño del lote, y solo entra si mejora al filtro en meses no vistos.
+
+### IDEA-012 · Estilo largo plazo
+- **Qué:** buscar entradas ganadoras y mantenerlas (holdear) varios días, como Miguel operaba
+  últimamente. El usuario elige el estilo en su perfil.
+- **Análisis:** salen pocas operaciones al año, así que hacen falta varios años de datos, y el
+  swap de MT5 de cada noche pesa en el resultado.
+
+### IDEA-013 · Agentes en ciclo continuo
+- **Qué:** dejar a los agentes trabajando solos, tarea tras tarea, con sprints, un tablero Kanban
+  y otro agente que revisa cada entregable y decide si se optimiza, se ajusta o se sigue.
+- **Límite:** paran y avisan a Miguel en cada criterio de paso de etapa y ante cualquier paso
+  que no se pueda deshacer.
+
+### IDEA-014 · Zentora: gráfico de velas con chat de IA
+- **Qué:** una interfaz con un gráfico de velas, solo con los activos que opera el agente, y un
+  chat al lado. La IA explica el porqué de cada entrada y lo marca con herramientas de dibujo a
+  medida que lo explica, y guía al trader cuando pregunta.
+- **Motor de velas propio en C++:** elección de Miguel. Da control total y rendimiento; a cambio,
+  es mucho más trabajo que usar una librería de gráficos existente. El diseño (E7.1) define cómo
+  se muestra (escritorio o navegador con WebAssembly).
+- **Base que se prepara antes:** la explicación de cada señal se guarda como pasos con lo que
+  hay que dibujar (E4.2), para que el gráfico la pinte sin rehacer el agente.
 
 ## Preguntas pendientes
 Están en [Estado del proyecto](estado.md).

@@ -5,6 +5,14 @@ Automatizar el trading manual que hacía Miguel en los índices **Boom y Crash**
 que consistía en **seguir la tendencia del mercado** leyendo la estructura y la liquidez, sin
 indicadores, porque ya no tiene tiempo de analizar el mercado a mano.
 
+## Visión: Zentora
+Zentora es un **gráfico de velas con un chat de IA al lado**, para que la IA ayude y guíe al
+trader. El gráfico muestra solo los activos que opera el agente. Cuando el agente encuentra una
+entrada, la explica en el chat **y la va dibujando en el gráfico en tiempo real** (tendencia,
+zonas de liquidez, barrida, entrada, stop y take profit), como lo haría un trader con sus
+herramientas de dibujo. El motor de velas será propio, en C++ (DEC-030). Es la etapa 7 del
+[Plan de trabajo](08-plan-de-trabajo.md); el bot de trading de este repositorio es su base.
+
 ## Qué hace el bot
 - Vigila uno o varios índices (Boom y Crash 300, 500 y 1000).
 - Lee la tendencia (1H y 15m), marca las zonas de liquidez (30m, 15m y 5m) y detecta las barridas

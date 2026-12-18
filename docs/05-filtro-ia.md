@@ -44,6 +44,28 @@ reglas de stop loss y take profit del backtest.
    claramente la caída máxima en el periodo no visto. Si no, queda **desactivada**
    (`ia.activa: false`) y se documenta el resultado.
 
+## Reentrenamiento periódico
+- El modelo se reentrena cada mes **(supuesto)** con los datos nuevos (`python -m src entrenar`,
+  tarea E2.4 del [Plan de trabajo](08-plan-de-trabajo.md)).
+- El modelo nuevo solo sustituye al anterior si gana en el último mes que ninguno de los dos vio.
+  Cada modelo se guarda con su fecha en `datos/modelos/` para poder volver atrás.
+
+## Aprendizaje por refuerzo
+> Estado: **Aprobado como experimento** (IDEA-011, DEC-026). Etapa 3 del
+> [Plan de trabajo](08-plan-de-trabajo.md).
+
+- **Qué:** un agente aprende probando en el simulador de MT5 y recibe una recompensa por el
+  resultado de cada operación.
+- **Alcance acotado:** no elige las entradas (eso es la estrategia y el filtro). Solo decide
+  dentro de la operación, por ejemplo salir antes o mover el stop, o el tamaño del lote dentro de
+  los límites de [riesgo](03-gestion-de-riesgo.md).
+- **Por qué acotado:** en datos generados al azar, el refuerzo es lo que más fácil aprende
+  patrones que no existen. Cuantas menos decisiones tome, menos puede sobreajustarse.
+- **Cómo se mide:** igual que el filtro, en meses no vistos, contra la etapa 2. Si no mejora, se
+  descarta.
+- **Frecuencia:** se reentrena de vez en cuando (trimestral **(supuesto)**), con menos frecuencia
+  que el filtro.
+
 ## Expectativa realista
 Como Boom y Crash se generan con números aleatorios, es muy posible que la IA **no encuentre
 patrones útiles**. Donde más puede aportar es en **evitar entradas malas** (por ejemplo, en
