@@ -52,9 +52,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   inserta). Falta que Miguel ponga `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en su `.env`. `python scripts/alta_usuario.py <correo> "<nombre>"`
   crea la cuenta de una persona aceptada con usuario y contraseña al azar (lee `SUPABASE_URL` y
   `SUPABASE_SERVICE_ROLE_KEY` del `.env`).
-- **MT5:** la especificación de Boom 500 Index (contrato, lotes, spread, swap) está en `config.yaml`
-  (`mt5.simbolos`), leída de la terminal web de la cuenta demo el 2026-12-18. Aún no la usa el backtest (E1.3 en curso: ya existe la regla de distancia mínima al stop,
-  `motivo_distancias` en `src/riesgo/reglas.py`).
+- **MT5 (DEC-025, E1.3):** el simulador trabaja por lotes con la especificación de BOOM500 de `config.yaml`
+  (`mt5.simbolos`, leída de la terminal demo el 2026-12-18): spread al abrir, swap por noche y distancia
+  mínima al stop. Con el lote mínimo (0,2) y la pérdida máxima de 0,50 USD, casi todas las señales se
+  descartan por stop lejos; decisión pendiente de Miguel (ver [Riesgo](03-gestion-de-riesgo.md)).
 - **Siguiente paso:** sprint 1 (prueba justa), E1.1 y E1.2 hechas; sigue E1.3 (simulador de MT5).
 
 ## Etapas

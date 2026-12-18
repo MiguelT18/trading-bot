@@ -4,10 +4,9 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 
 | Regla | Valor inicial | Qué hace |
 |---|---|---|
-| Stake por operación | 1 USD | Importe arriesgado; con multiplicadores es la pérdida máxima por operación |
-| Multiplicador | El más bajo permitido | Menos exposición al movimiento del precio |
+| Lote | 0,2 (el mínimo de BOOM500) | Tamaño de la operación en MT5 (DEC-025); a 1 USD por punto de precio y lote, la pérdida hasta el stop es la distancia al stop × 0,2 |
 | Stop loss | Detrás del extremo de la barrida | Nivel de precio que sale del análisis ([Estrategia](02-estrategia.md)) |
-| Pérdida máxima hasta el stop | 0,50 USD **(supuesto)** | Si llegar al stop costaría más, la operación no se abre |
+| Pérdida máxima hasta el stop | 0,50 USD **(supuesto)**, con el spread incluido | Si llegar al stop costaría más, la operación no se abre |
 | Take profit | Siguiente liquidez o 2R | Variantes que compara el backtest |
 | Operaciones abiertas | máx. 1 en total | Nunca hay más de una operación a la vez |
 | Pérdida diaria máxima | 5 USD | Al alcanzarla, el bot deja de operar hasta el día siguiente (UTC) |
@@ -25,33 +24,29 @@ límite se calcula sobre el **saldo al empezar el día** y no es fijo; una recar
 cuenta desde el siguiente. Todavía no está programada; el backtest usa
 la tabla de arriba, cuyos 5 USD diarios solo equivalen al 1 % con 500 USD.
 
-**Mínimo con multiplicadores:** cada operación arriesga al menos unos 0,12 USD (stop mínimo de
-0,10 más 0,02 de comisión). Con el 1 % diario hacen falta unos 12 USD de capital por cada
-operación del día: con 20 USD cabe una; con 50 USD, cuatro.
-
-## Condiciones de Deriv
-Consultadas el 2026-11-30 en los 6 índices, con stake de 1 USD y multiplicador 100:
+## Condiciones de MT5 (BOOM500, 2026-12-18)
+Leídas de la terminal web de la cuenta demo y guardadas en `config.yaml` (`mt5.simbolos`). El
+simulador del backtest las usa (E1.3):
 
 | Condición | Valor |
 |---|---|
-| Comisión por operación | 0,02 USD |
-| Stake mínimo | 1 USD |
-| Stop loss admitido | de 0,10 a 0,90 USD |
-| Take profit mínimo | 0,10 USD |
+| Contrato | 1 USD por unidad de precio y lote |
+| Lote | de 0,2 a 190, de 0,01 en 0,01 |
+| Spread | flotante; el backtest usa 0,54 de precio, fijo **(supuesto)**. Se paga al abrir (se compra al ask) |
+| Distancia mínima del stop y del objetivo al precio | 1,173 de precio |
+| Swap | −23 % anual del valor de la posición, cada noche, sin triple. La noche cambia a las 00:00 UTC **(supuesto)** |
 
-Las señales con un stop o un take profit por debajo del mínimo se descartan **(supuesto: se
-compara el importe sin la comisión)**.
+Las señales con el stop o el objetivo a menos de la distancia mínima se descartan.
 
-## Efecto del multiplicador
-Con multiplicador 100, un movimiento del 1 % en contra pierde el stake completo. El stop loss que
-salga del análisis tiene que caber en ese margen. Ejemplo: stake 1 USD con multiplicador 100 y
-stop a un 0,3 % de distancia, la pérdida hasta el stop es 0,30 USD y se permite. Con el stop a un
-0,8 % serían 0,80 USD, más que el límite de 0,50 USD, y la operación se descarta.
+**Efecto con el lote mínimo (0,2):** el stop debe estar entre 1,173 y unos 1,96 de precio del
+punto de entrada (0,50 USD de pérdida máxima menos el spread de 0,108 USD). En el backtest esto
+descarta casi todas las señales por «stop demasiado lejos»; es un límite de la regla del 0,50 USD, no de
+la estrategia (decisión pendiente de Miguel).
 
 ## Nota sobre los spikes
 En un spike, el precio puede saltar más allá del stop loss y la operación puede cerrarse con
-una pérdida mayor de la prevista hasta el stop. **Nunca supera el stake (1 USD)**. El backtest lo simula de forma
-conservadora.
+una pérdida mayor de la prevista hasta el stop. Con lotes **no hay tope** de pérdida igual al stake: un hueco puede perder más que lo previsto hasta el stop. El backtest lo simula
+de forma conservadora (sale al precio de apertura si abre más allá del stop).
 
 ## Seguridad del token
 - El token se guarda en el archivo `.env`, en tu ordenador, y está excluido de Git.

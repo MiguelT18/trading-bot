@@ -9,7 +9,13 @@ from typing import NamedTuple
 
 from src import velas
 from src.backtest import graficos
-from src.backtest.simulador import Costes, Operacion, metricas, simular
+from src.backtest.simulador import (
+    Operacion,
+    costes_de_mt5,
+    metricas,
+    simular,
+    validar_lote,
+)
 from src.backtest.tramos import contiene, gastar_reserva, limites
 from src.estrategia.estructura import invertir
 from src.estrategia.senales import ENTRADAS, OBJETIVOS, Mercado, Senal, generar
@@ -116,10 +122,6 @@ def control_azar(
     return round(100 * superadas / repeticiones, 1)
 
 
-def comision_usd(op: Operacion, costes: dict, reglas: dict) -> float:
-    return reglas["stake"] * costes[op.simbolo].multiplicador * costes[op.simbolo].comision
-
-
 def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: tuple[str, str]):
     """Resultados de cada combinación por índice y periodo (tramos de `config.yaml`)."""
     fechas = limites(config)
@@ -153,10 +155,8 @@ def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: 
                         **combinacion._asdict(),
                         "senales": len(del_periodo),
                         **metricas(operaciones),
-                        "neto_sin_comision": round(
-                            sum(o.resultado for o in operaciones)
-                            + sum(comision_usd(o, costes, config["riesgo"]) for o in operaciones),
-                            2,
+                        "neto_sin_costes": round(
+                            sum(o.resultado + o.costes for o in operaciones), 2
                         ),
                         "descartes_stop_lejos": descartes["stop_demasiado_lejos"],
                         "descartes_stop_cerca": descartes["stop_demasiado_cerca"],
@@ -260,7 +260,9 @@ def ejecutar(
     mercados, sin_datos = cargar_mercados(raiz, config)
     if not mercados:
         raise SystemExit("No hay datos. Ejecuta antes: python -m src descargar")
-    costes = {s: Costes(**config["mercado"][s]) for s in mercados}
+    costes = costes_de_mt5(config, list(mercados))
+    for coste in costes.values():
+        validar_lote(config["riesgo"]["lote"], coste)
     minutos = {s: m.minutos for s, m in mercados.items()}
     ajustes = config["backtest"]
     filas, detalle = evaluar(mercados, costes, config, periodos)
@@ -296,7 +298,7 @@ def ejecutar(
         f"Índices: {', '.join(mercados)}. Sin datos: {', '.join(sin_datos) or 'ninguno'}.",
         (f"Entrenamiento: {fecha(fechas['entrenamiento'][0])} a {fecha(fechas['entrenamiento'][1])}. "
         f"{tramo.capitalize()}: {fecha(fechas[tramo][0])} a {fecha(fechas[tramo][1])}. Cifras en USD, "
-        f"con stake de {config['riesgo']['stake']} USD y una operación a la vez por índice."),
+        f"con lote de {config['riesgo']['lote']} y una operación a la vez por índice."),
         "## Mejores combinaciones según el entrenamiento",
         tabla(ranking),
     ]
@@ -316,9 +318,9 @@ def ejecutar(
     lejos = sum(f["descartes_stop_lejos"] for f in de_la_mejor)
     secciones.append(
         f"En la mejor combinación hubo {senales} señales: {cerca} descartadas por stop "
-        f"demasiado cerca para Deriv y {lejos} por stop demasiado lejos. Sin comisión, el "
-        f"neto total habría sido {sum(f['neto_sin_comision'] for f in de_la_mejor):.2f} USD "
-        f"(con comisión, {sum(f['neto'] for f in de_la_mejor):.2f} USD)."
+        f"demasiado cerca para MT5 y {lejos} por stop demasiado lejos. Sin spread ni swap, el "
+        f"neto total habría sido {sum(f['neto_sin_costes'] for f in de_la_mejor):.2f} USD "
+        f"(con ellos, {sum(f['neto'] for f in de_la_mejor):.2f} USD)."
     )
 
     secciones.append(f"## Mejor combinación por índice ({tramo})")

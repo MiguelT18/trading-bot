@@ -5,8 +5,8 @@
 
 ## Cómo operaba Miguel
 - **Índices:** Boom y Crash 300, 500 y 1000 (DEC-013).
-- **Plataforma:** operaba en **MetaTrader 5**, por lotes. El backtest simula **multiplicadores** de
-  Deriv (otros costes y límites), así que no reproduce sus resultados en MT5.
+- **Plataforma:** operaba en **MetaTrader 5**, por lotes. Desde E1.3 el backtest simula **MT5 por lotes**
+  con el spread, el swap y los límites de BOOM500 ([Riesgo](03-gestion-de-riesgo.md)).
 - **Dirección:** a favor del spike. En Boom **solo compra** y en Crash **solo venta** (DEC-013).
 - **Sin indicadores:** todo con herramientas de dibujo, por acción del precio.
 - **De arriba hacia abajo** (DEC-014):
@@ -112,7 +112,7 @@ antes se pierde el extremo de la barrida.
   `anticipada`, el precio de la orden pendiente.
 - Si una vela toca el stop y el take profit, cuenta el stop. Si abre más allá del stop, se sale a
   ese precio, peor.
-- Se descuenta la comisión y nunca se pierde más que el stake.
+- Se descuentan el spread (al abrir) y el swap (cada noche abierta) de MT5, por lotes ([Riesgo](03-gestion-de-riesgo.md)).
 
 ## Cómo se elige la combinación
 El backtest prueba todas las combinaciones de variantes (temporalidad de liquidez, entrada
@@ -157,6 +157,13 @@ vez: queda anotado y un segundo intento se rechaza.
 - **Aviso:** N y umbral de la tendencia (DEC-024) se ajustaron con casos de los últimos 60 días, que
   ya están en la reserva. Hay que recalibrarlos con casos de entrenamiento antes de abrirla.
 
+## Resultado con los costes de MT5 (2026-12-18)
+Simulación por lotes (lote 0,2) con el spread y el swap de BOOM500, y los tramos entrenamiento y
+validación: **2 de 108 combinaciones ganan en los dos**. En la mejor combinación hubo 1.641 señales:
+1.471 se descartan por stop demasiado lejos (la regla de 0,50 USD con lote mínimo deja una banda muy
+estrecha) y 40 por demasiado cerca. Sin spread ni swap el neto sería -10,90 USD; con ellos, -20,73 USD.
+Supera al 28,5 % (entrenamiento) y al 26,5 % (validación) de las series al azar: sin ventaja.
+
 ## Resultado con la tendencia por fuerza en 1H y 15m (2026-12-18)
 Mismos 60 días, 108 combinaciones. **8 ganan en los dos periodos**, antes ninguna. Las dos con
 muestra suficiente: 15m, `directa`, take profit `liquidez`, 1H y 15m a favor (+0,56 USD en
@@ -193,6 +200,8 @@ es el porcentaje de momentos en que dos temporalidades marcan el mismo signo de 
   del 1D se solapan mucho y los datos de 1m cubren solo 60 días.
 
 ## Tipo de contrato
-Boom y Crash se operan en Deriv con **multiplicadores**. La pérdida máxima de una
-operación es el stake. Se usa el multiplicador más bajo disponible. Consultado el 2026-11-30:
+> Histórico: hasta E1.3 el backtest usaba **multiplicadores** de Deriv; ahora usa MT5 por lotes (DEC-025).
+
+Boom y Crash se operaban en Deriv con **multiplicadores**. La pérdida máxima de una
+operación era el stake. Se usaba el multiplicador más bajo disponible. Consultado el 2026-11-30:
 100 es el mínimo en BOOM1000 y CRASH500.

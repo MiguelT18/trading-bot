@@ -18,7 +18,7 @@ PARAMETROS = {
     "spike_espera": 3,
 }
 REGLAS = {
-    "stake": 1,
+    "lote": 0.2,
     "perdida_maxima_stop": 0.5,
     "perdida_diaria": 5,
     "operaciones_dia": 15,

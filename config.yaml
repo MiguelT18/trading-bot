@@ -31,15 +31,12 @@ estrategia:
   spike_espera: 3          # velas de la temporalidad de liquidez
 
 riesgo:                    # docs/03-gestion-de-riesgo.md
-  stake: 1
+  lote: 0.2                # lote mínimo de BOOM500 en MT5; el stop y el objetivo salen del análisis
   perdida_maxima_stop: 0.5
   perdida_diaria: 5
   operaciones_dia: 15
   racha: 3
   pausa_min: 60
-  # Importes mínimos que Deriv acepta como stop loss y take profit (consultado el 2026-11-30).
-  stop_minimo_usd: 0.10
-  objetivo_minimo_usd: 0.10
 
 backtest:
   # Tramos por fecha (UTC, el fin no entra), 60 % / 20 % / 20 % del año de BOOM500 (DEC-026).
@@ -52,17 +49,8 @@ backtest:
   repeticiones_azar: 200
   semilla: 1
 
-# Propuesta de Deriv del 2026-11-30: comisión de 0,02 USD con stake 1 y multiplicador 100.
-mercado:
-  BOOM300N: {multiplicador: 100, comision: 0.0002}
-  BOOM500: {multiplicador: 100, comision: 0.0002}
-  BOOM1000: {multiplicador: 100, comision: 0.0002}
-  CRASH300N: {multiplicador: 100, comision: 0.0002}
-  CRASH500: {multiplicador: 100, comision: 0.0002}
-  CRASH1000: {multiplicador: 100, comision: 0.0002}
-
 # Especificación de MT5 (DEC-025), leída a mano de la terminal web, cuenta demo Deriv-Demo, el 2026-12-18.
-# Para la tarea E1.3; aún no la usa el backtest. Precios con 3 decimales: 1 punto = 0,001.
+# La usa el simulador del backtest (E1.3). El spread usado es `spread_visto`, fijo (supuesto). Precios con 3 decimales: 1 punto = 0,001.
 mt5:
   simbolos:
     BOOM500:
