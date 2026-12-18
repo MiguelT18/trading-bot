@@ -6,7 +6,7 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 |---|---|---|
 | Lote | 0,2 (el mínimo de BOOM500) | Tamaño de la operación en MT5 (DEC-025); a 1 USD por punto de precio y lote, la pérdida hasta el stop es la distancia al stop × 0,2 |
 | Stop loss | Detrás del extremo de la barrida | Nivel de precio que sale del análisis ([Estrategia](02-estrategia.md)) |
-| Pérdida máxima hasta el stop | 0,50 USD **(supuesto)**, con el spread incluido | Si llegar al stop costaría más, la operación no se abre |
+| Pérdida máxima hasta el stop | 2 USD (DEC-037), con el spread incluido | Si llegar al stop costaría más, la operación no se abre |
 | Take profit | Siguiente liquidez o 2R | Variantes que compara el backtest |
 | Operaciones abiertas | máx. 1 en total | Nunca hay más de una operación a la vez |
 | Pérdida diaria máxima | 5 USD | Al alcanzarla, el bot deja de operar hasta el día siguiente (UTC) |
@@ -38,10 +38,10 @@ simulador del backtest las usa (E1.3):
 
 Las señales con el stop o el objetivo a menos de la distancia mínima se descartan.
 
-**Efecto con el lote mínimo (0,2):** el stop debe estar entre 1,173 y unos 1,96 de precio del
-punto de entrada (0,50 USD de pérdida máxima menos el spread de 0,108 USD). En el backtest esto
-descarta casi todas las señales por «stop demasiado lejos»; es un límite de la regla del 0,50 USD, no de
-la estrategia (decisión pendiente de Miguel).
+**Efecto con el lote mínimo (0,2):** el stop debe estar entre 1,173 y unos 9,46 de precio del
+punto de entrada (2 USD de pérdida máxima menos el spread de 0,108 USD, entre 0,2). Con el tope
+anterior de 0,50 USD el máximo era 1,96 y casi todas las señales se descartaban por «stop demasiado
+lejos»; Miguel lo subió a 2 USD (DEC-037).
 
 ## Nota sobre los spikes
 En un spike, el precio puede saltar más allá del stop loss y la operación puede cerrarse con

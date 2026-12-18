@@ -160,8 +160,8 @@ vez: queda anotado y un segundo intento se rechaza.
 ## Resultado con los costes de MT5 (2026-12-18)
 Simulación por lotes (lote 0,2) con el spread y el swap de BOOM500, y los tramos entrenamiento y
 validación: **2 de 108 combinaciones ganan en los dos**. En la mejor combinación hubo 1.641 señales:
-1.471 se descartan por stop demasiado lejos (la regla de 0,50 USD con lote mínimo deja una banda muy
-estrecha) y 40 por demasiado cerca. Sin spread ni swap el neto sería -10,90 USD; con ellos, -20,73 USD.
+1.471 se descartan por stop demasiado lejos (la regla de 0,50 USD, entonces vigente, con lote mínimo deja una banda muy
+estrecha; DEC-037 la subió a 2 USD) y 40 por demasiado cerca. Sin spread ni swap el neto sería -10,90 USD; con ellos, -20,73 USD.
 Supera al 28,5 % (entrenamiento) y al 26,5 % (validación) de las series al azar: sin ventaja.
 
 ## Resultado con la tendencia por fuerza en 1H y 15m (2026-12-18)

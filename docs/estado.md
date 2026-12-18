@@ -54,8 +54,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   `SUPABASE_SERVICE_ROLE_KEY` del `.env`).
 - **MT5 (DEC-025, E1.3):** el simulador trabaja por lotes con la especificación de BOOM500 de `config.yaml`
   (`mt5.simbolos`, leída de la terminal demo el 2026-12-18): spread al abrir, swap por noche y distancia
-  mínima al stop. Con el lote mínimo (0,2) y la pérdida máxima de 0,50 USD, casi todas las señales se
-  descartan por stop lejos; decisión pendiente de Miguel (ver [Riesgo](03-gestion-de-riesgo.md)).
+  mínima al stop. La pérdida máxima por operación es 2 USD (DEC-037; con 0,50 USD casi todas las señales se
+  descartaban por stop lejos, ver [Riesgo](03-gestion-de-riesgo.md)).
 - **Siguiente paso:** sprint 1 (prueba justa), E1.1, E1.2 y E1.3 hechas; sigue E1.4 (referencia al azar).
 
 ## Etapas

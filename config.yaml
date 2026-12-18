@@ -32,7 +32,7 @@ estrategia:
 
 riesgo:                    # docs/03-gestion-de-riesgo.md
   lote: 0.2                # lote mínimo de BOOM500 en MT5; el stop y el objetivo salen del análisis
-  perdida_maxima_stop: 0.5
+  perdida_maxima_stop: 2   # USD hasta el stop, con el spread (DEC-037; antes 0,5)
   perdida_diaria: 5
   operaciones_dia: 15
   racha: 3
