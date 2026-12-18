@@ -16,12 +16,12 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E1.3-a · Quitar código muerto | 2026-12-18 | Claude (desarrollador) |
-| E1.4-a · Reforzar pruebas del azar | 2026-12-18 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.3-a · Quitar código muerto | Se borra `motivo_importes` de `src/riesgo/reglas.py` (usaba `stop_minimo_usd`, que ya no existe en la configuración y nadie llamaba). Commit: `refactor(riesgo): quitar los importes mínimos de Deriv sin uso` | `grep -rn motivo_importes src tests` sin resultados; `python -m pytest` (111), `ruff check .`, `python scripts/contexto.py comprobar` |
+| E1.4-a · Reforzar pruebas del azar | Tres pruebas nuevas en `tests/test_azar.py`: las entradas al azar caen dentro del tramo, las distancias se escalan por el precio de entrada y las series sin operaciones se omiten. Comprobé que fallan si se rompe el escalado o el límite del tramo (mutaciones a mano). El informe avisa de que se omiten series y de que el azar no repite el filtro de tendencia. Commit: `test(backtest): probar el tramo y el escalado de la referencia al azar` | `python -m pytest tests/test_azar.py` (7), cambiar `escala` a 1.0 o `randrange(desde, hasta)` en `src/backtest/azar.py` y ver que fallan (restaurar después) |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
