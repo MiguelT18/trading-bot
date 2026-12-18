@@ -28,10 +28,12 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
   riesgo/                 Reglas de riesgo y control de cuenta demo.
     reglas.py             Límites de riesgo de docs/03: deciden si una señal se puede operar.
 scripts/
+  alta_usuario.py         Da de alta en Supabase a una persona aceptada en Zentora, con usuario y contraseña al azar.
   contexto.py             Mantiene al día el contexto del proyecto para los agentes de IA.
   versiones.py            Valida los mensajes de commit (Conventional Commits) y calcula y etiqueta las versiones.
 tests/
   ayudas.py               Utilidades comunes de las pruebas con velas inventadas.
+  test_alta_usuario.py    Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.
   test_calibracion.py     Pruebas de la calibración con las marcas de Miguel.
   test_contexto.py        Pruebas del mecanismo de contexto (scripts/contexto.py).
   test_datos.py           Pruebas de la descarga y el guardado de velas.

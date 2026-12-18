@@ -26,6 +26,7 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
   con `--respuestas <archivo>` (el CSV o la página guardada con respuestas) ajusta las fórmulas de tendencia a tus marcas)
 - Tendencia por temporalidades: `python -m src temporalidades --indice BOOM500` (sin `--indice`, cada
   activo por separado; `--n` fija las velas medidas)
+- Alta de un usuario aceptado en Zentora: `python scripts/alta_usuario.py <correo> "<nombre>"`
 - Pruebas: `python -m pytest`
 - Estilo: `ruff check .`
 - Regenerar el mapa: `python scripts/contexto.py actualizar`
