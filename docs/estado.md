@@ -13,8 +13,12 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Backtest:** con la tendencia por fuerza en 1H y 15m (DEC-024), 8 de 108 combinaciones ganan en los dos periodos,
   pero N y umbral se ajustaron con los mismos días: hay que comprobarlo con datos nuevos. Cifras en
   [Estrategia](02-estrategia.md).
-- **Alcance (DEC-036):** por ahora solo BOOM500; `config.yaml` solo lista ese índice. Con él, 6 de 108
-  combinaciones ganan en los dos periodos, pero en la comprobación ninguna supera con claridad al azar.
+- **Tramos por fecha (DEC-026):** el backtest parte el año de BOOM500 en entrenamiento (hasta 2026-07-25),
+  validación (hasta 2026-10-06) y reserva (hasta 2026-12-19), con fechas fijas en `config.yaml`. Por defecto
+  compara entrenamiento con validación; `--tramo reserva` mira la reserva una sola vez y lo anota en
+  `datos/resultados/reserva_usada.json`. Con ellos, 4 de 108 combinaciones ganan en los dos tramos y en
+  validación ninguna se distingue del azar (44 %).
+- **Alcance (DEC-036):** por ahora solo BOOM500; `config.yaml` solo lista ese índice.
 - **Datos locales:** BOOM500 tiene 365 días de velas de 1 minuto (525.570, del 2025-12-18 al 2026-12-18);
   los otros 5 índices conservan 60 días. Un año de diarias de los 6.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
@@ -75,6 +79,9 @@ Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-t
 - ¿Apruebas el panel web (IDEA-005) para la fase 2?
 
 ## Por comprobar
+- **Reserva y calibración de la tendencia:** los 40 casos de la revisión a ciegas salen de los últimos
+  60 días, que caen dentro de la reserva (desde 2026-10-06). N y umbral de DEC-024 ya la «vieron».
+  Antes de mirar la reserva (E1.7) hay que recalibrar la tendencia con casos de entrenamiento.
 - **Control de cuenta demo:** la regla antigua (token que empieza por `VRTC`) no aparece en la
   documentación actual de Deriv. La API nueva separa los WebSocket `demo` y `real`. Diseñar la
   comprobación sobre eso **antes** del modo automático.

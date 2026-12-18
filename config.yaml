@@ -42,7 +42,12 @@ riesgo:                    # docs/03-gestion-de-riesgo.md
   objetivo_minimo_usd: 0.10
 
 backtest:
-  fraccion_eleccion: 0.7
+  # Tramos por fecha (UTC, el fin no entra), 60 % / 20 % / 20 % del año de BOOM500 (DEC-026).
+  # La reserva solo se mira una vez, al cerrar la etapa: `--tramo reserva` lo anota y no se repite.
+  tramos:
+    entrenamiento: [2025-12-18, 2026-07-25]
+    validacion: [2026-07-25, 2026-10-06]
+    reserva: [2026-10-06, 2026-12-19]
   minimo_operaciones: 30
   repeticiones_azar: 200
   semilla: 1

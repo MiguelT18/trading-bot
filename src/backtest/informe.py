@@ -10,11 +10,11 @@ from typing import NamedTuple
 from src import velas
 from src.backtest import graficos
 from src.backtest.simulador import Costes, Operacion, metricas, simular
+from src.backtest.tramos import contiene, gastar_reserva, limites
 from src.estrategia.estructura import invertir
 from src.estrategia.senales import ENTRADAS, OBJETIVOS, Mercado, Senal, generar
 
 TEMPORALIDADES = {"30m": 1800, "15m": 900, "5m": 300}
-PERIODOS = ("eleccion", "comprobacion")
 FILTROS = {
     "ninguno": "sin filtro de tendencia",
     "1H": "solo a favor de 1H",
@@ -78,12 +78,6 @@ def filtrar(senales: list[Senal], combinacion: Combinacion) -> list[Senal]:
     ]
 
 
-def corte_de_fechas(mercados: dict[str, Mercado], fraccion: float) -> int:
-    inicio = min(m.epochs[0] for m in mercados.values())
-    fin = max(m.epochs[-1] for m in mercados.values())
-    return int(inicio + fraccion * (fin - inicio))
-
-
 def control_azar(
     operaciones: list[Operacion],
     minutos: dict,
@@ -126,9 +120,9 @@ def comision_usd(op: Operacion, costes: dict, reglas: dict) -> float:
     return reglas["stake"] * costes[op.simbolo].multiplicador * costes[op.simbolo].comision
 
 
-def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict):
-    """Resultados de cada combinación por índice y periodo."""
-    corte = corte_de_fechas(mercados, config["backtest"]["fraccion_eleccion"])
+def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: tuple[str, str]):
+    """Resultados de cada combinación por índice y periodo (tramos de `config.yaml`)."""
+    fechas = limites(config)
     minutos = {s: m.minutos for s, m in mercados.items()}
     salidas: dict = {}
     generadas: dict = {}
@@ -144,9 +138,9 @@ def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict):
                     combinacion.objetivo,
                 )
             senales = filtrar(generadas[clave], combinacion)
-            for periodo in PERIODOS:
+            for periodo in periodos:
                 del_periodo = [
-                    (simbolo, s) for s in senales if (s.momento < corte) == (periodo == "eleccion")
+                    (simbolo, s) for s in senales if contiene(fechas[periodo], s.momento)
                 ]
                 operaciones, descartes = simular(
                     del_periodo, minutos, costes, config["riesgo"], salidas
@@ -168,18 +162,18 @@ def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict):
                         "descartes_stop_cerca": descartes["stop_demasiado_cerca"],
                     }
                 )
-    return filas, detalle, corte
+    return filas, detalle
 
 
 def totales(detalle: dict, mercados: dict, combinacion: Combinacion, periodo: str) -> list:
     return [op for s in mercados for op in detalle[(combinacion, s, periodo)][1]]
 
 
-def ordenar_por_eleccion(detalle: dict, mercados: dict, minimo: int) -> list[Combinacion]:
+def ordenar_por_entrenamiento(detalle: dict, mercados: dict, minimo: int) -> list[Combinacion]:
     """Primero las que tienen muestra suficiente; dentro de ellas, por beneficio neto."""
 
     def clave(combinacion):
-        resumen = metricas(totales(detalle, mercados, combinacion, "eleccion"))
+        resumen = metricas(totales(detalle, mercados, combinacion, "entrenamiento"))
         return (resumen["operaciones"] >= minimo, resumen["neto"])
 
     return sorted(COMBINACIONES, key=clave, reverse=True)
@@ -252,8 +246,16 @@ def guardar_csv(archivo: Path, filas: list[dict]) -> None:
 
 
 def ejecutar(
-    raiz: Path, config: dict, ejemplo: bool = False, entrada: str | None = None
+    raiz: Path,
+    config: dict,
+    ejemplo: bool = False,
+    entrada: str | None = None,
+    tramo: str = "validacion",
 ) -> None:
+    fechas = limites(config)
+    if tramo == "reserva":
+        gastar_reserva(raiz)
+    periodos = ("entrenamiento", tramo)
     inicio = time.monotonic()
     mercados, sin_datos = cargar_mercados(raiz, config)
     if not mercados:
@@ -261,8 +263,8 @@ def ejecutar(
     costes = {s: Costes(**config["mercado"][s]) for s in mercados}
     minutos = {s: m.minutos for s, m in mercados.items()}
     ajustes = config["backtest"]
-    filas, detalle, corte = evaluar(mercados, costes, config)
-    orden = ordenar_por_eleccion(detalle, mercados, ajustes["minimo_operaciones"])
+    filas, detalle = evaluar(mercados, costes, config, periodos)
+    orden = ordenar_por_entrenamiento(detalle, mercados, ajustes["minimo_operaciones"])
     if entrada:
         # El informe y los ejemplos se centran en ese tipo de entrada.
         orden = [c for c in orden if c.entrada == entrada]
@@ -270,8 +272,8 @@ def ejecutar(
 
     ranking = []
     for combinacion in orden[:10]:
-        elegida = metricas(totales(detalle, mercados, combinacion, "eleccion"))
-        comprobada = metricas(totales(detalle, mercados, combinacion, "comprobacion"))
+        elegida = metricas(totales(detalle, mercados, combinacion, "entrenamiento"))
+        comprobada = metricas(totales(detalle, mercados, combinacion, tramo))
         ranking.append(
             {
                 "combinación": combinacion.texto(),
@@ -292,15 +294,16 @@ def ejecutar(
     secciones = [
         "# Informe de backtest",
         f"Índices: {', '.join(mercados)}. Sin datos: {', '.join(sin_datos) or 'ninguno'}.",
-        (f"Elección: hasta {fecha(corte)}. Comprobación: desde entonces. Cifras en USD, "
+        (f"Entrenamiento: {fecha(fechas['entrenamiento'][0])} a {fecha(fechas['entrenamiento'][1])}. "
+        f"{tramo.capitalize()}: {fecha(fechas[tramo][0])} a {fecha(fechas[tramo][1])}. Cifras en USD, "
         f"con stake de {config['riesgo']['stake']} USD y una operación a la vez por índice."),
-        "## Mejores combinaciones según el periodo de elección",
+        "## Mejores combinaciones según el entrenamiento",
         tabla(ranking),
     ]
 
     positivas = sum(
-        metricas(totales(detalle, mercados, c, "eleccion"))["neto"] > 0
-        and metricas(totales(detalle, mercados, c, "comprobacion"))["neto"] > 0
+        metricas(totales(detalle, mercados, c, "entrenamiento"))["neto"] > 0
+        and metricas(totales(detalle, mercados, c, tramo))["neto"] > 0
         for c in COMBINACIONES
     )
     secciones.append(
@@ -318,26 +321,26 @@ def ejecutar(
         f"(con comisión, {sum(f['neto'] for f in de_la_mejor):.2f} USD)."
     )
 
-    secciones.append("## Mejor combinación por índice (comprobación)")
+    secciones.append(f"## Mejor combinación por índice ({tramo})")
     secciones.append(mejor.texto())
     secciones.append(
         tabla(
             [
-                {"índice": s, **metricas(detalle[(mejor, s, "comprobacion")][1])}
+                {"índice": s, **metricas(detalle[(mejor, s, tramo)][1])}
                 for s in mercados
             ]
         )
     )
 
     conjunta, azar = [], []
-    for periodo in PERIODOS:
+    for periodo in periodos:
         candidatas = [c for s in mercados for c in detalle[(mejor, s, periodo)][0]]
         operaciones, _ = simular(candidatas, minutos, costes, config["riesgo"])
         conjunta.append({"periodo": periodo, **metricas(operaciones)})
         tramos = {}
         for simbolo, mercado in mercados.items():
             indices = [
-                j for j, e in enumerate(mercado.epochs) if (e < corte) == (periodo == "eleccion")
+                j for j, e in enumerate(mercado.epochs) if contiene(fechas[periodo], e)
             ]
             tramos[simbolo] = (indices[0], indices[-1] + 1)
         if operaciones:
@@ -356,7 +359,7 @@ def ejecutar(
         tabla(conjunta),
         "## Control contra el azar",
         "\n".join(azar) or "Sin operaciones que comparar.",
-        ("Solo un porcentaje alto (por encima de 95) en el periodo de comprobación sugiere que "
+        ("Solo un porcentaje alto (por encima de 95) en el tramo final sugiere que "
         "las entradas aportan algo más que la suerte."),
     ]
 
@@ -365,7 +368,7 @@ def ejecutar(
     texto = "\n\n".join(secciones) + "\n"
     (resultados / "informe.md").write_text(texto, encoding="utf-8")
     guardar_csv(resultados / "variantes.csv", filas)
-    elegidas = [op for p in PERIODOS for op in totales(detalle, mercados, mejor, p)]
+    elegidas = [op for p in periodos for op in totales(detalle, mercados, mejor, p)]
     elegidas.sort(key=lambda o: o.senal.momento)
     guardar_csv(
         resultados / "operaciones_backtest.csv",

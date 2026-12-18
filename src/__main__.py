@@ -87,6 +87,12 @@ def main() -> None:
     backtest.add_argument(
         "--entrada", choices=senales.ENTRADAS, help="centrar el informe en un tipo de entrada"
     )
+    backtest.add_argument(
+        "--tramo",
+        choices=("validacion", "reserva"),
+        default="validacion",
+        help="tramo que se compara con el entrenamiento; la reserva solo se puede mirar una vez",
+    )
     revisar = ordenes.add_parser("revisar", help="revisión a ciegas de entradas anticipadas")
     revisar.add_argument("--casos", type=int, default=40)
     revisar.add_argument("--semilla", type=int, default=1)
@@ -117,7 +123,8 @@ def main() -> None:
         return
     if argumentos.orden == "backtest":
         informe.ejecutar(
-            RAIZ, config, ejemplo=argumentos.ejemplo, entrada=argumentos.entrada
+            RAIZ, config, ejemplo=argumentos.ejemplo, entrada=argumentos.entrada,
+            tramo=argumentos.tramo,
         )
         return
     fallos = asyncio.run(descargar(config))

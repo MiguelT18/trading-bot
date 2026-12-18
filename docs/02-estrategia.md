@@ -148,6 +148,15 @@ La API pública de Deriv entrega un año completo de velas de 1m de BOOM500 (525
 2025-12-18 al 2026-12-18), sin recurrir al historial de MT5. Los otros índices siguen con 60 días
 mientras el trabajo se limite a BOOM500 (DEC-036).
 
+## Tramos por fecha (2026-12-18)
+El historial de BOOM500 se parte por orden de fecha (DEC-026, fechas fijas en `config.yaml`):
+**entrenamiento** 60 % (2025-12-18 a 2026-07-25), **validación** 20 % (hasta 2026-10-06) y
+**reserva final** 20 % (hasta 2026-12-19). El backtest ordena las combinaciones con el
+entrenamiento y las comprueba en la validación. La reserva solo se mira con `--tramo reserva`, una
+vez: queda anotado y un segundo intento se rechaza.
+- **Aviso:** N y umbral de la tendencia (DEC-024) se ajustaron con casos de los últimos 60 días, que
+  ya están en la reserva. Hay que recalibrarlos con casos de entrenamiento antes de abrirla.
+
 ## Resultado con la tendencia por fuerza en 1H y 15m (2026-12-18)
 Mismos 60 días, 108 combinaciones. **8 ganan en los dos periodos**, antes ninguna. Las dos con
 muestra suficiente: 15m, `directa`, take profit `liquidez`, 1H y 15m a favor (+0,56 USD en

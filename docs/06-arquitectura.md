@@ -18,6 +18,7 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
     revision.py           Revisión a ciegas: Miguel marca la tendencia de momentos al azar de un activo, sin ver el futuro.
     simulador.py          Simula las operaciones de una lista de señales y calcula sus métricas.
     temporalidades.py     Compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m, un activo cada vez.
+    tramos.py             Tramos de fechas del backtest: entrenamiento, validación y reserva final (DEC-026).
   estrategia/             Estructura de mercado, liquidez, barridas y señales de entrada.
     estructura.py         Puntos de giro, tendencia, rango típico y spikes.
     liquidez.py           Zonas de liquidez y barridas (manipulación), en sentido de compra.
@@ -46,6 +47,7 @@ tests/
   test_senales.py         Pruebas de las señales: no pueden usar información posterior.
   test_simulador.py       Pruebas del simulador de operaciones.
   test_temporalidades.py  Pruebas de la comparación de tendencia entre temporalidades.
+  test_tramos.py
   test_versiones.py       Pruebas del versionado y de la validación de commits (scripts/versiones.py).
 ```
 <!-- mapa:fin -->
