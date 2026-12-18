@@ -11,13 +11,13 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E1.3-a · Quitar código muerto | Borrar `motivo_importes` en `src/riesgo/reglas.py` (usa `stop_minimo_usd`, ya sin config ni llamadas) |
 | E1.5 · Criterio de éxito escrito | Miguel lo confirma |
-| E1.4-a · Reforzar pruebas del azar | Añadir pruebas de que las entradas al azar caen dentro del tramo y de que las distancias se escalan por precio (hoy no hay ninguna que falle si se rompen); la prueba «con ventaja» solo comprueba empate y casos con operaciones inventadas. Anotar en el informe que las series sin operaciones se omiten |
 
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E1.3-a · Quitar código muerto | 2026-12-18 | Claude (desarrollador) |
+| E1.4-a · Reforzar pruebas del azar | 2026-12-18 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
