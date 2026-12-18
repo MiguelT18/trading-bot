@@ -11,7 +11,7 @@ import yaml
 from src import velas
 from src.api import deriv
 from src.backtest import informe, revision, temporalidades
-from src.estrategia import senales
+from src.estrategia import filtros, senales
 
 RAIZ = Path(__file__).resolve().parent.parent
 DIA = 86400
@@ -93,6 +93,13 @@ def main() -> None:
         default="validacion",
         help="tramo que se compara con el entrenamiento; la reserva solo se puede mirar una vez",
     )
+    backtest.add_argument(
+        "--filtro",
+        action="append",
+        choices=sorted(filtros.FILTROS),
+        default=[],
+        help="activa un filtro de descarte (se puede repetir); sustituye a filtros_activos",
+    )
     revisar = ordenes.add_parser("revisar", help="revisión a ciegas de entradas anticipadas")
     revisar.add_argument("--casos", type=int, default=40)
     revisar.add_argument("--semilla", type=int, default=1)
@@ -125,6 +132,7 @@ def main() -> None:
         informe.ejecutar(
             RAIZ, config, ejemplo=argumentos.ejemplo, entrada=argumentos.entrada,
             tramo=argumentos.tramo,
+            filtros=tuple(argumentos.filtro),
         )
         return
     fallos = asyncio.run(descargar(config))

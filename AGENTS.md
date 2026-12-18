@@ -21,7 +21,7 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 ## Comandos
 - Descargar velas: `python -m src descargar`
 - Backtest: `python -m src backtest` (con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se
-  centra en un tipo de entrada; `--tramo reserva` mira la reserva final, **solo una vez**)
+  centra en un tipo de entrada; `--tramo reserva` mira la reserva final, **solo una vez**; `--filtro <nombre>` activa un filtro de descarte)
 - Revisión a ciegas: `python -m src revisar` (momentos al azar de BOOM500; `--indice` cambia el activo;
   con `--respuestas <archivo>` (el CSV o la página guardada con respuestas) ajusta las fórmulas de tendencia a tus marcas)
 - Tendencia por temporalidades: `python -m src temporalidades --indice BOOM500` (sin `--indice`, cada

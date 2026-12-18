@@ -147,7 +147,16 @@ cumple. Los umbrales son supuestos (`estrategia.filtros` de `config.yaml`) que M
 | `4h_en_contra` | Con 4H en contra, el riesgo sube | La tendencia de 4H (F con N = 30 y umbral 0,30, sin calibrar) va en contra |
 
 Cada señal guarda las medidas que usan (`fuerza_1h`, `eficiencia_15m`, `tendencia_4h`,
-`eficiencia_retroceso`), calculadas solo con velas cerradas. «Manipulación primero y pullback claro
+`eficiencia_retroceso`), calculadas solo con velas cerradas. Se activan con `estrategia.filtros_activos` de
+`config.yaml` o con `python -m src backtest --filtro <nombre>` (repetible; sustituye a la lista de config). **Primera mirada (2026-12-18, solo para ver que funcionan; no es una elección):** un filtro cada vez, con
+el tope de 2 USD y las 108 combinaciones. Combinaciones que ganan en entrenamiento y validación: sin filtro
+16; `fuerza_debil` 24; `lateral` 18; `pullback_perfecto` 14; `4h_en_contra` 18. La mejor combinación según
+el entrenamiento supera al azar en validación al 78 % sin filtro, 95 % con `fuerza_debil`, 56,5 % con
+`lateral`, 86 % con `pullback_perfecto` y 68 % con `4h_en_contra`. **Cuenta de variantes probadas: 4 filtros**,
+que se suman a las de E1.7. No se abrió la reserva. Son cifras de una sola mirada, con la mejor
+combinación cambiando de un filtro a otro, así que no se pueden tomar como mejora.
+
+«Manipulación primero y pullback claro
 después» (su mejor entrada) ya es la entrada `pullback`.
 
 ## Primer resultado (2026-11-30)

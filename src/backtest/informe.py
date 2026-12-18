@@ -17,6 +17,7 @@ from src.backtest.simulador import (
     validar_lote,
 )
 from src.backtest.tramos import contiene, gastar_reserva, limites
+from src.estrategia import filtros as descarte
 from src.estrategia.estructura import invertir
 from src.estrategia.senales import ENTRADAS, OBJETIVOS, Mercado, Senal, generar
 
@@ -96,6 +97,7 @@ def indices_del_tramo(mercados: dict[str, Mercado], fechas: dict, periodo: str) 
 def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: tuple[str, str]):
     """Resultados de cada combinación por índice y periodo (tramos de `config.yaml`)."""
     fechas = limites(config)
+    activos = config["estrategia"].get("filtros_activos", [])
     minutos = {s: m.minutos for s, m in mercados.items()}
     salidas: dict = {}
     generadas: dict = {}
@@ -110,7 +112,10 @@ def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: 
                     combinacion.entrada,
                     combinacion.objetivo,
                 )
-            senales = filtrar(generadas[clave], combinacion)
+            descartadas = descarte.aplicar(
+                generadas[clave], activos, config["estrategia"]["filtros"]
+            )
+            senales = filtrar(descartadas, combinacion)
             for periodo in periodos:
                 del_periodo = [
                     (simbolo, s) for s in senales if contiene(fechas[periodo], s.momento)
@@ -222,8 +227,14 @@ def ejecutar(
     ejemplo: bool = False,
     entrada: str | None = None,
     tramo: str = "validacion",
+    filtros: tuple[str, ...] = (),
 ) -> None:
     fechas = limites(config)
+    if filtros:  # Los de la línea de órdenes sustituyen a los de config.yaml.
+        config = {**config, "estrategia": {**config["estrategia"], "filtros_activos": list(filtros)}}
+    activos = config["estrategia"].get("filtros_activos", [])
+    if desconocidos := set(activos) - set(descarte.FILTROS):
+        raise SystemExit(f"Filtros desconocidos en filtros_activos: {', '.join(sorted(desconocidos))}.")
     if tramo == "reserva":
         gastar_reserva(raiz)
     periodos = ("entrenamiento", tramo)
@@ -288,6 +299,7 @@ def ejecutar(
         (f"Entrenamiento: {fecha(fechas['entrenamiento'][0])} a {fecha(fechas['entrenamiento'][1])}. "
         f"{tramo.capitalize()}: {fecha(fechas[tramo][0])} a {fecha(fechas[tramo][1])}. Cifras en USD, "
         f"con lote de {config['riesgo']['lote']} y una operación a la vez por índice."),
+        f"Filtros de descarte activos: {', '.join(activos) or 'ninguno'}.",
         "## Mejores combinaciones según el entrenamiento (con la referencia al azar)",
         tabla(ranking),
     ]

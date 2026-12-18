@@ -57,3 +57,31 @@ def test_los_filtros_se_suman():
 def test_un_filtro_desconocido_es_un_error():
     with pytest.raises(ValueError, match="inventado"):
         aplicar([senal()], ["inventado"], PARAMETROS_FILTROS)
+
+
+def test_el_backtest_aplica_los_filtros_activos():
+    from src.backtest.informe import evaluar
+    from src.backtest.simulador import Costes
+    from src.estrategia.senales import Mercado
+    from tests.ayudas import PARAMETROS, REGLAS
+    from tests.test_senales import mercado_aleatorio
+
+    mercado = Mercado(mercado_aleatorio(6000), {**PARAMETROS, "velas_rango": 20})
+    costes = {"BOOM500": Costes(1, 0.5, 0.0, 0.0, (1,) * 7, 0.2, 0.01, 190)}
+    tramos = {
+        "entrenamiento": ["1970-01-01", "1970-01-03"],
+        "validacion": ["1970-01-03", "1970-01-04"],
+        "reserva": ["1970-01-04", "1970-01-05"],
+    }
+
+    def senales(activos):
+        config = {
+            "estrategia": {"filtros_activos": activos, "filtros": {**PARAMETROS_FILTROS, "fuerza_minima": 1e9}},
+            "backtest": {"tramos": tramos},
+            "riesgo": REGLAS,
+        }
+        filas, _ = evaluar({"BOOM500": mercado}, costes, config, ("entrenamiento", "validacion"))
+        return sum(f["senales"] for f in filas)
+
+    assert senales([]) > 0
+    assert senales(["fuerza_debil"]) == 0  # Con ese umbral nada es suficientemente fuerte.
