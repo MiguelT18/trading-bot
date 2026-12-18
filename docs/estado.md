@@ -13,6 +13,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Backtest:** con la tendencia por fuerza en 1H y 15m (DEC-024), 8 de 108 combinaciones ganan en los dos periodos,
   pero N y umbral se ajustaron con los mismos días: hay que comprobarlo con datos nuevos. Cifras en
   [Estrategia](02-estrategia.md).
+- **Alcance (DEC-036):** por ahora solo BOOM500; `config.yaml` solo lista ese índice. Con él, 6 de 108
+  combinaciones ganan en los dos periodos, pero en la comprobación ninguna supera con claridad al azar.
 - **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Revisión a ciegas (DEC-021, DEC-022):** solo BOOM500. Muestra 40 momentos al azar, separados al menos un día (sin ver el futuro), y pide

@@ -1,7 +1,8 @@
 # Configuración del bot. Aquí no van secretos: esos van en .env
 
 # Índices que operaba Miguel. En Boom solo se compra y en Crash solo se vende.
-indices: [BOOM300N, BOOM500, BOOM1000, CRASH300N, CRASH500, CRASH1000]
+# Por ahora solo BOOM500 (DEC-036). Completo: BOOM300N, BOOM500, BOOM1000, CRASH300N, CRASH500, CRASH1000.
+indices: [BOOM500]
 
 historico:
   # Días de velas de 1 minuto (las temporalidades de hasta 4 h se construyen con ellas)
