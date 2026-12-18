@@ -14,6 +14,10 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 5. [Filtro de IA](05-filtro-ia.md)
 6. [Arquitectura](06-arquitectura.md)
 7. [Guía de instalación](07-guia-instalacion.md)
+8. [Plan de trabajo](08-plan-de-trabajo.md): etapas, tareas y criterios de paso
+9. [Personalización](09-personalizacion.md): cómo elige el usuario que opere el agente
+10. [Proceso de trabajo](10-proceso-de-trabajo.md): ciclo de los agentes, sprints y revisión
+- [Tablero](tablero.md): estado de cada tarea (Kanban)
 - [Ideas y propuestas](ideas-y-propuestas.md): lista viva de ideas
 - [Registro de decisiones](decisiones.md): lo aprobado y por qué
 - [CHANGELOG](../CHANGELOG.md): lo que cambió en cada versión
@@ -35,7 +39,9 @@ Cuando propones un cambio o una idea nueva:
 - Cada idea tiene un código (`IDEA-001`, `IDEA-002`...) y cada decisión otro (`DEC-001`...),
   para poder enlazarlas entre sí.
 - Lo que todavía es una suposición se marca con **(supuesto)** hasta confirmarlo.
-- Versiones: `0.x` mientras se prueba en demo; `1.0` cuando esté listo para uso estable.
-- **Commits pequeños y push a GitHub después de cada uno** (DEC-017). Cada cambio de la
-  documentación va en el mismo commit que el código que describe. Detalle en
-  [AGENTS.md](../AGENTS.md#trabajar-por-commits-obligatorio-dec-017).
+- Versiones con SemVer estricto y etiquetas `vX.Y.Z`: `0.x` mientras se prueba en demo; `1.0`
+  cuando esté listo para uso estable (DEC-031). Detalle en
+  [AGENTS.md](../AGENTS.md#versionado-obligatorio-dec-031).
+- **Commits pequeños con Conventional Commits y push a GitHub después de cada uno** (DEC-017,
+  DEC-031). Cada cambio de la documentación va en el mismo commit que el código que describe.
+  Detalle en [AGENTS.md](../AGENTS.md#trabajar-por-commits-obligatorio-dec-017-y-dec-031).

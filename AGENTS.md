@@ -7,6 +7,9 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 1. Lee [docs/estado.md](docs/estado.md): fase actual, siguiente paso y preguntas pendientes.
 2. Consulta [docs/README.md](docs/README.md) y abre solo los documentos que afecten a tu tarea.
 3. Revisa [docs/decisiones.md](docs/decisiones.md) antes de proponer cambiar algo ya decidido.
+4. Sigue el [Proceso de trabajo](docs/10-proceso-de-trabajo.md): mira el [Tablero](docs/tablero.md),
+   revisa primero lo que esté «En revisión» y, si no hay nada, toma la siguiente tarea del sprint
+   activo del [Plan de trabajo](docs/08-plan-de-trabajo.md). Nunca revises tu propio trabajo.
 
 ## Dónde va cada cosa
 - `src/`: código del bot. Imports `from src.<paquete> import ...`. Mapa en
@@ -27,25 +30,58 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 - Estilo: `ruff check .`
 - Regenerar el mapa: `python scripts/contexto.py actualizar`
 - Comprobar el contexto: `python scripts/contexto.py comprobar`
-- Activar el hook de Git (una vez por copia): `git config core.hooksPath .githooks`
+- Versión que toca: `python scripts/versiones.py siguiente` (`comprobar` y `etiquetar` en
+  [Versionado](#versionado-obligatorio-dec-031))
+- Activar los hooks de Git (`pre-commit` y `commit-msg`, una vez por copia): `git config core.hooksPath .githooks`
 
-## Trabajar por commits (obligatorio, DEC-017)
+## Trabajar por commits (obligatorio, DEC-017 y DEC-031)
 Miguel quiere ver el avance paso a paso en GitHub. Nunca hagas todos los cambios de una vez.
 
-1. **Divide la tarea en porciones pequeñas** con sentido propio: un módulo o una función con sus
-   pruebas, un ajuste de configuración, un documento. Cada porción es **un commit**.
+1. **Divide cada tarea en commits pequeños** con sentido propio: un módulo o una función con sus
+   pruebas, un ajuste de configuración, un documento. Orden habitual: `test` o `feat`/`fix` con
+   sus pruebas, después `docs` si hay documentación que no acompaña a un cambio de código.
 2. **Cada commit deja el proyecto funcionando:** antes de confirmarlo pasan `python -m pytest`,
    `ruff check .` y `python scripts/contexto.py comprobar`.
 3. **Cada commit lleva su documentación:** los documentos que indica la tabla de
    "Mantener el contexto al día" van en el mismo commit que el cambio, no en uno aparte al final.
-4. **Añade solo los archivos de esa porción** (`git add <archivos>`), nunca `git add -A` ni `git add .`.
+4. **Añade solo los archivos de ese commit** (`git add <archivos>`), nunca `git add -A` ni `git add .`.
    Si al empezar ya hay cambios sin confirmar que no son tuyos, no los incluyas y avisa.
-5. **Mensaje en español**, en imperativo y concreto: `Añadir detección de barridas en liquidez.py`.
-   Si hace falta, un párrafo debajo con el porqué.
+5. **Mensaje con [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/)**: tipo y
+   ámbito en inglés estándar, descripción en español, en imperativo y en minúscula, sin punto
+   final, y la primera línea de 72 caracteres como mucho. Si hace falta, un cuerpo tras una línea
+   en blanco con el porqué. El hook `commit-msg` rechaza lo que no cumpla.
+   - **Tipos:** `feat` (función nueva), `fix` (corrección), `perf` (rendimiento), `refactor`
+     (sin cambiar el comportamiento), `docs`, `test`, `build` (dependencias), `ci`, `chore`
+     (mantenimiento, publicar versión), `style` (formato), `revert`.
+   - **Ámbitos habituales:** `estrategia`, `backtest`, `riesgo`, `ia`, `api`, `mt5`,
+     `notificaciones`, `perfil`, `modos`, `grafico`, `plan`, `tablero`, `contexto`, `version`.
+   - **Cambio incompatible** (config, comandos o datos guardados que dejan de valer): `!` tras el
+     tipo o un pie `BREAKING CHANGE: <qué cambia y qué hacer>`.
+   - Ejemplos: `feat(backtest): simular spread y swap de MT5`,
+     `fix(liquidez): caducar la zona al cerrar al otro lado`, `docs(plan): añadir la etapa 7`.
 6. **Haz `git push` después de cada commit**, para que GitHub (`origin`, rama `main`) siempre esté
    al día. Si el push falla, para y avisa a Miguel. **Nunca** uses `--force` ni reescribas
    commits ya subidos.
 7. Nunca subas `.env`, tokens ni nada de `datos/`.
+
+## Versionado (obligatorio, DEC-031)
+[SemVer](https://semver.org/lang/es/) estricto. La versión vive en `src/__init__.py`
+(`__version__`) y en la primera sección del `CHANGELOG.md`, y cada versión publicada tiene su
+etiqueta `vX.Y.Z` en Git.
+
+- **Qué cifra sube**, según los commits desde la última etiqueta: `feat` → menor; `fix` o `perf`
+  → parche; incompatible → mayor (mientras sea `0.x`, sube la menor). Solo `docs`, `test`,
+  `chore`, etc. → no se publica versión.
+- **Cuándo se publica:** cuando el revisor aprueba una tarea ([Proceso de
+  trabajo](docs/10-proceso-de-trabajo.md)), si sus commits publican algo:
+  1. `python scripts/versiones.py siguiente` dice la versión que toca.
+  2. Pon esa versión en `src/__init__.py` y una sección `## [X.Y.Z] · AAAA-MM-DD · Título` al
+     principio del `CHANGELOG.md` con lo que notará Miguel.
+  3. Commit `chore(version): publicar X.Y.Z`.
+  4. `python scripts/versiones.py etiquetar` comprueba que todo cuadre y crea la etiqueta.
+  5. `git push --follow-tags`.
+- Nunca muevas ni borres una etiqueta subida. Si una versión sale mal, se corrige con otra nueva.
+- `1.0.0` solo cuando Miguel declare el bot estable (ver [docs/README.md](docs/README.md)).
 
 ## Reglas de seguridad
 - Solo cuenta demo, salvo que Miguel cambie la configuración a propósito.
@@ -60,6 +96,7 @@ Hazlo en la misma tarea que el cambio, antes de darla por terminada.
 | Algo en `src/`, `tests/`, `scripts/` o `config.yaml` | `docs/estado.md` |
 | El comportamiento de estrategia, riesgo, modos o IA | Su documento en `docs/` |
 | Una decisión que Miguel ha aprobado | `docs/decisiones.md` |
+| El estado de una tarea del plan | `docs/tablero.md` |
 | Algo que Miguel notará al usar el proyecto | `CHANGELOG.md` |
 | Un comando, una regla o la forma de trabajar | Este archivo |
 

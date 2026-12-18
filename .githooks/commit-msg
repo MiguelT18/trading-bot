@@ -1,0 +1,3 @@
+#!/bin/sh
+# Rechaza los mensajes que no siguen Conventional Commits (ver AGENTS.md, DEC-031).
+exec python scripts/versiones.py validar "$1"

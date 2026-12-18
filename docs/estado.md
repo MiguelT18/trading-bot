@@ -4,7 +4,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
-- **Fase actual:** 1, bot de tendencia y backtest.
+- **Fase actual:** etapa 1 del [Plan de trabajo](08-plan-de-trabajo.md), estrategia de spikes que gane en el
+  backtest. Sprint activo y tareas en el [Tablero](tablero.md); los agentes siguen el
+  [Proceso de trabajo](10-proceso-de-trabajo.md).
 - **Hecho:** `python -m src descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
@@ -33,24 +35,31 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Tendencia de la estrategia (DEC-024):** fuerza F en 1H y 15m, N y umbral en `config.yaml`, ajustados
   a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
   36 %, descartada). Los datos diarios ya no se usan en el backtest.
-- **Siguiente paso:** comprobar la estrategia con datos nuevos y en otros índices, o ampliar la revisión
-  (más casos, también CRASH) para afinar N y umbrales.
+- **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual en `src/__init__.py`.
+- **Siguiente paso:** sprint 1 (prueba justa), empezando por E1.1, más historial.
 
-## Fases
+## Etapas
 
-| Fase | Descripción | Estado |
+| Etapa | Descripción | Estado |
 |---|---|---|
 | 0 | Diseño, estructura y documentación | Hecha |
-| 1 | Bot de tendencia + backtest con histórico real | En curso |
-| 2 | Filtro de IA y comparación con la estrategia sola | Pendiente |
-| 3 | 1-2 semanas en modo alertas | Pendiente |
-| 4 | 1-2 semanas en modo automático en demo | Pendiente |
-| 5 | Dinero real con importes pequeños (solo si Miguel lo decide) | Pendiente |
+| 1 | Estrategia de spikes que gane en el backtest (con costes de MT5) | En curso |
+| 2 | Filtro de IA (LightGBM) con reentrenamiento periódico | Pendiente |
+| 3 | Aprendizaje por refuerzo (experimento) | Pendiente |
+| 4 | Personalización, modos automático y manual, MT5 y prueba en demo | Pendiente |
+| 5 | Estilo largo plazo (holdear varios días) | Pendiente |
+| 6 | Dinero real con importes pequeños (solo si Miguel lo decide) | Pendiente |
+| 7 | Zentora: gráfico de velas propio con chat de IA (puede empezar tras la 4) | Pendiente |
+
+Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 
 ## Preguntas pendientes para Miguel
-- Operaba en MT5: ¿el bot debe pasar a MT5 o seguir con multiplicadores?
-- ¿Está bien entendido que las 3 velas pequeñas se cuentan antes de llegar a la zona?
-- ¿En qué temporalidad mirabas el spike antes de decidir esperar?
+- Confirmar el criterio de paso de la etapa 1 (tarea E1.5).
+- Datos de los símbolos Boom y Crash en su terminal de MT5 (tamaño de contrato, lote mínimo,
+  spread y swap) para la tarea E1.3.
+- ¿Cómo se lanzan los agentes en ciclo (tarea programada, script)? Ver
+  [Proceso de trabajo](10-proceso-de-trabajo.md#cómo-se-pone-en-marcha-supuesto).
 - Capturas de operaciones antiguas con sus dibujos (opcional, IDEA-006).
 - ¿Apruebas el panel web (IDEA-005) para la fase 2?
 

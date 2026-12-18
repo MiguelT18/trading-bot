@@ -3,6 +3,29 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.19.0] · 2026-12-18 · Plan de trabajo y proceso de los agentes
+
+### Añadido
+- [Plan de trabajo](docs/08-plan-de-trabajo.md) por etapas: spikes, filtro de IA, refuerzo,
+  personalización y modos, largo plazo y dinero real, con tareas y criterios de paso (DEC-026).
+- [Personalización](docs/09-personalizacion.md): perfil del usuario en `config.yaml` (DEC-028).
+- [Proceso de trabajo](docs/10-proceso-de-trabajo.md) y [Tablero](docs/tablero.md): agentes en
+  ciclo continuo con sprints, Kanban y un revisor (DEC-029).
+- Visión de Zentora y etapa 7: gráfico de velas propio en C++ con chat de IA que explica y dibuja
+  cada entrada (DEC-030).
+- Reentrenamiento periódico y aprendizaje por refuerzo en [Filtro de IA](docs/05-filtro-ia.md).
+
+- Versionado SemVer estricto: `__version__` en `src/__init__.py`, etiquetas `vX.Y.Z` y
+  `python scripts/versiones.py siguiente | comprobar | etiquetar` (DEC-031).
+- Hook `commit-msg` que exige Conventional Commits (actívalo con
+  `git config core.hooksPath .githooks`).
+
+### Cambiado
+- El bot operará en MT5 por lotes, como Miguel (DEC-025).
+- Modos automático y manual, conmutables desde el celular; el manual avisa la entrada y el
+  porqué y el usuario acepta o rechaza (DEC-027).
+- Las fases de [Estado](docs/estado.md) pasan a las etapas del plan.
+
 ## [0.18.0] · 2026-12-18 · Tendencia por fuerza en 1H y 15m
 
 ### Cambiado

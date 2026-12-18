@@ -29,6 +29,7 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
     reglas.py             Límites de riesgo de docs/03: deciden si una señal se puede operar.
 scripts/
   contexto.py             Mantiene al día el contexto del proyecto para los agentes de IA.
+  versiones.py            Valida los mensajes de commit (Conventional Commits) y calcula y etiqueta las versiones.
 tests/
   ayudas.py               Utilidades comunes de las pruebas con velas inventadas.
   test_calibracion.py     Pruebas de la calibración con las marcas de Miguel.
@@ -43,6 +44,7 @@ tests/
   test_senales.py         Pruebas de las señales: no pueden usar información posterior.
   test_simulador.py       Pruebas del simulador de operaciones.
   test_temporalidades.py  Pruebas de la comparación de tendencia entre temporalidades.
+  test_versiones.py       Pruebas del versionado y de la validación de commits (scripts/versiones.py).
 ```
 <!-- mapa:fin -->
 
