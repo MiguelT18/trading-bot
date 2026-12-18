@@ -121,6 +121,19 @@ El backtest prueba todas las combinaciones de variantes (temporalidad de liquide
 peor racha. **Miguel elige** la combinación con la que seguir. Para evitar resultados falsamente
 buenos, la elección se hace con una parte de los datos y se confirma con otra que no se usó.
 
+## Criterio de éxito de la etapa 1 (DEC-038)
+Aprobado por Miguel el 2026-12-18, **antes** de abrir la reserva final. Se aplica a cada combinación
+elegida (de 1 a 3, E1.7) y **en la reserva**, que se mira una sola vez. Deben cumplirse las cuatro:
+1. **Beneficio neto positivo** después de spread y swap de MT5.
+2. **Mejor que el azar:** más USD por operación que el azar y superar al **95 %** de sus series.
+3. **Al menos 200 operaciones** en la reserva.
+4. **Caída máxima de 10 USD o menos** con lote 0,2 (el doble de la pérdida diaria de 5 USD).
+
+Si no se cumple, se informa a Miguel y no se pasa a la IA ([Plan](08-plan-de-trabajo.md)).
+Lo ya medido no llega a la tercera condición: la mejor combinación con muestra suficiente tiene 49
+operaciones en 73 días de validación, y la reserva dura unos 74. Con ese ritmo no habría 200 operaciones
+en la reserva; Miguel decidirá entonces si baja el mínimo (la regla se aprobó con 200).
+
 ## Primer resultado (2026-11-30)
 60 días de datos, 42 para elegir y 18 para comprobar.
 - **Ninguna de las 48 combinaciones gana en los dos periodos.**

@@ -59,7 +59,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Referencia al azar (E1.4):** el informe del backtest compara cada combinación con entradas al azar
   (`src/backtest/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
   validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
-- **Siguiente paso:** sprint 1 (prueba justa), E1.1 a E1.4 hechas (versión 0.25.0); falta E1.5 (Miguel confirma el criterio de éxito). Se reforzaron las pruebas del azar (E1.4-a, hecha) y se quitó el código sin uso de los importes mínimos de Deriv (E1.3-a, hecha).
+- **Criterio de éxito (DEC-038, E1.5):** aprobado por Miguel; está en [Estrategia](02-estrategia.md). Lo ya medido no llega a las 200 operaciones.
+- **Siguiente paso:** cerrar el sprint 1 (E1.5 en revisión) y proponer el sprint 2 (estrategia de spikes: E1.6, E1.7 y quizá E1.8). Antes de abrir la reserva hay que recalibrar la tendencia con casos de entrenamiento.
 
 ## Etapas
 
@@ -77,7 +78,6 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 
 ## Preguntas pendientes para Miguel
-- Confirmar el criterio de paso de la etapa 1 (tarea E1.5).
 - ¿Cómo se lanzan los agentes en ciclo (tarea programada, script)? Ver
   [Proceso de trabajo](10-proceso-de-trabajo.md#cómo-se-pone-en-marcha-supuesto).
 - Capturas de operaciones antiguas con sus dibujos (opcional, IDEA-006).
