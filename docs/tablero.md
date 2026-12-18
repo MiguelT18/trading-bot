@@ -12,7 +12,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | Tarea | Notas |
 |---|---|
 | E1.5 · Criterio de éxito escrito | Miguel lo confirma |
-| E1.4-a · Reforzar pruebas del azar | Devuelta por el revisor: falta probar el límite inferior del tramo. Mutación `randrange(0, hasta)` (ignorar `desde`) no hace fallar ninguna prueba (7 pasan); `test_las_entradas_al_azar_caen_dentro_del_tramo` con tramo (600, 1000) sigue dando media > 0 porque la mitad de las entradas caen en la subida. Cambiar los datos para que cualquier entrada fuera de `desde` pierda (p. ej. un tramo en la mitad del mercado donde lo anterior a `desde` sea siempre pérdida y lo posterior siempre ganancia, con el tramo pedido en la parte ganadora y la media comparada con un umbral que una mezcla no alcance, o comprobar que todas las entradas ganan). El resto (escalado, límite superior, series omitidas, aviso del informe, docs) está bien: las mutaciones `escala = 1.0`, `hasta + 1000` y `if True` sí fallan |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -21,6 +20,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.4-a · Reforzar pruebas del azar | Devuelta una vez: ignorar el inicio del tramo no hacía fallar ninguna prueba. Se reescribió `test_las_entradas_al_azar_caen_dentro_del_tramo`: con una bajada seguida de una subida y una estrategia a 0, el porcentaje «supera» es 100 % en la bajada y 0 % en la subida, y una sola entrada fuera del tramo lo cambia. Comprobado con 4 mutaciones en `src/backtest/azar.py` (`randrange(0, hasta)`, `randrange(desde, hasta + 1000)`, `escala = 1.0`, `if True` en lugar de `if simuladas`): las cuatro hacen fallar alguna prueba. Commit: `test(backtest): detectar si el azar ignora el inicio del tramo` | `python -m pytest tests/test_azar.py` (7); aplicar cada mutación con `sed` en `src/backtest/azar.py`, ver el fallo y restaurar con `git checkout -- src/backtest/azar.py` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

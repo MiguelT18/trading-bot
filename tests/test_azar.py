@@ -90,16 +90,21 @@ def llamar(minutos, tramo, operaciones=None, repeticiones=20):
 
 
 def test_las_entradas_al_azar_caen_dentro_del_tramo():
-    # Hasta la vela 500 el precio baja 0,1 por minuto (cualquier entrada toca el stop); después sube.
+    # Hasta la vela 600 el precio baja 0,1 por minuto (toda entrada lejos del final toca el stop);
+    # después sube (toda entrada gana).
     bajada = [(1000 - 0.1 * i, 1000 - 0.1 * i + 0.05, 1000 - 0.1 * i - 0.05, 1000 - 0.1 * i - 0.1)
-              for i in range(500)]
-    subida = [(950 + 0.1 * i, 950 + 0.1 * i + 0.15, 950 + 0.1 * i - 0.05, 950 + 0.1 * i + 0.1)
-              for i in range(1500)]
+              for i in range(600)]
+    subida = [(940 + 0.1 * i, 940 + 0.1 * i + 0.15, 940 + 0.1 * i - 0.05, 940 + 0.1 * i + 0.1)
+              for i in range(1400)]
     minutos = serie(*bajada, *subida)
-    # Entradas en la bajada (0 a 300): todas pierden. Una entrada que se saliera del tramo ganaría.
-    assert llamar(minutos, (0, 300)).media_azar < 0
-    # Entradas en la subida (600 a 1000): todas ganan, descontando el spread.
-    assert llamar(minutos, (600, 1000)).media_azar > 0
+    # La estrategia ni gana ni pierde (0): «supera» cuenta las series al azar que pierden. Con una
+    # sola operación por serie, basta una entrada fuera del tramo para que ese porcentaje cambie.
+    en_la_bajada = llamar(minutos, (0, 300), repeticiones=50)
+    assert en_la_bajada.supera_pct == 100.0  # Todas las series pierden.
+    assert en_la_bajada.media_azar < 0
+    en_la_subida = llamar(minutos, (700, 1100), repeticiones=50)
+    assert en_la_subida.supera_pct == 0.0  # Ninguna serie pierde.
+    assert en_la_subida.media_azar > 0
 
 
 def test_las_distancias_se_escalan_por_el_precio_de_entrada():

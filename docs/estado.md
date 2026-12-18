@@ -59,7 +59,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Referencia al azar (E1.4):** el informe del backtest compara cada combinación con entradas al azar
   (`src/backtest/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
   validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
-- **Siguiente paso:** sprint 1 (prueba justa), E1.1 a E1.4 hechas (versión 0.25.0); falta E1.5 (Miguel confirma el criterio de éxito) y E1.4-a (más pruebas del azar) volvió de revisión porque falta probar el límite inferior del tramo. Se quitó el código sin uso de los importes mínimos de Deriv (E1.3-a, hecha).
+- **Siguiente paso:** sprint 1 (prueba justa), E1.1 a E1.4 hechas (versión 0.25.0); falta E1.5 (Miguel confirma el criterio de éxito) y E1.4-a (más pruebas del azar), corregida tras su primera revisión y de nuevo en revisión. Se quitó el código sin uso de los importes mínimos de Deriv (E1.3-a, hecha).
 
 ## Etapas
 
