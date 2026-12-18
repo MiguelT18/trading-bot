@@ -3,6 +3,16 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.21.0] · 2026-12-18 · Primeros pasos del acceso privado a Zentora
+
+### Añadido
+- La base del acceso a Zentora: quien quiera usarla podrá enviar su nombre y su correo, y solo
+  Miguel podrá ver esas solicitudes (DEC-034).
+- Una herramienta para dar de alta a cada persona aceptada con un usuario y una contraseña al azar,
+  propios de cada una, como `e136928` y `UdDX-633`.
+- Novedades previstas en el plan: avisos de cada versión nueva y un panel «Novedades» en Zentora
+  (DEC-033), y bloqueo temporal tras varios intentos fallidos de inicio de sesión (DEC-035).
+
 ## [0.20.0] · 2026-12-18 · Ningún trabajo se queda sin subir
 
 ### Añadido
