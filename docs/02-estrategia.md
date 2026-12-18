@@ -21,7 +21,8 @@
 - Al revisar los gráficos (2026-11-30) confirmó que las zonas se parecen a las suyas y que
   normalmente **entraba antes**: 3 velas pequeñas (las contrarias al spike, a las que llama
   pips) antes del spike, con el stop bajo el mínimo anterior (DEC-018).
-- **Criterios para descartar** que describió al revisar cuatro gráficos (todavía sin programar):
+- **Criterios para descartar** que describió al revisar cuatro gráficos (programados en E1.6, ver
+  [Filtros de descarte](#filtros-de-descarte-e16)):
   - Fuerza de compra débil, que sugiere un cambio de tendencia: no entra.
   - Pullback demasiado perfecto: sospecha manipulación y duda, incluso a favor de la tendencia.
   - Manipulación primero y pullback claro después: es su mejor entrada.
@@ -133,6 +134,21 @@ Si no se cumple, se informa a Miguel y no se pasa a la IA ([Plan](08-plan-de-tra
 Lo ya medido no llega a la tercera condición: la mejor combinación con muestra suficiente tiene 49
 operaciones en 73 días de validación, y la reserva dura unos 74. Con ese ritmo no habría 200 operaciones
 en la reserva; Miguel decidirá entonces si baja el mínimo (la regla se aprobó con 200).
+
+## Filtros de descarte (E1.6)
+Cuatro filtros en `src/estrategia/filtros.py`, **apagados por defecto**; cada uno descarta la señal si se
+cumple. Los umbrales son supuestos (`estrategia.filtros` de `config.yaml`) que Miguel no ha confirmado:
+
+| Filtro | Criterio de Miguel | Se descarta si |
+|---|---|---|
+| `fuerza_debil` | Fuerza de compra débil, cambio de tendencia | La fuerza F de 1H a favor es menor de 0,6 (una fuerza en contra también cuenta) |
+| `lateral` | Lateralización con piso y techo | La eficiencia ER de 15m (N = 90) es menor de 0,08: el precio va y viene |
+| `pullback_perfecto` | Pullback demasiado perfecto | El retroceso del pullback tiene eficiencia ER de 0,8 o más (casi recto). Solo afecta a `pullback` |
+| `4h_en_contra` | Con 4H en contra, el riesgo sube | La tendencia de 4H (F con N = 30 y umbral 0,30, sin calibrar) va en contra |
+
+Cada señal guarda las medidas que usan (`fuerza_1h`, `eficiencia_15m`, `tendencia_4h`,
+`eficiencia_retroceso`), calculadas solo con velas cerradas. «Manipulación primero y pullback claro
+después» (su mejor entrada) ya es la entrada `pullback`.
 
 ## Primer resultado (2026-11-30)
 60 días de datos, 42 para elegir y 18 para comprobar.

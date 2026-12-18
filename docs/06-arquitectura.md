@@ -22,6 +22,7 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
     tramos.py             Tramos de fechas del backtest: entrenamiento, validación y reserva final (DEC-026).
   estrategia/             Estructura de mercado, liquidez, barridas y señales de entrada.
     estructura.py         Puntos de giro, tendencia, rango típico y spikes.
+    filtros.py            Filtros de descarte de Miguel (E1.6): cada uno se puede activar o no.
     liquidez.py           Zonas de liquidez y barridas (manipulación), en sentido de compra.
     medidas.py            Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas.
     senales.py            Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
@@ -41,6 +42,7 @@ tests/
   test_contexto.py        Pruebas del mecanismo de contexto (scripts/contexto.py).
   test_datos.py           Pruebas de la descarga y el guardado de velas.
   test_estructura.py      Pruebas de la tendencia y el reflejo de precios.
+  test_filtros.py         Pruebas de los filtros de descarte.
   test_graficos.py        Pruebas de la página de gráficos.
   test_liquidez.py        Pruebas de las zonas de liquidez y las barridas.
   test_medidas.py         Pruebas de las medidas de tendencia.

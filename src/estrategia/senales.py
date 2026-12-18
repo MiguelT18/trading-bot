@@ -32,7 +32,7 @@ class Senal(NamedTuple):
     # es el mínimo anterior, bajo el que va el stop.
     anticipada: bool = False
     # Medidas conocidas al entrar, para los filtros de descarte (E1.6). Los valores por defecto
-    # no descartan nada.
+    # solo sirven para construir señales a mano: la fuerza 0 sí la descarta `fuerza_debil`.
     fuerza_1h: float = 0.0  # F de 1H en sentido de compra: positiva si la tendencia es a favor.
     eficiencia_15m: float = 1.0  # ER de 15m: cerca de 0, el precio va y viene en una banda.
     tendencia_4h: str = "a_favor"

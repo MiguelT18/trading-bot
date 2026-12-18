@@ -19,6 +19,11 @@ estrategia:
     1H: {n: 90, umbral: 0.30}
     15m: {n: 90, umbral: 0.45}
     4H: {n: 30, umbral: 0.30}   # supuesto, sin calibrar: solo lo usa el filtro «4H en contra»
+  # Filtros de descarte (E1.6). Umbrales supuestos, sin confirmar por Miguel.
+  filtros:
+    fuerza_minima: 0.6        # |F| de 1H a favor por debajo de esto se descarta
+    eficiencia_lateral: 0.08  # ER de 15m por debajo de esto es lateral con piso y techo
+    eficiencia_perfecta: 0.8  # ER del retroceso del pullback desde esto es «demasiado perfecto»
   velas_rango: 50          # velas para calcular el rango típico
   tolerancia_iguales: 0.25 # mínimos "casi iguales", en rangos típicos
   vida_zona: 100           # velas sin tocarse tras las que caduca una zona

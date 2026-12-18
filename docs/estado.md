@@ -60,7 +60,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   (`src/backtest/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
   validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
 - **Criterio de éxito (DEC-038, E1.5, hecha):** aprobado por Miguel; está en [Estrategia](02-estrategia.md). Lo ya medido no llega a las 200 operaciones.
-- **Filtros de descarte (E1.6, en curso):** cada señal ya lleva las medidas que necesitan (fuerza de 1H, eficiencia de 15m, tendencia de 4H y eficiencia del retroceso); los filtros llegan en los siguientes commits.
+- **Filtros de descarte (E1.6, en curso):** `src/estrategia/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), con umbrales supuestos; falta activarlos desde `config.yaml` y el backtest. Ver [Estrategia](02-estrategia.md).
 - **Siguiente paso:** el sprint 1 está cerrado (resumen en el [Tablero](tablero.md)). Espera que Miguel apruebe el sprint 2 (E1.6, E1.7 y quizá E1.8) y decida dos cosas: casos de entrenamiento para recalibrar la tendencia antes de abrir la reserva, y qué hacer con las 200 operaciones, que lo medido hasta ahora no alcanza.
 
 ## Etapas
