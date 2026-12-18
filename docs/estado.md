@@ -53,7 +53,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   crea la cuenta de una persona aceptada con usuario y contraseña al azar (lee `SUPABASE_URL` y
   `SUPABASE_SERVICE_ROLE_KEY` del `.env`).
 - **MT5:** la especificación de Boom 500 Index (contrato, lotes, spread, swap) está en `config.yaml`
-  (`mt5.simbolos`), leída de la terminal web de la cuenta demo el 2026-12-18. Aún no la usa el backtest (E1.3).
+  (`mt5.simbolos`), leída de la terminal web de la cuenta demo el 2026-12-18. Aún no la usa el backtest (E1.3 en curso: ya existe la regla de distancia mínima al stop,
+  `motivo_distancias` en `src/riesgo/reglas.py`).
 - **Siguiente paso:** sprint 1 (prueba justa), E1.1 y E1.2 hechas; sigue E1.3 (simulador de MT5).
 
 ## Etapas

@@ -1,6 +1,6 @@
 """Pruebas de los límites de riesgo."""
 
-from src.riesgo.reglas import Limites
+from src.riesgo.reglas import Limites, motivo_distancias
 from tests.ayudas import REGLAS
 
 
@@ -20,3 +20,9 @@ def test_limite_de_perdida_diaria_hasta_el_dia_siguiente():
     limites.registrar(0, 60, -0.4)
     assert limites.motivo_rechazo(120, 0.2) == "perdida_diaria"
     assert limites.motivo_rechazo(86400, 0.2) is None
+
+
+def test_mt5_exige_una_distancia_minima_al_stop_y_al_objetivo():
+    assert motivo_distancias(1.0, 5.0, 1.173) == "stop_demasiado_cerca"
+    assert motivo_distancias(2.0, 1.0, 1.173) == "objetivo_demasiado_cerca"
+    assert motivo_distancias(1.173, 1.173, 1.173) is None  # Justo en el mínimo, vale.

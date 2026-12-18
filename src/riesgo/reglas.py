@@ -12,6 +12,15 @@ def motivo_importes(importe_stop: float, importe_objetivo: float, reglas: dict) 
     return None
 
 
+def motivo_distancias(distancia_stop: float, distancia_objetivo: float, minima: float) -> str | None:
+    """MT5 exige una distancia mínima de precio entre el precio y el stop o el objetivo."""
+    if distancia_stop < minima:
+        return "stop_demasiado_cerca"
+    if distancia_objetivo < minima:
+        return "objetivo_demasiado_cerca"
+    return None
+
+
 class Limites:
     """Estado de los límites. Las señales deben llegar en orden de tiempo."""
 
