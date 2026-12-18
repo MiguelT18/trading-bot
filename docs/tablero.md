@@ -22,7 +22,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E1.2 · Tramos por fecha | Nuevo `src/backtest/tramos.py`: entrenamiento 60 % / validación 20 % / reserva 20 % con fechas fijas en `config.yaml` (`backtest.tramos`); el backtest ordena con el entrenamiento y comprueba en la validación; `--tramo reserva` la abre una sola vez y una segunda se rechaza. Sustituye `fraccion_eleccion`. Commit: `feat(backtest): partir el historial en tres tramos por fecha`. Aviso anotado: la tendencia (DEC-024) se calibró con casos que caen en la reserva | `python -m pytest` (100, con `tests/test_tramos.py`), `python -m src backtest` (entrenamiento y validación; 4 de 108 ganan en ambos), leer «Tramos por fecha» en docs/02-estrategia.md. **No ejecutar `--tramo reserva` al revisar** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -31,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E1.2 · Tramos por fecha | 2026-12-18 | Revisor (agente). pytest 100 ok, ruff ok, contexto ok; tramos 60/20/20 contiguos (fin excluido), el modo por defecto no abre la reserva (no crea reserva_usada.json), sin referencias rotas. Observación sin bloqueo: los resultados de las operaciones del último día de cada tramo pueden usar velas del siguiente; recalibrar la tendencia (DEC-024) con casos de entrenamiento antes de abrir la reserva |
 | E1.1 · Más historial (solo BOOM500, DEC-036) | 2026-12-18 | Revisor (agente). pytest 93 ok, ruff ok, contexto ok; 525.570 velas, sin duplicados, ordenadas, 5 huecos de 2 a 8 min |
 
 ## Siguientes sprints (propuesta)

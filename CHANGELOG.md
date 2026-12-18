@@ -3,6 +3,15 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.23.0] · 2026-12-18 · Prueba por tramos de fecha
+
+### Añadido
+- El historial de BOOM500 se divide ahora en tres tramos por fecha: entrenamiento (60 %), validación (20 %) y una reserva final (20 %). Las estrategias se ordenan con el primero y se comprueban en el segundo.
+- La reserva final solo se puede mirar una vez (`--tramo reserva`); un segundo intento se rechaza para que no se pueda hacer trampa sin querer.
+
+### Cambiado
+- El informe del backtest muestra las fechas de cada tramo en vez de un corte único.
+
 ## [0.22.0] · 2026-12-18 · Un año de historial de BOOM500
 
 ### Añadido
