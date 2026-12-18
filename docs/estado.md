@@ -39,6 +39,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.20.0) en `src/__init__.py`.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
+- **Acceso a Zentora (DEC-034):** preparado sin crear aún el proyecto de Supabase. El esquema de
+  solicitudes con sus reglas RLS está en `supabase/migrations/0001_acceso.sql`.
 - **Siguiente paso:** sprint 1 (prueba justa), empezando por E1.1, más historial.
 
 ## Etapas
