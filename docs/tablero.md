@@ -16,11 +16,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E1.6 · Criterios de descarte de Miguel como filtros | 2026-12-18 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.6 · Criterios de descarte de Miguel como filtros | Cuatro filtros en `src/estrategia/filtros.py` (`fuerza_debil`, `lateral`, `pullback_perfecto`, `4h_en_contra`), apagados por defecto y con umbrales supuestos en `config.yaml` (`estrategia.filtros`); cada señal guarda sus medidas (fuerza de 1H, eficiencia de 15m, tendencia de 4H, eficiencia del retroceso) con velas cerradas. Se activan con `filtros_activos` o `--filtro`, y el informe lo indica. Primera mirada con un filtro cada vez (4 variantes probadas; sin tocar la reserva): ninguno es una mejora clara. Commits: `feat(estrategia): añadir a cada señal las medidas de los filtros`, `feat(estrategia): programar los cuatro filtros de descarte de Miguel`, `feat(backtest): activar los filtros de descarte desde config o --filtro`. Necesita de Miguel: confirmar los umbrales y la definición de «pullback perfecto» y «4H» (supuestos) | `python -m pytest` (125, con `tests/test_filtros.py`), `ruff check .`, `python scripts/contexto.py comprobar`, `python -m src backtest --filtro lateral` (el informe dice «Filtros de descarte activos: lateral»), leer «Filtros de descarte (E1.6)» en `docs/02-estrategia.md`. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
