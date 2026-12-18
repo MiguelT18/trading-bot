@@ -17,11 +17,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E1.4 · Referencia al azar | 2026-12-18 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.4 · Referencia al azar | Nuevo `src/backtest/azar.py`: series al azar con el mismo número de operaciones, distancias de stop y objetivo y costes, en el mismo tramo; se comparan **promedios por operación** (las reglas de riesgo pueden descartar entradas al azar). El informe añade «neto/op», «azar/op» y «supera azar %» a cada combinación y a cada tramo. Sustituye a `control_azar`. Aparte, Miguel subió la pérdida máxima por operación a 2 USD (DEC-037, commit `feat(riesgo): subir la pérdida máxima por operación a 2 USD`). Commit: `feat(backtest): comparar cada combinación con entradas al azar`. Resultado: 16 de 108 ganan en entrenamiento y validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 % | `python -m pytest` (108, con `tests/test_azar.py`), `ruff check .`, `python scripts/contexto.py comprobar`, `python -m src backtest` (~70 s) y leer «Referencia al azar» en `datos/resultados/informe.md`. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
