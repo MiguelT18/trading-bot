@@ -11,7 +11,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E1.5 · Criterio de éxito escrito | Miguel lo confirma |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -20,6 +19,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.5 · Criterio de éxito escrito | Miguel aprobó el criterio propuesto el 2026-12-18 (DEC-038). Escrito en «Criterio de éxito de la etapa 1» de `docs/02-estrategia.md`: en la reserva, beneficio neto positivo tras costes, mejor que el azar (más USD por operación y superar al 95 %), al menos 200 operaciones y caída máxima de 10 USD o menos con lote 0,2. Se avisa de que lo medido hasta ahora no llega a 200 operaciones. Commit: `docs(estrategia): escribir el criterio de éxito de la etapa 1` | Leer la sección en `docs/02-estrategia.md`, DEC-038 en `docs/decisiones.md` y el criterio del plan en `docs/08-plan-de-trabajo.md`; `python scripts/contexto.py comprobar` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
