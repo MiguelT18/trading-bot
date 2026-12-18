@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.17.1] · 2026-12-18 · Corregir leyendo la página guardada
+
+### Cambiado
+- `python -m src revisar --respuestas` acepta también la página HTML guardada con las respuestas,
+  no solo el `respuestas.csv`.
+
 ## [0.17.0] · 2026-12-11 · Rediseño de la revisión
 
 ### Cambiado

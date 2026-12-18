@@ -29,8 +29,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Resultado en [Estrategia](02-estrategia.md): 1H, 30m y 15m se parecen; 1D y 1m casi no.
 - **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
   El alto y el margen derecho de cada gráfico se pueden ajustar.
-- **Siguiente paso:** que Miguel haga la revisión a ciegas (`python -m src revisar`). Se medirá
-  cuánto coinciden las fórmulas con su ojo en BOOM500.
+- **Siguiente paso:** Miguel ya respondió 40 casos de BOOM500 en 1H, 15m y 5m (1m sin marcar).
+  Con ellos se ajustan las fórmulas (`--respuestas`); la coincidencia con casos no usados es
+  baja (1H 58 %, 15m 67 %, 5m 36 %), así que falta decidir qué medida usar.
 
 ## Fases
 

@@ -229,6 +229,10 @@ def preparar(raiz: Path, config: dict, cantidad: int, semilla: int, simbolo: str
 
 
 def leer(archivo: Path) -> list[dict]:
+    """Filas de un CSV, o las respuestas guardadas dentro de una página HTML."""
+    if archivo.suffix == ".html":
+        datos = leer_guardado(archivo.read_text(encoding="utf-8"))[1]["datos"]
+        return [{"id": caso, **respuestas} for caso, respuestas in datos.items()]
     with archivo.open(newline="", encoding="utf-8-sig") as entrada:
         return list(csv.DictReader(entrada))
 

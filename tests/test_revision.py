@@ -110,3 +110,10 @@ def test_hay_una_ficha_por_caso_y_un_control_para_moverse():
 def test_cada_opcion_muestra_su_atajo():
     html = revision.casillas("1H", 1)
     assert re.findall(r"<kbd>(.)</kbd>", html) == ["A", "B", "L", "1", "2", "3"]
+
+
+def test_las_respuestas_se_leen_de_la_pagina_guardada(tmp_path):
+    archivo = tmp_path / "revision.html"
+    guardado = '{"copia": 1, "datos": {"c1": {"1H_dir": "alcista"}}}'
+    archivo.write_text(f'<script id="guardado">{guardado}</script>', encoding="utf-8")
+    assert revision.leer(archivo) == [{"id": "c1", "1H_dir": "alcista"}]
