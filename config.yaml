@@ -18,6 +18,7 @@ estrategia:
   tendencia:
     1H: {n: 90, umbral: 0.30}
     15m: {n: 90, umbral: 0.45}
+    4H: {n: 30, umbral: 0.30}   # supuesto, sin calibrar: solo lo usa el filtro «4H en contra»
   velas_rango: 50          # velas para calcular el rango típico
   tolerancia_iguales: 0.25 # mínimos "casi iguales", en rangos típicos
   vida_zona: 100           # velas sin tocarse tras las que caduca una zona

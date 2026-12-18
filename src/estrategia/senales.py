@@ -1,6 +1,7 @@
 """Señales de entrada: directa, tras pullback o anticipada, con stop y take profit."""
 
 from bisect import bisect_left
+from itertools import pairwise
 from statistics import median
 from typing import NamedTuple
 
@@ -13,6 +14,7 @@ ENTRADAS = ("directa", "pullback", "anticipada")
 OBJETIVOS = ("liquidez", "2R")
 HORA = 3600
 QUINCE_MINUTOS = 900
+CUATRO_HORAS = 14400
 
 
 class Senal(NamedTuple):
@@ -29,6 +31,12 @@ class Senal(NamedTuple):
     # En la anticipada, `barrida` describe la zona todavía sin barrer y su `extremo`
     # es el mínimo anterior, bajo el que va el stop.
     anticipada: bool = False
+    # Medidas conocidas al entrar, para los filtros de descarte (E1.6). Los valores por defecto
+    # no descartan nada.
+    fuerza_1h: float = 0.0  # F de 1H en sentido de compra: positiva si la tendencia es a favor.
+    eficiencia_15m: float = 1.0  # ER de 15m: cerca de 0, el precio va y viene en una banda.
+    tendencia_4h: str = "a_favor"
+    eficiencia_retroceso: float | None = None  # ER del retroceso del pullback (solo pullback).
 
 
 class Entrada(NamedTuple):
@@ -37,6 +45,15 @@ class Entrada(NamedTuple):
     intravela: bool
     alto: float  # Máximo alcanzado desde la barrida: esa liquidez ya está tomada.
     cambio: int | None
+    inicio_retroceso: int | None = None  # Vela del máximo desde el que retrocede (solo pullback).
+
+
+def eficiencia_de(cierres: list[float]) -> float | None:
+    """Avance neto entre camino recorrido, de 0 a 1; `None` con menos de 3 cierres."""
+    if len(cierres) < 3:
+        return None
+    camino = sum(abs(b - a) for a, b in pairwise(cierres))
+    return abs(cierres[-1] - cierres[0]) / camino if camino else 0.0
 
 
 class Mercado:
@@ -51,6 +68,9 @@ class Mercado:
         self.hora = SerieDireccion(agrupar(minutos, HORA), HORA, **tendencia["1H"])
         self.quince = SerieDireccion(
             agrupar(minutos, QUINCE_MINUTOS), QUINCE_MINUTOS, **tendencia["15m"]
+        )
+        self.cuatro_horas = SerieDireccion(
+            agrupar(minutos, CUATRO_HORAS), CUATRO_HORAS, **tendencia["4H"]
         )
         n = parametros["giro_bajas"]
         # Máximos menores de 1m: (primera vela en la que ya se conocen, precio).
@@ -82,13 +102,15 @@ class Mercado:
         retroceso = self.parametros["retroceso"]
         j = bisect_left(self.epochs, barrida.momento)
         alto = float("-inf")
+        j_alto = j
         cambio = None
         while j < len(self.minutos) and self.epochs[j] < limite:
             vela = self.minutos[j]
             if cambio is None:
                 if vela.low < barrida.extremo:
                     return None
-                alto = max(alto, vela.high)
+                if vela.high > alto:
+                    alto, j_alto = vela.high, j
                 referencia = self.ultimo_maximo_menor(j)
                 if referencia is not None and vela.close > referencia:
                     cambio = vela.epoch + 60
@@ -96,8 +118,9 @@ class Mercado:
                 # El nivel se calcula con lo visto antes de esta vela.
                 nivel = alto - retroceso * (alto - barrida.extremo)
                 if vela.low <= nivel:
-                    return Entrada(j, min(nivel, vela.open), True, alto, cambio)
-                alto = max(alto, vela.high)
+                    return Entrada(j, min(nivel, vela.open), True, alto, cambio, j_alto)
+                if vela.high > alto:
+                    alto, j_alto = vela.high, j
             j += 1
         return None
 
@@ -173,6 +196,11 @@ def generar(mercado: Mercado, granularidad: int, entrada: str, objetivo: str) ->
         else:
             precio_objetivo = hallada.precio + parametros["objetivo_r"] * (hallada.precio - stop)
         momento = mercado.epochs[hallada.indice]
+        retroceso = None
+        if hallada.inicio_retroceso is not None:
+            # Solo velas cerradas antes de la que se entra.
+            cierres = [v.close for v in mercado.minutos[hallada.inicio_retroceso : hallada.indice]]
+            retroceso = eficiencia_de(cierres)
         # La anticipada solo conoce lo ocurrido hasta que se llena la orden.
         conocido = momento if anticipada else barrida.momento
         senales.append(
@@ -188,6 +216,10 @@ def generar(mercado: Mercado, granularidad: int, entrada: str, objetivo: str) ->
                 barrida=barrida,
                 cambio=hallada.cambio,
                 anticipada=anticipada,
+                fuerza_1h=mercado.hora.medidas_en(conocido).fuerza,
+                eficiencia_15m=mercado.quince.medidas_en(conocido).eficiencia,
+                tendencia_4h=mercado.cuatro_horas.en(conocido),
+                eficiencia_retroceso=retroceso,
             )
         )
     # Con pullback, una barrida posterior puede llenarse antes que una anterior.

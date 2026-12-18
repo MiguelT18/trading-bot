@@ -63,3 +63,29 @@ def test_la_tendencia_por_fuerza_solo_usa_velas_cerradas():
     assert serie_.en(subida[3].epoch + 60) == "sin_tendencia"  # Faltan velas para medir.
     assert serie_.en(subida[9].epoch + 60) == "a_favor"
     assert serie_.en(subida[9].epoch + 59) == serie_.en(subida[8].epoch + 60)  # La vela abierta no cuenta.
+
+
+def test_la_serie_de_direccion_da_las_medidas_de_la_ultima_vela_cerrada():
+    from src.estrategia.medidas import SerieDireccion
+
+    subida = serie(*[(i, i + 1, i, i + 1) for i in range(10)], paso=60)
+    serie_ = SerieDireccion(subida, 60, 5, 0.3)
+    assert serie_.medidas_en(subida[2].epoch + 60) == (0.0, 0.0, 0.0)  # Faltan velas.
+    cerrada = serie_.medidas_en(subida[9].epoch + 60)
+    assert cerrada.fuerza > 0 and cerrada.eficiencia == 1.0
+    # Con la vela 9 aún abierta se ve lo medido en la 8.
+    assert serie_.medidas_en(subida[9].epoch + 59) == serie_.medidas_en(subida[8].epoch + 60)
+
+
+def test_las_senales_llevan_las_medidas_para_los_filtros():
+    parametros = {**PARAMETROS, "velas_rango": 20}
+    mercado = Mercado(mercado_aleatorio(6000), parametros)
+    pullback = generar(mercado, 300, "pullback", "liquidez")
+    assert pullback
+    for s in pullback:
+        assert s.eficiencia_retroceso is None or 0 <= s.eficiencia_retroceso <= 1
+        assert 0 <= s.eficiencia_15m <= 1
+        assert s.tendencia_4h in ("a_favor", "en_contra", "sin_tendencia")
+    assert any(s.eficiencia_retroceso is not None for s in pullback)
+    # Las entradas que no son pullback no tienen retroceso que medir.
+    assert all(s.eficiencia_retroceso is None for s in generar(mercado, 300, "directa", "liquidez"))

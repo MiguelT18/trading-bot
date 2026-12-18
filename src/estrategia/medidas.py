@@ -45,17 +45,27 @@ def direccion(fuerza: float, umbral: float) -> str:
 
 
 class SerieDireccion:
-    """Dirección medida con fuerza en cada momento, sin usar velas aún no cerradas."""
+    """Medidas y dirección en cada momento, sin usar velas aún no cerradas."""
 
     def __init__(self, velas: list[Vela], granularidad: int, n: int, umbral: float):
         self._momentos = [v.epoch + granularidad for v in velas]
-        self._estados = [
-            "sin_tendencia"
-            if i + 1 < n
-            else ESTADOS[direccion(medir(velas[i + 1 - n : i + 1]).fuerza, umbral)]
+        self._medidas = [
+            Medidas(0.0, 0.0, 0.0) if i + 1 < n else medir(velas[i + 1 - n : i + 1])
             for i in range(len(velas))
         ]
+        self._estados = [
+            "sin_tendencia" if i + 1 < n else ESTADOS[direccion(m.fuerza, umbral)]
+            for i, m in enumerate(self._medidas)
+        ]
+
+    def _posicion(self, momento: int) -> int:
+        return bisect_right(self._momentos, momento) - 1
 
     def en(self, momento: int) -> str:
-        posicion = bisect_right(self._momentos, momento) - 1
+        posicion = self._posicion(momento)
         return self._estados[posicion] if posicion >= 0 else "sin_tendencia"
+
+    def medidas_en(self, momento: int) -> Medidas:
+        """Fuerza, eficiencia y R² de la última vela cerrada (ceros si aún no hay N velas)."""
+        posicion = self._posicion(momento)
+        return self._medidas[posicion] if posicion >= 0 else Medidas(0.0, 0.0, 0.0)
