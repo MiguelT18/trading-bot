@@ -11,7 +11,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E1.2 · Tramos por fecha | Depende de E1.1 |
 | E1.3 · Simulador de MT5 | Necesita los datos de los símbolos de la terminal de MT5 de Miguel |
 | E1.4 · Referencia al azar | Depende de E1.3 |
 | E1.5 · Criterio de éxito escrito | Miguel lo confirma |
@@ -19,6 +18,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E1.2 · Tramos por fecha | 2026-12-18 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
