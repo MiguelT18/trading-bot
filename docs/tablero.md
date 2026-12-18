@@ -18,11 +18,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E1.2 · Tramos por fecha | 2026-12-18 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.2 · Tramos por fecha | Nuevo `src/backtest/tramos.py`: entrenamiento 60 % / validación 20 % / reserva 20 % con fechas fijas en `config.yaml` (`backtest.tramos`); el backtest ordena con el entrenamiento y comprueba en la validación; `--tramo reserva` la abre una sola vez y una segunda se rechaza. Sustituye `fraccion_eleccion`. Commit: `feat(backtest): partir el historial en tres tramos por fecha`. Aviso anotado: la tendencia (DEC-024) se calibró con casos que caen en la reserva | `python -m pytest` (100, con `tests/test_tramos.py`), `python -m src backtest` (entrenamiento y validación; 4 de 108 ganan en ambos), leer «Tramos por fecha» en docs/02-estrategia.md. **No ejecutar `--tramo reserva` al revisar** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
