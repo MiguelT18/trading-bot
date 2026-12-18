@@ -3,15 +3,6 @@
 DIA = 86400
 
 
-def motivo_importes(importe_stop: float, importe_objetivo: float, reglas: dict) -> str | None:
-    """Deriv no acepta un stop loss o un take profit por debajo de un importe mínimo."""
-    if importe_stop < reglas.get("stop_minimo_usd", 0):
-        return "stop_demasiado_cerca"
-    if importe_objetivo < reglas.get("objetivo_minimo_usd", 0):
-        return "objetivo_demasiado_cerca"
-    return None
-
-
 def motivo_distancias(distancia_stop: float, distancia_objetivo: float, minima: float) -> str | None:
     """MT5 exige una distancia mínima de precio entre el precio y el stop o el objetivo."""
     if distancia_stop < minima:
