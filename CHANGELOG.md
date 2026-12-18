@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.20.0] · 2026-12-18 · Ningún trabajo se queda sin subir
+
+### Añadido
+- Antes de terminar, los agentes comprueban que no quedan cambios sin confirmar ni commits sin
+  subir a GitHub; si los hay, se les pide hacer commit y push primero (DEC-032).
+
 ## [0.19.0] · 2026-12-18 · Plan de trabajo y proceso de los agentes
 
 ### Añadido
