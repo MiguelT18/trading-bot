@@ -3,6 +3,15 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.25.0] · 2026-12-18 · El backtest se compara con el azar
+
+### Añadido
+- El informe del backtest compara cada combinación con entradas al azar: mismo número de operaciones, mismos stops y objetivos y mismos costes. Las columnas nuevas son «neto/op» (lo que gana la estrategia por operación), «azar/op» (lo que ganaría al azar) y «supera azar %» (en qué porcentaje de series al azar sale mejor la estrategia).
+- Con ellas se ve que 16 de las 108 combinaciones ganan en entrenamiento y validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, todavía por debajo del 95 % que se pide.
+
+### Cambiado
+- Miguel subió la pérdida máxima por operación de 0,50 a 2 USD, con lo que el bot ya no descarta casi todas las señales por tener el stop demasiado lejos.
+
 ## [0.24.0] · 2026-12-18 · El backtest simula MetaTrader 5
 
 ### Cambiado

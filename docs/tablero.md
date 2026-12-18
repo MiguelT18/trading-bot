@@ -13,6 +13,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 |---|---|
 | E1.3-a · Quitar código muerto | Borrar `motivo_importes` en `src/riesgo/reglas.py` (usa `stop_minimo_usd`, ya sin config ni llamadas) |
 | E1.5 · Criterio de éxito escrito | Miguel lo confirma |
+| E1.4-a · Reforzar pruebas del azar | Añadir pruebas de que las entradas al azar caen dentro del tramo y de que las distancias se escalan por precio (hoy no hay ninguna que falle si se rompen); la prueba «con ventaja» solo comprueba empate y casos con operaciones inventadas. Anotar en el informe que las series sin operaciones se omiten |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -21,7 +22,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E1.4 · Referencia al azar | Nuevo `src/backtest/azar.py`: series al azar con el mismo número de operaciones, distancias de stop y objetivo y costes, en el mismo tramo; se comparan **promedios por operación** (las reglas de riesgo pueden descartar entradas al azar). El informe añade «neto/op», «azar/op» y «supera azar %» a cada combinación y a cada tramo. Sustituye a `control_azar`. Aparte, Miguel subió la pérdida máxima por operación a 2 USD (DEC-037, commit `feat(riesgo): subir la pérdida máxima por operación a 2 USD`). Commit: `feat(backtest): comparar cada combinación con entradas al azar`. Resultado: 16 de 108 ganan en entrenamiento y validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 % | `python -m pytest` (108, con `tests/test_azar.py`), `ruff check .`, `python scripts/contexto.py comprobar`, `python -m src backtest` (~70 s) y leer «Referencia al azar» en `datos/resultados/informe.md`. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -30,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E1.4 · Referencia al azar | 2026-12-18 | Revisor (agente). pytest 108 ok, ruff ok, contexto ok; mismo nº de operaciones, distancias escaladas por precio, costes y tramo por índice; promedios por operación (correcto); cifras de los documentos (16 de 108; 90 % y 81 %; 98,5 % y 78 %) coinciden con `python -m src backtest`; no se crea reserva_usada.json. Sin sesgo que invalide: el azar conserva la dirección pero no el filtro de tendencia; las series sin operaciones se omiten; sus resultados pueden usar velas del tramo siguiente (como las reales, ya anotado en E1.2); semilla fija y «supera» estricto. Publicada la 0.25.0 |
 | E1.3 · Simulador de MT5 | 2026-12-18 | Revisor (agente). pytest 104 ok, ruff ok, contexto ok; P&L por lotes, spread una vez al abrir, swap por noche con peso del día que termina (comprobado a mano) y distancia mínima 1,173 correctos; el modo por defecto no crea reserva_usada.json. El hallazgo del stop de 0,50 USD está explicado en docs 02 y 03 (decisión de Miguel). Publicada la 0.24.0 |
 | E1.2 · Tramos por fecha | 2026-12-18 | Revisor (agente). pytest 100 ok, ruff ok, contexto ok; tramos 60/20/20 contiguos (fin excluido), el modo por defecto no abre la reserva (no crea reserva_usada.json), sin referencias rotas. Observación sin bloqueo: los resultados de las operaciones del último día de cada tramo pueden usar velas del siguiente; recalibrar la tendencia (DEC-024) con casos de entrenamiento antes de abrir la reserva |
 | E1.1 · Más historial (solo BOOM500, DEC-036) | 2026-12-18 | Revisor (agente). pytest 93 ok, ruff ok, contexto ok; 525.570 velas, sin duplicados, ordenadas, 5 huecos de 2 a 8 min |
