@@ -3,6 +3,16 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.24.0] · 2026-12-18 · El backtest simula MetaTrader 5
+
+### Cambiado
+- El backtest ya no usa los multiplicadores de Deriv: simula las operaciones por lotes, como en MetaTrader 5, con los datos reales de BOOM500 (spread, swap por noche, distancia mínima al stop y al objetivo y lote permitido).
+- El tamaño de la operación se fija con `riesgo.lote` (0,2, el mínimo de BOOM500) en vez de `stake`.
+- Con el lote mínimo y la regla de perder como máximo 0,50 USD, casi todas las señales se descartan por tener el stop demasiado lejos. Es un límite de esa regla, no de la estrategia; queda pendiente que Miguel decida.
+
+### Eliminado
+- Los importes mínimos y la comisión de Deriv de `config.yaml`.
+
 ## [0.23.0] · 2026-12-18 · Prueba por tramos de fecha
 
 ### Añadido

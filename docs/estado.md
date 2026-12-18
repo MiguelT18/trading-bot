@@ -43,7 +43,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
   36 %, descartada). Los datos diarios ya no se usan en el backtest.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.23.0) en `src/__init__.py`.
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.24.0) en `src/__init__.py`.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
 - **Acceso a Zentora (DEC-034):** el proyecto `zentora` de Supabase existe (organización Personal
@@ -56,7 +56,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   (`mt5.simbolos`, leída de la terminal demo el 2026-12-18): spread al abrir, swap por noche y distancia
   mínima al stop. Con el lote mínimo (0,2) y la pérdida máxima de 0,50 USD, casi todas las señales se
   descartan por stop lejos; decisión pendiente de Miguel (ver [Riesgo](03-gestion-de-riesgo.md)).
-- **Siguiente paso:** sprint 1 (prueba justa), E1.1 y E1.2 hechas; sigue E1.3 (simulador de MT5).
+- **Siguiente paso:** sprint 1 (prueba justa), E1.1, E1.2 y E1.3 hechas; sigue E1.4 (referencia al azar).
 
 ## Etapas
 
