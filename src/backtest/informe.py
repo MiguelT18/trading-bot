@@ -1,7 +1,6 @@
 """Compara las variantes, controla contra el azar y escribe el informe."""
 
 import csv
-import random
 import time
 from itertools import product
 from pathlib import Path
@@ -9,6 +8,7 @@ from typing import NamedTuple
 
 from src import velas
 from src.backtest import graficos
+from src.backtest.azar import referencia_azar
 from src.backtest.simulador import (
     Operacion,
     costes_de_mt5,
@@ -84,42 +84,13 @@ def filtrar(senales: list[Senal], combinacion: Combinacion) -> list[Senal]:
     ]
 
 
-def control_azar(
-    operaciones: list[Operacion],
-    minutos: dict,
-    costes: dict,
-    reglas: dict,
-    limites_periodo: dict,
-    repeticiones: int,
-    semilla: int,
-) -> float:
-    """Porcentaje de series al azar que la estrategia supera.
-
-    Cada serie al azar repite las distancias de stop y objetivo de las operaciones reales,
-    pero entra en momentos elegidos al azar del mismo índice y periodo.
-    """
-    azar = random.Random(semilla)
-    real = sum(o.resultado for o in operaciones)
-    superadas = 0
-    for _ in range(repeticiones):
-        falsas = []
-        for op in operaciones:
-            desde, hasta = limites_periodo[op.simbolo]
-            j = azar.randrange(desde, hasta)
-            vela = minutos[op.simbolo][j]
-            escala = abs(vela.open) / abs(op.senal.entrada)
-            falsa = op.senal._replace(
-                momento=vela.epoch,
-                indice=j,
-                entrada=vela.open,
-                stop=vela.open - (op.senal.entrada - op.senal.stop) * escala,
-                objetivo=vela.open + (op.senal.objetivo - op.senal.entrada) * escala,
-                intravela=False,
-            )
-            falsas.append((op.simbolo, falsa))
-        simuladas, _ = simular(falsas, minutos, costes, reglas)
-        superadas += real > sum(o.resultado for o in simuladas)
-    return round(100 * superadas / repeticiones, 1)
+def indices_del_tramo(mercados: dict[str, Mercado], fechas: dict, periodo: str) -> dict:
+    """Primera y última (+1) vela de cada índice dentro del tramo."""
+    tramos = {}
+    for simbolo, mercado in mercados.items():
+        indices = [j for j, e in enumerate(mercado.epochs) if contiene(fechas[periodo], e)]
+        tramos[simbolo] = (indices[0], indices[-1] + 1)
+    return tramos
 
 
 def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: tuple[str, str]):
@@ -272,10 +243,26 @@ def ejecutar(
         orden = [c for c in orden if c.entrada == entrada]
     mejor = orden[0]
 
+    en_tramo = {p: indices_del_tramo(mercados, fechas, p) for p in periodos}
+
+    def contra_azar(operaciones, periodo):
+        """Columnas «neto/op», «azar/op» y «supera azar %» de un tramo."""
+        azar = referencia_azar(
+            operaciones, minutos, costes, config["riesgo"], en_tramo[periodo],
+            ajustes["repeticiones_azar"], ajustes["semilla"],
+        )
+        por_operacion = round(sum(o.resultado for o in operaciones) / len(operaciones), 3) if operaciones else 0.0
+        return {
+            "neto/op": por_operacion,
+            "azar/op": azar.media_azar if azar else "-",
+            "supera azar %": azar.supera_pct if azar else "-",
+        }
+
     ranking = []
     for combinacion in orden[:10]:
-        elegida = metricas(totales(detalle, mercados, combinacion, "entrenamiento"))
-        comprobada = metricas(totales(detalle, mercados, combinacion, tramo))
+        ops_elegida = totales(detalle, mercados, combinacion, "entrenamiento")
+        ops_comprobada = totales(detalle, mercados, combinacion, tramo)
+        elegida, comprobada = metricas(ops_elegida), metricas(ops_comprobada)
         ranking.append(
             {
                 "combinación": combinacion.texto(),
@@ -283,9 +270,11 @@ def ejecutar(
                 "aciertos %": elegida["aciertos_pct"],
                 "neto": elegida["neto"],
                 "caída máx.": elegida["caida_maxima"],
+                **contra_azar(ops_elegida, "entrenamiento"),
                 "ops (comprob.)": comprobada["operaciones"],
                 "aciertos % (comprob.)": comprobada["aciertos_pct"],
                 "neto (comprob.)": comprobada["neto"],
+                **{f"{k} (comprob.)": v for k, v in contra_azar(ops_comprobada, tramo).items()},
                 "muestra": "suficiente"
                 if min(elegida["operaciones"], comprobada["operaciones"])
                 >= ajustes["minimo_operaciones"]
@@ -299,7 +288,7 @@ def ejecutar(
         (f"Entrenamiento: {fecha(fechas['entrenamiento'][0])} a {fecha(fechas['entrenamiento'][1])}. "
         f"{tramo.capitalize()}: {fecha(fechas[tramo][0])} a {fecha(fechas[tramo][1])}. Cifras en USD, "
         f"con lote de {config['riesgo']['lote']} y una operación a la vez por índice."),
-        "## Mejores combinaciones según el entrenamiento",
+        "## Mejores combinaciones según el entrenamiento (con la referencia al azar)",
         tabla(ranking),
     ]
 
@@ -339,23 +328,16 @@ def ejecutar(
         candidatas = [c for s in mercados for c in detalle[(mejor, s, periodo)][0]]
         operaciones, _ = simular(candidatas, minutos, costes, config["riesgo"])
         conjunta.append({"periodo": periodo, **metricas(operaciones)})
-        tramos = {}
-        for simbolo, mercado in mercados.items():
-            indices = [
-                j for j, e in enumerate(mercado.epochs) if contiene(fechas[periodo], e)
-            ]
-            tramos[simbolo] = (indices[0], indices[-1] + 1)
-        if operaciones:
-            percentil = control_azar(
-                operaciones,
-                minutos,
-                costes,
-                config["riesgo"],
-                tramos,
-                ajustes["repeticiones_azar"],
-                ajustes["semilla"],
+        referencia = referencia_azar(
+            operaciones, minutos, costes, config["riesgo"], en_tramo[periodo],
+            ajustes["repeticiones_azar"], ajustes["semilla"],
+        )
+        if referencia:
+            azar.append(
+                f"- {periodo}: la estrategia gana {conjunta[-1]['neto'] / max(1, conjunta[-1]['operaciones']):.3f} USD "
+                f"por operación y el azar {referencia.media_azar:.3f}; supera al {referencia.supera_pct} % "
+                f"de {referencia.series} series al azar."
             )
-            azar.append(f"- {periodo}: supera al {percentil} % de las series al azar.")
     secciones += [
         "## Todos los índices a la vez, con una sola operación abierta",
         tabla(conjunta),

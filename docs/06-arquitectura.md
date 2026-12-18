@@ -12,6 +12,7 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
   api/                    Cliente WebSocket de Deriv.
     deriv.py              Descarga de velas por la API pública de Deriv (sin token, solo lectura).
   backtest/               Simulador con datos históricos.
+    azar.py               Referencia al azar: las mismas operaciones, con la misma frecuencia, stop, objetivo y costes.
     calibracion.py        Ajusta las medidas de tendencia a lo que Miguel marcó y mide cuánto coinciden.
     graficos.py           Página HTML con el gráfico de velas de cada operación de ejemplo.
     informe.py            Compara las variantes, controla contra el azar y escribe el informe.
@@ -35,6 +36,7 @@ scripts/
 tests/
   ayudas.py               Utilidades comunes de las pruebas con velas inventadas.
   test_alta_usuario.py    Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.
+  test_azar.py            Pruebas de la referencia al azar.
   test_calibracion.py     Pruebas de la calibración con las marcas de Miguel.
   test_contexto.py        Pruebas del mecanismo de contexto (scripts/contexto.py).
   test_datos.py           Pruebas de la descarga y el guardado de velas.

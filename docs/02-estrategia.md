@@ -164,6 +164,21 @@ validación: **2 de 108 combinaciones ganan en los dos**. En la mejor combinaci�
 estrecha; DEC-037 la subió a 2 USD) y 40 por demasiado cerca. Sin spread ni swap el neto sería -10,90 USD; con ellos, -20,73 USD.
 Supera al 28,5 % (entrenamiento) y al 26,5 % (validación) de las series al azar: sin ventaja.
 
+## Referencia al azar y tope de 2 USD (2026-12-18)
+Cada resultado del informe lleva ahora su referencia al azar: columnas «neto/op», «azar/op» y
+«supera azar %». El azar repite el número de operaciones y las distancias de stop y objetivo, con
+los mismos costes, pero entra en momentos al azar del mismo tramo (200 series). Se comparan
+**promedios por operación**, porque las reglas de riesgo pueden descartar entradas al azar.
+Con el tope de 2 USD (DEC-037), 108 combinaciones, entrenamiento y validación:
+- **16 de 108 ganan en los dos tramos** (antes 2).
+- Con muestra suficiente (≥ 30 operaciones en ambos), la mejor es 15m, `directa`, take profit
+  `liquidez`, a favor de 1H: +0,167 USD por operación en entrenamiento (71 operaciones, azar -0,272,
+  supera al 90 %) y +0,132 en validación (49 operaciones, azar -0,182, supera al 81 %).
+- La primera del ranking (30m, `pullback`, `liquidez`, sin filtro) supera al 98,5 % y al 78 %,
+  pero con solo 26 operaciones en validación.
+- **Cuidado:** se miran 108 combinaciones y se elige la mejor en entrenamiento; algunas ganan por
+  casualidad. Ninguna llega al 95 % en validación y la reserva sigue sin abrirse.
+
 ## Resultado con la tendencia por fuerza en 1H y 15m (2026-12-18)
 Mismos 60 días, 108 combinaciones. **8 ganan en los dos periodos**, antes ninguna. Las dos con
 muestra suficiente: 15m, `directa`, take profit `liquidez`, 1H y 15m a favor (+0,56 USD en

@@ -56,7 +56,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   (`mt5.simbolos`, leída de la terminal demo el 2026-12-18): spread al abrir, swap por noche y distancia
   mínima al stop. La pérdida máxima por operación es 2 USD (DEC-037; con 0,50 USD casi todas las señales se
   descartaban por stop lejos, ver [Riesgo](03-gestion-de-riesgo.md)).
-- **Siguiente paso:** sprint 1 (prueba justa), E1.1, E1.2 y E1.3 hechas; sigue E1.4 (referencia al azar).
+- **Referencia al azar (E1.4):** el informe del backtest compara cada combinación con entradas al azar
+  (`src/backtest/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
+  validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
+- **Siguiente paso:** sprint 1 (prueba justa), E1.1 a E1.3 hechas y E1.4 en revisión; falta E1.5 (Miguel confirma el criterio de éxito).
 
 ## Etapas
 
