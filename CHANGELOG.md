@@ -3,6 +3,15 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.22.0] · 2026-12-18 · Un año de historial de BOOM500
+
+### Añadido
+- La descarga de velas de 1 minuto de BOOM500 ahora llega a un año completo (unas 525.000 velas),
+  en vez de 60 días. Así las pruebas de la estrategia se hacen con mucho más historial.
+
+### Cambiado
+- Por ahora el trabajo se centra solo en BOOM500 (DEC-036); los otros índices conservan sus 60 días.
+
 ## [0.21.0] · 2026-12-18 · Primeros pasos del acceso privado a Zentora
 
 ### Añadido
