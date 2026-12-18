@@ -19,6 +19,7 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-012 | 2026-12-18 | Estilo largo plazo: entradas que se mantienen varios días | Miguel | Aprobada (etapa 5) | DEC-026, [Plan de trabajo](08-plan-de-trabajo.md) |
 | IDEA-013 | 2026-12-18 | Agentes en ciclo continuo con Scrum, Kanban y un revisor | Miguel | Aprobada | DEC-029, [Proceso de trabajo](10-proceso-de-trabajo.md) |
 | IDEA-014 | 2026-12-18 | Zentora: gráfico de velas propio (motor en C++) con chat de IA al lado que explica y dibuja cada entrada en tiempo real | Miguel | Aprobada (etapa 7) | DEC-030, [Visión general](01-vision-general.md#visión-zentora) |
+| IDEA-015 | 2026-12-18 | Notas de versión en la app para que los usuarios sepan de cada cambio | Miguel | Aprobada (E4.7 y E7.7) | DEC-033, ver detalle |
 
 ## Detalle
 
@@ -135,6 +136,13 @@ Lista viva de ideas. Cada idea avanza por estos estados:
   se muestra (escritorio o navegador con WebAssembly).
 - **Base que se prepara antes:** la explicación de cada señal se guarda como pasos con lo que
   hay que dibujar (E4.2), para que el gráfico la pinte sin rehacer el agente.
+
+### IDEA-015 · Notas de versión para los usuarios
+- **Qué:** cada versión nueva se anuncia al usuario con lo que cambia, sacado del
+  [CHANGELOG](../CHANGELOG.md).
+- **Cómo:** desde la etapa 4, un aviso por ntfy al arrancar una versión nueva (E4.7); en Zentora,
+  un panel «Novedades» que se abre solo con lo nuevo tras actualizar y marca lo no leído (E7.7).
+- **Consecuencia:** el CHANGELOG se escribe para el usuario, en lenguaje claro (AGENTS.md).
 
 ## Preguntas pendientes
 Están en [Estado del proyecto](estado.md).

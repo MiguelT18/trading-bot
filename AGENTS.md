@@ -82,6 +82,8 @@ etiqueta `vX.Y.Z` en Git.
   3. Commit `chore(version): publicar X.Y.Z`.
   4. `python scripts/versiones.py etiquetar` comprueba que todo cuadre y crea la etiqueta.
   5. `git push --follow-tags`.
+- **El CHANGELOG lo leen los usuarios en la app** (DEC-033): escribe cada entrada en lenguaje
+  claro, pensando en quien usa el bot, sin nombres internos (módulos, funciones) innecesarios.
 - Nunca muevas ni borres una etiqueta subida. Si una versión sale mal, se corrige con otra nueva.
 - `1.0.0` solo cuando Miguel declare el bot estable (ver [docs/README.md](docs/README.md)).
 

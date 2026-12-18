@@ -87,6 +87,7 @@ Especificación en [Personalización](09-personalizacion.md) y [Modos](04-modos-
 | E4.4 | **Conexión con MT5:** leer cuenta y posiciones, comprobar que es **demo** y abrir o cerrar órdenes | `src/api/mt5.py` con pruebas simuladas |
 | E4.5 | **Modo automático y cambio de modo** sin reiniciar, también desde el celular | Comando o aviso de ntfy para cambiar de modo |
 | E4.6 | **Prueba en demo:** 1 a 2 semanas en manual y después 1 a 2 en automático | Resultados en [Estado](estado.md) |
+| E4.7 | **Aviso de versión nueva:** al arrancar, si la versión cambió desde la última ejecución, el agente manda por ntfy un resumen de las novedades sacado de la sección del [CHANGELOG](../CHANGELOG.md) (DEC-033) | Aviso con pruebas |
 
 **Criterio de paso:** en demo, los resultados se parecen a los del backtest y no hay fallos de
 órdenes ni operaciones duplicadas.
@@ -117,6 +118,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.4 | **Chat al lado del gráfico:** un modelo de lenguaje explica la señal paso a paso y cada paso se dibuja a la vez | Chat sincronizado con los dibujos |
 | E7.5 | **Guía del trader:** el usuario pregunta sobre lo que ve en el gráfico y la IA responde marcando en él | Preguntas y respuestas con dibujos |
 | E7.6 | **Prueba con Miguel** en demo, en modo manual | Ajustes y resultados en [Estado](estado.md) |
+| E7.7 | **Notas de versión en la interfaz:** panel «Novedades» que muestra las secciones del CHANGELOG; al abrir la app tras una actualización aparece solo con lo nuevo, y un punto marca las notas sin leer (DEC-033) | Panel con pruebas |
 
 **Criterio de paso:** Miguel lo usa en demo y entiende cada entrada solo con el gráfico y el chat.
 
