@@ -52,6 +52,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   inserta). Falta que Miguel ponga `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en su `.env`. `python scripts/alta_usuario.py <correo> "<nombre>"`
   crea la cuenta de una persona aceptada con usuario y contraseña al azar (lee `SUPABASE_URL` y
   `SUPABASE_SERVICE_ROLE_KEY` del `.env`).
+- **MT5:** la especificación de Boom 500 Index (contrato, lotes, spread, swap) está en `config.yaml`
+  (`mt5.simbolos`), leída de la terminal web de la cuenta demo el 2026-12-18. Aún no la usa el backtest (E1.3).
 - **Siguiente paso:** sprint 1 (prueba justa), empezando por E1.1, más historial.
 
 ## Etapas
@@ -71,8 +73,6 @@ Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-t
 
 ## Preguntas pendientes para Miguel
 - Confirmar el criterio de paso de la etapa 1 (tarea E1.5).
-- Datos de los símbolos Boom y Crash en su terminal de MT5 (tamaño de contrato, lote mínimo,
-  spread y swap) para la tarea E1.3.
 - ¿Cómo se lanzan los agentes en ciclo (tarea programada, script)? Ver
   [Proceso de trabajo](10-proceso-de-trabajo.md#cómo-se-pone-en-marcha-supuesto).
 - Capturas de operaciones antiguas con sus dibujos (opcional, IDEA-006).

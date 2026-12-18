@@ -60,3 +60,25 @@ mercado:
   CRASH300N: {multiplicador: 100, comision: 0.0002}
   CRASH500: {multiplicador: 100, comision: 0.0002}
   CRASH1000: {multiplicador: 100, comision: 0.0002}
+
+# Especificación de MT5 (DEC-025), leída a mano de la terminal web, cuenta demo Deriv-Demo, el 2026-12-18.
+# Para la tarea E1.3; aún no la usa el backtest. Precios con 3 decimales: 1 punto = 0,001.
+mt5:
+  simbolos:
+    BOOM500:
+      nombre: Boom 500 Index
+      contrato: 1              # USD por punto de precio y lote
+      digitos: 3
+      lote_minimo: 0.2
+      lote_paso: 0.01
+      lote_maximo: 190         # por orden
+      volumen_limite: 500      # total abierto en el símbolo
+      spread: flotante         # visto: 0,540 de precio (bid 6479,372 / ask 6479,912)
+      spread_visto: 0.540
+      niveles_stop_puntos: 1173  # distancia mínima del stop y el objetivo al precio (1,173)
+      swap_tipo: porcentaje_anual_precio_actual
+      swap_largo: -23          # % anual sobre el valor de la posición
+      swap_corto: -23
+      swap_dias: [1, 1, 1, 1, 1, 1, 1]  # de domingo a sábado: se cobra todos los días, sin triple
+      sesiones: 24/7
+      ejecucion: fill_or_kill
