@@ -168,7 +168,8 @@ Supera al 28,5 % (entrenamiento) y al 26,5 % (validación) de las series al azar
 Cada resultado del informe lleva ahora su referencia al azar: columnas «neto/op», «azar/op» y
 «supera azar %». El azar repite el número de operaciones y las distancias de stop y objetivo, con
 los mismos costes, pero entra en momentos al azar del mismo tramo (200 series). Se comparan
-**promedios por operación**, porque las reglas de riesgo pueden descartar entradas al azar.
+**promedios por operación**, porque las reglas de riesgo pueden descartar entradas al azar. Las series al
+azar sin ninguna operación se omiten y el azar no repite el filtro de tendencia ni el tipo de señal.
 Con el tope de 2 USD (DEC-037), 108 combinaciones, entrenamiento y validación:
 - **16 de 108 ganan en los dos tramos** (antes 2).
 - Con muestra suficiente (≥ 30 operaciones en ambos), la mejor es 15m, `directa`, take profit

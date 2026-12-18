@@ -71,3 +71,55 @@ def test_misma_semilla_mismo_resultado():
     reales = operacion(minutos)
     args = (reales, {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR, {"BOOM500": (0, 1900)}, 10)
     assert referencia_azar(*args, 3) == referencia_azar(*args, 3)
+
+
+def real(resultado=0.0):
+    """Operación inventada: entrada 1000, stop 990 (10 de distancia), objetivo 1020."""
+    senal = Senal(
+        0, 0, 1000.0, 990.0, 1020.0, False, "a_favor", "a_favor",
+        Barrida(0, 999, 1, 998.5, 1, (), False), None,
+    )
+    return Operacion("BOOM500", senal, 60, 1000.0, "stop", resultado)
+
+
+def llamar(minutos, tramo, operaciones=None, repeticiones=20):
+    return referencia_azar(
+        operaciones or [real()], {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR,
+        {"BOOM500": tramo}, repeticiones, 1,
+    )
+
+
+def test_las_entradas_al_azar_caen_dentro_del_tramo():
+    # Hasta la vela 500 el precio baja 0,1 por minuto (cualquier entrada toca el stop); después sube.
+    bajada = [(1000 - 0.1 * i, 1000 - 0.1 * i + 0.05, 1000 - 0.1 * i - 0.05, 1000 - 0.1 * i - 0.1)
+              for i in range(500)]
+    subida = [(950 + 0.1 * i, 950 + 0.1 * i + 0.15, 950 + 0.1 * i - 0.05, 950 + 0.1 * i + 0.1)
+              for i in range(1500)]
+    minutos = serie(*bajada, *subida)
+    # Entradas en la bajada (0 a 300): todas pierden. Una entrada que se saliera del tramo ganaría.
+    assert llamar(minutos, (0, 300)).media_azar < 0
+    # Entradas en la subida (600 a 1000): todas ganan, descontando el spread.
+    assert llamar(minutos, (600, 1000)).media_azar > 0
+
+
+def test_las_distancias_se_escalan_por_el_precio_de_entrada():
+    # Mercado a 2000 con una sola caída corta a 1985: el stop real (10 de 1000) escalado vale 20.
+    barras = [plana(2000)] * 1500 + [(2000, 2001, 1985, 2000)] + [plana(2000)] * 499
+    minutos = serie(*barras)
+    azar = llamar(minutos, (0, 1000))
+    # Con el stop escalado (1980) la caída no lo toca y solo se paga el spread (0,5 × 0,2).
+    # Sin escalar (1990) tocaría el stop y se perdería unos 2 USD por operación.
+    assert azar.media_azar == pytest.approx(-0.1)
+
+
+def test_las_series_sin_operaciones_se_omiten():
+    # Un tramo de una sola vela: todas las series entran a la vez y solo cabe una operación.
+    minutos = mercado_plano()
+    azar = llamar(minutos, (5, 6), [real(), real()], repeticiones=10)
+    assert azar.series == 10
+    # Operaciones que el riesgo siempre rechaza: ninguna serie tiene operaciones, no hay referencia.
+    sin_cabida = referencia_azar(
+        [real()], {"BOOM500": minutos}, {"BOOM500": COSTES._replace(distancia_minima=1000)},
+        REGLAS_AZAR, {"BOOM500": (0, 100)}, 10, 1,
+    )
+    assert sin_cabida is None

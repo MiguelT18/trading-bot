@@ -344,7 +344,8 @@ def ejecutar(
         "## Control contra el azar",
         "\n".join(azar) or "Sin operaciones que comparar.",
         ("Solo un porcentaje alto (por encima de 95) en el tramo final sugiere que "
-        "las entradas aportan algo más que la suerte."),
+        "las entradas aportan algo más que la suerte. Las series al azar sin ninguna operación "
+        "se omiten, y el azar no repite el filtro de tendencia ni el tipo de señal."),
     ]
 
     resultados = raiz / "datos" / "resultados"
