@@ -154,12 +154,51 @@ def problemas_commit(raiz: Path) -> list[str]:
     return encontrados
 
 
+def sin_confirmar(raiz: Path) -> list[str]:
+    """Rutas con cambios sin confirmar (los archivos ignorados por .gitignore no cuentan)."""
+    estado_git = _git(raiz, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all")
+    return sorted(entrada[3:] for entrada in estado_git or [])
+
+
+def sin_subir(raiz: Path) -> int:
+    """Commits de la rama actual que aún no están en su rama remota (0 si no tiene)."""
+    if not (raiz / ".git").exists():
+        return 0
+    resultado = subprocess.run(
+        ["git", "rev-list", "--count", "@{upstream}..HEAD"],
+        cwd=raiz,
+        capture_output=True,
+        check=False,
+    )
+    if resultado.returncode != 0:
+        return 0
+    return int(resultado.stdout.decode("utf-8").strip() or 0)
+
+
+def problemas_al_terminar(raiz: Path) -> list[str]:
+    """Trabajo sin confirmar o sin subir: nunca debe quedar al terminar (DEC-032)."""
+    encontrados = []
+    rutas = sin_confirmar(raiz)
+    if rutas:
+        encontrados.append(
+            f"Hay cambios sin confirmar: {', '.join(rutas)}. Haz commit y push antes de "
+            "terminar (AGENTS.md)."
+        )
+    pendientes = sin_subir(raiz)
+    if pendientes:
+        encontrados.append(
+            f"Hay {pendientes} commit(s) sin subir. Haz `git push --follow-tags` antes de "
+            "terminar (AGENTS.md)."
+        )
+    return encontrados
+
+
 def hook(raiz: Path, entrada: dict) -> list[str]:
     """Evento Stop de Claude Code. Solo bloquea la primera vez, para no entrar en bucle."""
     actualizar(raiz)
     if entrada.get("stop_hook_active"):
         return []
-    return problemas(raiz)
+    return problemas(raiz) + problemas_al_terminar(raiz)
 
 
 def main(argumentos: list[str], raiz: Path = RAIZ) -> int:

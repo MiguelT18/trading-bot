@@ -70,3 +70,42 @@ def test_el_commit_exige_el_estado(proyecto):
     assert any(contexto.ESTADO in p for p in contexto.problemas_commit(proyecto))
     subprocess.run(["git", "add", contexto.ESTADO], cwd=proyecto, check=True)
     assert contexto.problemas_commit(proyecto) == []
+
+
+def git(raiz, *argumentos):
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=", *argumentos],
+        cwd=raiz, check=True, capture_output=True,
+    )
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="requiere git")
+def test_el_hook_avisa_de_cambios_sin_confirmar(proyecto):
+    contexto.actualizar(proyecto)
+    escribir(proyecto, ".gitignore", "datos/\n")
+    escribir(proyecto, "datos/velas.csv", "x\n")
+    git(proyecto, "init", "-q")
+    git(proyecto, "add", ".")
+    git(proyecto, "commit", "-q", "-m", "inicio")
+    assert contexto.hook(proyecto, {}) == []  # lo ignorado no cuenta
+    escribir(proyecto, "notas.md", "nuevo\n")
+    problemas = contexto.hook(proyecto, {})
+    assert any("sin confirmar" in p and "notas.md" in p for p in problemas)
+    assert contexto.hook(proyecto, {"stop_hook_active": True}) == []
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="requiere git")
+def test_el_hook_avisa_de_commits_sin_subir(proyecto, tmp_path_factory):
+    contexto.actualizar(proyecto)
+    remoto = tmp_path_factory.mktemp("remoto")
+    git(remoto, "init", "-q", "--bare")
+    git(proyecto, "init", "-q", "-b", "main")
+    git(proyecto, "add", ".")
+    git(proyecto, "commit", "-q", "-m", "inicio")
+    git(proyecto, "remote", "add", "origin", str(remoto))
+    git(proyecto, "push", "-q", "-u", "origin", "main")
+    assert contexto.problemas_al_terminar(proyecto) == []
+    escribir(proyecto, "notas.md", "nuevo\n")
+    git(proyecto, "add", "notas.md")
+    git(proyecto, "commit", "-q", "-m", "otro")
+    assert any("sin subir" in p for p in contexto.problemas_al_terminar(proyecto))

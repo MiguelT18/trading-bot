@@ -63,6 +63,8 @@ Miguel quiere ver el avance paso a paso en GitHub. Nunca hagas todos los cambios
    al día. Si el push falla, para y avisa a Miguel. **Nunca** uses `--force` ni reescribas
    commits ya subidos.
 7. Nunca subas `.env`, tokens ni nada de `datos/`.
+8. Nunca termines una tarea ni una sesión con cambios sin confirmar o sin subir: el hook Stop lo
+   comprueba (DEC-032).
 
 ## Versionado (obligatorio, DEC-031)
 [SemVer](https://semver.org/lang/es/) estricto. La versión vive en `src/__init__.py`

@@ -37,6 +37,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   36 %, descartada). Los datos diarios ya no se usan en el backtest.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
   Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual en `src/__init__.py`.
+- **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
+  confirmar o commits sin subir antes de terminar.
 - **Siguiente paso:** sprint 1 (prueba justa), empezando por E1.1, más historial.
 
 ## Etapas
