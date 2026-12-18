@@ -143,6 +143,11 @@ Mismos 60 días. **Ninguna de las 72 combinaciones gana en los dos periodos.**
   entre el 29 % y el 36 % según temporalidad, filtro y periodo, con una media de -0,14 a +0,07 veces
   el riesgo. Sin ventaja se esperaría cerca del 33 %.
 
+## Historial disponible (2026-12-18)
+La API pública de Deriv entrega un año completo de velas de 1m de BOOM500 (525.570 velas, del
+2025-12-18 al 2026-12-18), sin recurrir al historial de MT5. Los otros índices siguen con 60 días
+mientras el trabajo se limite a BOOM500 (DEC-036).
+
 ## Resultado con la tendencia por fuerza en 1H y 15m (2026-12-18)
 Mismos 60 días, 108 combinaciones. **8 ganan en los dos periodos**, antes ninguna. Las dos con
 muestra suficiente: 15m, `directa`, take profit `liquidez`, 1H y 15m a favor (+0,56 USD en

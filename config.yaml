@@ -6,7 +6,7 @@ indices: [BOOM500]
 
 historico:
   # Días de velas de 1 minuto (las temporalidades de hasta 4 h se construyen con ellas)
-  dias_1m: 60
+  dias_1m: 365
   # Días de velas diarias, para la visión de fondo
   dias_1d: 365
 

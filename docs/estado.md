@@ -15,7 +15,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   [Estrategia](02-estrategia.md).
 - **Alcance (DEC-036):** por ahora solo BOOM500; `config.yaml` solo lista ese índice. Con él, 6 de 108
   combinaciones ganan en los dos periodos, pero en la comprobación ninguna supera con claridad al azar.
-- **Datos locales:** 60 días de velas de 1 minuto y un año de diarias de los 6 índices.
+- **Datos locales:** BOOM500 tiene 365 días de velas de 1 minuto (525.570, del 2025-12-18 al 2026-12-18);
+  los otros 5 índices conservan 60 días. Un año de diarias de los 6.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Revisión a ciegas (DEC-021, DEC-022):** solo BOOM500. Muestra 40 momentos al azar, separados al menos un día (sin ver el futuro), y pide
   tendencia y fuerza, y una descripción libre, en 1H, 15m, 5m y 1m (12 campos por caso). Sin decisión de entrada.
