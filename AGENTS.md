@@ -25,6 +25,7 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 - Revisión a ciegas: `python -m src revisar` (momentos al azar de BOOM500 del tramo de entrenamiento, en
   `datos/revision/revision_entrenamiento.html`; `--tramo validacion` cambia el tramo, la reserva nunca; `--indice` cambia el activo;
   con `--respuestas <archivo>` (el CSV o la página guardada con respuestas) ajusta las fórmulas de tendencia a tus marcas)
+- Test de ventaja (¿cambia la probabilidad de spike?): `python -m src ventaja` (escribe `datos/resultados/ventaja.md`)
 - Tendencia por temporalidades: `python -m src temporalidades --indice BOOM500` (sin `--indice`, cada
   activo por separado; `--n` fija las velas medidas)
 - Alta de un usuario aceptado en Zentora: `python scripts/alta_usuario.py <correo> "<nombre>"`

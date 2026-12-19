@@ -262,7 +262,7 @@ Con el tope de 2 USD (DEC-037), 108 combinaciones, entrenamiento y validación:
 
 ## Test de ventaja del proceso (E1.9, 2026-12-19)
 Pregunta: ¿cambia la probabilidad de que la **vela de 1m siguiente** sea un spike según lo que mira la
-estrategia? Se mide con el módulo `src/backtest/ventaja.py` (`python -m src.backtest.ventaja`, escribe
+estrategia? Se mide con el módulo `src/backtest/ventaja.py` (`python -m src ventaja`, escribe
 `datos/resultados/ventaja.md`) sobre BOOM500, **solo entrenamiento y validación** (420.025 minutos, 34.768
 con spike: **8,28 % por vela**). Spike = la definición de la estrategia (vela alcista con rango mayor de 4
 veces el típico). Tres dimensiones, cada tramo frente al resto de su dimensión, con intervalo de Wilson del

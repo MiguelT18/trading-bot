@@ -10,7 +10,7 @@ import yaml
 
 from src import velas
 from src.api import deriv
-from src.backtest import informe, revision, temporalidades
+from src.backtest import informe, revision, temporalidades, ventaja
 from src.estrategia import filtros, senales
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -116,6 +116,10 @@ def main() -> None:
     )
     tendencia.add_argument("--indice", help="un solo activo; sin él, cada uno por separado")
     tendencia.add_argument("--n", type=int, default=20, help="velas medidas en cada temporalidad")
+    prueba = ordenes.add_parser(
+        "ventaja", help="mide si la probabilidad de spike cambia con lo que mira la estrategia"
+    )
+    prueba.add_argument("--indice", help="activo; por defecto el primero de config.yaml")
     argumentos = parser.parse_args()
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
 
@@ -127,6 +131,9 @@ def main() -> None:
                 RAIZ, config, argumentos.casos, argumentos.semilla, argumentos.indice,
                 argumentos.tramo,
             )
+        return
+    if argumentos.orden == "ventaja":
+        print(ventaja.ejecutar(RAIZ, config, argumentos.indice or config["indices"][0]))
         return
     if argumentos.orden == "temporalidades":
         activos = [argumentos.indice] if argumentos.indice else config["indices"]
