@@ -3,6 +3,16 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.34.0] · 2026-12-19 · Tus entradas en BTC: tampoco hay ventaja
+
+### Añadido
+- `python -m nexa btc-entradas` prueba en BTC tus dos formas de entrar: la **anticipada** (la orden unas velas pequeñas antes de la zona) y la de **retroceso**, con zonas de 1 y 4 horas, comprando y vendiendo, con los costes reales de Binance y sin tocar los datos de la prueba final. Aclaración sobre la 0.33.0: aquel «giro tras la barrida» **no era tu entrada anticipada**; la tuya se ha probado ahora.
+- Resultado: **ninguna cumple el criterio**. Las 8 variantes pierden antes y después de costes y ninguna gana de forma distinguible a entrar al azar con el mismo stop y objetivo. La prueba se hizo en BTC, con las reglas fijadas de antemano y sin ajustarlas; no dice cómo te iría operando tú a ojo.
+- En preparación, todavía sin revisar: `python -m nexa descargar-binance` baja además el interés abierto y otras métricas de BTC, y ya está el calendario de datos económicos de EE. UU. Hay dependencias nuevas: `pip install -r requirements.txt`.
+
+### Cambiado
+- `python -m nexa btc-reglas` exige ahora superar al 99 % de las entradas al azar (antes 95 %), porque ya van muchas variantes probadas. El resultado no cambia.
+
 ## [0.33.0] · 2026-12-19 · Reglas de BTC en 1 y 4 horas: aún sin ventaja
 
 ### Añadido
