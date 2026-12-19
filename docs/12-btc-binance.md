@@ -129,6 +129,23 @@ En sentido de compra; para vender se usa el reflejo (precios cambiados de signo)
 - **Azar y criterio:** los de E8.4 (cada operación se cambia por otra del mismo sentido en una hora al azar de
   su ventana; 200 series) y DEC-039 fuera de muestra. La reserva no se toca.
 
+## Reglas de E8.12: la señal del público en 4H (escritas antes de mirar resultados, 2026-12-19)
+Último intento en BTC (DEC-052), pedido por Miguel: la señal de E8.10 como regla propia.
+- **Señal:** al cierre de cada vela de 4H, si el ratio de largos y cortos de **todas las cuentas** está en el
+  **20 % más bajo** de sus 30 días anteriores (percentil menor que 0,2, calculado como en E8.10, con 5 minutos
+  de retraso), **compra**. No hay venta: la idea es «la mayoría está muy corta».
+- **Operación:** entra a la apertura siguiente; stop y objetivo a **2 rangos típicos de 4H** (1R, simétricos
+  como la medida de E8.10), salida a las 24 velas de 4H (4 días). Una operación a la vez. Velas de 5m; si una
+  toca stop y objetivo, cuenta el stop. Comisión, deslizamiento y funding de siempre.
+- **Variantes:** **1**. Con las 62 anteriores van 63: azar al **99 %**.
+- **Periodo:** 2020-10-01 a 2025-07-01. **La reserva no se toca.** No se ajusta nada, así que no hay walk-forward.
+- **Azar:** por cada operación, otra compra en un cierre de 4H al azar de la misma ventana de 3 meses, con el
+  mismo stop, objetivo y tiempo; 200 series. Así la subida de BTC no cuenta como ventaja.
+- **Criterio:** las seis condiciones de DEC-039 (R neta total positiva, límite inferior del bootstrap del 90 %
+  mayor que 0, 99 % contra el azar, 100 operaciones, caída de 20R o menos y factor de recuperación de 1 o más).
+- **Qué significa el resultado:** **si falla alguna condición, se cierra BTC** (DEC-052). Si pasa todas, **no
+  demuestra rentabilidad**: la señal se descubrió en estos mismos datos; decidiría Miguel cómo confirmarla.
+
 ## Resultados
 
 ### Medición base (E8.3, 2026-12-19)
