@@ -16,7 +16,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E7.2-a · Cerrar los huecos de la revisión de E7.2 | (1) La comprobación de `Host` de la API no protege el camino por Next.js: `curl -H "Host: malo.example:3000" http://127.0.0.1:3000/api/opciones` responde 200; resolverlo antes del chat (E7.4). (2) Ninguna prueba falla si la API escucha en `0.0.0.0` o si `ESPACIADO` baja de 2 s (30 peticiones por minuto). (3) Rutas antiguas en el comentario de `zentora/next.config.mjs` y en IDEA sobre tendencia de `docs/ideas-y-propuestas.md`. (4) La guía de instalación no explica cómo arrancar `zentora/` (Node.js y npm) |
+| E7.2-a · Cerrar los huecos de la revisión de E7.2 | (1) La comprobación de `Host` de la API no protege el camino por Next.js: `curl -H "Host: malo.example:3000" http://127.0.0.1:3000/api/opciones` responde 200; resolverlo antes del chat (E7.4). (2) Ninguna prueba falla si la API escucha en `0.0.0.0` o si `ESPACIADO` baja de 2 s (30 peticiones por minuto). (3) Rutas antiguas (`src/...`) en la IDEA sobre tendencia de `docs/ideas-y-propuestas.md`. (4) La guía de instalación no explica cómo arrancar `zentora/` (Node.js y npm) |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -25,7 +25,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| Carpetas con los nombres Nexa y Zentora (DEC-048) | `api/zentora` → `nexa/`, `web/` → `zentora/`, `api/tests` → `tests/`, `requirements.txt` a la raíz; comandos `python -m nexa ...`; variable `NEXA_API`. Commit `refactor!: nombrar las carpetas como Nexa y Zentora` | `python -m pytest` (157), `ruff check .`, `python scripts/contexto.py comprobar`, `python -m nexa --help`; en `zentora/`: `npm run build` y `npm run typecheck`; arrancar los dos servicios |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -34,6 +33,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| Carpetas con los nombres Nexa y Zentora (DEC-047, DEC-048) | 2026-12-19 | Revisor (agente). pytest 157 ok, ruff ok, contexto ok, `npm run build` y `typecheck` ok. Sin referencias rotas a las rutas o nombres antiguos en código, scripts, hooks, config ni documentación viva (queda `src/...` en una idea, ya en E7.2-a); 141 enlaces correctos; `RAIZ` apunta a la raíz; `python -m nexa --help` y `versiones.py` leen `nexa/`; `.env`, `datos/`, `node_modules` y `.next` ignorados. Los dos servicios arrancados: solo `127.0.0.1`, opciones y velas por `/api` y la página responden 200. Publicada la 0.30.0 |
 | E7.2 · Gráfico en el navegador y nueva organización del repositorio (DEC-046) | 2026-12-19 | Revisor (agente). pytest 157 ok (las mismas 157 pruebas que antes de reorganizar), ruff ok, contexto ok, `npm run build` y `typecheck` ok. Enlaces de la documentación correctos; `RAIZ` apunta a la raíz; `python -m nexa` funciona desde `api/`. Con los dos servicios arrancados: solo escuchan en `127.0.0.1`, rutas ajenas 404, `Host` ajeno 403 en la API, velas en vivo por `/api`. 12 mutaciones en `servidor/`: 10 detectadas, 2 sobreviven (apuntadas en E7.2-a, sin bloqueo). Publicada la 0.29.0 |
 | E7.1 · Diseño de Zentora | 2026-12-19 | Miguel (eligió navegador y pidió construirlo) |
 | E1.14 · Economía del activo | 2026-12-19 | Revisor (agente). 2.ª revisión: pytest 151 ok, ruff ok, contexto ok. Las 8 mutaciones de `economia.py` hacen fallar alguna prueba (restauradas). Las seis filas de la tabla de [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19) coinciden con `economia.ejecutar` sobre los 6 índices (CRASH1000: 525.558 velas, 13.909 operaciones) y la frase de los stops cortos es correcta. Repetido sin spread ni swap: ninguna variante positiva. La reserva no se toca. Observación sin bloqueo: E1.14 no tiene fila en el Plan de trabajo. Publicada la 0.28.0 |
