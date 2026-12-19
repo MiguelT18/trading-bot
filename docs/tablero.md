@@ -7,19 +7,15 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 - **Sprint 1 · Prueba justa** (etapa 1). Objetivo: que `python -m src backtest` mida con costes de
   MT5, por tramos de fecha y contra la referencia al azar, con más historial.
 - Tareas: E1.1 a E1.5, más E1.3-a y E1.4-a. **Cerrado** (ver el resumen abajo).
-- **Sprint 2 · ¿Hay ventaja que medir?** (etapa 1), empezado el 2026-12-18 y replanteado el 2026-12-19 con
-  el visto bueno de Miguel (DEC-039, DEC-040). Objetivo: saber si la probabilidad de spike cambia con lo que
-  mira la estrategia y medir en R, con walk-forward y más datos, contra el criterio nuevo, sin tocar la
-  reserva. Tareas en orden: E1.6-a (hecha), E1.9 (hecha), E1.14 (hecha; nueva por el resultado de E1.9: mide la economía del activo sin reglas de velas), E1.10, E1.11, E1.12 (con E1.8), E1.13 y E1.7.
+- **Sprint 2 · ¿Hay ventaja que medir?** (etapa 1), del 2026-12-18 al 2026-12-19. **Cerrado sin ventaja:**
+  E1.6-a, E1.9 y E1.14 hechas; E1.7 y E1.10 a E1.13 canceladas (DEC-041).
+- **Sprint 3 · Diseño de Zentora** (etapa 7). Objetivo: un diseño del gráfico y la guía al trader que
+  Miguel apruebe. Tareas: E7.1.
 
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E1.10 · Validación robusta | Walk-forward (4 meses / 1 / avanzar 1) sobre entrenamiento + validación, en R, bootstrap y contador de variantes. Reserva intacta |
-| E1.11 · Más datos | 1 año de velas de 1m de los 6 índices, ticks para velas ambiguas y distribución real del spread de MT5 |
-| E1.12 · Limpiar variantes | Quitar las que dan resultados idénticos, hacer E1.8 (recalibrar la tendencia con casos de entrenamiento; necesita marcas de Miguel) y revisar la entrada `anticipada` |
-| E1.13 · Riesgo e informe | Tiempo máximo y cierre antes de 00:00 UTC como variantes; el informe calcula el criterio de DEC-039 desde `config.yaml` |
-| E1.7 · Búsqueda acotada | La última del sprint: unas 30 combinaciones, 1 a 3 elegidas y un solo paso por la reserva con el criterio de DEC-039 |
+| E7.1 · Diseño de Zentora | Pantallas, cómo llega el gráfico a la pantalla y cómo habla con Python; qué explica la guía sin predecir entradas. **Necesita antes las respuestas de Miguel** (ver [Estado](estado.md#preguntas-pendientes-para-miguel)) |
 
 ## En curso
 | Tarea | Desde | Agente |

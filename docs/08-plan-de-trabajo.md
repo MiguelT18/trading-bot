@@ -28,6 +28,12 @@ cuando esté validado, se añade el estilo **largo plazo (holdear varios días)*
   por casualidad. Se apunta cuántas se probaron junto a cada resultado.
 - **Solo demo** hasta que Miguel decida lo contrario (DEC-003).
 
+## Rumbo actual (DEC-041, 2026-12-19)
+La **predicción de entradas está cerrada**: no apareció ventaja (E1.9 y E1.14, en
+[Estrategia](02-estrategia.md)). El trabajo sigue en la **etapa 7** (Zentora y guía al trader). Las
+etapas 1 a 3 quedan cerradas sin cumplir su criterio de paso y las 4 a 6, en pausa. El resto de este
+documento se conserva como registro; lo que las tareas E7 toman de la etapa 4 (como E4.2) se define en E7.1.
+
 ## Etapa 1 · Estrategia de spikes que gane en el backtest
 Objetivo: una estrategia de cazar spikes (entrada `anticipada`, DEC-018) que gane, después de
 costes, en los datos que nunca vio.
@@ -42,6 +48,7 @@ costes, en los datos que nunca vio.
 | E1.6 | **Criterios de descarte de Miguel** (en [Estrategia](02-estrategia.md)): fuerza débil, lateralización con piso y techo, pullback demasiado perfecto, temporalidad mayor en contra. Cada uno como filtro que se puede activar o no | Filtros en `src/estrategia/`, con pruebas |
 | E1.8 | **Revisión de discrepancias.** Recalibrar N y umbral de la tendencia (DEC-024) con casos marcados por Miguel en el tramo de **entrenamiento** (los 40 casos actuales caen en la reserva) y revisar con él los casos en que su marca y la fórmula no coinciden. Se hace dentro de E1.12 | Ajuste de N y umbral (DEC-024) |
 | E1.9 | **Test de ventaja del proceso.** Medir si la probabilidad de spike por vela de 1m cambia cerca de las zonas de liquidez, tras una barrida o según el tiempo desde el último spike: tasa de riesgo (*hazard*) por tramos, comparada con la general, con intervalos de confianza. Solo entrenamiento + validación. **Si no cambia, se informa a Miguel antes de seguir:** ninguna regla de velas tendrá ventaja | Tabla de tasas con intervalos en [Estrategia](02-estrategia.md) y veredicto |
+| E1.14 | **Economía del activo.** Medir si comprar a intervalos fijos, sin reglas de velas, tiene esperanza positiva en R tras costes, en los 6 índices | Tabla y veredicto en [Estrategia](02-estrategia.md) |
 | E1.10 | **Validación robusta.** Walk-forward con varias ventanas (por ejemplo, ajustar 4 meses, probar 1, avanzar 1) sobre entrenamiento + validación; resultados en R; intervalo bootstrap de la media en R por operación; contador de variantes probadas guardado en `datos/resultados/` y mostrado en el informe. La reserva sigue intacta | Opción walk-forward en `python -m src backtest`; pruebas |
 | E1.11 | **Más datos.** Un año de velas de 1m de los 6 índices (DEC-040); ticks (`ticks_history` de Deriv) para resolver las velas en que se tocan stop y objetivo a la vez; varias lecturas del spread de MT5 a distintas horas y simular con esa distribución en vez de un valor fijo | Archivos en `datos/historico/`, spread en `config.yaml`, simulador con pruebas |
 | E1.12 | **Limpiar variantes.** Quitar o fusionar las que dan resultados idénticos («esperar tras spike», filtros redundantes como «sin filtro» frente a «a favor de 1H» con `fuerza_debil`), hacer E1.8 y revisar por qué la entrada `anticipada` (la de Miguel) no sale arriba | Menos combinaciones en el informe; análisis en [Estrategia](02-estrategia.md) |
