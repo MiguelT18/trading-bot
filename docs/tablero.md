@@ -12,7 +12,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E1.6-a · Probar que las medidas de los filtros no miran el futuro | Optimización, no bloquea. Mutaciones que ningún test detecta: en `generar` (`src/estrategia/senales.py`) pedir `mercado.hora.medidas_en(conocido + 7200)`, incluir la vela de entrada en los cierres del retroceso (`indice + 1`) o empezar en `inicio_retroceso + 1`. Añadir una prueba que fije `fuerza_1h`, `eficiencia_15m`, `tendencia_4h` y `eficiencia_retroceso` de una señal contra un cálculo independiente con velas cerradas (por ejemplo, mercado sintético donde cambiar una vela posterior o la vela de entrada no altere las medidas) |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -21,6 +20,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.6-a · Probar que las medidas de los filtros no miran el futuro | Tres pruebas nuevas en `tests/test_senales.py`: (1) `fuerza_1h`, `eficiencia_15m` y `tendencia_4h` de cada señal coinciden con las medidas de la última vela cerrada en el momento conocido (barrida, o llenado de la orden en la anticipada); (2) `eficiencia_retroceso` del pullback coincide con un cálculo independiente (del máximo desde la barrida hasta la vela anterior a la entrada); (3) cambiar el cierre de la vela de entrada no altera el retroceso. Mutaciones en `generar` de `src/estrategia/senales.py` detectadas: `hora.medidas_en(conocido + 7200)`, `quince ... + 3600`, `cuatro_horas.en(conocido + 30000)`, incluir la vela de entrada y empezar una vela después. Commit: `test(estrategia): probar que las medidas de los filtros no miran el futuro` | `python -m pytest tests/test_senales.py` (9); aplicar cada mutación con `sed` en `src/estrategia/senales.py`, ver el fallo y restaurar con `git checkout -- src/estrategia/senales.py` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

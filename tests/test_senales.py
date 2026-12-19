@@ -89,3 +89,60 @@ def test_las_senales_llevan_las_medidas_para_los_filtros():
     assert any(s.eficiencia_retroceso is not None for s in pullback)
     # Las entradas que no son pullback no tienen retroceso que medir.
     assert all(s.eficiencia_retroceso is None for s in generar(mercado, 300, "directa", "liquidez"))
+
+
+def senales_con_medidas():
+    parametros = {**PARAMETROS, "velas_rango": 20}
+    mercado = Mercado(mercado_aleatorio(6000), parametros)
+    return mercado, [
+        (entrada, s)
+        for entrada in ("directa", "pullback", "anticipada")
+        for s in generar(mercado, 300, entrada, "liquidez")
+    ]
+
+
+def test_las_medidas_de_los_filtros_son_las_de_la_ultima_vela_cerrada_conocida():
+    mercado, senales = senales_con_medidas()
+    assert len(senales) > 10
+    for entrada, s in senales:
+        # La anticipada solo conoce lo ocurrido hasta que se llena la orden; las demás, hasta la barrida.
+        conocido = s.momento if entrada == "anticipada" else s.barrida.momento
+        assert s.fuerza_1h == mercado.hora.medidas_en(conocido).fuerza
+        assert s.eficiencia_15m == mercado.quince.medidas_en(conocido).eficiencia
+        assert s.tendencia_4h == mercado.cuatro_horas.en(conocido)
+    # Con datos reales (no todo cero) y que cambian de una señal a otra.
+    assert len({s.fuerza_1h for _, s in senales}) > 3
+
+
+def test_el_retroceso_del_pullback_mide_desde_su_maximo_hasta_la_vela_anterior_a_la_entrada():
+    from src.estrategia.senales import eficiencia_de
+
+    mercado, senales = senales_con_medidas()
+    medidas = 0
+    for entrada, s in (c for c in senales if c[0] == "pullback"):
+        if s.eficiencia_retroceso is None:
+            continue
+        inicio = mercado.epochs.index(s.barrida.momento)
+        # El máximo desde la barrida hasta la vela anterior a la entrada (el primero si hay empate).
+        tramo = mercado.minutos[inicio : s.indice]
+        j_alto = inicio + max(range(len(tramo)), key=lambda k: (tramo[k].high, -k))
+        cierres = [v.close for v in mercado.minutos[j_alto : s.indice]]
+        assert s.eficiencia_retroceso == eficiencia_de(cierres)
+        medidas += 1
+    assert medidas > 3
+
+
+def test_el_cierre_de_la_vela_de_entrada_no_cambia_el_retroceso():
+    """Se entra a mitad de vela: su cierre aún no existe y no puede entrar en la medida."""
+    mercado, senales = senales_con_medidas()
+    pullback = [s for e, s in senales if e == "pullback" and s.eficiencia_retroceso is not None]
+    assert pullback
+    parametros = {**PARAMETROS, "velas_rango": 20}
+    for s in pullback[:5]:
+        minutos = list(mercado.minutos)
+        vela = minutos[s.indice]
+        minutos[s.indice] = vela._replace(close=vela.low)  # Otro cierre posible de esa vela.
+        otras = generar(Mercado(minutos, parametros), 300, "pullback", "liquidez")
+        iguales = [o for o in otras if o.momento == s.momento and o.entrada == s.entrada]
+        assert iguales
+        assert iguales[0].eficiencia_retroceso == s.eficiencia_retroceso
