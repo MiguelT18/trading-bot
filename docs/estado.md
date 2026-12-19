@@ -7,6 +7,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Fase actual:** etapa 7 del [Plan de trabajo](08-plan-de-trabajo.md), gráfico de Zentora y guía al
   trader (DEC-041). La predicción de entradas está cerrada: no hay ventaja demostrada. Sprint activo y
   tareas en el [Tablero](tablero.md); los agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
+- **Gráfico (E7.2):** `python -m src zentora` abre en el navegador las velas en vivo de los 6 índices (`src/zentora/`, solo en `127.0.0.1`), de 1m a 1D. Pendiente de revisión.
 - **Hecho:** `python -m src descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).

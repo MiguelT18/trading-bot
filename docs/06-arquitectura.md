@@ -32,6 +32,10 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
   notificaciones/         Avisos por pantalla, log y notificaciones push (ntfy).
   riesgo/                 Reglas de riesgo y control de cuenta demo.
     reglas.py             Límites de riesgo de docs/03: deciden si una señal se puede operar.
+  zentora/                Zentora: gráfico de velas en el navegador y, más adelante, la guía al trader.
+    servidor.py           Servidor local del gráfico: entrega la página y las velas, solo en este equipo.
+    velas_vivo.py         Velas recientes de Deriv para el gráfico, con la vela en formación y una caché corta.
+    web/
 scripts/
   alta_usuario.py         Da de alta en Supabase a una persona aceptada en Zentora, con usuario y contraseña al azar.
   contexto.py             Mantiene al día el contexto del proyecto para los agentes de IA.
@@ -57,6 +61,7 @@ tests/
   test_tramos.py
   test_ventaja.py         Pruebas del test de ventaja (E1.9).
   test_versiones.py       Pruebas del versionado y de la validación de commits (scripts/versiones.py).
+  test_zentora.py         Pruebas del gráfico de Zentora: velas en vivo y servidor local.
 ```
 <!-- mapa:fin -->
 
