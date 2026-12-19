@@ -33,7 +33,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E8.4-b · Entradas de Miguel (anticipada y pullback) en BTC | 2026-12-19 | Desarrollador (agente) |
 | E8.8 · Datos que no son precio (Binance) | 2026-12-19 | Desarrollador (agente) |
 | E8.9 · Calendario macro de EE. UU. | 2026-12-19 | Desarrollador (agente) |
 | E8.10 · ¿Cambian el movimiento? (1H) | 2026-12-19 | Desarrollador (agente) |
@@ -42,6 +41,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E8.4-b · Entradas de Miguel en BTC | Reglas fijadas antes en 8d65a08. `nexa/laboratorio/btc_entradas.py` y `python -m nexa btc-entradas`: anticipada y pullback, 1H y 4H, objetivo liquidez o 2R; walk-forward y azar con las mismas distancias en rangos. Resultado: **no cumple** (selección −41,2R en 86 operaciones; las 8 fijas pierden). De paso, `btc-reglas` usa el umbral del 99 % (punto 3 de E8.4-a) | `python -m pytest`, `ruff check .`, contexto; `python -m nexa btc-entradas` (1 min) reproduce [BTC en Binance](12-btc-binance.md#las-entradas-de-miguel-anticipada-y-pullback-e84-b-2026-12-19). Comprobar que no se mira el futuro ni la reserva |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

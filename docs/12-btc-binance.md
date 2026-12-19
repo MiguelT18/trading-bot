@@ -186,3 +186,28 @@ walk-forward ni ninguna variante fija. Según el plan, se para y decide Miguel a
 reserva sigue sin abrir.
 - **Limitaciones:** objetivo (2R) y tiempo máximo (24 velas) fijos; zonas y barridas con los parámetros de
   BOOM500 de `config.yaml` (`estrategia`), sin calibrar para BTC **(supuesto)**; una operación a la vez.
+- **Umbral corregido (revisión de E8.4):** con las 40 variantes de la economía van 52, así que el azar se compara al **99 %** y no al 95 % escrito arriba. No cambia el veredicto.
+
+### Las entradas de Miguel: anticipada y pullback (E8.4-b, 2026-12-19)
+`python -m nexa btc-entradas` (código en `nexa/laboratorio/btc_entradas.py`; tablas en
+`datos/resultados/btc_entradas.md`, alrededor de 1 minuto). Reglas [escritas antes](#reglas-de-e84-b-las-entradas-de-miguel-escritas-antes-de-mirar-resultados-2026-12-19);
+no se cambió nada tras ver los resultados. Mismo periodo fuera de muestra que E8.4.
+
+| Variante | Operaciones | R bruta media | R neta media | R neta total | Supera azar |
+|---|---|---|---|---|---|
+| **Selección walk-forward** | 86 | −0,305 | −0,479 | −41,2 | 4 % |
+| 1H anticipada, liquidez | 2557 | −0,022 | −0,124 | −316,6 | 35 % |
+| 1H anticipada, 2R | 2378 | −0,037 | −0,137 | −325,7 | 12 % |
+| 1H pullback, liquidez | 556 | −0,155 | −0,326 | −181,2 | 2 % |
+| 1H pullback, 2R | 561 | −0,077 | −0,268 | −150,1 | 7 % |
+| 4H anticipada, liquidez | 686 | −0,111 | −0,164 | −112,7 | 7 % |
+| 4H anticipada, 2R | 669 | −0,059 | −0,118 | −79,2 | 15 % |
+| 4H pullback, liquidez | 353 | −0,151 | −0,270 | −95,5 | 16 % |
+| 4H pullback, 2R | 366 | −0,136 | −0,255 | −93,2 | 8 % |
+
+**Veredicto: ni la entrada anticipada ni la de retroceso cumplen el criterio en BTC.** Las 8 variantes pierden
+antes y después de costes y ninguna mejora de forma distinguible a entrar al azar con el mismo stop y objetivo
+(el umbral es el 99 %). El walk-forward solo encontró algo que elegir en 3 de 18 ventanas, y perdió en las 3.
+La reserva sigue sin abrir.
+- **Limitaciones:** parámetros de BOOM500 sin ajustar a BTC; la vela pequeña se mide en 5m y no en 1m; no se
+  usa el filtro de tendencia; las zonas son de 1H y 4H, no de 30m o 15m como en Boom **(supuesto)**.

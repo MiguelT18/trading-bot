@@ -96,6 +96,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   −14,5R en 314 operaciones; la mejor variante fija, +19,7R, no se distingue del azar). Detalle en
   [BTC en Binance](12-btc-binance.md#reglas-en-1h-y-4h-e84-2026-12-19). Revisado y publicado en la 0.33.0; detalles
   menores en E8.4-a.
+- **Entradas de Miguel en BTC (E8.4-b):** `python -m nexa btc-entradas` prueba la anticipada y el pullback en
+  1H y 4H (8 variantes, umbral del 99 %). Todas pierden antes y después de costes. Pendiente de revisión.
 - **Siguiente paso:** sprint 6 (DEC-050): datos de Binance que no son precio, calendario macro y LightGBM
   (E8.8 a E8.11). Sin ventaja no se pasa a E8.5 ni a la testnet. Noticias y posts de X, después (IDEA-017). En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
   la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.

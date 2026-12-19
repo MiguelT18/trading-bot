@@ -9,7 +9,15 @@ import websockets
 import yaml
 
 from nexa.analisis import filtros, senales
-from nexa.laboratorio import btc, btc_reglas, informe, revision, temporalidades, ventaja
+from nexa.laboratorio import (
+    btc,
+    btc_entradas,
+    btc_reglas,
+    informe,
+    revision,
+    temporalidades,
+    ventaja,
+)
 from nexa.mercado import binance, deriv, velas
 from nexa.servidor import api as servidor
 
@@ -129,6 +137,9 @@ def main() -> None:
     ordenes.add_parser(
         "btc-reglas", help="reglas de liquidez en BTC en 1H y 4H: walk-forward en R contra el azar"
     )
+    ordenes.add_parser(
+        "btc-entradas", help="entradas anticipada y pullback en BTC, contra el azar"
+    )
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -138,6 +149,9 @@ def main() -> None:
         fallos = binance.descargar(RAIZ, datos["simbolo"], datos["granularidad"], datos["desde"])
         if fallos:
             raise SystemExit("No se pudo completar la descarga de:\n  " + "\n  ".join(fallos))
+        return
+    if argumentos.orden == "btc-entradas":
+        print(btc_entradas.ejecutar(RAIZ, config))
         return
     if argumentos.orden == "btc-reglas":
         print(btc_reglas.ejecutar(RAIZ, config))

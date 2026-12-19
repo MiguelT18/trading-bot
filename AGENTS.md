@@ -34,6 +34,7 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Revisión a ciegas: `python -m nexa revisar` (momentos al azar de BOOM500 del tramo de entrenamiento, en
   `datos/revision/revision_entrenamiento.html`; `--tramo validacion` cambia el tramo, la reserva nunca; `--indice` cambia el activo;
   con `--respuestas <archivo>` (el CSV o la página guardada con respuestas) ajusta las fórmulas de tendencia a tus marcas)
+- Entradas anticipada y pullback en BTC: `python -m nexa btc-entradas` (escribe `datos/resultados/btc_entradas.md`)
 - Zentora son dos servicios, cada uno en su terminal: la API `python -m nexa servir` (`--puerto`, 8765) y la
   interfaz `cd zentora && npm install && npm run dev` (http://127.0.0.1:3000; `NEXA_API` si la API está en
   otra dirección). Antes de confirmar cambios en `zentora/`: `npm run typecheck` y `npm run build`
