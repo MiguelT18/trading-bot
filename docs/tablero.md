@@ -10,11 +10,13 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 - **Sprint 2 · ¿Hay ventaja que medir?** (etapa 1), del 2026-12-18 al 2026-12-19. **Cerrado sin ventaja:**
   E1.6-a, E1.9 y E1.14 hechas; E1.7 y E1.10 a E1.13 canceladas (DEC-041).
 - **Sprint 3 · Diseño de Zentora** (etapa 7). Objetivo: un diseño del gráfico y la guía al trader que
-  Miguel apruebe. Tareas: E7.1 (hecha) y E7.2.
+  Miguel apruebe. Tareas: E7.1 y E7.2 (hechas)
+  y E7.2-a (mejoras de la revisión).
 
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E7.2-a · Cerrar los huecos de la revisión de E7.2 | (1) La comprobación de `Host` de la API no protege el camino por Next.js: `curl -H "Host: malo.example:3000" http://127.0.0.1:3000/api/opciones` responde 200; resolverlo antes del chat (E7.4). (2) Ninguna prueba falla si la API escucha en `0.0.0.0` o si `ESPACIADO` baja de 2 s (30 peticiones por minuto). (3) Rutas antiguas en el comentario de `web/next.config.mjs` y en IDEA sobre tendencia de `docs/ideas-y-propuestas.md`. (4) La guía de instalación no explica cómo arrancar `web/` (Node.js y npm) |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -23,7 +25,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E7.2 · Gráfico en el navegador, con la reorganización de carpetas (DEC-046) | Interfaz Next.js en `web/src/` (DEC-045) y API en `api/zentora/servidor/`. Además el repositorio pasó a `api/` + `web/`: paquete `zentora` en vez de `src`, pruebas en `api/tests/`, comandos desde `api/`. Commits `feat(grafico)...` y `refactor!: ordenar el repositorio en api/ y web/` | Desde la raíz: `python -m pytest` (157), `ruff check .`, `python scripts/contexto.py comprobar`; en `web/`: `npm run build` y `npm run typecheck`; arrancar `cd api && python -m zentora servir` y `cd web && npm run dev`. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -32,6 +33,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E7.2 · Gráfico en el navegador y nueva organización del repositorio (DEC-046) | 2026-12-19 | Revisor (agente). pytest 157 ok (las mismas 157 pruebas que antes de reorganizar), ruff ok, contexto ok, `npm run build` y `typecheck` ok. Enlaces de la documentación correctos; `RAIZ` apunta a la raíz; `python -m zentora` funciona desde `api/`. Con los dos servicios arrancados: solo escuchan en `127.0.0.1`, rutas ajenas 404, `Host` ajeno 403 en la API, velas en vivo por `/api`. 12 mutaciones en `servidor/`: 10 detectadas, 2 sobreviven (apuntadas en E7.2-a, sin bloqueo). Publicada la 0.29.0 |
 | E7.1 · Diseño de Zentora | 2026-12-19 | Miguel (eligió navegador y pidió construirlo) |
 | E1.14 · Economía del activo | 2026-12-19 | Revisor (agente). 2.ª revisión: pytest 151 ok, ruff ok, contexto ok. Las 8 mutaciones de `economia.py` hacen fallar alguna prueba (restauradas). Las seis filas de la tabla de [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19) coinciden con `economia.ejecutar` sobre los 6 índices (CRASH1000: 525.558 velas, 13.909 operaciones) y la frase de los stops cortos es correcta. Repetido sin spread ni swap: ninguna variante positiva. La reserva no se toca. Observación sin bloqueo: E1.14 no tiene fila en el Plan de trabajo. Publicada la 0.28.0 |
 | E1.9 · Test de ventaja del proceso | 2026-12-19 | Revisor (agente). pytest 137 ok, ruff ok, contexto ok. `observar` no mira el futuro: cada fila usa velas cerradas hasta el cierre de la vela i (estado de 15m = último con cierre <= cierre de i; barridas y spikes se actualizan antes de leer) y el objetivo es el spike de i+1; la reserva no se toca (límite en validación; no existe `reserva_usada.json`). Estadística revisada: Wilson, p con varianza conjunta, Bonferroni 0,05/14, cada tramo frente al resto de su dimensión (incluye minutos sin dato). Mutaciones en `ventaja.py` detectadas (1 fallo cada una): `bisect_right(cierres, cierre + 3600)`, `hasta + 600`, `ultimo_spike = i + 1`; restauradas. `python -m src ventaja` reproduce 420.025 minutos, 34.768 spikes, 8,28 % y ninguna fila marcada. Veredicto «no cambia» respaldado para efectos de más de ~0,3 puntos (IC de ±0,2); no descarta efectos menores ni otra definición de spike; solapamiento de velas hace los IC optimistas, lo que refuerza el «no cambia». Aviso a Miguel según la tarea. Publicada la 0.27.0 |
