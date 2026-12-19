@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.26.0] · 2026-12-18 · Filtros con tus criterios de descarte
+
+### Añadido
+- Cuatro filtros que descartan señales según tus criterios: fuerza débil de la tendencia de 1H, mercado lateral en 15m, pullback demasiado perfecto y 4H en contra. Todos vienen apagados y se activan en `config.yaml` (`filtros_activos`) o con `python -m src backtest --filtro <nombre>`, que se puede repetir.
+- El informe del backtest indica qué filtros estaban activos.
+- Una primera mirada, un filtro cada vez y sin abrir la reserva final, muestra que ninguno es una mejora clara. Los umbrales de los filtros son supuestos y falta que los confirmes.
+
 ## [0.25.0] · 2026-12-18 · El backtest se compara con el azar
 
 ### Añadido
