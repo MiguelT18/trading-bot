@@ -59,7 +59,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Referencia al azar (E1.4):** el informe del backtest compara cada combinación con entradas al azar
   (`src/backtest/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
   validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
-- **Criterio de éxito (DEC-038, E1.5, hecha):** aprobado por Miguel; está en [Estrategia](02-estrategia.md). Lo ya medido no llega a las 200 operaciones.
+- **Criterio de éxito (DEC-039, sustituye a DEC-038):** aprobado por Miguel el 2026-12-19; en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039). Mide en R, fuera de muestra (walk-forward) y en la reserva: 100 operaciones fuera y 30 en la reserva, caída de 20R como mucho, factor de recuperación ≥ 1 y ventaja sobre el azar al 95 % (99 % con más de 20 variantes) con bootstrap. Los umbrales ya están en `config.yaml` (`backtest`), pero el código aún no los lee (E1.13).
 - **Filtros de descarte (E1.6):** `src/estrategia/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
 - **Siguiente paso:** sprint 2 en marcha: E1.6 está hecha (E1.6-a, pruebas de que las medidas no miran el futuro, en revisión); siguen E1.7 y quizá E1.8. Antes de abrir la reserva Miguel debe aportar casos de entrenamiento para recalibrar la tendencia, decidir qué hacer con las 200 operaciones (lo medido hasta ahora no alcanza) y confirmar los umbrales de los filtros (supuestos).
 

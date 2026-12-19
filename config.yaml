@@ -54,6 +54,15 @@ backtest:
     reserva: [2026-10-06, 2026-12-19]
   minimo_operaciones: 30
   repeticiones_azar: 200
+  # Criterio de éxito de la etapa 1 (DEC-039), en R (1R = pérdida hasta el stop con spread).
+  # Propuestas que Miguel puede ajustar antes de mirar la reserva. Aún no los lee el código (tarea E1.13).
+  minimo_operaciones_fuera: 100       # operaciones fuera de muestra (ventanas walk-forward + índices)
+  minimo_operaciones_reserva: 30
+  caida_maxima_r: 20                  # caída máxima fuera de muestra, en R
+  factor_recuperacion_minimo: 1       # beneficio neto / caída máxima
+  supera_azar_pct: 95
+  supera_azar_pct_muchas_variantes: 99
+  variantes_para_umbral_alto: 20      # con más variantes probadas que esto, se usa el 99 %
   semilla: 1
 
 # Especificación de MT5 (DEC-025), leída a mano de la terminal web, cuenta demo Deriv-Demo, el 2026-12-18.
