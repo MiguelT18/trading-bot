@@ -4,11 +4,13 @@ import csv
 import json
 import random
 import re
+from bisect import bisect_left
 from html import escape
 from pathlib import Path
 
 from src.backtest import calibracion, graficos
 from src.backtest.informe import cargar_mercados, es_venta, guardar_csv
+from src.backtest.tramos import limites
 from src.estrategia.estructura import invertir
 from src.estrategia.medidas import medir
 from src.estrategia.senales import Mercado
@@ -24,6 +26,8 @@ DIRECCIONES = ("alcista", "bajista", "lateral")
 ETIQUETADAS = {3600: "1H", 900: "15m", 300: "5m", 60: "1m"}
 CAMPOS = [f"{tf}_{c}" for tf in calibracion.TEMPORALIDADES for c in ("dir", "fuerza")]
 DESCRIPCIONES = [f"{tf}_desc" for tf in calibracion.TEMPORALIDADES]
+# Tramos de config.yaml de los que se sacan casos. La reserva nunca (DEC-026): se mira una vez, al final.
+TRAMOS_REVISABLES = ("entrenamiento", "validacion")
 COLUMNAS = [c for tf in calibracion.TEMPORALIDADES for c in (f"{tf}_dir", f"{tf}_fuerza", f"{tf}_desc")]
 
 # El guion y el estilo de la página van en sus archivos y se incrustan al generarla.
@@ -31,17 +35,32 @@ GUION = Path(__file__).with_name("revision.js").read_text(encoding="utf-8")
 ESTILO_EXTRA = Path(__file__).with_name("revision.css").read_text(encoding="utf-8")
 
 
-def elegir_momentos(mercado: Mercado, cantidad: int, semilla: int) -> list[int]:
-    """Posiciones de vela de 1m al azar, separadas entre sí y en orden mezclado."""
+def rango_del_tramo(mercado: Mercado, config: dict, tramo: str) -> tuple[int, int]:
+    """Primera y última (+1) vela de 1m del tramo. La reserva no se puede revisar."""
+    if tramo not in TRAMOS_REVISABLES:
+        raise ValueError(
+            f"No se pueden sacar casos del tramo {tramo!r}: solo de {', '.join(TRAMOS_REVISABLES)}. "
+            "La reserva se mira una sola vez, al final (DEC-026)."
+        )
+    desde, hasta = limites(config)[tramo]
+    return bisect_left(mercado.epochs, desde), bisect_left(mercado.epochs, hasta)
+
+
+def elegir_momentos(
+    mercado: Mercado, cantidad: int, semilla: int, rango: tuple[int, int] | None = None
+) -> list[int]:
+    """Posiciones de vela de 1m al azar dentro de `rango`, separadas entre sí y en orden mezclado."""
     azar = random.Random(semilla)
-    tramo = len(mercado.minutos) - 1 - HISTORIA_MINIMA
+    desde, hasta = rango or (0, len(mercado.minutos))
+    primero = max(HISTORIA_MINIMA, desde)
+    tramo = min(len(mercado.minutos), hasta) - 1 - primero
     if tramo < 0:
         return []
     cantidad = min(cantidad, tramo // SEPARACION + 1)
     # Se reparte al azar lo que sobra tras reservar la separación: así siempre caben todos.
     sobrante = tramo - (cantidad - 1) * SEPARACION
     huecos = sorted(azar.randint(0, sobrante) for _ in range(cantidad))
-    elegidos = [HISTORIA_MINIMA + h + n * SEPARACION for n, h in enumerate(huecos)]
+    elegidos = [primero + h + n * SEPARACION for n, h in enumerate(huecos)]
     # Sin orden de fecha: dos casos seguidos no deben ser días seguidos.
     azar.shuffle(elegidos)
     return elegidos
@@ -140,7 +159,7 @@ AYUDA = (
 )
 
 
-def pagina(simbolo: str, mercado: Mercado, casos: list[int], semilla: int) -> str:
+def pagina(simbolo: str, mercado: Mercado, casos: list[int], semilla: int, tramo: str = "") -> str:
     secciones, numeros = [], []
     puntos = f'<span class="puntos">{"<i></i>" * len(ETIQUETADAS)}</span>'
     for numero, indice in enumerate(casos, 1):
@@ -155,7 +174,7 @@ def pagina(simbolo: str, mercado: Mercado, casos: list[int], semilla: int) -> st
         '<!doctype html><html lang="es"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>Revisión a ciegas</title><style>{graficos.ESTILO}\n{ESTILO_EXTRA}</style></head>"
-        f'<body><header class="barra"><h1>Revisión a ciegas<span>{escape(simbolo)}</span></h1>'
+        f'<body><header class="barra"><h1>Revisión a ciegas<span>{escape(" · ".join(filter(None, (simbolo, tramo))))}</span></h1>'
         '<span id="aviso" role="status"></span>'
         '<button type="button" class="fantasma" popovertarget="ayuda">Cómo se rellena</button>'
         '<button type="button" id="descargar">Descargar respuestas</button>'
@@ -171,7 +190,7 @@ def pagina(simbolo: str, mercado: Mercado, casos: list[int], semilla: int) -> st
         f'<div id="casos" popover aria-label="Todos los casos"><div id="numeros">{"".join(numeros)}'
         f"</div></div>{AYUDA}"
         '<script type="application/json" id="guardado">{"copia": "", "datos": {}}</script>'
-        f"<script>const SEMILLA = {json.dumps(semilla)}, TOTAL = {len(casos)}, "
+        f"<script>const SEMILLA = {json.dumps(semilla)}, TRAMO = {json.dumps(tramo)}, TOTAL = {len(casos)}, "
         f"CAMPOS = {json.dumps(CAMPOS)}, COLUMNAS = {json.dumps(COLUMNAS)};"
         f"\n{GUION}</script></body></html>"
     )
@@ -195,7 +214,7 @@ def apartar_respuestas(pagina_anterior: Path) -> Path | None:
     guardado = leer_guardado(pagina_anterior.read_text(encoding="utf-8"))[1]
     if not guardado["datos"]:
         return None
-    destino = pagina_anterior.with_name(f"revision-respondida-{guardado['copia']}.html")
+    destino = pagina_anterior.with_name(f"{pagina_anterior.stem}-respondida-{guardado['copia']}.html")
     return pagina_anterior.replace(destino)
 
 
@@ -208,24 +227,37 @@ def conservar_respuestas(anterior: str, nueva: str) -> str:
     return nueva.replace(leer_guardado(nueva)[0], bloque, 1)
 
 
-def preparar(raiz: Path, config: dict, cantidad: int, semilla: int, simbolo: str = ACTIVO) -> None:
+def preparar(
+    raiz: Path,
+    config: dict,
+    cantidad: int,
+    semilla: int,
+    simbolo: str = ACTIVO,
+    tramo: str = "entrenamiento",
+) -> None:
+    """Crea `revision_<tramo>.html` y `medidas_<tramo>.csv`; no toca las páginas de otros tramos."""
     mercados, _ = cargar_mercados(raiz, config)
     if simbolo not in mercados:
         raise SystemExit(f"No hay datos de {simbolo}. Ejecuta antes: python -m src descargar")
     mercado = mercados[simbolo]
-    casos = elegir_momentos(mercado, cantidad, semilla)
+    try:
+        rango = rango_del_tramo(mercado, config, tramo)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    casos = elegir_momentos(mercado, cantidad, semilla, rango)
     destino = carpeta(raiz)
     destino.mkdir(parents=True, exist_ok=True)
-    nueva = pagina(simbolo, mercado, casos, semilla)
-    if apartada := apartar_respuestas(destino / "revision.html"):
+    archivo = destino / f"revision_{tramo}.html"
+    nueva = pagina(simbolo, mercado, casos, semilla, tramo)
+    if apartada := apartar_respuestas(archivo):
         nueva = conservar_respuestas(apartada.read_text(encoding="utf-8"), nueva)
         print(f"La página anterior tenía respuestas; se conserva en {apartada}")
-    (destino / "revision.html").write_text(nueva, encoding="utf-8")
+    archivo.write_text(nueva, encoding="utf-8")
     guardar_csv(
-        destino / "medidas.csv",
+        destino / f"medidas_{tramo}.csv",
         [fila for indice in casos for fila in medir_caso(mercado, simbolo, indice)],
     )
-    print(f"{len(casos)} casos de {simbolo}. Ábrelo en el navegador: {destino / 'revision.html'}")
+    print(f"{len(casos)} casos de {simbolo} ({tramo}). Ábrelo en el navegador: {archivo}")
 
 
 def leer(archivo: Path) -> list[dict]:
@@ -238,8 +270,10 @@ def leer(archivo: Path) -> list[dict]:
 
 
 def corregir(raiz: Path, respuestas: Path) -> None:
-    medidas = carpeta(raiz) / "medidas.csv"
-    if not medidas.exists() or not respuestas.exists():
+    # medidas.csv es de la primera página; cada tramo tiene su medidas_<tramo>.csv.
+    medidas = sorted(carpeta(raiz).glob("medidas*.csv"))
+    if not medidas or not respuestas.exists():
         raise SystemExit("Faltan las medidas (python -m src revisar) o el archivo de respuestas.")
     print("Tendencia: fórmulas ajustadas a lo que marcaste")
-    print("\n".join(calibracion.informe(leer(respuestas), leer(medidas))))
+    filas = [fila for archivo in medidas for fila in leer(archivo)]
+    print("\n".join(calibracion.informe(leer(respuestas), filas)))

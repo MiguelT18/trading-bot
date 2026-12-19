@@ -52,7 +52,8 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
   y veredicto frente al criterio de DEC-039.
 - **Qué necesita de Miguel:**
   1. Casos marcados en el tramo de **entrenamiento** para recalibrar la tendencia (E1.8 dentro de E1.12):
-     los de la revisión a ciegas caen en la reserva y no sirven.
+     los de la revisión a ciegas caen en la reserva y no sirven. La página nueva está lista en
+     `datos/revision/revision_entrenamiento.html` (`python -m src revisar`) y espera sus marcas.
   2. Confirmar los umbrales de los filtros de descarte (E1.6), que son supuestos.
   3. Varias lecturas del spread en su terminal demo a distintas horas (E1.11).
 - Si E1.9 no encuentra cambio en la probabilidad de spike, se para y decide Miguel antes de seguir.

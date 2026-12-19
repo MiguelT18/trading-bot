@@ -1,7 +1,9 @@
 const incrustado = document.getElementById("guardado");
 const guardado = JSON.parse(incrustado.textContent);
 // Cada copia guardada usa su propio hueco: no se mezcla con lo que ya tenga este navegador.
-const hueco = copia => "revision-v3-" + SEMILLA + (copia ? "-" + copia : "");
+// El tramo separa también las páginas de casos distintos generadas con la misma semilla.
+const hueco = copia =>
+  "revision-v3-" + (TRAMO ? TRAMO + "-" : "") + SEMILLA + (copia ? "-" + copia : "");
 let clave = hueco(guardado.copia);
 let datos = guardado.datos;
 try { datos = JSON.parse(localStorage.getItem(clave)) || datos; } catch (e) {}

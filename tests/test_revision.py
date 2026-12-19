@@ -1,7 +1,10 @@
 """Pruebas de la revisión a ciegas."""
 
 import re
+from datetime import UTC, datetime
 from itertools import pairwise
+
+import pytest
 
 from src.backtest import revision
 from src.estrategia.senales import Mercado
@@ -117,3 +120,46 @@ def test_las_respuestas_se_leen_de_la_pagina_guardada(tmp_path):
     guardado = '{"copia": 1, "datos": {"c1": {"1H_dir": "alcista"}}}'
     archivo.write_text(f'<script id="guardado">{guardado}</script>', encoding="utf-8")
     assert revision.leer(archivo) == [{"id": "c1", "1H_dir": "alcista"}]
+
+
+def config_de_tramos(mercado, cortes):
+    """Tramos de config.yaml que empiezan en esas posiciones de vela (y el último sin fin)."""
+    fechas = [datetime.fromtimestamp(mercado.epochs[c], UTC).isoformat() for c in cortes]
+    fechas.append(datetime.fromtimestamp(mercado.epochs[-1] + 60, UTC).isoformat())
+    nombres = ("entrenamiento", "validacion", "reserva")
+    return {"backtest": {"tramos": {n: fechas[i : i + 2] for i, n in enumerate(nombres)}}}
+
+
+def test_los_casos_salen_solo_del_tramo_pedido():
+    mercado = crear(mercado_aleatorio(60000))
+    config = config_de_tramos(mercado, (0, 30000, 45000))
+    for tramo, (desde, hasta) in (("entrenamiento", (0, 30000)), ("validacion", (30000, 45000))):
+        rango = revision.rango_del_tramo(mercado, config, tramo)
+        assert rango == (desde, hasta)
+        casos = revision.elegir_momentos(mercado, 40, 1, rango)
+        assert casos and all(max(desde, revision.HISTORIA_MINIMA) <= c < hasta for c in casos)
+        assert all(b - a >= revision.SEPARACION for a, b in pairwise(sorted(casos)))
+
+
+def test_no_se_pueden_sacar_casos_de_la_reserva():
+    mercado = crear(mercado_aleatorio(60000))
+    config = config_de_tramos(mercado, (0, 30000, 45000))
+    with pytest.raises(ValueError, match="reserva"):
+        revision.rango_del_tramo(mercado, config, "reserva")
+    assert "reserva" not in revision.TRAMOS_REVISABLES
+
+
+def test_la_pagina_de_un_tramo_guarda_en_su_propio_hueco():
+    mercado = crear(mercado_aleatorio(40000))
+    casos = revision.elegir_momentos(mercado, 1, 1)
+    html = revision.pagina("BOOM500", mercado, casos, 1, "entrenamiento")
+    assert 'TRAMO = "entrenamiento"' in html
+    assert "BOOM500 · entrenamiento" in html
+
+
+def test_al_apartar_respuestas_se_conserva_el_nombre_del_tramo(tmp_path):
+    archivo = tmp_path / "revision_entrenamiento.html"
+    guardado = '{"copia": 7, "datos": {"a": {}}}'
+    archivo.write_text(f'<script type="application/json" id="guardado">{guardado}</script>',
+                       encoding="utf-8")
+    assert revision.apartar_respuestas(archivo).name == "revision_entrenamiento-respondida-7.html"
