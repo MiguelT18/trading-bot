@@ -4,9 +4,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
-- **Fase actual:** etapa 7 del [Plan de trabajo](08-plan-de-trabajo.md), gráfico de Zentora y guía al
-  trader (DEC-041). La predicción de entradas está cerrada: no hay ventaja demostrada. Sprint activo y
-  tareas en el [Tablero](tablero.md); los agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
+- **Fase actual:** dos frentes. Etapa 7, gráfico de Zentora y guía al trader (DEC-041), y **etapa 8, BTC en
+  Binance** (DEC-049): la predicción de entradas se reabre solo en BTCUSDT perpetuo, con las mismas reglas de
+  medición ([BTC en Binance](12-btc-binance.md)). En Boom y Crash sigue cerrada. Sprints y tareas en el
+  [Tablero](tablero.md); los agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
 - **Gráfico (E7.2, DEC-045):** dos servicios: la API de velas en Python (`python -m nexa servir`, `nexa/servidor/`) y la interfaz Next.js de `zentora/` (`npm run dev`, puerto 3000), con los 6 índices de 1m a 1D. Probado en Chrome; revisado.
 - **Carpetas (DEC-048):** `nexa/` (el agente, en Python), `zentora/` (la app, Next.js) y `tests/`; los
   comandos son `python -m nexa ...` desde la raíz.
@@ -76,7 +77,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Filtros de descarte (E1.6):** `nexa/analisis/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
 - **Test de ventaja (E1.9):** `python -m nexa ventaja` mide si la probabilidad de spike cambia cerca de zonas, tras barridas o con el tiempo. Resultado en BOOM500: **no cambia** (tasa 8,28 %, ningún tramo significativo), revisado y publicado en la 0.27.0. Ver [Estrategia](02-estrategia.md#test-de-ventaja-del-proceso-e19-2026-12-19).
 - **Economía del activo (E1.14):** `nexa/laboratorio/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Revisado y publicado en la 0.28.0.
-- **Siguiente paso:** cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
+- **BTC en Binance (sprint 4):** E8.1 a E8.3 en curso: datos públicos de data.binance.vision, costes de
+  Binance y medición base. Nada de cuentas ni claves de Binance.
+- **Siguiente paso:** terminar la medición base de BTC (E8.3) y, en Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
   la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
 
 ## Etapas

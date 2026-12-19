@@ -1,7 +1,8 @@
 # 4. Modos de funcionamiento
 
-> **Modo automático descartado (DEC-043)** y etapa 4 en pausa (DEC-041). Lo que sigue se conserva como
-> diseño por si algún día hay una ventaja demostrada.
+> **Modo automático descartado en Boom y Crash (DEC-043)** y etapa 4 en pausa (DEC-041). En BTC vuelve como
+> meta, solo si hay ventaja demostrada y primero en la testnet de Binance (DEC-049, [etapa 8](08-plan-de-trabajo.md#etapa-8--btc-en-binance)).
+> Lo que sigue se conserva como diseño.
 
 El usuario elige el modo en su perfil (`perfil.modo` en `config.yaml`, ver
 [Personalización](09-personalizacion.md)) y **puede cambiarlo en cualquier momento**, también

@@ -34,6 +34,10 @@ La **predicción de entradas está cerrada**: no apareció ventaja (E1.9 y E1.14
 etapas 1 a 3 quedan cerradas sin cumplir su criterio de paso y las 4 a 6, en pausa. El resto de este
 documento se conserva como registro; lo que las tareas E7 toman de la etapa 4 (como E4.2) se define en E7.1.
 
+**Etapa 8 (DEC-049, 2026-12-19):** la predicción de entradas se reabre **solo en BTC** (BTCUSDT perpetuo de
+Binance), con las mismas reglas de medición. Boom y Crash siguen cerrados; Zentora sigue como guía de riesgo.
+El modo automático vuelve como meta, condicionada a que haya ventaja demostrada (E8.6).
+
 ## Etapa 1 · Estrategia de spikes que gane en el backtest
 Objetivo: una estrategia de cazar spikes (entrada `anticipada`, DEC-018) que gane, después de
 costes, en los datos que nunca vio.
@@ -149,6 +153,26 @@ con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene 
 azar, el inicio de sesión se bloquea un rato tras varios intentos fallidos (parte de E7.8).
 
 **Criterio de paso:** Miguel lo usa en demo y entiende cada entrada solo con el gráfico y el chat.
+
+## Etapa 8 · BTC en Binance
+Objetivo: saber si en BTC existe una ventaja medible y, solo si existe, llevarla hasta que Nexa opere sola.
+Diseño, costes y reglas en [BTC en Binance](12-btc-binance.md). Mismas reglas que todas las etapas, con los
+costes de Binance (comisión y funding) en lugar de los de MT5.
+
+| Tarea | Qué hacer | Entrega |
+|---|---|---|
+| E8.1 | **Datos:** velas de 5m de BTCUSDT perpetuo desde 2020-01 y tasas de funding, de data.binance.vision (sin cuenta ni claves). Tramos por fecha propios en `config.yaml` (`binance`) | `python -m nexa descargar-binance`; archivos en `datos/historico/`; pruebas |
+| E8.2 | **Costes de Binance:** comisión por lado, deslizamiento **(supuesto)** y funding real cada 8 h, en R | Funciones de costes con pruebas a mano |
+| E8.3 | **Medición base** (como E1.9 y E1.14), solo entrenamiento + validación: (a) ¿comprar o vender a intervalos fijos, sin reglas, tiene esperanza bruta y neta? (b) ¿cambia la probabilidad de que el precio recorra un tramo a favor antes que en contra según la tendencia (estructura), la cercanía a zonas de liquidez y las barridas? | `python -m nexa btc`; tablas y veredicto en [BTC en Binance](12-btc-binance.md#resultados) |
+| E8.4 | **Backtest de reglas** (solo si E8.3 muestra algo): las entradas de Miguel adaptadas a BTC, walk-forward en R con varias ventanas, contra el azar, contando variantes; al final, la reserva una vez | Resultados frente al criterio |
+| E8.5 | **Nexa propone, Miguel decide:** propuestas de entrada de BTC en Zentora con su ficha de riesgo; marcadas como experimento mientras E8.4 no pase el criterio | Propuestas en la app, con pruebas |
+| E8.6 | **Opera sola en la testnet** de Binance unas semanas, solo si E8.4 cumple el criterio | Resultados en [Estado](estado.md) frente al backtest |
+| E8.7 | **Dinero real**, solo si Miguel lo decide: poco capital y límite de pérdida diario | Decisión de Miguel |
+
+**Criterio de paso:** el de DEC-039 con costes de Binance: beneficio neto en R fuera de muestra y en la
+reserva, ventaja sobre el azar (95 %, o 99 % con más de 20 variantes) con bootstrap, al menos 100
+operaciones fuera de muestra y 30 en la reserva, caída de 20R o menos y factor de recuperación de 1 o más.
+**Si E8.3 no muestra nada,** se para y se avisa a Miguel.
 
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).

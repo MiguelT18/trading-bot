@@ -1,6 +1,7 @@
 # Instrucciones para agentes de IA
 
-Bot en Python (3.11+) de seguimiento de tendencia para los índices Boom y Crash de Deriv.
+Bot en Python (3.11+) de seguimiento de tendencia. Empezó con los índices Boom y Crash de Deriv (cerrados sin
+ventaja, DEC-041); ahora busca ventaja en BTC en Binance (etapa 8, DEC-049).
 El propietario es Miguel. La documentación y los mensajes se escriben en español.
 
 ## Antes de empezar
@@ -54,8 +55,12 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - **Cuenta cada variante probada** (filtros, parámetros, combinaciones) y anótala junto al resultado. Con
   más de 20 en total, el umbral contra el azar sube del 95 % al 99 %.
 - **No añadas variantes que no cambien resultados:** si dos dan cifras idénticas, fusiónalas.
-- **Costes reales:** spread de MT5 (su distribución cuando exista, E1.11) y swap por noche.
-- **Valida con los 6 índices** aunque la estrategia se diseñe con BOOM500 (DEC-040).
+- **Costes reales:** spread de MT5 y swap por noche en Boom y Crash; en BTC, comisión de Binance por lado,
+  deslizamiento y funding real cada 8 h ([BTC en Binance](docs/12-btc-binance.md)).
+- **Valida con los 6 índices** aunque la estrategia se diseñe con BOOM500 (DEC-040). En BTC, con varias
+  ventanas de fecha.
+- **En BTC, el modo automático (testnet) solo llega con el criterio cumplido** (E8.6, DEC-049). No crees
+  cuentas ni pongas claves de Binance.
 - **No empieces la IA (etapa 2) sin ventaja demostrada** en E1.9 o E1.10. Si E1.9 no encuentra
   cambio en la probabilidad de spike, para y avisa a Miguel.
 

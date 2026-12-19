@@ -12,6 +12,9 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 - **Sprint 3 · Diseño de Zentora** (etapa 7). Objetivo: un diseño del gráfico y la guía al trader que
   Miguel apruebe. Tareas: E7.1, E7.2, E7.2-a y E7.3-a (hechas)
   y E7.3-b (mejoras de la revisión).
+- **Sprint 4 · ¿Hay algo que medir en BTC?** (etapa 8, DEC-049), desde el 2026-12-19. Objetivo: datos de
+  BTCUSDT perpetuo de Binance, costes de Binance y una medición base (esperanza bruta y neta, y si la
+  liquidez y la estructura cambian la probabilidad del movimiento). Tareas: E8.1, E8.2 y E8.3.
 
 ## Por hacer
 | Tarea | Notas |
@@ -21,6 +24,9 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E8.1 · Datos de BTCUSDT perpetuo (Binance) | 2026-12-19 | Desarrollador (agente) |
+| E8.2 · Costes de Binance | 2026-12-19 | Desarrollador (agente) |
+| E8.3 · Medición base en BTC | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
