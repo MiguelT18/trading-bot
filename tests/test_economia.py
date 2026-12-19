@@ -2,7 +2,10 @@
 
 import pytest
 
+from src import velas
+from src.backtest import economia
 from src.backtest.economia import Modelo, limite_inferior, resumir, simular
+from src.velas import Vela
 from tests.ayudas import serie
 
 SIN_COSTES = Modelo(0.0, 0.0, (1,) * 7)
@@ -84,3 +87,80 @@ def test_el_resumen_y_el_limite_inferior():
     planas = {(f.stop, f.tiempo): f for f in resumir(operar([plana()] * 1500))}
     assert not any(f.positiva for f in planas.values())
     assert limite_inferior([]) == float("-inf")
+
+
+def una_operacion(velas_desde_la_entrada, previas=30):
+    """La única entrada en la vela 30, con stop a 2 rangos de la vela anterior (nivel 996) y 5 minutos."""
+    barras = [plana()] * previas + list(velas_desde_la_entrada)
+    barras += [plana()] * (previas + 5 - len(barras) + 1)
+    ops = simular(serie(*barras), SIN_COSTES, 1, 0, 10**9, paso=30, stops=(2,), tiempos=(5,))
+    assert len(ops) == 1
+    return ops[0]
+
+
+def test_entra_a_la_apertura_y_el_rango_tipico_no_incluye_la_vela_de_entrada():
+    # La vela de entrada tiene rango 100 y cierra lejos de su apertura; el stop sigue a 4.
+    entrada = (1000.0, 1096.0, 998.0, 1006.0)
+    cierre = (1006.0, 1009.0, 1005.0, 1008.0)
+    op = una_operacion([entrada, cierre, cierre, cierre, cierre])
+    assert op.r_bruto == pytest.approx((1008 - 1000) / 4)
+
+
+def test_tocar_justo_el_nivel_del_stop_lo_salta():
+    op = una_operacion([(1000.0, 1001.0, 996.0, 1000.0)])
+    assert op.parada and op.r_bruto == pytest.approx(-1)
+
+
+def test_el_stop_en_la_ultima_vela_del_plazo_cuenta():
+    op = una_operacion([plana()] * 4 + [(1000.0, 1001.0, 995.0, 1000.0)])
+    assert op.parada and op.r_bruto == pytest.approx(-1)
+
+
+def test_la_correccion_por_variantes_baja_el_limite_inferior():
+    ops = operar([(1000.0 + (i % 7), 1008.0 + (i % 11), 999.0, 1000.0 + (i % 13)) for i in range(20000)])
+    grupo = por(ops, 4, 60)
+    assert limite_inferior(grupo, 4) < limite_inferior(grupo, 1)
+    # El resumen reparte el 5 % entre todas sus variantes (2 stops x 2 tiempos).
+    fila = next(f for f in resumir(ops) if (f.stop, f.tiempo) == (4, 60))
+    assert fila.r_bajo == limite_inferior(grupo, 4)
+
+
+CONFIG = {
+    "mt5": {"simbolos": {"BOOM500": {"swap_largo": -23.0, "swap_dias": [1] * 7, "spread_visto": 0.54}}},
+    "estrategia": {"velas_rango": 10},
+    "backtest": {
+        "tramos": {
+            "entrenamiento": ["1970-01-01", "1970-01-02"],
+            "validacion": ["1970-01-02", "1970-01-03"],
+            "reserva": ["1970-01-03", "1970-01-04"],
+        }
+    },
+}
+
+
+@pytest.mark.parametrize("simbolo", ["BOOM500", "CRASH500"])
+def test_analizar_no_pasa_de_la_validacion_y_refleja_los_crash(tmp_path, monkeypatch, simbolo):
+    ruta = velas.ruta_historico(tmp_path, simbolo, 60)
+    ruta.parent.mkdir(parents=True)
+    datos = [Vela(i * 60, 1000.0, 1003.0, 999.0, 1001.0) for i in range(100)]
+    ruta.write_text("")
+    monkeypatch.setattr(velas, "cargar", lambda _: datos)
+    visto = {}
+
+    def falso(minutos, modelo, ventana, desde, hasta):
+        visto.update(primera=minutos[0], desde=desde, hasta=hasta)
+        return []
+
+    monkeypatch.setattr(economia, "simular", falso)
+    economia.analizar(tmp_path, CONFIG, simbolo)
+    assert (visto["desde"], visto["hasta"]) == (0, 2 * 86400)  # La reserva queda fuera.
+    esperada = Vela(0, -1000.0, -999.0, -1003.0, -1001.0) if simbolo == "CRASH500" else datos[0]
+    assert visto["primera"] == esperada
+
+
+def test_el_spread_supuesto_es_la_misma_fraccion_del_precio():
+    real, _ = economia.modelo_de(CONFIG, "BOOM500", 5000.0)
+    supuesto, nota = economia.modelo_de(CONFIG, "CRASH500", -3000.0)
+    assert real.spread == 0.54 and real.swap_anual == pytest.approx(0.23)
+    assert supuesto.spread == pytest.approx(0.54 / 6479.6 * 3000)
+    assert "supuesto" in nota
