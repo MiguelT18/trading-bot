@@ -3,6 +3,17 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.31.0] · 2026-12-19 · Mira cuánto arriesgas antes de operar
+
+### Añadido
+- En Zentora, el botón «Colocar operación» pone tu entrada, stop y objetivo como líneas sobre el gráfico. Puedes arrastrarlas o escribir los precios.
+- Al lado ves cuánto perderías si salta el stop, cuánto ganarías si llega al objetivo, lo que cuestan el spread y cada noche abierta, el lote máximo que respeta tu límite (2 USD por operación y, si escribes tu saldo, el 1 %) y los avisos importantes.
+- No predice si la operación va a salir bien ni la abre por ti. De momento solo calcula en BOOM500.
+
+### Corregido
+- La app solo responde cuando la abres desde tu equipo, para que otra página web no pueda llegar a ella.
+- La guía de instalación explica ya cómo arrancar la app.
+
 ## [0.30.0] · 2026-12-19 · Zentora es la app y Nexa su agente
 
 ### Cambiado
