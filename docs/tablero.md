@@ -28,11 +28,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E8.4 · Reglas de BTC en 1H y 4H con walk-forward | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E8.4 · Reglas de BTC en 1H y 4H con walk-forward | Reglas fijadas antes de simular en c3a18af. 42f8ab6: `nexa/laboratorio/btc_reglas.py` y `python -m nexa btc-reglas`: 12 variantes (1H y 4H × giro, continuación y ruptura × stop de 1 o 2 rangos, objetivo 2R, 24 velas, una operación a la vez), resueltas con velas de 5m y costes de Binance; selección walk-forward (elige con 12 meses, prueba 3, 18 ventanas de 2021-01 a 2025-07, solo operaciones ya cerradas); azar con misma ventana, sentido y stop; criterio de DEC-039 leído de `config.yaml`. Resultado: **no cumple** (selección −14,5R en 314 operaciones, supera al 35 % del azar; mejor fija 4H continuación stop 2, +19,7R, límite −0,051, 79 %) | `python -m pytest`, `ruff check .`, `python scripts/contexto.py comprobar`. `python -m nexa btc-reglas` (menos de 1 min) reproduce las cifras de [BTC en Binance](12-btc-binance.md#reglas-en-1h-y-4h-e84-2026-12-19). Comprobar que las reglas coinciden con las escritas en c3a18af, que no se toca la reserva (desde 2025-07-01), que las señales solo usan lo cerrado y que la elección no usa operaciones abiertas al empezar la prueba |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
