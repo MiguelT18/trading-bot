@@ -165,6 +165,10 @@ costes de Binance (comisión y funding) en lugar de los de MT5.
 | E8.2 | **Costes de Binance:** comisión por lado, deslizamiento **(supuesto)** y funding real cada 8 h, en R | Funciones de costes con pruebas a mano |
 | E8.3 | **Medición base** (como E1.9 y E1.14), solo entrenamiento + validación: (a) ¿comprar o vender a intervalos fijos, sin reglas, tiene esperanza bruta y neta? (b) ¿cambia la probabilidad de que el precio recorra un tramo a favor antes que en contra según la tendencia (estructura), la cercanía a zonas de liquidez y las barridas? | `python -m nexa btc`; tablas y veredicto en [BTC en Binance](12-btc-binance.md#resultados) |
 | E8.4 | **Backtest de reglas** en 1H y 4H (aprobado por Miguel tras E8.3): giro, continuación y ruptura de liquidez ([reglas](12-btc-binance.md#reglas-de-e84-escritas-antes-de-mirar-resultados-2026-12-19)), walk-forward en R con varias ventanas, contra el azar, contando variantes; al final, la reserva una vez | `python -m nexa btc-reglas`; resultados frente al criterio |
+| E8.8 | **Datos que no son precio** (DEC-050): métricas de 5m de futuros de Binance desde 2020-09 (interés abierto, ratios de largos y cortos de los grandes y de todas las cuentas, volumen comprador frente a vendedor), de data.binance.vision. Las liquidaciones no tienen histórico público: el interés abierto que cae de golpe hace de aproximación **(supuesto)** | Datos en `datos/historico/`; pruebas |
+| E8.9 | **Calendario macro de EE. UU.:** decisiones de la Fed (14:00 hora de Nueva York) e IPC y empleo (08:30), de las páginas oficiales de la Fed y del BLS, desde 2019 | Calendario con fuentes y pruebas |
+| E8.10 | **¿Cambian el movimiento?** Como E8.3 pero a escala de 1H: ¿llega antes a +2 rangos típicos de 1H que a −2, en 24 h?, según funding, interés abierto, ratios, volumen comprador y cercanía a un dato macro, con percentiles de los 30 días anteriores (sin mirar el futuro) | Tabla y veredicto en [BTC en Binance](12-btc-binance.md#resultados) |
+| E8.11 | **Combinar con LightGBM:** precio, liquidez, datos de Binance y calendario como características; walk-forward (entrena con lo anterior, prueba 3 meses); opera si la probabilidad pasa de un umbral, con stop y objetivo iguales al recorrido medido; en R tras costes, contra el azar y con el criterio de DEC-039 | `python -m nexa btc-ia`; resultados frente al criterio |
 | E8.5 | **Nexa propone, Miguel decide:** propuestas de entrada de BTC en Zentora con su ficha de riesgo; marcadas como experimento mientras E8.4 no pase el criterio | Propuestas en la app, con pruebas |
 | E8.6 | **Opera sola en la testnet** de Binance unas semanas, solo si E8.4 cumple el criterio | Resultados en [Estado](estado.md) frente al backtest |
 | E8.7 | **Dinero real**, solo si Miguel lo decide: poco capital y límite de pérdida diario | Decisión de Miguel |
@@ -172,7 +176,8 @@ costes de Binance (comisión y funding) en lugar de los de MT5.
 **Criterio de paso:** el de DEC-039 con costes de Binance: beneficio neto en R fuera de muestra y en la
 reserva, ventaja sobre el azar (95 %, o 99 % con más de 20 variantes) con bootstrap, al menos 100
 operaciones fuera de muestra y 30 en la reserva, caída de 20R o menos y factor de recuperación de 1 o más.
-**Si E8.3 no muestra nada,** se para y se avisa a Miguel.
+**Si E8.3 no muestra nada,** se para y se avisa a Miguel. **Orden (DEC-050):** E8.4 no encontró ventaja; siguen
+E8.8 a E8.11 y solo con ventaja se pasa a E8.5. Noticias y posts de X, después (IDEA-017).
 
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).

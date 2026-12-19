@@ -19,6 +19,9 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 - **Sprint 5 · Reglas de BTC en 1H y 4H** (etapa 8), desde el 2026-12-19. Objetivo: saber si alguna regla de
   liquidez cumple el criterio de DEC-039 fuera de muestra, con la reserva cerrada. Tareas: E8.4 (hecha: ninguna
   regla cumple) y E8.4-a (mejoras de la revisión).
+- **Sprint 6 · Datos que no son precio, calendario macro y LightGBM** (etapa 8, DEC-050), desde el 2026-12-19.
+  Objetivo: saber si los datos de Binance y el calendario macro, solos o combinados con LightGBM, cumplen el
+  criterio de DEC-039 fuera de muestra, con la reserva cerrada. Tareas: E8.8 a E8.11.
 
 ## Por hacer
 | Tarea | Notas |
@@ -30,6 +33,10 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E8.8 · Datos que no son precio (Binance) | 2026-12-19 | Desarrollador (agente) |
+| E8.9 · Calendario macro de EE. UU. | 2026-12-19 | Desarrollador (agente) |
+| E8.10 · ¿Cambian el movimiento? (1H) | 2026-12-19 | Desarrollador (agente) |
+| E8.11 · Combinar con LightGBM | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

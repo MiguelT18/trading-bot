@@ -21,6 +21,7 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-014 | 2026-12-18 | Zentora: gráfico de velas propio (motor en C++) con chat de IA al lado que explica y dibuja cada entrada en tiempo real | Miguel | Aprobada (etapa 7) | DEC-030, [Visión general](01-vision-general.md#visión-zentora) |
 | IDEA-015 | 2026-12-18 | Notas de versión en la app para que los usuarios sepan de cada cambio | Miguel | Aprobada (E4.7 y E7.7) | DEC-033, ver detalle |
 | IDEA-016 | 2026-12-18 | Acceso privado a Zentora con Supabase y solicitud de acceso | Miguel | Aprobada (E7.8 a E7.10) | DEC-034, ver detalle |
+| IDEA-017 | 2026-12-19 | Noticias y posts de X (Twitter) como señal para BTC | Miguel | Propuesta (fase de noticias, tras E8.11) | Ver detalle, [BTC en Binance](12-btc-binance.md) |
 
 ## Detalle
 
@@ -154,6 +155,15 @@ Lista viva de ideas. Cada idea avanza por estos estados:
   contraseña como `UdDX-633` (E7.10).
 - **Seguridad (DEC-035):** cada persona recibe su propia contraseña aleatoria, que no tiene que
   cambiar; como tiene unos 33 bits, el inicio de sesión se bloquea un rato tras varios fallos.
+
+### IDEA-017 · Noticias y posts de X para BTC
+- **Qué:** que Nexa lea noticias y los últimos posts de X (Twitter) que puedan mover el precio de BTC y lo use
+  como señal, además del calendario macro (E8.9).
+- **Cómo probarlo:** hace falta un histórico con la hora exacta de cada noticia o post, para medirlo igual que el
+  resto (walk-forward y contra el azar), sin mirar el futuro.
+- **Fuente:** la API oficial de X (de pago) o un proveedor de datos con licencia. **No** se hará scraping de X,
+  que va contra sus términos. No se contrata nada sin que Miguel lo apruebe.
+- **Cuándo:** después de medir los datos de Binance y el calendario macro (E8.8 a E8.11).
 
 ## Preguntas pendientes
 Están en [Estado del proyecto](estado.md).
