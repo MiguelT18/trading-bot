@@ -33,6 +33,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     binance.py                Datos públicos de futuros de Binance (data.binance.vision): velas y funding, sin cuenta ni claves.
     binance_metricas.py       Métricas de 5m de futuros de Binance (E8.8): interés abierto, ratios de largos y cortos y volumen comprador.
     deriv.py                  Descarga de velas por la API pública de Deriv (sin token, solo lectura).
+    macro.py                  Calendario macro de EE. UU. (E8.9): decisiones de la Fed, IPC y empleo, con su hora en UTC.
     velas.py                  Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   riesgo/                     Reglas de riesgo y control de cuenta demo.
     ficha.py                  Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
@@ -70,6 +71,7 @@ tests/                        Pruebas del servicio de Python.
     test_binance.py           Pruebas de la descarga de velas y funding de Binance (sin red: un servidor inventado).
     test_binance_metricas.py  Pruebas de la descarga de métricas de Binance (sin red: un servidor inventado).
     test_datos.py             Pruebas de la descarga y el guardado de velas.
+    test_macro.py             Pruebas del calendario macro de EE. UU. (E8.9).
   proyecto/                   Pruebas de proyecto.
     test_alta_usuario.py      Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.
     test_contexto.py          Pruebas del mecanismo de contexto (scripts/contexto.py).
