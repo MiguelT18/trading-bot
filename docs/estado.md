@@ -18,7 +18,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   compara entrenamiento con validación; `--tramo reserva` mira la reserva una sola vez y lo anota en
   `datos/resultados/reserva_usada.json`. Con ellos, 4 de 108 combinaciones ganan en los dos tramos y en
   validación ninguna se distingue del azar (44 %).
-- **Alcance (DEC-036):** por ahora solo BOOM500; `config.yaml` solo lista ese índice.
+- **Alcance (DEC-036, matizado por DEC-040):** la estrategia se diseña con BOOM500 y `config.yaml` solo lista ese índice; la validación usará los 6 índices cuando haya datos (E1.11).
 - **Datos locales:** BOOM500 tiene 365 días de velas de 1 minuto (525.570, del 2025-12-18 al 2026-12-18);
   los otros 5 índices conservan 60 días. Un año de diarias de los 6.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
@@ -60,8 +60,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   (`src/backtest/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
   validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
 - **Criterio de éxito (DEC-039, sustituye a DEC-038):** aprobado por Miguel el 2026-12-19; en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039). Mide en R, fuera de muestra (walk-forward) y en la reserva: 100 operaciones fuera y 30 en la reserva, caída de 20R como mucho, factor de recuperación ≥ 1 y ventaja sobre el azar al 95 % (99 % con más de 20 variantes) con bootstrap. Los umbrales ya están en `config.yaml` (`backtest`), pero el código aún no los lee (E1.13).
+- **Revisión del 2026-12-19:** aún no se ve ventaja. La mejor combinación supera al azar con pocas operaciones y un 26 % de aciertos; muchas de las 108 combinaciones son idénticas; el spread se come cerca de la mitad de la ganancia y el swap cuesta unos 0,82 USD por noche. Detalle y motivos del criterio nuevo en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039).
 - **Filtros de descarte (E1.6):** `src/estrategia/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
-- **Siguiente paso:** sprint 2 en marcha: E1.6 está hecha (E1.6-a, pruebas de que las medidas no miran el futuro, en revisión); siguen E1.7 y quizá E1.8. Antes de abrir la reserva Miguel debe aportar casos de entrenamiento para recalibrar la tendencia, decidir qué hacer con las 200 operaciones (lo medido hasta ahora no alcanza) y confirmar los umbrales de los filtros (supuestos).
+- **Siguiente paso:** sprint 2 replanteado (DEC-040): E1.6-a en revisión; después, en orden, E1.9 (¿cambia la probabilidad de spike cerca de zonas, tras barrida o con el tiempo desde el último?), E1.10 (walk-forward en R), E1.11 (6 índices, ticks, spread real), E1.12 (limpiar variantes y recalibrar la tendencia), E1.13 (riesgo e informe con el criterio) y al final E1.7. Si E1.9 no encuentra cambio, se para y decide Miguel. De Miguel hacen falta casos de entrenamiento para recalibrar la tendencia, confirmar los umbrales de los filtros y lecturas del spread a distintas horas.
 
 ## Etapas
 

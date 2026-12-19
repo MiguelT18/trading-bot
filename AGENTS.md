@@ -35,6 +35,20 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
   [Versionado](#versionado-obligatorio-dec-031))
 - Activar los hooks de Git (`pre-commit` y `commit-msg`, una vez por copia): `git config core.hooksPath .githooks`
 
+## Cómo medir (para agentes, DEC-039 y DEC-040)
+- **Criterio vigente:** el de DEC-039 ([Estrategia](docs/02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039)).
+  DEC-038 está sustituida. Los umbrales están en `config.yaml` (`backtest`).
+- **Mide en R** (1R = pérdida hasta el stop con spread), no solo en USD.
+- **Walk-forward + reserva intacta:** se ajusta y se elige solo con entrenamiento + validación, en varias
+  ventanas. La reserva se mira una vez, al final (E1.7).
+- **Cuenta cada variante probada** (filtros, parámetros, combinaciones) y anótala junto al resultado. Con
+  más de 20 en total, el umbral contra el azar sube del 95 % al 99 %.
+- **No añadas variantes que no cambien resultados:** si dos dan cifras idénticas, fusiónalas.
+- **Costes reales:** spread de MT5 (su distribución cuando exista, E1.11) y swap por noche.
+- **Valida con los 6 índices** aunque la estrategia se diseñe con BOOM500 (DEC-040).
+- **No empieces la IA (etapa 2) sin ventaja demostrada** en E1.9 o E1.10. Si E1.9 no encuentra
+  cambio en la probabilidad de spike, para y avisa a Miguel.
+
 ## Trabajar por commits (obligatorio, DEC-017 y DEC-031)
 Miguel quiere ver el avance paso a paso en GitHub. Nunca hagas todos los cambios de una vez.
 
