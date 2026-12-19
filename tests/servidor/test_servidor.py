@@ -109,3 +109,16 @@ def test_si_deriv_falla_responde_502():
     finally:
         web.shutdown()
         web.server_close()
+
+
+def test_solo_escucha_en_este_equipo():
+    velas, _, _ = crear_velas()
+    web = servidor.crear(velas, 0)
+    try:
+        assert web.server_address[0] == "127.0.0.1"
+    finally:
+        web.server_close()
+
+
+def test_el_ritmo_no_pasa_de_30_peticiones_por_minuto():
+    assert ESPACIADO >= 2.0

@@ -16,7 +16,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E7.2-a · Cerrar los huecos de la revisión de E7.2 | (1) La comprobación de `Host` de la API no protege el camino por Next.js: `curl -H "Host: malo.example:3000" http://127.0.0.1:3000/api/opciones` responde 200; resolverlo antes del chat (E7.4). (2) Ninguna prueba falla si la API escucha en `0.0.0.0` o si `ESPACIADO` baja de 2 s (30 peticiones por minuto). (3) Rutas antiguas (`src/...`) en la IDEA sobre tendencia de `docs/ideas-y-propuestas.md`. (4) La guía de instalación no explica cómo arrancar `zentora/` (Node.js y npm) |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -25,6 +24,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.2-a · Cerrar los huecos de la revisión de E7.2 | `zentora/src/proxy.ts` rechaza un `Host` ajeno; dos pruebas nuevas (solo `127.0.0.1`, ritmo); rutas antiguas y guía corregidas. Commit `fix(grafico): cerrar los huecos de la revisión de E7.2` | pytest, ruff, contexto, `npm run build`; `curl -H "Host: malo.example" http://127.0.0.1:3000/api/opciones` debe dar 403 |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

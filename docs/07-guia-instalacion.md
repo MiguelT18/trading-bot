@@ -6,7 +6,8 @@
 2. **Crear un entorno virtual** en la carpeta del proyecto e instalar las dependencias
    (`pip install -r requirements.txt`).
 
-> Para ver la app: `python -m nexa servir` en una terminal y `cd zentora && npm install && npm run dev` en otra.
+> **Para ver la app Zentora** instala [Node.js](https://nodejs.org) 20.9 o superior. Después, `python -m nexa servir` en
+> una terminal y, en otra, `cd zentora`, `npm install` (la primera vez) y `npm run dev`. Se abre en http://127.0.0.1:3000.
 3. **Configurar** `config.yaml` (modo, índices, riesgo).
 4. **Solo para el modo automático:** crear el token de API de Deriv **desde la cuenta demo**
    (permisos *Read* y *Trade*), copiar `.env.example` como `.env` y pegar el token
