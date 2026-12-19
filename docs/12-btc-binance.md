@@ -108,4 +108,4 @@ pero no llega al umbral (p = 0,09 y 0,07). Las zonas de mínimos y las barridas 
   continuación tras barrida además del giro. Antes de seguir, decide Miguel.
 - **Limitaciones:** una sola definición de movimiento (K = 2, 8 h), sin probar otras; los tramos de una
   misma dimensión no son independientes; las velas de 5m no dicen qué se tocó antes dentro de una vela
-  (esos casos, un 6 %, quedan fuera).
+  (esos casos y los que no llegan a ningún lado, un 6 % entre los dos, quedan fuera).

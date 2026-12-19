@@ -77,7 +77,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Filtros de descarte (E1.6):** `nexa/analisis/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
 - **Test de ventaja (E1.9):** `python -m nexa ventaja` mide si la probabilidad de spike cambia cerca de zonas, tras barridas o con el tiempo. Resultado en BOOM500: **no cambia** (tasa 8,28 %, ningún tramo significativo), revisado y publicado en la 0.27.0. Ver [Estrategia](02-estrategia.md#test-de-ventaja-del-proceso-e19-2026-12-19).
 - **Economía del activo (E1.14):** `nexa/laboratorio/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Revisado y publicado en la 0.28.0.
-- **BTC en Binance (sprint 4):** E8.1 a E8.3 en curso. `python -m nexa descargar-binance` baja de
+- **BTC en Binance (sprint 4):** E8.1 a E8.3 hechas, en revisión. `python -m nexa descargar-binance` baja de
   data.binance.vision (sin cuenta ni claves) los meses completos que falten de velas de 5m y funding de
   BTCUSDT perpetuo desde 2020-01 (`nexa/mercado/binance.py`), comprueba la suma SHA-256 de cada zip y los
   guarda en `datos/historico/BTCUSDT_300.csv` y `BTCUSDT_funding.csv`. Tramos propios en `config.yaml`
@@ -90,7 +90,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   costes, una variante de 40 apenas pasa. La liquidez sí cambia la probabilidad del movimiento (zonas de
   máximos, barridas de mínimos), pero de 2 a 6 puntos, por debajo del 59,3 % que piden los costes en 15m, y
   en sentido de continuación, no de giro. Detalle en [BTC en Binance](12-btc-binance.md#resultados).
-- **Siguiente paso:** terminar la medición base de BTC (E8.3) y, en Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
+- **Siguiente paso:** revisar E8.1 a E8.3; después Miguel decide si E8.4 busca reglas en BTC a escala de 1H
+  o 4H (donde los costes pesan menos). En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
   la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
 
 ## Etapas

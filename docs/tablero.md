@@ -24,13 +24,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E8.1 · Datos de BTCUSDT perpetuo (Binance) | 2026-12-19 | Desarrollador (agente) |
-| E8.2 · Costes de Binance | 2026-12-19 | Desarrollador (agente) |
-| E8.3 · Medición base en BTC | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E8.1 a E8.3 · Datos, costes y medición base de BTC en Binance (DEC-049) | Plan y decisión en 5dbded9. E8.1 (a224755): `nexa/mercado/binance.py` baja de data.binance.vision, sin cuenta, los meses completos de velas de 5m y funding de BTCUSDT perpetuo, con la suma SHA-256 de cada zip; tramos en `config.yaml` (`binance`). E8.2 (e229257): `nexa/laboratorio/costes_binance.py`, R bruta y neta con comisión, deslizamiento **(supuesto)** y funding. E8.3 (202b71c): `nexa/laboratorio/btc.py`, economía del activo (40 variantes) y efecto de tendencia, zonas y barridas en la probabilidad del movimiento (17 comparaciones, bootstrap por días). Resultado: sin reglas solo gana la compra antes de costes (la subida de BTC); la liquidez cambia la probabilidad 2 a 6 puntos, por debajo del 59,3 % que piden los costes, y en sentido de continuación | `python -m pytest`, `ruff check .`, `python scripts/contexto.py comprobar`. `python -m nexa descargar-binance` (726.523 velas, 7.578 cobros, 1 hueco). `python -m nexa btc` (unos 4 min) reproduce las tablas de [BTC en Binance](12-btc-binance.md#resultados). Comprobar que no se toca la reserva (desde 2025-07-01), que `observar` no mira el futuro para describir cada momento y las cuentas de costes a mano |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
