@@ -1,24 +1,14 @@
-"""Servidor local del gráfico: entrega la página y las velas, solo en este equipo."""
+"""API local de Zentora: entrega las velas a la interfaz (web/), solo en este equipo."""
 
 import json
-import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import websockets
 
 from src.api.deriv import ErrorDeriv
 from src.zentora.velas_vivo import INDICES, TEMPORALIDADES, Velas
-
-WEB = Path(__file__).parent / "web"
-# Lista cerrada: nunca se construye una ruta de archivo con lo que pide el navegador.
-ARCHIVOS = {
-    "/": ("index.html", "text/html; charset=utf-8"),
-    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-    "/estilo.css": ("estilo.css", "text/css; charset=utf-8"),
-}
 
 
 def crear(velas: Velas, puerto: int) -> ThreadingHTTPServer:
@@ -29,9 +19,6 @@ def crear(velas: Velas, puerto: int) -> ThreadingHTTPServer:
             if anfitrion not in ("127.0.0.1", "localhost"):
                 return self._json(HTTPStatus.FORBIDDEN, {"error": "Anfitrión no permitido."})
             url = urlsplit(self.path)
-            if url.path in ARCHIVOS:
-                nombre, tipo = ARCHIVOS[url.path]
-                return self._enviar(HTTPStatus.OK, tipo, (WEB / nombre).read_bytes())
             if url.path == "/api/opciones":
                 return self._json(
                     HTTPStatus.OK,
@@ -68,12 +55,12 @@ def crear(velas: Velas, puerto: int) -> ThreadingHTTPServer:
     return ThreadingHTTPServer(("127.0.0.1", puerto), Peticion)
 
 
-def servir(puerto: int, abrir: bool = True) -> None:
+def servir(puerto: int) -> None:
     servidor = crear(Velas(), puerto)
-    direccion = f"http://127.0.0.1:{servidor.server_address[1]}/"
-    print(f"Zentora en {direccion} (Ctrl+C para cerrar)", flush=True)
-    if abrir:
-        webbrowser.open(direccion)
+    print(
+        f"API de Zentora en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",
+        flush=True,
+    )
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

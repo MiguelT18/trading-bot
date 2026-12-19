@@ -86,18 +86,17 @@ def leer(url, anfitrion=None):
         return error.code, error.read()
 
 
-def test_entrega_la_pagina_las_opciones_y_las_velas(direccion):
-    for ruta in ("/", "/app.js", "/estilo.css"):
-        assert leer(direccion + ruta)[0] == 200
+def test_entrega_las_opciones_y_las_velas(direccion):
     assert "BOOM500" in json.loads(leer(direccion + "/api/opciones")[1])["indices"]
     estado, cuerpo = leer(direccion + "/api/velas?indice=BOOM500&temporalidad=1m")
     assert estado == 200 and json.loads(cuerpo)["velas"][0]["time"] == 60
 
 
-def test_no_entrega_otros_archivos_ni_atiende_a_otro_anfitrion(direccion):
-    assert leer(direccion + "/../servidor.py")[0] == 404
+def test_solo_es_una_api_y_no_atiende_a_otro_anfitrion(direccion):
+    for ruta in ("/", "/../servidor.py"):
+        assert leer(direccion + ruta)[0] == 404
     assert leer(direccion + "/api/velas?indice=X&temporalidad=1m")[0] == 400
-    assert leer(direccion + "/", "malo.example")[0] == 403
+    assert leer(direccion + "/api/opciones", "malo.example")[0] == 403
 
 
 def test_si_deriv_falla_responde_502():

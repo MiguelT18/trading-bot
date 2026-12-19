@@ -14,6 +14,7 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 ## Dónde va cada cosa
 - `src/`: código del bot. Imports `from src.<paquete> import ...`. Mapa en
   [docs/06-arquitectura.md](docs/06-arquitectura.md).
+- `web/`: interfaz de Zentora (Next.js y TypeScript); solo habla con la API de `src/zentora/`.
 - `scripts/`: solo herramientas de desarrollo. `tests/`: pruebas.
 - `config.yaml` y `.env`: en la raíz. `datos/`: todo lo generado, fuera de Git.
 - Cada paquete y módulo empieza con un docstring de una línea: alimenta el mapa.
@@ -25,7 +26,9 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 - Revisión a ciegas: `python -m src revisar` (momentos al azar de BOOM500 del tramo de entrenamiento, en
   `datos/revision/revision_entrenamiento.html`; `--tramo validacion` cambia el tramo, la reserva nunca; `--indice` cambia el activo;
   con `--respuestas <archivo>` (el CSV o la página guardada con respuestas) ajusta las fórmulas de tendencia a tus marcas)
-- Gráfico de Zentora en el navegador: `python -m src zentora` (`--puerto`, `--no-abrir`; velas en vivo sin token)
+- Zentora son dos servicios, cada uno en su terminal: la API `python -m src zentora` (`--puerto`, 8765) y la
+  interfaz `cd web && npm install && npm run dev` (http://127.0.0.1:3000; `ZENTORA_API` si la API está en
+  otra dirección). Antes de confirmar cambios en `web/`: `npm run typecheck` y `npm run build`
 - Test de ventaja (¿cambia la probabilidad de spike?): `python -m src ventaja` (escribe `datos/resultados/ventaja.md`)
 - Tendencia por temporalidades: `python -m src temporalidades --indice BOOM500` (sin `--indice`, cada
   activo por separado; `--n` fija las velas medidas)

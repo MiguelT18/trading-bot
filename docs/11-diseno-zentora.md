@@ -44,11 +44,13 @@ los de BOOM500. Mientras falten, la ficha de los otros índices dice que no pued
 
 ## Cómo está hecho
 ```
-Velas (API pública de Deriv) ─> Python: velas, medidas, zonas, ficha de riesgo ─> Gráfico y chat
-                                         └─> Modelo de lenguaje (texto y qué dibujar)
+Deriv (API pública) ─> Servicio Python (:8765, solo API) <─ /api ─ Next.js (web/, :3000) <─ Navegador
+                        velas, medidas, zonas, riesgo              gráfico y chat
+                        └─> Modelo de lenguaje (texto y qué dibujar)
 ```
-- Se ve en el navegador con Lightweight Charts; un servidor en Python, solo en `127.0.0.1`, entrega la
-  página y las velas (DEC-044).
+- Son dos servicios (DEC-045): la interfaz en Next.js con Lightweight Charts y la API en Python. Los dos
+  escuchan solo en `127.0.0.1`; el navegador habla con Next.js, que reenvía `/api` a Python, así que no
+  hace falta abrir CORS.
 - La parte en Python reutiliza `src/api`, `src/velas.py` y `src/estrategia`.
 - Los dibujos viajan como datos (tipo, temporalidad, horas y precios), el formato de E4.2.
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.

@@ -16,14 +16,17 @@
 }
 
 body {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  height: 100vh;
-  height: 100dvh;
   margin: 0;
   background: var(--fondo);
   color: var(--texto);
   font: 0.9375rem/1.4 system-ui, sans-serif;
+}
+
+.pantalla {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  height: 100dvh;
 }
 
 header {
@@ -44,18 +47,18 @@ select {
   font: inherit;
 }
 
-#estado,
+header p,
 footer {
   margin: 0;
   color: var(--suave);
   font-size: 0.8125rem;
 }
 
-#estado {
+header p {
   margin-inline-start: auto;
 }
 
-#grafico {
+main {
   min-height: 0;
   min-width: 0;
 }

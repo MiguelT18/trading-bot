@@ -121,12 +121,11 @@ def main() -> None:
         "ventaja", help="mide si la probabilidad de spike cambia con lo que mira la estrategia"
     )
     prueba.add_argument("--indice", help="activo; por defecto el primero de config.yaml")
-    web = ordenes.add_parser("zentora", help="abre el gráfico de velas en el navegador")
+    web = ordenes.add_parser("zentora", help="arranca la API que usa la interfaz de web/")
     web.add_argument("--puerto", type=int, default=8765)
-    web.add_argument("--no-abrir", action="store_true", help="no abre el navegador")
     argumentos = parser.parse_args()
     if argumentos.orden == "zentora":
-        servidor.servir(argumentos.puerto, abrir=not argumentos.no_abrir)
+        servidor.servir(argumentos.puerto)
         return
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
 
