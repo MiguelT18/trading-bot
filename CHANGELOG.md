@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.33.0] · 2026-12-19 · Reglas de BTC en 1 y 4 horas: aún sin ventaja
+
+### Añadido
+- `python -m nexa btc-reglas` prueba 12 reglas de entrada en BTC basadas en la liquidez, en velas de 1 hora y de 4 horas: operar el giro tras barrer mínimos o máximos, seguir en la misma dirección tras la barrida, o entrar cuando el precio está cerca de una zona. Cada operación tiene un stop según lo que se mueve el precio, un objetivo del doble del riesgo y un tiempo máximo, y paga los costes reales de Binance.
+- Las reglas se escribieron antes de ver ningún resultado y se ponen a prueba como se haría en la realidad: cada trimestre se elige la regla que mejor fue el año anterior y se mira cómo le va en los tres meses siguientes, y se compara con entradas al azar. Los datos guardados para la prueba final siguen sin tocar.
+- Resultado: **ninguna regla cumple el criterio**. Eligiendo así, Nexa habría perdido unas 14,5 veces lo arriesgado por operación en 314 operaciones, sin ganar a las entradas al azar. Solo una regla fija termina en positivo (seguir la barrida en 4 horas con el stop amplio) y no se distingue de la suerte. El giro tras la barrida pierde incluso antes de costes. Por eso Nexa todavía no propone entradas en BTC.
+
 ## [0.32.0] · 2026-12-19 · Primera medición en BTC
 
 ### Añadido
