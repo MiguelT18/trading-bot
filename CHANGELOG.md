@@ -3,6 +3,18 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.29.0] · 2026-12-19 · Zentora: tu gráfico en el navegador
+
+### Cambiado
+- El proyecto cambia de rumbo: deja de intentar predecir entradas, porque las pruebas no encontraron ninguna ventaja, y pasa a ser Zentora, un gráfico de los índices Boom y Crash que te guiará antes de operar. No propone entradas ni abre operaciones.
+- Las carpetas están reorganizadas: el programa en `api/` y la página en `web/`. `datos/` y `config.yaml` siguen donde estaban.
+- **Tienes que cambiar cómo escribes los comandos:** ahora se ejecutan dentro de `api/` y empiezan por `python -m zentora` en vez de `python -m src` (por ejemplo, `cd api` y luego `python -m zentora backtest`). Las dependencias se instalan con `pip install -r api/requirements.txt`.
+
+### Añadido
+- Gráfico de velas en vivo en el navegador con los 6 índices y temporalidades de 1 minuto a 1 día, con zoom y desplazamiento, tema claro u oscuro y horas en UTC. Recuerda el índice y la temporalidad que elegiste.
+- Se arranca con dos programas, cada uno en su terminal (la página necesita Node.js): `cd api` y `python -m zentora servir`; después `cd web`, `npm install` (la primera vez) y `npm run dev`. Ábrelo en http://127.0.0.1:3000.
+- Las velas salen de la API pública de Deriv, sin contraseña ni token, y el gráfico solo se puede abrir desde tu equipo.
+
 ## [0.28.0] · 2026-12-19 · ¿Se gana comprando sin mirar las velas?
 
 ### Añadido
