@@ -22,6 +22,7 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-015 | 2026-12-18 | Notas de versión en la app para que los usuarios sepan de cada cambio | Miguel | Aprobada (E4.7 y E7.7) | DEC-033, ver detalle |
 | IDEA-016 | 2026-12-18 | Acceso privado a Zentora con Supabase y solicitud de acceso | Miguel | Aprobada (E7.8 a E7.10) | DEC-034, ver detalle |
 | IDEA-017 | 2026-12-19 | Noticias y posts de X (Twitter) como señal para BTC | Miguel | Propuesta (fase de noticias, tras E8.11) | Ver detalle, [BTC en Binance](12-btc-binance.md) |
+| IDEA-018 | 2026-12-19 | Análisis fundamental general para cualquier activo en Nexa | Miguel | Aprobada (después de BTC) | DEC-051, ver detalle |
 
 ## Detalle
 
@@ -164,6 +165,18 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 - **Fuente:** la API oficial de X (de pago) o un proveedor de datos con licencia. **No** se hará scraping de X,
   que va contra sus términos. No se contrata nada sin que Miguel lo apruebe.
 - **Cuándo:** después de medir los datos de Binance y el calendario macro (E8.8 a E8.11).
+
+### IDEA-018 · Análisis fundamental para cualquier activo
+- **Qué:** una estructura común en Nexa con piezas distintas para cada tipo de activo, porque lo que mueve el
+  precio cambia de uno a otro.
+- **Común a todos:** el calendario macro (Fed, inflación, empleo; E8.9) y las noticias generales, leídas y
+  resumidas por un modelo de lenguaje.
+- **Por tipo de activo:** cripto (funding, interés abierto, flujos de exchanges), forex (tipos de interés y datos
+  de cada país), oro (dólar, tipos reales, riesgo geopolítico) y acciones (resultados y balances). Boom y Crash
+  no aplican: son sintéticos.
+- **Dos usos:** (1) explicar el contexto en Zentora («hoy hay IPC, cuidado»), que sirve para cualquier activo y
+  puede ir pronto; (2) decidir entradas, que se prueba activo por activo con el laboratorio, como BTC.
+- **Cuándo:** se hace genérico después de terminar BTC (E8.8 a E8.11) y solo si allí aporta.
 
 ## Preguntas pendientes
 Están en [Estado del proyecto](estado.md).

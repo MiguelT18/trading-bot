@@ -178,7 +178,9 @@ costes de Binance (comisión y funding) en lugar de los de MT5.
 reserva, ventaja sobre el azar (95 %, o 99 % con más de 20 variantes) con bootstrap, al menos 100
 operaciones fuera de muestra y 30 en la reserva, caída de 20R o menos y factor de recuperación de 1 o más.
 **Si E8.3 no muestra nada,** se para y se avisa a Miguel. **Orden (DEC-050):** E8.4 no encontró ventaja; siguen
-E8.8 a E8.11 y solo con ventaja se pasa a E8.5. Noticias y posts de X, después (IDEA-017).
+E8.8 a E8.11 y solo con ventaja se pasa a E8.5. Noticias y posts de X, después (IDEA-017). Al terminar BTC, el
+análisis fundamental se hace general para cualquier activo (DEC-051, IDEA-018): primero como contexto en Zentora y,
+para entradas, validado activo por activo.
 
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).
