@@ -1,6 +1,7 @@
 # 5. Filtro de IA
 
-> Estado: **Aprobada (IDEA-001 / DEC-004)**. Se implementará en la fase 2.
+> Estado: **Aprobada (IDEA-001 / DEC-004)**. Se implementará en la etapa 2, **solo si E1.9 y E1.10**
+> **muestran algo de ventaja** (DEC-040): el filtro mejora una estrategia con ventaja, no la crea.
 
 ## Idea
 La IA **no sustituye** a la estrategia de estructura y liquidez: actúa como **filtro**.
@@ -23,14 +24,26 @@ La IA **no sustituye** a la estrategia de estructura y liquidez: actúa como **f
 - Velas transcurridas desde el último spike o caída.
 - Hora del día y día de la semana.
 - Índice (BOOM1000, CRASH1000...) y dirección de la señal.
+- Distancia a la zona de liquidez y profundidad de la barrida, en rangos típicos.
+- Tiempo desde el último spike y pendiente de la deriva desde ese spike.
+- Distancia al stop en R y spread en el momento de la señal.
 
-**Etiqueta:** 1 si la operación habría ganado y 0 si habría perdido, calculada con las mismas
-reglas de stop loss y take profit del backtest.
+**Datos de entrenamiento:** **todas** las señales brutas, antes de las reglas de riesgo (unas 1.600 en
+la mejor combinación), no solo las ~40 que se aceptan. Con 40 el modelo no puede aprender nada.
+
+**Etiqueta:** el resultado en **R** (1R = pérdida hasta el stop con spread), calculado con las mismas
+reglas de stop loss, take profit y costes del backtest. También se guarda 1/0 (ganó o perdió), pero la
+R distingue una operación que gana poco de una que gana mucho.
 
 ## Cómo se comprueba si sirve
 1. **Separación por fechas:** el modelo se entrena con los meses más antiguos y se evalúa en
    meses que **nunca ha visto** (validación *walk-forward*). Mezclar fechas daría resultados
-   falsamente buenos.
+   falsamente buenos. Con **purga y embargo**: se quitan del entrenamiento las operaciones que
+   siguen abiertas cuando empieza el periodo de prueba, y se deja un margen tras él.
+   - **Modelo base:** una regresión logística con las mismas características. LightGBM solo vale si
+     la supera.
+   - **Probabilidades calibradas:** una nota de 60 debe significar que gana unas 6 de cada 10.
+   - **Importancia de cada característica**, para ver en qué se fija y detectar fugas de futuro.
 2. **Comparación lado a lado** en esos meses no vistos, con las mismas reglas de riesgo:
 
    | Métrica | Estrategia sola | Estrategia + IA |

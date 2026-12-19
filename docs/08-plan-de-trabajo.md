@@ -40,8 +40,18 @@ costes, en los datos que nunca vio.
 | E1.4 | **Referencia al azar.** Entradas al azar, con la misma frecuencia, stop y take profit que la estrategia | Columna «azar» en el informe del backtest |
 | E1.5 | **Criterio de éxito escrito** antes de mirar resultados: ver «Criterio de paso» abajo. Se anota en [Estrategia](02-estrategia.md) | Texto en el documento |
 | E1.6 | **Criterios de descarte de Miguel** (en [Estrategia](02-estrategia.md)): fuerza débil, lateralización con piso y techo, pullback demasiado perfecto, temporalidad mayor en contra. Cada uno como filtro que se puede activar o no | Filtros en `src/estrategia/`, con pruebas |
-| E1.7 | **Búsqueda acotada.** Probar como mucho unas 30 combinaciones **(supuesto)** en entrenamiento, elegir 1 a 3 en validación y pasar **solo esas** por la reserva | Tabla de resultados en [Estrategia](02-estrategia.md) |
-| E1.8 | **Revisión de discrepancias (opcional).** Si la tendencia falla mucho, revisar con Miguel solo los casos en que su marca y la fórmula no coinciden | Ajuste de N y umbral (DEC-024) |
+| E1.8 | **Revisión de discrepancias.** Recalibrar N y umbral de la tendencia (DEC-024) con casos marcados por Miguel en el tramo de **entrenamiento** (los 40 casos actuales caen en la reserva) y revisar con él los casos en que su marca y la fórmula no coinciden. Se hace dentro de E1.12 | Ajuste de N y umbral (DEC-024) |
+| E1.9 | **Test de ventaja del proceso.** Medir si la probabilidad de spike por vela de 1m cambia cerca de las zonas de liquidez, tras una barrida o según el tiempo desde el último spike: tasa de riesgo (*hazard*) por tramos, comparada con la general, con intervalos de confianza. Solo entrenamiento + validación. **Si no cambia, se informa a Miguel antes de seguir:** ninguna regla de velas tendrá ventaja | Tabla de tasas con intervalos en [Estrategia](02-estrategia.md) y veredicto |
+| E1.10 | **Validación robusta.** Walk-forward con varias ventanas (por ejemplo, ajustar 4 meses, probar 1, avanzar 1) sobre entrenamiento + validación; resultados en R; intervalo bootstrap de la media en R por operación; contador de variantes probadas guardado en `datos/resultados/` y mostrado en el informe. La reserva sigue intacta | Opción walk-forward en `python -m src backtest`; pruebas |
+| E1.11 | **Más datos.** Un año de velas de 1m de los 6 índices (DEC-040); ticks (`ticks_history` de Deriv) para resolver las velas en que se tocan stop y objetivo a la vez; varias lecturas del spread de MT5 a distintas horas y simular con esa distribución en vez de un valor fijo | Archivos en `datos/historico/`, spread en `config.yaml`, simulador con pruebas |
+| E1.12 | **Limpiar variantes.** Quitar o fusionar las que dan resultados idénticos («esperar tras spike», filtros redundantes como «sin filtro» frente a «a favor de 1H» con `fuerza_debil`), hacer E1.8 y revisar por qué la entrada `anticipada` (la de Miguel) no sale arriba | Menos combinaciones en el informe; análisis en [Estrategia](02-estrategia.md) |
+| E1.13 | **Riesgo e informe.** Tiempo máximo por operación y cierre antes de las 00:00 UTC para no pagar swap, como **variantes medidas**; el informe calcula el criterio de DEC-039 (R, bootstrap, caída en R, factor de recuperación, umbral según el nº de variantes) leyendo los valores de `config.yaml` | Columnas del criterio en el informe; pruebas |
+| E1.7 | **Búsqueda acotada (la última, con el criterio de DEC-039).** Probar como mucho unas 30 combinaciones **(supuesto)** en entrenamiento, elegir 1 a 3 en validación y pasar **solo esas** por la reserva | Tabla de resultados en [Estrategia](02-estrategia.md) |
+
+**Orden (DEC-040):** E1.1 a E1.6 están hechas. Siguen E1.9 → E1.10 → E1.11 → E1.12 (con E1.8) →
+E1.13 y, al final, E1.7. E1.9 va primero porque, si la probabilidad de spike no cambia con lo que mira
+la estrategia, ninguna búsqueda de combinaciones tiene sentido. La estrategia se diseña con BOOM500,
+pero la validación usa los 6 índices (matiza DEC-036).
 
 **Criterio de paso (aprobado por Miguel el 2026-12-19, DEC-039, sustituye a DEC-038; detalle en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039)):**
 resultados en R; beneficio neto positivo tras costes fuera de muestra (walk-forward) y en la reserva;
@@ -53,12 +63,13 @@ ventaja: el filtro solo puede mejorar algo que ya funciona.
 
 ## Etapa 2 · Filtro de IA con aprendizaje automático
 Objetivo: que LightGBM descarte las señales flojas de la estrategia de la etapa 1 (DEC-004).
-Detalle en [Filtro de IA](05-filtro-ia.md).
+Detalle en [Filtro de IA](05-filtro-ia.md). **Solo se empieza si E1.9 y E1.10 muestran algo de
+ventaja** (DEC-040).
 
 | Tarea | Qué hacer | Entrega |
 |---|---|---|
-| E2.1 | **Diario de señales:** guardar cada señal del backtest con sus características y si habría ganado | `datos/resultados/senales.csv` |
-| E2.2 | **Entrenamiento walk-forward:** entrenar con los meses antiguos, probar en el mes siguiente y avanzar | `src/ia/` con pruebas |
+| E2.1 | **Diario de señales:** guardar **todas** las señales brutas, antes de las reglas de riesgo (unas 1.600 en la mejor combinación, no solo las ~40 aceptadas), con sus características y su resultado en R | `datos/resultados/senales.csv` |
+| E2.2 | **Entrenamiento walk-forward con purga y embargo:** entrenar con los meses antiguos, probar en el mes siguiente y avanzar, sin operaciones de entrenamiento que se solapen en el tiempo con las de prueba. Regresión logística como modelo base para comparar con LightGBM; probabilidades calibradas; importancia de cada característica | `src/ia/` con pruebas |
 | E2.3 | **Comparación** estrategia sola vs estrategia + IA en meses no vistos, y elección del umbral de nota | Tabla en [Filtro de IA](05-filtro-ia.md) |
 | E2.4 | **Reentrenamiento periódico:** comando que reentrena con los datos nuevos (mensual **(supuesto)**) y solo sustituye el modelo si mejora en el último mes no visto | `python -m src entrenar`; modelos fechados en `datos/modelos/` |
 
