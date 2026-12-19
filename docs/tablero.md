@@ -23,7 +23,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E7.2 · Gráfico en el navegador | Interfaz Next.js 16 en `web/` (DEC-045) y API en `src/zentora/` (sin páginas; velas en vivo con caché y ritmo máximo). Probado en Chrome con `npm run start`: cambio de índice y temporalidad, sin errores en consola. Commits `feat(grafico): ...` | `python -m pytest` (157), `ruff check .`, `python scripts/contexto.py comprobar`; en `web/`: `npm install`, `npm run typecheck`, `npm run build`; arrancar los dos servicios |
+| E7.2 · Gráfico en el navegador, con la reorganización de carpetas (DEC-046) | Interfaz Next.js en `web/src/` (DEC-045) y API en `api/zentora/servidor/`. Además el repositorio pasó a `api/` + `web/`: paquete `zentora` en vez de `src`, pruebas en `api/tests/`, comandos desde `api/`. Commits `feat(grafico)...` y `refactor!: ordenar el repositorio en api/ y web/` | Desde la raíz: `python -m pytest` (157), `ruff check .`, `python scripts/contexto.py comprobar`; en `web/`: `npm run build` y `npm run typecheck`; arrancar `cd api && python -m zentora servir` y `cd web && npm run dev`. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
