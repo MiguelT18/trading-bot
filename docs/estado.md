@@ -13,6 +13,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **E7.2-a:** la app rechaza peticiones con otro nombre de equipo (`zentora/src/proxy.ts`), hay pruebas de
   que la API solo escucha aquí y respeta el ritmo de Deriv, y la guía explica cómo arrancarla. Pendiente de
   revisión.
+- **Ficha de riesgo (E7.3-a):** `nexa/riesgo/ficha.py` calcula pérdida, ganancia, spread, swap, lote máximo y
+  avisos de una operación que propone el usuario (`/api/ficha`). Solo BOOM500, que es el único con datos de MT5.
 - **Hecho:** `python -m nexa descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).

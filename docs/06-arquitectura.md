@@ -29,9 +29,10 @@ nexa/                       Nexa, el agente de IA de Zentora: mercado, análisis
     deriv.py                Descarga de velas por la API pública de Deriv (sin token, solo lectura).
     velas.py                Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   riesgo/                   Reglas de riesgo y control de cuenta demo.
+    ficha.py                Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
     reglas.py               Límites de riesgo de docs/03: deciden si una señal se puede operar.
   servidor/                 API local con la que la app Zentora habla con Nexa.
-    api.py                  API local de Nexa: entrega las velas a la interfaz (zentora/), solo en este equipo.
+    api.py                  API local de Nexa: entrega velas y fichas de riesgo a la app (zentora/), solo en este equipo.
     velas_vivo.py           Velas recientes de Deriv para el gráfico, con la vela en formación y una caché corta.
 scripts/
   alta_usuario.py           Da de alta en Supabase a una persona aceptada en Zentora, con usuario y contraseña al azar.
@@ -62,6 +63,7 @@ tests/                      Pruebas del servicio de Python.
     test_contexto.py        Pruebas del mecanismo de contexto (scripts/contexto.py).
     test_versiones.py       Pruebas del versionado y de la validación de commits (scripts/versiones.py).
   riesgo/                   Pruebas de riesgo.
+    test_ficha.py           Pruebas de la ficha de riesgo, con casos calculados a mano.
     test_riesgo.py          Pruebas de los límites de riesgo.
   servidor/                 Pruebas de servidor.
     test_servidor.py        Pruebas del gráfico de Zentora: velas en vivo y servidor local.

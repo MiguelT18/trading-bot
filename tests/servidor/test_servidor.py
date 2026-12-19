@@ -4,8 +4,10 @@ import json
 import threading
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 import pytest
+import yaml
 
 from nexa.mercado.deriv import ErrorDeriv
 from nexa.servidor import api as servidor
@@ -122,3 +124,21 @@ def test_solo_escucha_en_este_equipo():
 
 def test_el_ritmo_no_pasa_de_30_peticiones_por_minuto():
     assert ESPACIADO >= 2.0
+
+
+def test_la_ficha_de_riesgo_por_la_api():
+    velas, _, _ = crear_velas()
+    config = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))
+    web = servidor.crear(velas, 0, config)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{web.server_address[1]}/api/ficha?indice="
+        estado, cuerpo = leer(url + "BOOM500&entrada=6000&stop=5995&objetivo=6010&lote=0.2")
+        datos = json.loads(cuerpo)
+        assert estado == 200 and datos["direccion"] == "compra" and datos["perdida"] > 1
+        for mala in ("BOOM500&entrada=6000", "BOOM500&entrada=x&stop=1", "CRASH500&entrada=1&stop=2"):
+            estado, cuerpo = leer(url + mala)
+            assert estado == 400 and json.loads(cuerpo)["error"]
+    finally:
+        web.shutdown()
+        web.server_close()

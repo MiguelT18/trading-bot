@@ -123,10 +123,10 @@ def main() -> None:
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
-    if argumentos.orden == "servir":
-        servidor.servir(argumentos.puerto)
-        return
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
+    if argumentos.orden == "servir":
+        servidor.servir(argumentos.puerto, config)
+        return
 
     if argumentos.orden == "revisar":
         if argumentos.respuestas:

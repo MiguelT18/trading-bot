@@ -18,6 +18,11 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 > Los stop loss y take profit son **niveles de precio** según el análisis (DEC-014, DEC-016). Lo que
 > se limita en dólares es cuánto se pierde si salta el stop.
 
+## Ficha de riesgo en la app
+Antes de una operación, `nexa/riesgo/ficha.py` compara la pérdida hasta el stop (con spread) con el máximo por
+operación (`riesgo.perdida_maxima_stop`) y, si se escribe el saldo, con el 1 % de DEC-019. No sabe cuánto se
+ha perdido ya en el día.
+
 ## Regla de Miguel (DEC-019, pendiente de programar)
 Arriesgar como mucho el **1 % del capital al día**, repartido en 3, 4 o las operaciones necesarias.
 El capital es **dinámico**: cambia según lo que recargue (por ejemplo 20 o 50 USD), así que el
