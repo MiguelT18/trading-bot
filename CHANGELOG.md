@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.27.0] · 2026-12-19 · ¿Avisan las zonas de un spike?
+
+### Añadido
+- Comando `python -m src ventaja`: mide si la probabilidad de que la vela siguiente sea un spike cambia cuando el precio está cerca de una zona de liquidez, justo después de una barrida o según el tiempo desde el último spike. Usa solo entrenamiento y validación, nunca la reserva final.
+- Resultado en BOOM500: no cambia en ningún caso (alrededor del 8,3 % de las velas de 1 minuto, con 420.025 minutos medidos). Con esto, ninguna regla basada en velas daría ventaja para anticipar el spike, y te toca decidir hacia dónde seguir.
+
 ## [0.26.0] · 2026-12-18 · Filtros con tus criterios de descarte
 
 ### Añadido
