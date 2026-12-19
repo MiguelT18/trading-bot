@@ -20,6 +20,7 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
     simulador.py          Simula las operaciones de una lista de señales y calcula sus métricas.
     temporalidades.py     Compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m, un activo cada vez.
     tramos.py             Tramos de fechas del backtest: entrenamiento, validación y reserva final (DEC-026).
+    ventaja.py            Test de ventaja (E1.9): ¿cambia la probabilidad de spike cerca de las zonas, tras una barrida o con el tiempo?
   estrategia/             Estructura de mercado, liquidez, barridas y señales de entrada.
     estructura.py         Puntos de giro, tendencia, rango típico y spikes.
     filtros.py            Filtros de descarte de Miguel (E1.6): cada uno se puede activar o no.
@@ -52,6 +53,7 @@ tests/
   test_simulador.py       Pruebas del simulador de operaciones.
   test_temporalidades.py  Pruebas de la comparación de tendencia entre temporalidades.
   test_tramos.py
+  test_ventaja.py         Pruebas del test de ventaja (E1.9).
   test_versiones.py       Pruebas del versionado y de la validación de commits (scripts/versiones.py).
 ```
 <!-- mapa:fin -->

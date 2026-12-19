@@ -260,6 +260,46 @@ Con el tope de 2 USD (DEC-037), 108 combinaciones, entrenamiento y validación:
 - **Cuidado:** se miran 108 combinaciones y se elige la mejor en entrenamiento; algunas ganan por
   casualidad. Ninguna llega al 95 % en validación y la reserva sigue sin abrirse.
 
+## Test de ventaja del proceso (E1.9, 2026-12-19)
+Pregunta: ¿cambia la probabilidad de que la **vela de 1m siguiente** sea un spike según lo que mira la
+estrategia? Se mide con el módulo `src/backtest/ventaja.py` (`python -m src.backtest.ventaja`, escribe
+`datos/resultados/ventaja.md`) sobre BOOM500, **solo entrenamiento y validación** (420.025 minutos, 34.768
+con spike: **8,28 % por vela**). Spike = la definición de la estrategia (vela alcista con rango mayor de 4
+veces el típico). Tres dimensiones, cada tramo frente al resto de su dimensión, con intervalo de Wilson del
+95 % y corrección de Bonferroni (14 comparaciones: se marca si p < 0,0036):
+
+| dimensión | tramo | minutos | spikes | tasa % | IC 95 % | resto % | p | cambia |
+|---|---|---|---|---|---|---|---|---|
+| cercania | zona a menos de 1 rango | 68743 | 5740 | 8.35 | 8.15-8.56 | 8.26 | 0.4516 | no |
+| cercania | zona a 1-3 rangos | 160255 | 13270 | 8.28 | 8.15-8.42 | 8.28 | 0.9565 | no |
+| cercania | zona a 3-10 rangos | 138507 | 11436 | 8.26 | 8.11-8.40 | 8.29 | 0.7292 | no |
+| cercania | zona a más de 10 rangos | 2949 | 212 | 7.19 | 6.31-8.18 | 8.29 | 0.0313 | no |
+| barrida | barrida hace 0-15 min | 13350 | 1068 | 8.00 | 7.55-8.47 | 8.29 | 0.2368 | no |
+| barrida | barrida hace 15-60 min | 39090 | 3287 | 8.41 | 8.14-8.69 | 8.26 | 0.3229 | no |
+| barrida | barrida hace 60-240 min | 120645 | 9980 | 8.27 | 8.12-8.43 | 8.28 | 0.9358 | no |
+| espera | último spike hace 0 velas | 34768 | 2972 | 8.55 | 8.26-8.85 | 8.25 | 0.0560 | no |
+| espera | último spike hace 1-2 | 60881 | 5133 | 8.43 | 8.21-8.65 | 8.25 | 0.1369 | no |
+| espera | último spike hace 3-5 | 73707 | 6026 | 8.18 | 7.98-8.38 | 8.30 | 0.2684 | no |
+| espera | último spike hace 6-10 | 87499 | 7172 | 8.20 | 8.02-8.38 | 8.30 | 0.3288 | no |
+| espera | último spike hace 11-20 | 94188 | 7799 | 8.28 | 8.11-8.46 | 8.28 | 0.9733 | no |
+| espera | último spike hace 21-40 | 56504 | 4633 | 8.20 | 7.98-8.43 | 8.29 | 0.4685 | no |
+| espera | último spike hace más de 40 | 12456 | 1032 | 8.29 | 7.81-8.78 | 8.28 | 0.9752 | no |
+
+**Veredicto: la probabilidad de spike NO cambia en ningún tramo.** La tasa va de 7,2 % a 8,6 % y todas las
+diferencias caben en el azar; la más cercana, «último spike hace 0 velas» (8,55 % frente a 8,25 %), tiene
+p = 0,056, lejos del umbral de 0,0036. Se comporta como un proceso **sin memoria**: la distancia a una zona de
+liquidez, una barrida reciente o el tiempo desde el último spike no mueven la tasa.
+- **Sensibilidad:** con 68.000 minutos el intervalo del 95 % mide unos ±0,2 puntos, así que un cambio de
+  0,4 puntos (un 5 % relativo) ya se vería; los tramos más pequeños (13.000 minutos) detectan cambios de
+  ±0,5 puntos. Si existe un efecto, es menor que eso.
+- **Alcance:** mide *cuándo* llega un spike, no su tamaño ni lo que hace el precio entre spikes. Las velas
+  seguidas no son independientes, así que los intervalos son optimistas, lo que refuerza la conclusión.
+- **Lo que implica (inferencia, sin comprobar):** si la hora del spike no se puede anticipar con velas, entrar
+  «antes del spike» no da ventaja de entrada; lo que cambian el stop, el objetivo y el lote es el reparto del
+  riesgo, no la esperanza. Según la descripción de Deriv, el spike sale al azar con probabilidad fija por tick
+  **(supuesto, sin comprobar aquí)**, lo que encajaría con este resultado.
+- **Según DEC-040 y E1.9, se para y se avisa a Miguel antes de seguir** con E1.10 en adelante.
+
 ## Resultado con la tendencia por fuerza en 1H y 15m (2026-12-18)
 Mismos 60 días, 108 combinaciones. **8 ganan en los dos periodos**, antes ninguna. Las dos con
 muestra suficiente: 15m, `directa`, take profit `liquidez`, 1H y 15m a favor (+0,56 USD en
