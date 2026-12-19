@@ -134,6 +134,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 |---|---|---|
 | E7.1 | **Diseño:** pantallas, cómo llega el motor en C++ a la pantalla (app de escritorio o navegador con WebAssembly **(supuesto)**) y cómo habla con el agente en Python | Documento de diseño en `docs/`, aprobado por Miguel |
 | E7.2 | **Gráfico en el navegador** (DEC-044): velas en vivo de los 6 índices con Lightweight Charts, cambio de temporalidad, zoom y desplazamiento, interfaz en Next.js (`zentora/`) y API en Python (DEC-045) | `python -m nexa servir` y `npm run dev` en `zentora/`, con pruebas |
+| E7.3-a | **Líneas de la operación y ficha de riesgo:** el usuario coloca entrada, stop y objetivo y ve pérdida, costes, lote máximo y avisos | Panel en `zentora/` y `nexa/riesgo/ficha.py`, con pruebas |
 | E7.3 | **Herramientas de dibujo** que el agente controla: zonas, líneas, niveles, flechas y textos, a partir de la explicación de E4.2 | Dibujos sobre el gráfico, con pruebas |
 | E7.4 | **Chat al lado del gráfico:** un modelo de lenguaje explica la señal paso a paso y cada paso se dibuja a la vez | Chat sincronizado con los dibujos |
 | E7.5 | **Guía del trader:** el usuario pregunta sobre lo que ve en el gráfico y la IA responde marcando en él | Preguntas y respuestas con dibujos |

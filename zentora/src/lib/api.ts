@@ -13,3 +13,20 @@ export async function pedir<T>(url: string, signal?: AbortSignal): Promise<T> {
   }
   return datos as T;
 }
+export type Campo = "entrada" | "stop" | "objetivo";
+export type Precios = Partial<Record<Campo, number>>;
+// Lo que escribe el usuario, como texto de los campos.
+export type Operacion = Record<Campo | "lote" | "saldo", string>;
+export type Ficha = {
+  direccion: "compra" | "venta";
+  lote: number;
+  lote_minimo: number;
+  lote_maximo_permitido: number | null;
+  perdida: number;
+  ganancia: number | null;
+  relacion: number | null;
+  spread: number;
+  swap_noche: number;
+  limite: number;
+  avisos: string[];
+};

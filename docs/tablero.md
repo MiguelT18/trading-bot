@@ -24,6 +24,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.3-a · Líneas de la operación y ficha de riesgo | `nexa/riesgo/ficha.py` y `/api/ficha` (compra o venta según el stop; pérdida y ganancia con spread, swap por noche, lote máximo por 2 USD y 1 % del saldo, avisos); en `zentora/`, `FichaRiesgo.tsx` y `lineas.ts` (líneas arrastrables). Probado en Chrome con BOOM500: colocar y arrastrar el stop. Commits `feat(riesgo)...` y `feat(grafico): colocar la operación...` | `python -m pytest` (173), ruff, contexto, `npm run build` y `typecheck`; arrancar los dos servicios. Revisar las cuentas de la ficha a mano |
 | E7.2-a · Cerrar los huecos de la revisión de E7.2 | `zentora/src/proxy.ts` rechaza un `Host` ajeno; dos pruebas nuevas (solo `127.0.0.1`, ritmo); rutas antiguas y guía corregidas. Commit `fix(grafico): cerrar los huecos de la revisión de E7.2` | pytest, ruff, contexto, `npm run build`; `curl -H "Host: malo.example" http://127.0.0.1:3000/api/opciones` debe dar 403 |
 
 ## Bloqueado

@@ -3,7 +3,9 @@
 import { CandlestickSeries, createChart, type ISeriesApi } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 
-import { pedir, type Opciones, type Seleccion, type Vela } from "@/lib/api";
+import FichaRiesgo from "@/componentes/FichaRiesgo";
+import { crearLineas } from "@/componentes/lineas";
+import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 
 const REFRESCO_MS = 5000;
 
@@ -22,6 +24,8 @@ export default function Grafico() {
   const [opciones, setOpciones] = useState<Opciones>();
   const [seleccion, setSeleccion] = useState<Seleccion>();
   const [estado, setEstado] = useState("Cargando…");
+  const [operacion, setOperacion] = useState<Operacion>();
+  const lineas = useRef<ReturnType<typeof crearLineas>>(null);
 
   useEffect(() => {
     const grafico = createChart(contenedor.current!, {
@@ -32,11 +36,16 @@ export default function Grafico() {
     serie.current = grafico.addSeries(CandlestickSeries, {
       priceFormat: { type: "price", precision: 3, minMove: 0.001 },
     });
+    lineas.current = crearLineas(grafico, serie.current, contenedor.current!, (campo, precio) =>
+      setOperacion((antes) => antes && { ...antes, [campo]: String(precio) }),
+    );
     const oscuro = matchMedia("(prefers-color-scheme: dark)");
     const repintar = () => grafico.applyOptions(colores());
     oscuro.addEventListener("change", repintar);
     return () => {
       oscuro.removeEventListener("change", repintar);
+      lineas.current?.quitar();
+      lineas.current = null;
       serie.current = null;
       grafico.remove();
     };
@@ -106,6 +115,36 @@ export default function Grafico() {
     };
   }, [seleccion]);
 
+  useEffect(() => {
+    lineas.current?.pintar(
+      operacion && {
+        entrada: Number(operacion.entrada),
+        stop: Number(operacion.stop),
+        objetivo: Number(operacion.objetivo),
+      },
+    );
+  }, [operacion]);
+
+  // Los precios de un índice no sirven en otro.
+  useEffect(() => setOperacion(undefined), [seleccion?.indice]);
+
+  // Punto de partida: compra al último precio, con el stop a dos velas típicas y el objetivo al doble.
+  function colocar() {
+    const velas = ((serie.current?.data() ?? []) as Vela[]).slice(-50);
+    const ultima = velas.at(-1);
+    if (!ultima) return;
+    const rangos = velas.map((v) => v.high - v.low).sort((a, b) => a - b);
+    const distancia = 2 * rangos[Math.floor(rangos.length / 2)];
+    const precio = (valor: number) => valor.toFixed(3);
+    setOperacion({
+      entrada: precio(ultima.close),
+      stop: precio(ultima.close - distancia),
+      objetivo: precio(ultima.close + 2 * distancia),
+      lote: "0.2",
+      saldo: "",
+    });
+  }
+
   const selector = (etiqueta: string, clave: keyof Seleccion, valores: string[] = []) => (
     <label>
       {etiqueta}{" "}
@@ -128,7 +167,15 @@ export default function Grafico() {
         {selector("Temporalidad", "temporalidad", opciones?.temporalidades)}
         <p role="status">{estado}</p>
       </header>
-      <main ref={contenedor} aria-label="Gráfico de velas. Horas en UTC." />
+      <div className="zona">
+        <main ref={contenedor} aria-label="Gráfico de velas. Horas en UTC." />
+        <FichaRiesgo
+          indice={seleccion?.indice ?? ""}
+          operacion={operacion}
+          alCambiar={setOperacion}
+          alColocar={colocar}
+        />
+      </div>
       <footer>Horas en UTC. Nexa no predice entradas. Zentora no opera.</footer>
     </div>
   );
