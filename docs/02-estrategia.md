@@ -122,18 +122,60 @@ El backtest prueba todas las combinaciones de variantes (temporalidad de liquide
 peor racha. **Miguel elige** la combinación con la que seguir. Para evitar resultados falsamente
 buenos, la elección se hace con una parte de los datos y se confirma con otra que no se usó.
 
-## Criterio de éxito de la etapa 1 (DEC-038)
-Aprobado por Miguel el 2026-12-18, **antes** de abrir la reserva final. Se aplica a cada combinación
-elegida (de 1 a 3, E1.7) y **en la reserva**, que se mira una sola vez. Deben cumplirse las cuatro:
-1. **Beneficio neto positivo** después de spread y swap de MT5.
-2. **Mejor que el azar:** más USD por operación que el azar y superar al **95 %** de sus series.
-3. **Al menos 200 operaciones** en la reserva.
-4. **Caída máxima de 10 USD o menos** con lote 0,2 (el doble de la pérdida diaria de 5 USD).
+## Criterio de éxito de la etapa 1 (DEC-039)
+Aprobado por Miguel el 2026-12-19, **antes** de abrir la reserva final. Sustituye a DEC-038 (ver
+«Criterio anterior» abajo). Se aplica a cada combinación elegida (de 1 a 3, E1.7).
+
+**Unidad: R.** 1R es lo que se pierde si salta el stop, con el spread incluido (hoy 2 USD, DEC-037).
+Una operación que gana 3 USD con un stop de 2 USD es +1,5R. Medir en R permite comparar stops,
+lotes e índices distintos.
+
+**Dónde se mide:**
+- **Fuera de muestra (walk-forward, E1.10):** varias ventanas sobre entrenamiento + validación (por
+  ejemplo, ajustar con 4 meses, probar en el mes siguiente y avanzar un mes). Se suman las operaciones
+  de prueba de todas las ventanas y de todos los índices de validación (DEC-040).
+- **Reserva final:** se mira una sola vez, al final (E1.7).
+
+Deben cumplirse las cuatro:
+1. **Beneficio neto positivo** tras spread y swap de MT5, fuera de muestra **y** en la reserva.
+2. **Ventaja sobre el azar fuera de muestra:** supera al **95 %** de las series al azar **y** el límite
+   inferior del intervalo bootstrap del 90 % de la media en R por operación es **mayor que 0**. Si en
+   total se probaron **más de 20 variantes** (contando las de E1.6 y siguientes), el umbral sube al
+   **99 %**.
+3. **Muestra:** al menos **100 operaciones fuera de muestra** y al menos **30 en la reserva**.
+4. **Caída máxima fuera de muestra de 20R o menos** (40 USD con stop de 2 USD) y **factor de
+   recuperación** (beneficio neto / caída máxima) de **1 o más**. La pérdida diaria de 5 USD y la
+   pausa por racha de [Riesgo](03-gestion-de-riesgo.md) siguen igual.
+
+Los valores están en `config.yaml` (`backtest`: `minimo_operaciones_fuera`, `minimo_operaciones_reserva`,
+`caida_maxima_r`, `factor_recuperacion_minimo`, `supera_azar_pct`, `supera_azar_pct_muchas_variantes`,
+`variantes_para_umbral_alto`). **20R y 100 operaciones son propuestas** que Miguel puede ajustar ahí,
+siempre antes de mirar la reserva. Hasta E1.13 el informe del backtest todavía no los calcula.
+
+**Por qué 20R.** Con una tasa de aciertos p, la racha de pérdidas más larga que cabe esperar en N
+operaciones es de unas ln(N·p) / ln(1/(1−p)) seguidas. Con p = 26 % (la de las mejores combinaciones):
+unas 11 en 100 operaciones y unas 13 en 200; la peor racha vista en el backtest fue de 8 a 11. Una caída
+de 10 USD (5 stops) se rompe casi seguro aunque la estrategia tenga ventaja; 20R deja sitio a una racha
+normal más algo de ruido. Si la tasa de aciertos cambia, se rehace esta cuenta.
+
+**Por qué 100 fuera de muestra y 30 en la reserva.** BOOM500 da unas 6 operaciones al mes: la reserva
+(unos 74 días) no llega a 200. La muestra grande se consigue sumando ventanas walk-forward e índices;
+la reserva solo confirma.
+
+**Por qué sube a 99 %.** De las 108 combinaciones, muchas dan resultados idénticos («esperar tras spike»
+no cambia nada; con `fuerza_debil`, «sin filtro» es igual que «a favor de 1H»). Con 108 pruebas, que
+alguna supere el 95 % por suerte es lo esperable. Cada variante probada se cuenta y se anota (E1.10).
 
 Si no se cumple, se informa a Miguel y no se pasa a la IA ([Plan](08-plan-de-trabajo.md)).
-Lo ya medido no llega a la tercera condición: la mejor combinación con muestra suficiente tiene 49
-operaciones en 73 días de validación, y la reserva dura unos 74. Con ese ritmo no habría 200 operaciones
-en la reserva; Miguel decidirá entonces si baja el mínimo (la regla se aprobó con 200).
+
+**Criterio anterior (DEC-038, sustituido):** en la reserva, beneficio neto positivo, superar al 95 % del
+azar, al menos 200 operaciones y caída máxima de 10 USD o menos. Se cambió porque las dos últimas
+condiciones no se podían cumplir con BOOM500.
+
+**Costes vistos en la revisión del 2026-12-19:** el spread (~0,11 USD por operación con lote 0,2) se come
+cerca de la mitad de lo que gana la mejor combinación, y se leyó una sola vez de la terminal (E1.11 mide
+su distribución). El swap cuesta unos 0,82 USD por noche (6.480 × 0,2 × 23 % / 365), casi medio R:
+cerrar antes de las 00:00 UTC se medirá como variante (E1.13).
 
 ## Filtros de descarte (E1.6)
 Cuatro filtros en `src/estrategia/filtros.py`, **apagados por defecto**; cada uno descarta la señal si se

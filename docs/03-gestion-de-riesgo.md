@@ -9,6 +9,7 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 | Pérdida máxima hasta el stop | 2 USD (DEC-037), con el spread incluido | Si llegar al stop costaría más, la operación no se abre |
 | Take profit | Siguiente liquidez o 2R | Variantes que compara el backtest |
 | Operaciones abiertas | máx. 1 en total | Nunca hay más de una operación a la vez |
+| Caída máxima aceptable | 20R (40 USD con stop de 2 USD) | Límite del criterio de éxito de la etapa 1 (DEC-039), medido fuera de muestra. 1R = pérdida hasta el stop con spread. Sustituye a los 10 USD de DEC-038 |
 | Pérdida diaria máxima | 5 USD | Al alcanzarla, el bot deja de operar hasta el día siguiente (UTC) |
 | Operaciones por día | máx. 15 | Evita sobreoperar |
 | Pausa por racha | 3 pérdidas seguidas → 60 min | Corta las rachas malas |
@@ -37,6 +38,14 @@ simulador del backtest las usa (E1.3):
 | Swap | −23 % anual del valor de la posición, cada noche, sin triple. La noche cambia a las 00:00 UTC **(supuesto)** |
 
 Las señales con el stop o el objetivo a menos de la distancia mínima se descartan.
+
+**Swap por noche:** con lote 0,2 y precio de unos 6.480, cada noche cuesta unos 0,82 USD
+(6.480 × 0,2 × 23 % / 365), casi medio R. La tarea E1.13 mide como **variante** un tiempo máximo por
+operación y el cierre antes de las 00:00 UTC; no se aplica hasta que gane en el backtest.
+
+**Spread:** el fijo de 0,54 se leyó una sola vez y ya es cerca de la mitad de lo que gana la mejor
+combinación. La tarea E1.11 registra varias lecturas a distintas horas y el simulador pasará a usar esa
+distribución.
 
 **Efecto con el lote mínimo (0,2):** el stop debe estar entre 1,173 y unos 9,46 de precio del
 punto de entrada (2 USD de pérdida máxima menos el spread de 0,108 USD, entre 0,2). Con el tope

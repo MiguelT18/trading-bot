@@ -43,9 +43,11 @@ costes, en los datos que nunca vio.
 | E1.7 | **Búsqueda acotada.** Probar como mucho unas 30 combinaciones **(supuesto)** en entrenamiento, elegir 1 a 3 en validación y pasar **solo esas** por la reserva | Tabla de resultados en [Estrategia](02-estrategia.md) |
 | E1.8 | **Revisión de discrepancias (opcional).** Si la tendencia falla mucho, revisar con Miguel solo los casos en que su marca y la fórmula no coinciden | Ajuste de N y umbral (DEC-024) |
 
-**Criterio de paso (aprobado por Miguel el 2026-12-18, DEC-038; detalle en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-038)):** en la reserva final, beneficio neto
-positivo después de costes, mejor que la referencia al azar, al menos 200 operaciones y una caída
-máxima que respete las reglas de [riesgo](03-gestion-de-riesgo.md).
+**Criterio de paso (aprobado por Miguel el 2026-12-19, DEC-039, sustituye a DEC-038; detalle en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039)):**
+resultados en R; beneficio neto positivo tras costes fuera de muestra (walk-forward) y en la reserva;
+ventaja sobre el azar fuera de muestra (95 %, o 99 % con más de 20 variantes, y bootstrap con límite
+inferior mayor que 0); al menos 100 operaciones fuera de muestra y 30 en la reserva; caída máxima de
+20R o menos y factor de recuperación de 1 o más.
 **Si no se cumple:** se informa a Miguel. No se pasa a la IA para «arreglar» una estrategia sin
 ventaja: el filtro solo puede mejorar algo que ya funciona.
 
