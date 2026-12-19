@@ -51,7 +51,7 @@ Deriv (API pública) ─> Servicio Python (:8765, solo API) <─ /api ─ Next.j
 - Son dos servicios (DEC-045): la interfaz en Next.js con Lightweight Charts y la API en Python. Los dos
   escuchan solo en `127.0.0.1`; el navegador habla con Next.js, que reenvía `/api` a Python, así que no
   hace falta abrir CORS.
-- La parte en Python reutiliza `src/api`, `src/velas.py` y `src/estrategia`.
+- La parte en Python reutiliza `api/zentora/mercado`, `api/zentora/mercado/velas.py` y `api/zentora/analisis`.
 - Los dibujos viajan como datos (tipo, temporalidad, horas y precios), el formato de E4.2.
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.
 

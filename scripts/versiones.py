@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-VERSION_PY = "src/__init__.py"
+VERSION_PY = "api/zentora/__init__.py"
 CHANGELOG = "CHANGELOG.md"
 TIPOS = (
     "feat", "fix", "perf", "refactor", "docs", "test",
@@ -120,7 +120,7 @@ def mensajes_desde(raiz: Path, etiqueta: str | None) -> list[str]:
 
 
 def version_declarada(raiz: Path) -> tuple[str | None, str | None]:
-    """Versión de src/__init__.py y la primera del CHANGELOG."""
+    """Versión de api/zentora/__init__.py y la primera del CHANGELOG."""
     en_py = VERSION_EN_PY.search((raiz / VERSION_PY).read_text(encoding="utf-8"))
     en_log = VERSION_EN_CHANGELOG.search((raiz / CHANGELOG).read_text(encoding="utf-8"))
     return (en_py[1] if en_py else None), (en_log[1] if en_log else None)

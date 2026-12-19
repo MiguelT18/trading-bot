@@ -7,8 +7,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Fase actual:** etapa 7 del [Plan de trabajo](08-plan-de-trabajo.md), gráfico de Zentora y guía al
   trader (DEC-041). La predicción de entradas está cerrada: no hay ventaja demostrada. Sprint activo y
   tareas en el [Tablero](tablero.md); los agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
-- **Gráfico (E7.2, DEC-045):** dos servicios: la API de velas en Python (`python -m src zentora`, `src/zentora/`) y la interfaz Next.js de `web/` (`npm run dev`, puerto 3000), con los 6 índices de 1m a 1D. Probado en Chrome; pendiente de revisión.
-- **Hecho:** `python -m src descargar` baja las velas por la API pública, sin token, a unas
+- **Gráfico (E7.2, DEC-045):** dos servicios: la API de velas en Python (`python -m zentora servir`, `api/zentora/servidor/`) y la interfaz Next.js de `web/` (`npm run dev`, puerto 3000), con los 6 índices de 1m a 1D. Probado en Chrome; pendiente de revisión.
+- **Carpetas (DEC-046):** `api/` (paquete `zentora` y sus pruebas) y `web/`; `python -m zentora ...` se
+  ejecuta desde `api/`. Pendiente de revisión junto con E7.2.
+- **Hecho:** `python -m zentora descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
 - **Backtest:** con la tendencia por fuerza en 1H y 15m (DEC-024), 8 de 108 combinaciones ganan en los dos periodos,
@@ -23,7 +25,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Datos locales:** BOOM500 tiene 365 días de velas de 1 minuto (525.570, del 2025-12-18 al 2026-12-18);
   los otros 5 índices también tienen un año. Un año de diarias de los 6.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
-- **Revisión a ciegas (DEC-021, DEC-022):** solo BOOM500. `python -m src revisar` saca los casos de un tramo de
+- **Revisión a ciegas (DEC-021, DEC-022):** solo BOOM500. `python -m zentora revisar` saca los casos de un tramo de
   `config.yaml` (`--tramo entrenamiento`, por defecto, o `validacion`; la reserva nunca) y crea
   `datos/revision/revision_<tramo>.html` y `medidas_<tramo>.csv`, sin tocar `revision.html` ni las respuestas
   antiguas. La de entrenamiento está generada y espera las marcas de Miguel (E1.8). Muestra 40 momentos al azar, separados al menos un día (sin ver el futuro), y pide
@@ -32,22 +34,22 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   La página muestra un caso cada vez (píldora flotante con la cuadrícula de casos; las pestañas
   resumen lo marcado y lo que falta) y permite guardar las
   respuestas dentro del propio archivo, para pasarlo a otra persona. Regenerarla las conserva.
-  Su guion y su estilo están en `src/backtest/revision.js` y `revision.css`. Tiene
+  Su guion y su estilo están en `api/zentora/laboratorio/revision.js` y `revision.css`. Tiene
   atajos de teclado. Las
   transiciones se reducen si el sistema pide menos movimiento.
   Las fórmulas de tendencia aún no las usa la estrategia.
-- **Medidas de tendencia:** fuerza, eficiencia y R² en `src/estrategia/medidas.py` (DEC-020).
-  `src/backtest/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.
-- **Temporalidades:** `src/backtest/temporalidades.py` compara la tendencia de un activo en 1D, 4H,
-  1H, 30m, 15m y 1m (un activo cada vez, sin mezclar). Se usa con `python -m src temporalidades --indice BOOM500`.
+- **Medidas de tendencia:** fuerza, eficiencia y R² en `api/zentora/analisis/medidas.py` (DEC-020).
+  `api/zentora/laboratorio/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.
+- **Temporalidades:** `api/zentora/laboratorio/temporalidades.py` compara la tendencia de un activo en 1D, 4H,
+  1H, 30m, 15m y 1m (un activo cada vez, sin mezclar). Se usa con `python -m zentora temporalidades --indice BOOM500`.
   Resultado en [Estrategia](02-estrategia.md): 1H, 30m y 15m se parecen; 1D y 1m casi no.
-- **Gráficos:** `python -m src backtest --ejemplo` crea `datos/resultados/graficos.html`.
+- **Gráficos:** `python -m zentora backtest --ejemplo` crea `datos/resultados/graficos.html`.
   El alto y el margen derecho de cada gráfico se pueden ajustar.
 - **Tendencia de la estrategia (DEC-024):** fuerza F en 1H y 15m, N y umbral en `config.yaml`, ajustados
   a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
   36 %, descartada). Los datos diarios ya no se usan en el backtest.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.28.0) en `src/__init__.py`.
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.28.0) en `api/zentora/__init__.py`.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
 - **Acceso a Zentora (DEC-034):** el proyecto `zentora` de Supabase existe (organización Personal
@@ -61,13 +63,13 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   mínima al stop. La pérdida máxima por operación es 2 USD (DEC-037; con 0,50 USD casi todas las señales se
   descartaban por stop lejos, ver [Riesgo](03-gestion-de-riesgo.md)).
 - **Referencia al azar (E1.4):** el informe del backtest compara cada combinación con entradas al azar
-  (`src/backtest/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
+  (`api/zentora/laboratorio/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
   validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
 - **Criterio de éxito (DEC-039, sustituye a DEC-038):** aprobado por Miguel el 2026-12-19; en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039). Mide en R, fuera de muestra (walk-forward) y en la reserva: 100 operaciones fuera y 30 en la reserva, caída de 20R como mucho, factor de recuperación ≥ 1 y ventaja sobre el azar al 95 % (99 % con más de 20 variantes) con bootstrap. Los umbrales ya están en `config.yaml` (`backtest`), pero el código aún no los lee (E1.13).
 - **Revisión del 2026-12-19:** aún no se ve ventaja. La mejor combinación supera al azar con pocas operaciones y un 26 % de aciertos; muchas de las 108 combinaciones son idénticas; el spread se come cerca de la mitad de la ganancia y el swap cuesta unos 0,82 USD por noche. Detalle y motivos del criterio nuevo en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039).
-- **Filtros de descarte (E1.6):** `src/estrategia/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
-- **Test de ventaja (E1.9):** `python -m src ventaja` mide si la probabilidad de spike cambia cerca de zonas, tras barridas o con el tiempo. Resultado en BOOM500: **no cambia** (tasa 8,28 %, ningún tramo significativo), revisado y publicado en la 0.27.0. Ver [Estrategia](02-estrategia.md#test-de-ventaja-del-proceso-e19-2026-12-19).
-- **Economía del activo (E1.14):** `src/backtest/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Revisado y publicado en la 0.28.0.
+- **Filtros de descarte (E1.6):** `api/zentora/analisis/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
+- **Test de ventaja (E1.9):** `python -m zentora ventaja` mide si la probabilidad de spike cambia cerca de zonas, tras barridas o con el tiempo. Resultado en BOOM500: **no cambia** (tasa 8,28 %, ningún tramo significativo), revisado y publicado en la 0.27.0. Ver [Estrategia](02-estrategia.md#test-de-ventaja-del-proceso-e19-2026-12-19).
+- **Economía del activo (E1.14):** `api/zentora/laboratorio/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Revisado y publicado en la 0.28.0.
 - **Siguiente paso:** E7.2, el gráfico en el navegador ([Diseño de Zentora](11-diseno-zentora.md), DEC-044). La reserva final sigue sin abrir.
 
 ## Etapas

@@ -58,7 +58,7 @@ R distingue una operación que gana poco de una que gana mucho.
    (`ia.activa: false`) y se documenta el resultado.
 
 ## Reentrenamiento periódico
-- El modelo se reentrena cada mes **(supuesto)** con los datos nuevos (`python -m src entrenar`,
+- El modelo se reentrena cada mes **(supuesto)** con los datos nuevos (`python -m zentora entrenar`,
   tarea E2.4 del [Plan de trabajo](08-plan-de-trabajo.md)).
 - El modelo nuevo solo sustituye al anterior si gana en el último mes que ninguno de los dos vio.
   Cada modelo se guarda con su fecha en `datos/modelos/` para poder volver atrás.

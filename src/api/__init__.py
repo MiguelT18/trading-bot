@@ -1,1 +1,0 @@
-"""Cliente WebSocket de Deriv."""

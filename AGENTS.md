@@ -12,25 +12,28 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
    activo del [Plan de trabajo](docs/08-plan-de-trabajo.md). Nunca revises tu propio trabajo.
 
 ## Dónde va cada cosa
-- `src/`: código del bot. Imports `from src.<paquete> import ...`. Mapa en
-  [docs/06-arquitectura.md](docs/06-arquitectura.md).
-- `web/`: interfaz de Zentora (Next.js y TypeScript); solo habla con la API de `src/zentora/`.
-- `scripts/`: solo herramientas de desarrollo. `tests/`: pruebas.
+- `api/`: servicio de Python. El paquete es `api/zentora/` (`mercado`, `analisis`, `riesgo`, `laboratorio` y
+  `servidor`), se importa como `from zentora.<paquete> import ...`; las pruebas, en `api/tests/` con las
+  mismas subcarpetas. Mapa en [docs/06-arquitectura.md](docs/06-arquitectura.md).
+- `web/`: interfaz de Zentora (Next.js y TypeScript): `src/app`, `src/componentes` y `src/lib`. Solo habla
+  con la API de `api/zentora/servidor/`.
+- `scripts/`: solo herramientas de desarrollo del repositorio.
 - `config.yaml` y `.env`: en la raíz. `datos/`: todo lo generado, fuera de Git.
 - Cada paquete y módulo empieza con un docstring de una línea: alimenta el mapa.
 
 ## Comandos
-- Descargar velas: `python -m src descargar`
-- Backtest: `python -m src backtest` (con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se
+Los `python -m zentora ...` se ejecutan **dentro de `api/`**; pruebas, estilo y scripts, desde la raíz.
+- Descargar velas: `python -m zentora descargar`
+- Backtest: `python -m zentora backtest` (con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se
   centra en un tipo de entrada; `--tramo reserva` mira la reserva final, **solo una vez**; `--filtro <nombre>` activa un filtro de descarte)
-- Revisión a ciegas: `python -m src revisar` (momentos al azar de BOOM500 del tramo de entrenamiento, en
+- Revisión a ciegas: `python -m zentora revisar` (momentos al azar de BOOM500 del tramo de entrenamiento, en
   `datos/revision/revision_entrenamiento.html`; `--tramo validacion` cambia el tramo, la reserva nunca; `--indice` cambia el activo;
   con `--respuestas <archivo>` (el CSV o la página guardada con respuestas) ajusta las fórmulas de tendencia a tus marcas)
-- Zentora son dos servicios, cada uno en su terminal: la API `python -m src zentora` (`--puerto`, 8765) y la
+- Zentora son dos servicios, cada uno en su terminal: la API `python -m zentora servir` (`--puerto`, 8765) y la
   interfaz `cd web && npm install && npm run dev` (http://127.0.0.1:3000; `ZENTORA_API` si la API está en
   otra dirección). Antes de confirmar cambios en `web/`: `npm run typecheck` y `npm run build`
-- Test de ventaja (¿cambia la probabilidad de spike?): `python -m src ventaja` (escribe `datos/resultados/ventaja.md`)
-- Tendencia por temporalidades: `python -m src temporalidades --indice BOOM500` (sin `--indice`, cada
+- Test de ventaja (¿cambia la probabilidad de spike?): `python -m zentora ventaja` (escribe `datos/resultados/ventaja.md`)
+- Tendencia por temporalidades: `python -m zentora temporalidades --indice BOOM500` (sin `--indice`, cada
   activo por separado; `--n` fija las velas medidas)
 - Alta de un usuario aceptado en Zentora: `python scripts/alta_usuario.py <correo> "<nombre>"`
 - Pruebas: `python -m pytest`
@@ -88,7 +91,7 @@ Miguel quiere ver el avance paso a paso en GitHub. Nunca hagas todos los cambios
    comprueba (DEC-032).
 
 ## Versionado (obligatorio, DEC-031)
-[SemVer](https://semver.org/lang/es/) estricto. La versión vive en `src/__init__.py`
+[SemVer](https://semver.org/lang/es/) estricto. La versión vive en `api/zentora/__init__.py`
 (`__version__`) y en la primera sección del `CHANGELOG.md`, y cada versión publicada tiene su
 etiqueta `vX.Y.Z` en Git.
 
@@ -98,7 +101,7 @@ etiqueta `vX.Y.Z` en Git.
 - **Cuándo se publica:** cuando el revisor aprueba una tarea ([Proceso de
   trabajo](docs/10-proceso-de-trabajo.md)), si sus commits publican algo:
   1. `python scripts/versiones.py siguiente` dice la versión que toca.
-  2. Pon esa versión en `src/__init__.py` y una sección `## [X.Y.Z] · AAAA-MM-DD · Título` al
+  2. Pon esa versión en `api/zentora/__init__.py` y una sección `## [X.Y.Z] · AAAA-MM-DD · Título` al
      principio del `CHANGELOG.md` con lo que notará Miguel.
   3. Commit `chore(version): publicar X.Y.Z`.
   4. `python scripts/versiones.py etiquetar` comprueba que todo cuadre y crea la etiqueta.
@@ -118,7 +121,7 @@ Hazlo en la misma tarea que el cambio, antes de darla por terminada.
 
 | Si cambia... | Actualiza |
 |---|---|
-| Algo en `src/`, `tests/`, `scripts/` o `config.yaml` | `docs/estado.md` |
+| Algo en `api/`, `web/`, `scripts/` o `config.yaml` | `docs/estado.md` |
 | El comportamiento de estrategia, riesgo, modos o IA | Su documento en `docs/` |
 | Una decisión que Miguel ha aprobado | `docs/decisiones.md` |
 | El estado de una tarea del plan | `docs/tablero.md` |

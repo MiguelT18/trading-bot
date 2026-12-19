@@ -4,6 +4,16 @@ Bot en Python que sigue la tendencia en los índices sintéticos **Boom** y **Cr
 Puede funcionar en **modo alertas** (solo avisa) o en **modo automático** (opera solo),
 siempre empezando en **cuenta demo** y con un riesgo prudente.
 
+## Estructura y arranque
+- `api/`: servicio de Python (datos, análisis, backtest y API del gráfico).
+- `web/`: interfaz de Zentora en Next.js.
+- `docs/`, `scripts/`, `config.yaml` y `datos/` (generado) en la raíz.
+
+```
+cd api && python -m zentora servir     # terminal 1
+cd web && npm install && npm run dev   # terminal 2: http://127.0.0.1:3000
+```
+
 ## Documentación
 
 - [Estado del proyecto](docs/estado.md): en qué fase está y qué falta.
