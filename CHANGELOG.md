@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.32.0] · 2026-12-19 · Primera medición en BTC
+
+### Añadido
+- Nexa empieza a estudiar **BTC** (el contrato perpetuo BTCUSDT de Binance). `python -m nexa descargar-binance` baja casi siete años de velas de 5 minutos y las tasas de funding desde los archivos públicos de Binance, sin cuenta ni claves, y comprueba que cada archivo llegue entero.
+- Las cuentas usan los costes reales de Binance: comisión al entrar y al salir, un pequeño deslizamiento y el funding cada 8 horas (con tasa positiva paga quien compra).
+- `python -m nexa btc` hace una primera medición, sin tocar los datos que se guardan para la prueba final. Resultado: entrar sin reglas solo ganaba comprando, y solo porque BTC subió mucho en esos años; tras costes, casi nada queda. Las zonas de liquidez y las barridas sí cambian un poco hacia dónde va el precio (de 2 a 6 puntos), pero a 15 minutos no basta para cubrir los costes. Todavía no hay entradas que propongan ganar: es un punto de partida, no una señal para operar.
+
 ## [0.31.0] · 2026-12-19 · Mira cuánto arriesgas antes de operar
 
 ### Añadido
