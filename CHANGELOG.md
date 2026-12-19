@@ -3,6 +3,15 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.30.0] · 2026-12-19 · Zentora es la app y Nexa su agente
+
+### Cambiado
+- Cada cosa tiene ya su nombre: **Zentora** es la app y **Nexa** su agente de IA. Nexa te ayuda a entender el riesgo y el gráfico; no predice entradas.
+- Las carpetas cambian de nombre: Nexa está en `nexa/`, la app en `zentora/` y las pruebas en `tests/`. `datos/` y `config.yaml` siguen donde estaban.
+- **Tienes que cambiar cómo escribes los comandos:** ahora se ejecutan desde la carpeta principal del proyecto (ya no entres en `api/`) y empiezan por `python -m nexa` (por ejemplo, `python -m nexa backtest`). Las dependencias se instalan con `pip install -r requirements.txt`.
+- Para abrir la app, cada cosa en su terminal: `python -m nexa servir`; y `cd zentora`, `npm install` (la primera vez) y `npm run dev`. Ábrela en http://127.0.0.1:3000.
+- Si habías puesto la variable `ZENTORA_API` para indicar dónde está el servicio, ahora se llama `NEXA_API`.
+
 ## [0.29.0] · 2026-12-19 · Zentora: tu gráfico en el navegador
 
 ### Cambiado
