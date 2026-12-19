@@ -83,6 +83,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   guarda en `datos/historico/BTCUSDT_300.csv` y `BTCUSDT_funding.csv`. Tramos propios en `config.yaml`
   (`binance`); `tramos.limites` acepta la sección. Descargado: 726.523 velas (2020-01-01 a 2026-11-30) y
   7.578 cobros de funding, con un solo hueco (2021-10-28, unas 80 h sin velas en los archivos de Binance).
+  `nexa/laboratorio/costes_binance.py` (E8.2) da la R bruta y neta de una operación con comisión,
+  deslizamiento y funding (con tasa positiva paga el comprador), y suma los cobros de funding dentro de una operación.
 - **Siguiente paso:** terminar la medición base de BTC (E8.3) y, en Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
   la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
 

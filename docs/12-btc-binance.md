@@ -31,7 +31,10 @@ solo hace posible que exista. Se mide antes de confiar.
 - **Deslizamiento:** 0,01 % del precio por lado **(supuesto)**; el spread de BTCUSDT suele ser de un tick.
 - **Funding:** cada 8 horas (00, 08 y 16 UTC) se paga o se cobra la tasa real de ese momento sobre el
   nominal: con tasa positiva, el comprador paga y el vendedor cobra. Se usan las tasas históricas reales.
-- **Medida en R:** 1R = pérdida hasta el stop con la comisión y el deslizamiento de entrada y salida.
+- **Medida en R:** 1R = pérdida hasta el stop con la comisión y el deslizamiento de entrada y salida. El
+  funding se suma al resultado, no al riesgo, y se aplica sobre el nominal de entrada **(supuesto: Binance
+  usa el precio de marca de cada cobro)**. Al abrir justo en un cobro, ese no se paga; al cerrar en uno, sí.
+  Código: `nexa/laboratorio/costes_binance.py`.
 
 ## Reglas de medición
 Las mismas de la etapa 1 ([criterio de DEC-039](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039)),
