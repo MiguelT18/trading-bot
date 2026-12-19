@@ -1,5 +1,8 @@
 # 4. Modos de funcionamiento
 
+> **Modo automático descartado (DEC-043)** y etapa 4 en pausa (DEC-041). Lo que sigue se conserva como
+> diseño por si algún día hay una ventaja demostrada.
+
 El usuario elige el modo en su perfil (`perfil.modo` en `config.yaml`, ver
 [Personalización](09-personalizacion.md)) y **puede cambiarlo en cualquier momento**, también
 desde el celular (DEC-027). Los dos modos operan en **MT5** (DEC-025) y, por defecto, en demo.

@@ -1,5 +1,7 @@
 # 9. Personalización
 
+> Etapa 4 en pausa (DEC-041). La opción `modo: automatico` queda descartada (DEC-043).
+
 > Aprobada el 2026-12-18 (DEC-028). Se implementa en la etapa 4 del
 > [Plan de trabajo](08-plan-de-trabajo.md). Los valores marcados **(supuesto)** se confirman al
 > implementarla.

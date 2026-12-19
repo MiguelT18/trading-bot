@@ -17,6 +17,7 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 8. [Plan de trabajo](08-plan-de-trabajo.md): etapas, tareas y criterios de paso
 9. [Personalización](09-personalizacion.md): cómo elige el usuario que opere el agente
 10. [Proceso de trabajo](10-proceso-de-trabajo.md): ciclo de los agentes, sprints y revisión
+11. [Diseño de Zentora](11-diseno-zentora.md): gráfico y guía al trader (borrador)
 - [Tablero](tablero.md): estado de cada tarea (Kanban)
 - [Ideas y propuestas](ideas-y-propuestas.md): lista viva de ideas
 - [Registro de decisiones](decisiones.md): lo aprobado y por qué

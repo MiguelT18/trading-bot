@@ -15,7 +15,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E7.1 · Diseño de Zentora | Pantallas, cómo llega el gráfico a la pantalla y cómo habla con Python; qué explica la guía sin predecir entradas. **Necesita antes las respuestas de Miguel** (ver [Estado](estado.md#preguntas-pendientes-para-miguel)) |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -28,6 +27,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
 |---|---|---|
+| E7.1 · Diseño de Zentora | Borrador en [Diseño de Zentora](11-diseno-zentora.md); el plan exige que Miguel lo apruebe | Que Miguel elija navegador o motor en C++ y apruebe el diseño |
 
 ## Hecho
 | Tarea | Fecha | Revisada por |

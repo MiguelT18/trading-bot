@@ -6,20 +6,15 @@ que consistía en **seguir la tendencia del mercado** leyendo la estructura y la
 indicadores, porque ya no tiene tiempo de analizar el mercado a mano.
 
 ## Visión: Zentora
-Zentora es un **gráfico de velas con un chat de IA al lado**, para que la IA ayude y guíe al
-trader. El gráfico muestra solo los activos que opera el agente. Cuando el agente encuentra una
-entrada, la explica en el chat **y la va dibujando en el gráfico en tiempo real** (tendencia,
-zonas de liquidez, barrida, entrada, stop y take profit), como lo haría un trader con sus
-herramientas de dibujo. El motor de velas será propio, en C++ (DEC-030). Es la etapa 7 del
-[Plan de trabajo](08-plan-de-trabajo.md); el bot de trading de este repositorio es su base.
+Zentora es un **gráfico de velas con un chat de IA al lado** que ayuda y guía al trader. **No predice
+entradas** (DEC-041, DEC-042): explica lo que se ve, lo dibuja en el gráfico y, antes de una operación
+que propone el usuario, muestra cuánto arriesga y cuánto cuesta. No opera solo (DEC-043). Diseño en
+[Diseño de Zentora](11-diseno-zentora.md).
 
-## Qué hace el bot
-- Vigila uno o varios índices (Boom y Crash 300, 500 y 1000).
-- Lee la tendencia (1H y 15m), marca las zonas de liquidez (30m, 15m y 5m) y detecta las barridas
-  (manipulación) para proponer una entrada, como hacía Miguel. Detalle en [Estrategia](02-estrategia.md).
-- **Modo alertas:** avisa de la señal (en pantalla y como notificación en el celular, con ntfy). **Modo automático:** abre y cierra la operación.
-- Aplica reglas de riesgo prudentes y, por defecto, solo opera en **cuenta demo**.
-- Opcionalmente, un **filtro de IA** puntúa cada señal y descarta las de baja calidad.
+## Qué hay hecho en este repositorio
+El trabajo de la etapa 1 buscó automatizar la forma de operar de Miguel y **no encontró ventaja**
+([Estrategia](02-estrategia.md)). Quedan como base la descarga de velas, las medidas de tendencia, las
+zonas de liquidez y las reglas de riesgo.
 
 ## Qué NO hace
 - No garantiza ganancias.

@@ -67,7 +67,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Filtros de descarte (E1.6):** `src/estrategia/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
 - **Test de ventaja (E1.9):** `python -m src ventaja` mide si la probabilidad de spike cambia cerca de zonas, tras barridas o con el tiempo. Resultado en BOOM500: **no cambia** (tasa 8,28 %, ningún tramo significativo), revisado y publicado en la 0.27.0. Ver [Estrategia](02-estrategia.md#test-de-ventaja-del-proceso-e19-2026-12-19).
 - **Economía del activo (E1.14):** `src/backtest/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Revisado y publicado en la 0.28.0.
-- **Siguiente paso:** E7.1, el diseño de Zentora, cuando Miguel responda las preguntas de abajo. La reserva final sigue sin abrir.
+- **Siguiente paso:** Miguel revisa el borrador del [Diseño de Zentora](11-diseno-zentora.md) (E7.1). La guía no predice entradas (DEC-042) y no hay modo automático (DEC-043). La reserva final sigue sin abrir.
 
 ## Etapas
 
@@ -85,11 +85,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 
 ## Preguntas pendientes para Miguel
-- **Para E7.1:** ¿qué debe hacer la guía sin predecir entradas (explicar lo que se ve en el gráfico, avisar
-  del riesgo y el coste de una operación que tú propones, llevar un diario de tus operaciones)?
-- **Para E7.1:** ¿navegador o app de escritorio? El plan suponía un motor de velas en C++ (DEC-030).
-- ¿El agente deja de operar solo? Las etapas 4 a 6 están en pausa; sin ventaja, el modo automático no se
-  recomienda.
+- ¿Apruebas el [Diseño de Zentora](11-diseno-zentora.md)? Falta elegir navegador con una librería de
+  velas o motor propio en C++ (DEC-030).
 
 ## Por comprobar
 - **Reserva y calibración de la tendencia:** los 40 casos de la revisión a ciegas salen de los últimos
