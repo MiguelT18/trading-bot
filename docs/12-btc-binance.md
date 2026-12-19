@@ -205,7 +205,8 @@ cambia a menudo y lo que gana en unos trimestres lo devuelve en otros.
 
 Solo una de las 12 termina en positivo (4H continuación con stop 2), sin distinguirse del azar ni de 0 y con una
 caída de 48,7R. El giro tras barrida, la idea de Miguel, pierde en las 4 variantes también antes de costes
-(R bruta de −0,013 a −0,052). Lo que mejor sale es la continuación en 4H, coherente con E8.3, pero no lo bastante.
+(R bruta de −0,013 a −0,052). Ese «giro» entra a la apertura tras la barrida (como la `directa` de Boom): no es la
+entrada anticipada ni la de retroceso de Miguel, que se prueban [abajo](#las-entradas-de-miguel-anticipada-y-pullback-e84-b-2026-12-19). Lo que mejor sale es la continuación en 4H, coherente con E8.3, pero no lo bastante.
 - **Costes:** en 1H con stop de 1 rango se comen unos 0,17R por operación; con stop de 2 rangos en 4H, unos 0,05R.
   Pasar a 1H y 4H los reduce, pero la ventaja bruta que queda es de +0,01 a +0,10R.
 

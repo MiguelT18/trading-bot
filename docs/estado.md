@@ -97,7 +97,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   [BTC en Binance](12-btc-binance.md#reglas-en-1h-y-4h-e84-2026-12-19). Revisado y publicado en la 0.33.0; detalles
   menores en E8.4-a.
 - **Entradas de Miguel en BTC (E8.4-b):** `python -m nexa btc-entradas` prueba la anticipada y el pullback en
-  1H y 4H (8 variantes, umbral del 99 %). Todas pierden antes y después de costes. Pendiente de revisión. `btc-reglas` usa ya también el 99 %.
+  1H y 4H (8 variantes, umbral del 99 %). **Resultado: no cumple** (selección
+  −41,2R en 86 operaciones; las 8 variantes pierden antes y después de costes). Detalle en
+  [BTC en Binance](12-btc-binance.md#las-entradas-de-miguel-anticipada-y-pullback-e84-b-2026-12-19). Revisado y
+  publicado en la 0.34.0; pruebas que faltan en E8.4-c. `btc-reglas` usa ya también el 99 %.
 - **Datos que no son precio (E8.8):** `python -m nexa descargar-binance` también baja las métricas
   diarias de BTCUSDT (interés abierto y ratios de cuentas, posiciones y taker, cada 5 minutos desde 2020-09) a
   `datos/historico/BTCUSDT_metricas.csv`, con 8 descargas a la vez (`nexa/mercado/binance_metricas.py`). No hay
