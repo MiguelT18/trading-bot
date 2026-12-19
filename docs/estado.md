@@ -20,7 +20,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   validación ninguna se distingue del azar (44 %).
 - **Alcance (DEC-036, matizado por DEC-040):** la estrategia se diseña con BOOM500 y `config.yaml` solo lista ese índice; la validación usará los 6 índices cuando haya datos (E1.11).
 - **Datos locales:** BOOM500 tiene 365 días de velas de 1 minuto (525.570, del 2025-12-18 al 2026-12-18);
-  los otros 5 índices conservan 60 días. Un año de diarias de los 6.
+  los otros 5 índices también tienen un año. Un año de diarias de los 6.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
 - **Revisión a ciegas (DEC-021, DEC-022):** solo BOOM500. `python -m src revisar` saca los casos de un tramo de
   `config.yaml` (`--tramo entrenamiento`, por defecto, o `validacion`; la reserva nunca) y crea
@@ -66,8 +66,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Revisión del 2026-12-19:** aún no se ve ventaja. La mejor combinación supera al azar con pocas operaciones y un 26 % de aciertos; muchas de las 108 combinaciones son idénticas; el spread se come cerca de la mitad de la ganancia y el swap cuesta unos 0,82 USD por noche. Detalle y motivos del criterio nuevo en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039).
 - **Filtros de descarte (E1.6):** `src/estrategia/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
 - **Test de ventaja (E1.9):** `python -m src ventaja` mide si la probabilidad de spike cambia cerca de zonas, tras barridas o con el tiempo. Resultado en BOOM500: **no cambia** (tasa 8,28 %, ningún tramo significativo), revisado y publicado en la 0.27.0. Ver [Estrategia](02-estrategia.md#test-de-ventaja-del-proceso-e19-2026-12-19).
-- **Economía del activo (E1.14):** `src/backtest/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Corregida tras la 1.ª revisión y pendiente de la 2.ª (ver el [Tablero](tablero.md)).
-- **Siguiente paso:** parado por E1.9: Miguel decide cómo seguir (E1.10 a E1.13 y E1.7, o cambiar de enfoque) antes de continuar el sprint 2. Antes de abrir la reserva siguen pendientes los casos de entrenamiento para recalibrar la tendencia.
+- **Economía del activo (E1.14):** `src/backtest/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Revisado y publicado en la 0.28.0.
+- **Siguiente paso:** parado por E1.9, y E1.14 tampoco muestra ventaja: Miguel decide cómo seguir (E1.10 a E1.13 y E1.7, o cambiar de enfoque) antes de continuar el sprint 2. Antes de abrir la reserva siguen pendientes los casos de entrenamiento para recalibrar la tendencia.
 
 ## Etapas
 
