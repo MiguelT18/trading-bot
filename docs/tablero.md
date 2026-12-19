@@ -37,11 +37,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E8.12 · La señal del público como regla en 4H (último intento en BTC) | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E8.12 · La señal del público como regla en 4H | Reglas fijadas antes en 21e1360. `nexa/laboratorio/btc_publico.py` y `python -m nexa btc-publico`. Resultado: **cumple** DEC-039 en entrenamiento y validación (484 operaciones, +47,5R, límite +0,031, caída 13,8R); la señal se descubrió en esos datos | `python -m pytest`, `ruff check .`, contexto; `python -m nexa btc-publico` (1 min) reproduce [BTC en Binance](12-btc-binance.md#la-señal-del-público-en-4h-e812-2026-12-19). Intentar tumbarlo: mirar el futuro, reserva, costes, funding, azar |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

@@ -121,10 +121,12 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   gana algo antes de costes (+0,05R por operación, mejor que el 96 a 98 % del azar, por debajo del 99 %), pero
   pierde tras costes (−273R y −167R). Ver [BTC en Binance](12-btc-binance.md#lightgbm-con-todos-los-datos-e811-2026-12-19).
   E8.8 a E8.11, revisadas y publicadas en la 0.35.0; detalles menores en E8.11-a.
-- **Siguiente paso:** que Miguel decida cómo seguir en BTC: ninguna prueba cumple el
-  criterio y sin ventaja no se pasa a E8.5 ni a la testnet. Noticias y posts de X, después (IDEA-017). En Zentora,
-  cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha de los otros 5 índices faltan sus
-  datos de MT5. La reserva final sigue sin abrir.
+- **La señal del público en 4H (E8.12, DEC-052):** `python -m nexa btc-publico` compra cuando el ratio de todas las
+  cuentas está muy corto. Cumple el criterio de DEC-039 en entrenamiento y validación (484 operaciones, +0,098R
+  netas), pero la señal se descubrió en esos datos: no demuestra rentabilidad. Pendiente de revisión.
+- **Siguiente paso:** revisar E8.12 y que Miguel decida cómo confirmarla (reserva de BTC, una vez, o seguimiento
+  en papel). Noticias y posts de X, después (IDEA-017). En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas
+  y barridas (E7.3). Para la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
 
 ## Etapas
 

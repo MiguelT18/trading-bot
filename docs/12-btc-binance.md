@@ -298,3 +298,26 @@ operación y se comen esa ventaja: las dos variantes pierden tras costes. La res
   cuentas y el de los grandes, la fuerza de 4H y el funding. El interés abierto y el volumen taker casi no cuentan.
 - **Limitaciones:** parámetros del modelo fijos, sin ajustar; stop y objetivo iguales (1R) y a 2 rangos de 1H, con
   lo que los costes pesan mucho; una operación a la vez.
+
+### La señal del público en 4H (E8.12, 2026-12-19)
+`python -m nexa btc-publico` (código en `nexa/laboratorio/btc_publico.py`; tablas en `datos/resultados/btc_publico.md`).
+Regla [escrita antes](#reglas-de-e812-la-señal-del-público-en-4h-escritas-antes-de-mirar-resultados-2026-12-19); no se cambió.
+
+484 operaciones del 2020-10 al 2025-06, 58,1 % de aciertos, R bruta media +0,166 y **R neta media +0,098 (total
++47,5R)**. Límite inferior del bootstrap +0,031, supera al 100 % de las 200 series al azar, caída máxima 13,8R y
+factor de recuperación 3,43. Por año: 2020 +7,5R, 2021 +8,1R, 2022 −5,2R, 2023 +19,0R, 2024 +17,3R, 2025 +0,8R.
+
+**Veredicto: cumple las seis condiciones de DEC-039 en entrenamiento y validación. Es la primera prueba del
+proyecto que lo hace, y todavía no demuestra rentabilidad:** la señal se descubrió en estos mismos datos (E8.10),
+así que este resultado era en buena parte esperable. La reserva sigue sin abrir.
+
+**Comprobaciones posteriores** (hechas tras ver el resultado; no cambian la regla ni eligen otra):
+- La señal calculada por separado desde las métricas coincide (2.429 de 2.429 velas; 2 de más por los huecos) y
+  da la misma R neta.
+- Decidiendo con el dato de 1, 4, 12 y 24 h antes, la R neta es +0,112, +0,082, +0,013 y +0,030: el efecto se
+  apaga con la antigüedad del dato, sin indicio de que mire el futuro.
+- Desplazando la señal en el tiempo (1.000 veces, conservando sus rachas), la original supera al 99,7 %.
+- Con bootstrap por meses y por trimestres, el límite al 90 % sigue en positivo (+0,044 y +0,033) y al 99 %
+  queda algo bajo cero (−0,003 y −0,027).
+- **Puntos débiles:** 23 de 56 meses no terminan en positivo; 2022 pierde y 2025 apenas gana; solo compra, en
+  años en que BTC subió (el azar lo descuenta, pero no cubre una caída larga distinta de la de 2022).
