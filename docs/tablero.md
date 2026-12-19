@@ -15,7 +15,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E1.14 · Economía del activo | **Devuelta en la 1.ª revisión (2026-12-19). El veredicto se confirma** (ninguna variante positiva en los 6 índices, tampoco con spread y swap a 0); falta: (1) rehacer las cifras de CRASH1000 en `docs/02-estrategia.md`, `docs/estado.md` y `datos/resultados/economia.md`: el archivo ya está completo (525.558 velas, 2025-12-19 a 2026-12-19) y da 13.909 operaciones, mejor bruta +0,049 (stop 2, 30 min), mejor neta -0,032 (stop 64, 30 min), límite -0,042, 0 de 24; quitar el aviso de datos incompletos. (2) Corregir en `docs/02-estrategia.md` «con stops cortos pierde entre 0,03 y 0,35 R»: con stop 2 las medias netas van de unos -0,05 a -0,49 R. (3) Añadir pruebas que hoy faltan; sobreviven estas mutaciones de `economia.py`: `analizar` hasta el fin de la reserva, sin `invertir` en Crash, `rango_tipico(minutos, i + 1, ...)` (mira el futuro), entrada a `close`, stop con `<`, stop y tiempo en la misma vela (`<` en vez de `<=`), sin Bonferroni y spread supuesto 0 |
 | E1.10 · Validación robusta | Walk-forward (4 meses / 1 / avanzar 1) sobre entrenamiento + validación, en R, bootstrap y contador de variantes. Reserva intacta |
 | E1.11 · Más datos | 1 año de velas de 1m de los 6 índices, ticks para velas ambiguas y distribución real del spread de MT5 |
 | E1.12 · Limpiar variantes | Quitar las que dan resultados idénticos, hacer E1.8 (recalibrar la tendencia con casos de entrenamiento; necesita marcas de Miguel) y revisar la entrada `anticipada` |
@@ -29,6 +28,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.14 · Economía del activo (2.ª revisión) | Corregidos los tres puntos de la 1.ª: cifras de CRASH1000 con el archivo completo (13.909 operaciones), frase de los stops cortos y pruebas nuevas en `tests/test_economia.py` para las 8 mutaciones que sobrevivían (ahora todas hacen fallar alguna). `economia.py` no cambia. Commit `test(backtest): cerrar los huecos de la economía del activo` | `python -m pytest` (151), `ruff check .`, `python scripts/contexto.py comprobar`, repetir las 8 mutaciones y cotejar la tabla. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
