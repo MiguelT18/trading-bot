@@ -3,7 +3,8 @@
 > Aprobado para empezar por Miguel el 2026-12-19, en el navegador (DEC-044). Lo marcado **(supuesto)** no está confirmado.
 
 ## Qué es
-Un gráfico de velas de los índices Boom y Crash con un chat de IA al lado. **Guía, no predice**
+**Zentora** es la app: un gráfico de velas de los índices Boom y Crash con un chat al lado, donde responde
+**Nexa**, el agente de IA (DEC-047). **Guía, no predice**
 (DEC-042): explica lo que se ve y, antes de una operación que propone el usuario, muestra cuánto
 arriesga y cuánto cuesta. **No abre, cambia ni cierra operaciones** (DEC-043).
 
@@ -33,7 +34,7 @@ Al colocar entrada, stop, objetivo y lote muestra, calculado por el programa (nu
 Hacen falta el spread, el contrato, el lote y el swap de los 6 índices; hoy `config.yaml` solo tiene
 los de BOOM500. Mientras falten, la ficha de los otros índices dice que no puede calcular.
 
-## Guía en el chat
+## Nexa, la guía en el chat
 - **Explica** lo visible: tendencia medida en 1H y 15m, zonas de liquidez, barridas y spikes pasados,
   y lo dibuja mientras lo cuenta (E7.3 y E7.4).
 - **Responde** preguntas sobre el gráfico y sobre la ficha (E7.5).

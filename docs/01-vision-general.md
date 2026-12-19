@@ -6,7 +6,8 @@ que consistía en **seguir la tendencia del mercado** leyendo la estructura y la
 indicadores, porque ya no tiene tiempo de analizar el mercado a mano.
 
 ## Visión: Zentora
-Zentora es un **gráfico de velas con un chat de IA al lado** que ayuda y guía al trader. **No predice
+Zentora es la app: un **gráfico de velas con un chat al lado**, donde **Nexa**, el agente de IA, ayuda y guía
+al trader (DEC-047). **No predice
 entradas** (DEC-041, DEC-042): explica lo que se ve, lo dibuja en el gráfico y, antes de una operación
 que propone el usuario, muestra cuánto arriesga y cuánto cuesta. No opera solo (DEC-043). Diseño en
 [Diseño de Zentora](11-diseno-zentora.md).
