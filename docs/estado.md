@@ -85,6 +85,11 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   7.578 cobros de funding, con un solo hueco (2021-10-28, unas 80 h sin velas en los archivos de Binance).
   `nexa/laboratorio/costes_binance.py` (E8.2) da la R bruta y neta de una operación con comisión,
   deslizamiento y funding (con tasa positiva paga el comprador), y suma los cobros de funding dentro de una operación.
+  `python -m nexa btc` (`nexa/laboratorio/btc.py`, E8.3) hace la medición base y escribe `datos/resultados/btc.md`.
+  **Resultado:** sin reglas, solo la compra gana antes de costes, por la subida de BTC en esos años; tras
+  costes, una variante de 40 apenas pasa. La liquidez sí cambia la probabilidad del movimiento (zonas de
+  máximos, barridas de mínimos), pero de 2 a 6 puntos, por debajo del 59,3 % que piden los costes en 15m, y
+  en sentido de continuación, no de giro. Detalle en [BTC en Binance](12-btc-binance.md#resultados).
 - **Siguiente paso:** terminar la medición base de BTC (E8.3) y, en Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
   la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
 

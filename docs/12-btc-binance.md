@@ -57,4 +57,55 @@ con los costes de Binance en lugar de los de MT5:
 Si E8.3 no encuentra nada que medir, se para y se avisa a Miguel antes de seguir.
 
 ## Resultados
-Se anotan aquí al terminar cada tarea.
+
+### Medición base (E8.3, 2026-12-19)
+`python -m nexa btc` (código en `nexa/laboratorio/btc.py`; tablas completas en `datos/resultados/btc.md`, unos
+4 minutos). Solo entrenamiento y validación: velas del 2020-01-01 al 2025-06-30, con BTC de 7.189 a 107.087
+USDT. **Variantes contadas:** 40 en la economía (lado × 5 stops × 4 tiempos) y una sola definición del
+movimiento (K = 2, 8 h) con 17 comparaciones. Nada se ajustó a los resultados.
+
+**1. Economía del activo.** Una entrada cada 4 h, en compra y en venta, sin mirar velas, con stop a 2, 4, 8, 16
+o 32 rangos típicos de 5m y salida a 1 h, 4 h, 1 día o 3 días (11.991 operaciones por variante).
+
+| | Esperanza bruta > 0 (límite inferior) | Mejor R bruta | Mejor R neta | Neta positiva |
+|---|---|---|---|---|
+| Compra | 9 de 20 | +0,284 (stop 4, 3 días) | +0,088 (stop 16, 3 días; límite −0,008) | 1 de 20: stop 32, 3 días, +0,061 R (límite +0,001) |
+| Venta | 0 de 20 | −0,002 (stop 32, 1 h) | −0,023 | 0 de 20 |
+
+- La esperanza bruta de la compra es la **subida de BTC en esos años** (multiplicó su precio por 15), no una
+  regla: mantener comprado ganaba y vender perdía. La única variante neta positiva es justo la que más se
+  parece a «comprar y mantener» y apenas supera el límite (+0,001). Nada asegura que esa subida se repita.
+- Los costes pesan más cuanto más corto es el stop: con 2 rangos de 5m (un 0,4 % del precio) se comen unos
+  0,26 R por operación; con 32 rangos, unos 0,03 R. El funding resta algo más a la compra a 3 días.
+
+**2. Liquidez, estructura y movimiento.** Al cierre de cada vela de 15m (180.892 momentos con resultado), ¿llega
+el precio antes a +2 rangos típicos de 15m que a −2, en 8 h? La tasa general es **50,15 %**. Cada tramo se
+compara con el resto, con bootstrap por días y corrección de Bonferroni (17 comparaciones: p < 0,0029).
+
+| Tramo que cambia | Sube primero | Resto | p |
+|---|---|---|---|
+| Zona de máximos a menos de 1 rango por encima | 51,57 % | 49,74 % | 0,0001 |
+| Zona de máximos a 3-10 rangos | 48,25 % | 50,61 % | 0,0002 |
+| Zona de máximos a más de 10 rangos (2.014 momentos) | 43,89 % | 50,22 % | 0,0010 |
+| Barrida de mínimos hace 0-15 min | 48,33 % | 50,25 % | 0,0002 |
+| Barrida de mínimos hace 15-60 min | 48,79 % | 50,36 % | 0,0011 |
+
+La tendencia de 1H (fuerza F, DEC-024) apunta en el sentido esperado (51,0 % con 1H alcista, 49,1 % con bajista)
+pero no llega al umbral (p = 0,09 y 0,07). Las zonas de mínimos y las barridas de máximos no cambian nada.
+
+**Veredicto:**
+- **A diferencia de Boom y Crash, en BTC sí hay algo que medir:** la liquidez cambia la probabilidad del
+  movimiento de forma que el azar no explica.
+- **Pero el efecto es pequeño, de 2 a 6 puntos, y a esta escala no cubre los costes:** con un recorrido de 2
+  rangos de 15m, la comisión y el deslizamiento son el 19 % del recorrido, y para ganar con objetivo igual al
+  stop hay que acertar más del 59,3 %. Ningún tramo llega (el mejor, vender lejos de las zonas de máximos,
+  acierta un 56,1 % con solo 2.014 momentos).
+- **Va en contra de la idea de giro:** tras barrer mínimos, el precio tiende a **seguir bajando**, no a girar,
+  y cerca de una zona de máximos tiende a **romperla hacia arriba**. Se parece más a continuación que a
+  reversión **(inferencia)**.
+- **Lo que implica para E8.4 (inferencia, sin comprobar):** los costes pesan menos cuanto mayor es el
+  movimiento, así que las reglas tendrían que buscar recorridos de 1H o 4H y no de 15m, y probar la
+  continuación tras barrida además del giro. Antes de seguir, decide Miguel.
+- **Limitaciones:** una sola definición de movimiento (K = 2, 8 h), sin probar otras; los tramos de una
+  misma dimensión no son independientes; las velas de 5m no dicen qué se tocó antes dentro de una vela
+  (esos casos, un 6 %, quedan fuera).

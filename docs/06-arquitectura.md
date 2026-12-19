@@ -16,6 +16,7 @@ nexa/                       Nexa, el agente de IA de Zentora: mercado, análisis
     senales.py              Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
   laboratorio/              Laboratorio: backtest, calibración y medidas de ventaja.
     azar.py                 Referencia al azar: las mismas operaciones, con la misma frecuencia, stop, objetivo y costes.
+    btc.py                  Medición base en BTC (E8.3): esperanza sin reglas y si la liquidez y la estructura cambian el movimiento.
     calibracion.py          Ajusta las medidas de tendencia a lo que Miguel marcó y mide cuánto coinciden.
     costes_binance.py       Costes de una operación en futuros de Binance (E8.2): comisión, deslizamiento y funding, en R.
     economia.py             Economía del activo (E1.14): ¿tiene esperanza positiva comprar a intervalos fijos, sin reglas de velas?
@@ -50,6 +51,7 @@ tests/                      Pruebas del servicio de Python.
     test_senales.py         Pruebas de las señales: no pueden usar información posterior.
   laboratorio/              Pruebas de laboratorio.
     test_azar.py            Pruebas de la referencia al azar.
+    test_btc.py             Pruebas de la medición base en BTC (E8.3), con velas de 5m inventadas.
     test_calibracion.py     Pruebas de la calibración con las marcas de Miguel.
     test_costes_binance.py  Pruebas de los costes de Binance (E8.2), con cuentas a mano.
     test_economia.py        Pruebas de la economía del activo (E1.14).

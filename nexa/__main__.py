@@ -9,7 +9,7 @@ import websockets
 import yaml
 
 from nexa.analisis import filtros, senales
-from nexa.laboratorio import informe, revision, temporalidades, ventaja
+from nexa.laboratorio import btc, informe, revision, temporalidades, ventaja
 from nexa.mercado import binance, deriv, velas
 from nexa.servidor import api as servidor
 
@@ -123,6 +123,9 @@ def main() -> None:
         "ventaja", help="mide si la probabilidad de spike cambia con lo que mira la estrategia"
     )
     prueba.add_argument("--indice", help="activo; por defecto el primero de config.yaml")
+    ordenes.add_parser(
+        "btc", help="medición base en BTC: esperanza sin reglas y efecto de la liquidez y la estructura"
+    )
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -132,6 +135,9 @@ def main() -> None:
         fallos = binance.descargar(RAIZ, datos["simbolo"], datos["granularidad"], datos["desde"])
         if fallos:
             raise SystemExit("No se pudo completar la descarga de:\n  " + "\n  ".join(fallos))
+        return
+    if argumentos.orden == "btc":
+        print(btc.ejecutar(RAIZ, config))
         return
     if argumentos.orden == "servir":
         servidor.servir(argumentos.puerto, config)
