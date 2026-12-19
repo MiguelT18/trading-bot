@@ -14,6 +14,7 @@ src/                      Bot de seguimiento de tendencia para los índices Boom
   backtest/               Simulador con datos históricos.
     azar.py               Referencia al azar: las mismas operaciones, con la misma frecuencia, stop, objetivo y costes.
     calibracion.py        Ajusta las medidas de tendencia a lo que Miguel marcó y mide cuánto coinciden.
+    economia.py           Economía del activo (E1.14): ¿tiene esperanza positiva comprar a intervalos fijos, sin reglas de velas?
     graficos.py           Página HTML con el gráfico de velas de cada operación de ejemplo.
     informe.py            Compara las variantes, controla contra el azar y escribe el informe.
     revision.py           Revisión a ciegas: Miguel marca la tendencia de momentos al azar de un activo, sin ver el futuro.
@@ -42,6 +43,7 @@ tests/
   test_calibracion.py     Pruebas de la calibración con las marcas de Miguel.
   test_contexto.py        Pruebas del mecanismo de contexto (scripts/contexto.py).
   test_datos.py           Pruebas de la descarga y el guardado de velas.
+  test_economia.py        Pruebas de la economía del activo (E1.14).
   test_estructura.py      Pruebas de la tendencia y el reflejo de precios.
   test_filtros.py         Pruebas de los filtros de descarte.
   test_graficos.py        Pruebas de la página de gráficos.

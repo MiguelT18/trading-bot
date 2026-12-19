@@ -10,7 +10,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 - **Sprint 2 · ¿Hay ventaja que medir?** (etapa 1), empezado el 2026-12-18 y replanteado el 2026-12-19 con
   el visto bueno de Miguel (DEC-039, DEC-040). Objetivo: saber si la probabilidad de spike cambia con lo que
   mira la estrategia y medir en R, con walk-forward y más datos, contra el criterio nuevo, sin tocar la
-  reserva. Tareas en orden: E1.6-a (hecha), E1.9, E1.10, E1.11, E1.12 (con E1.8), E1.13 y E1.7.
+  reserva. Tareas en orden: E1.6-a (hecha), E1.9 (hecha), E1.14 (nueva, por el resultado de E1.9: mide la economía del activo sin reglas de velas), E1.10, E1.11, E1.12 (con E1.8), E1.13 y E1.7.
 
 ## Por hacer
 | Tarea | Notas |
@@ -24,6 +24,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E1.14 · Economía del activo | 2026-12-19 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
