@@ -101,6 +101,34 @@ En sentido de compra; para vender se usa el reflejo (precios cambiados de signo)
 - **Azar:** por cada operación, 30 entradas al azar de la misma ventana, temporalidad y sentido, con las mismas
   distancias de stop y objetivo medidas en rangos típicos; 200 series que toman una de cada grupo.
 
+## Reglas de E8.10 y E8.11: datos de Binance, macro y LightGBM (escritas antes de mirar resultados, 2026-12-19)
+- **Datos que no son precio (E8.8):** métricas diarias de data.binance.vision (interés abierto, ratios de
+  cuentas y posiciones de los grandes y de todos, y ratio comprador/vendedor taker), cada 5 minutos desde
+  2020-09, en `datos/historico/BTCUSDT_metricas.csv`. Binance no publica el historial de liquidaciones; se usa
+  como aproximación la caída brusca del interés abierto. Cada hora solo usa métricas con 5 minutos de
+  antigüedad **(supuesto)**.
+- **Calendario macro (E8.9):** FOMC (14:00 de Nueva York), IPC y empleo (08:30) de EE. UU., de 2020 a 2026, en
+  `nexa/mercado/calendario_macro.csv`, con fechas de las páginas de la Fed y del BLS. Las dos reuniones
+  extraordinarias de marzo de 2020 tienen la hora supuesta.
+- **Momentos y etiqueta (E8.10 y E8.11):** cada cierre de 1H en entrenamiento y validación, desde que hay
+  30 días de métricas. ¿Llega antes a +2 rangos típicos de 1H que a −2, en 24 h, desde la apertura de la vela
+  siguiente? Si una vela de 5m toca los dos, no cuenta.
+- **E8.10, comparaciones:** 21 (funding en 3 bandas; percentil de 30 días del cambio del interés abierto en 1H
+  y 4H, del ratio de los grandes, del de cuentas y del taker, en 3 bandas cada uno; y 3 bandas de distancia a
+  un dato macro, a menos de 6 h antes o después). Bootstrap por días y corrección de Bonferroni. Es una mirada
+  descriptiva, como la de E8.3: no cuenta como variante de operación.
+- **E8.11, modelo:** LightGBM con todas las características de E8.10 (datos de Binance, macro, rendimientos,
+  fuerza, zonas, barridas, rango, hora y día), parámetros fijos sin ajustar (300 árboles, aprendizaje 0,03,
+  15 hojas, 200 casos por hoja como mínimo) **(supuesto)**.
+- **Walk-forward:** ventanas de prueba de 3 meses de 2022-01 a 2025-07 (14). Cada modelo se entrena con todas
+  las horas anteriores cuyo resultado terminó antes de empezar la ventana.
+- **Operación:** compra si la probabilidad de subir llega al umbral; vende si baja de 1 − umbral. Stop y
+  objetivo a 2 rangos típicos (1R), salida a las 24 h, una operación a la vez, con comisión, deslizamiento y
+  funding.
+- **Variantes:** umbral 0,55 y 0,60 = **2**. Con las 60 anteriores van 62: umbral contra el azar del **99 %**.
+- **Azar y criterio:** los de E8.4 (cada operación se cambia por otra del mismo sentido en una hora al azar de
+  su ventana; 200 series) y DEC-039 fuera de muestra. La reserva no se toca.
+
 ## Resultados
 
 ### Medición base (E8.3, 2026-12-19)
