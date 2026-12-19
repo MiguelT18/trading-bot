@@ -132,3 +132,35 @@ pero no llega al umbral (p = 0,09 y 0,07). Las zonas de mínimos y las barridas 
 - **Limitaciones:** una sola definición de movimiento (K = 2, 8 h), sin probar otras; los tramos de una
   misma dimensión no son independientes; las velas de 5m no dicen qué se tocó antes dentro de una vela
   (esos casos y los que no llegan a ningún lado, un 6 % entre los dos, quedan fuera).
+
+### Reglas en 1H y 4H (E8.4, 2026-12-19)
+`python -m nexa btc-reglas` (código en `nexa/laboratorio/btc_reglas.py`; tablas en `datos/resultados/btc_reglas.md`,
+menos de 1 minuto). Las 12 variantes y el walk-forward son los [escritos antes](#reglas-de-e84-escritas-antes-de-mirar-resultados-2026-12-19);
+no se cambió nada tras ver los resultados. Fuera de muestra: 2021-01-01 a 2025-07-01, 18 ventanas de 3 meses.
+
+**Selección walk-forward** (lo que cuenta): 314 operaciones, 39,2 % de aciertos, R bruta media +0,011 y **R neta
+media −0,046 (total −14,5R)**. Límite inferior del bootstrap −0,162, supera solo al 35 % de las series al azar,
+caída máxima de 57,5R y factor de recuperación −0,25. Cumple únicamente el mínimo de operaciones. En 7 de las 18
+ventanas ninguna variante tenía media positiva en los 12 meses anteriores y no se operó; la variante elegida
+cambia a menudo y lo que gana en unos trimestres lo devuelve en otros.
+
+**Cada variante fija** en todo el periodo (12 miradas a los mismos datos):
+
+| Variante | Operaciones | R neta media | R neta total | Límite 90 % | Supera azar |
+|---|---|---|---|---|---|
+| Mejor: 4H continuación, stop 2 | 467 | +0,042 | +19,7 | −0,051 | 79 % |
+| 1H ruptura, stop 2 | 2252 | −0,074 | −165,7 | −0,112 | 84 % |
+| 4H giro, stop 2 | 483 | −0,056 | −27,2 | −0,146 | 41 % |
+| Peor: 1H ruptura, stop 1 | 4332 | −0,162 | −702,8 | −0,192 | 71 % |
+
+Solo una de las 12 termina en positivo (4H continuación con stop 2), sin distinguirse del azar ni de 0 y con una
+caída de 48,7R. El giro tras barrida, la idea de Miguel, pierde en las 4 variantes también antes de costes
+(R bruta de −0,013 a −0,052). Lo que mejor sale es la continuación en 4H, coherente con E8.3, pero no lo bastante.
+- **Costes:** en 1H con stop de 1 rango se comen unos 0,17R por operación; con stop de 2 rangos en 4H, unos 0,05R.
+  Pasar a 1H y 4H los reduce, pero la ventaja bruta que queda es de +0,01 a +0,10R.
+
+**Veredicto: ninguna regla de liquidez cumple el criterio de DEC-039 fuera de muestra en BTC**, ni la selección
+walk-forward ni ninguna variante fija. Según el plan, se para y decide Miguel antes de seguir (E8.5 en adelante). La
+reserva sigue sin abrir.
+- **Limitaciones:** objetivo (2R) y tiempo máximo (24 velas) fijos; zonas y barridas con los parámetros de
+  BOOM500 de `config.yaml` (`estrategia`), sin calibrar para BTC **(supuesto)**; una operación a la vez.
