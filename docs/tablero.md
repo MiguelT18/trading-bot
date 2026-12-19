@@ -19,11 +19,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E7.2 · Gráfico en el navegador | 2026-12-19 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.2 · Gráfico en el navegador | Nuevo `src/zentora/` (servidor local en `127.0.0.1`, velas en vivo por la API pública con caché y ritmo máximo, Lightweight Charts 5.4.0 con huella de integridad) y comando `python -m src zentora`. Probado en Chrome: 6 índices en el selector, cambio a CRASH1000 1m, actualización sola, sin errores en consola. Commit `feat(grafico): mostrar las velas en vivo en el navegador` | `python -m pytest` (157, con `tests/test_zentora.py`), `ruff check .`, `python scripts/contexto.py comprobar` y abrir `python -m src zentora` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
