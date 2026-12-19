@@ -16,13 +16,13 @@ MAXIMO_FALLOS_SEGUIDOS = 3
 
 
 class Metrica(NamedTuple):
-    epoch: int  # Momento de la medida, en segundos UTC.
-    interes: float  # Interés abierto, en BTC.
-    interes_usd: float  # Interés abierto, en USDT.
-    ratio_top_cuentas: float  # Largos / cortos entre las cuentas grandes (por número de cuentas).
-    ratio_top_posiciones: float  # Largos / cortos entre las cuentas grandes (por tamaño de posición).
-    ratio_cuentas: float  # Largos / cortos entre todas las cuentas.
-    ratio_taker: float  # Volumen comprador / vendedor a mercado en esos 5 minutos.
+    epoch: int  # Momento de la medida, en segundos UTC. Una medida vacía en el archivo de Binance es None.
+    interes: float | None  # Interés abierto, en BTC.
+    interes_usd: float | None  # Interés abierto, en USDT.
+    ratio_top_cuentas: float | None  # Largos / cortos entre las cuentas grandes (por número de cuentas).
+    ratio_top_posiciones: float | None  # Largos / cortos entre las cuentas grandes (por tamaño de posición).
+    ratio_cuentas: float | None  # Largos / cortos entre todas las cuentas.
+    ratio_taker: float | None  # Volumen comprador / vendedor a mercado en esos 5 minutos.
 
 
 def url_metricas(simbolo: str, dia: date) -> str:
@@ -42,15 +42,25 @@ def dias(desde: str, hoy: date) -> list[date]:
     return resultado
 
 
+def _numero(texto: str) -> float | None:
+    try:
+        return float(texto)
+    except ValueError:
+        return None
+
+
 def leer_metricas(texto: str) -> list[Metrica]:
-    """Columnas: create_time (texto UTC), symbol y las seis medidas. Ignora filas incompletas."""
+    """Columnas: create_time (texto UTC), symbol y las seis medidas.
+
+    Binance deja vacías algunas medidas en ciertos periodos (los ratios de cuentas grandes en 2022): esas
+    medidas quedan en None y la fila se conserva. Ignora las filas sin ninguna medida.
+    """
     resultado = []
     for fila in csv.reader(texto.splitlines()):
         if not fila or not fila[0][:1].isdigit() or len(fila) < 8:
             continue
-        try:
-            valores = [float(x) for x in fila[2:8]]
-        except ValueError:
+        valores = [_numero(x) for x in fila[2:8]]
+        if all(v is None for v in valores):
             continue
         momento = datetime.fromisoformat(fila[0]).replace(tzinfo=UTC)
         resultado.append(Metrica(int(momento.timestamp()), *valores))
@@ -73,7 +83,7 @@ def guardar(archivo: Path, lista: list[Metrica]) -> None:
 def cargar(archivo: Path) -> list[Metrica]:
     with archivo.open(newline="", encoding="utf-8") as entrada:
         return [
-            Metrica(int(f["epoch"]), *(float(f[c]) for c in Metrica._fields[1:])) for f in csv.DictReader(entrada)
+            Metrica(int(f["epoch"]), *(_numero(f[c]) for c in Metrica._fields[1:])) for f in csv.DictReader(entrada)
         ]
 
 

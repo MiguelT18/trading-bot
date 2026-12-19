@@ -25,13 +25,18 @@ def test_url_y_dias():
     assert metricas.dias("2024-02-28", date(2024, 3, 2)) == [date(2024, 2, 28), date(2024, 2, 29), date(2024, 3, 1)]
 
 
-def test_lee_metricas_y_salta_filas_vacias():
-    texto = archivo("2021-12-01") + "2021-12-01 00:10:00,BTCUSDT,,,1,1,1,1\n"
+def test_lee_metricas_con_medidas_vacias(tmp_path):
+    texto = (archivo("2021-12-01") + '2021-12-01 00:10:00,BTCUSDT,102,1002,"","",1.3,""\n'
+             + "2021-12-01 00:15:00,BTCUSDT,,,,,,\n")
     lista = metricas.leer_metricas(texto)
     assert lista == [
         metricas.Metrica(1638316800, 100.0, 1000.0, 1.1, 1.2, 1.3, 0.9),
         metricas.Metrica(1638317100, 101.0, 1001.0, 1.1, 1.2, 1.3, 0.9),
+        metricas.Metrica(1638317400, 102.0, 1002.0, None, None, 1.3, None),
     ]
+    ruta = tmp_path / "m.csv"
+    metricas.guardar(ruta, lista)
+    assert metricas.cargar(ruta) == lista
 
 
 def test_descarga_quita_duplicados_y_no_repite(tmp_path):

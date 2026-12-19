@@ -98,10 +98,12 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   menores en E8.4-a.
 - **Entradas de Miguel en BTC (E8.4-b):** `python -m nexa btc-entradas` prueba la anticipada y el pullback en
   1H y 4H (8 variantes, umbral del 99 %). Todas pierden antes y después de costes. Pendiente de revisión. `btc-reglas` usa ya también el 99 %.
-- **Datos que no son precio (E8.8, en curso):** `python -m nexa descargar-binance` también baja las métricas
+- **Datos que no son precio (E8.8):** `python -m nexa descargar-binance` también baja las métricas
   diarias de BTCUSDT (interés abierto y ratios de cuentas, posiciones y taker, cada 5 minutos desde 2020-09) a
   `datos/historico/BTCUSDT_metricas.csv`, con 8 descargas a la vez (`nexa/mercado/binance_metricas.py`). No hay
-  historial público de liquidaciones.
+  historial público de liquidaciones. Descargado: 660.000 medidas, de 2020-09-01 a 2026-12-18. Binance deja
+  vacíos los ratios de cuentas grandes de 2021-12-31 a 2022-12-13 (y el taker hasta 2022-09-14): esas medidas
+  quedan vacías y la fila se conserva.
 - **Calendario macro (E8.9):** `nexa/mercado/calendario_macro.csv` tiene las fechas de FOMC, IPC y empleo de
   EE. UU. de 2020 a 2026 (Fed y BLS) y `nexa/mercado/macro.py` da las horas hasta y desde el dato más cercano,
   en UTC (el horario de verano de Nueva York se calcula a mano, sin tzdata).
