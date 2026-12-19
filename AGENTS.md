@@ -26,9 +26,10 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 ## Comandos
 Todos los comandos de Python se ejecutan desde la raíz.
 - Descargar velas: `python -m nexa descargar`
-- Descargar velas de 5m y funding de BTCUSDT perpetuo (data.binance.vision, sin cuenta): `python -m nexa descargar-binance`
+- Descargar velas de 5m, funding y métricas (interés abierto, ratios) de BTCUSDT perpetuo (data.binance.vision, sin cuenta): `python -m nexa descargar-binance`
 - Medición base en BTC (esperanza sin reglas y efecto de la liquidez y la estructura): `python -m nexa btc` (escribe `datos/resultados/btc.md`)
 - Reglas de liquidez en BTC en 1H y 4H, walk-forward contra el azar: `python -m nexa btc-reglas` (escribe `datos/resultados/btc_reglas.md`)
+- Datos de Binance y calendario macro en BTC (¿cambian el movimiento en 1H?): `python -m nexa btc-datos` (escribe `datos/resultados/btc_datos.md`)
 - Backtest: `python -m nexa backtest` (con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se
   centra en un tipo de entrada; `--tramo reserva` mira la reserva final, **solo una vez**; `--filtro <nombre>` activa un filtro de descarte)
 - Revisión a ciegas: `python -m nexa revisar` (momentos al azar de BOOM500 del tramo de entrenamiento, en

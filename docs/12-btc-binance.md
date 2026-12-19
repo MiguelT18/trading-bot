@@ -239,3 +239,26 @@ antes y después de costes y ninguna mejora de forma distinguible a entrar al az
 La reserva sigue sin abrir.
 - **Limitaciones:** parámetros de BOOM500 sin ajustar a BTC; la vela pequeña se mide en 5m y no en 1m; no se
   usa el filtro de tendencia; las zonas son de 1H y 4H, no de 30m o 15m como en Boom **(supuesto)**.
+
+### Datos de Binance y calendario macro (E8.10, 2026-12-19)
+`python -m nexa btc-datos` (código en `nexa/laboratorio/btc_datos.py`; tablas en `datos/resultados/btc_datos.md`,
+menos de 1 minuto). Reglas [escritas antes](#reglas-de-e810-y-e811-datos-de-binance-macro-y-lightgbm-escritas-antes-de-mirar-resultados-2026-12-19).
+41.488 horas del 2020-10-01 al 2025-06-30 (37.811 con resultado); «sube primero» en el 50,99 %. Con los costes,
+hace falta acertar más del **54,5 %** (o menos del 45,5 % para vender).
+
+| Tramo | Horas con resultado | Sube primero | Resto | p | ¿Cambia? |
+|---|---|---|---|---|---|
+| Largos/cortos de todas las cuentas, 20 % más bajo | 8.915 | **57,51 %** | 48,98 % | < 0,0001 | Sí |
+| Largos/cortos de todas las cuentas, 20 % más alto | 10.179 | **46,76 %** | 52,54 % | 0,0004 | Sí |
+| Funding negativo | 4.593 | 54,87 % | 50,45 % | 0,022 | No (Bonferroni) |
+| Dato macro en las próximas 6 h | 840 | 57,14 % | 50,85 % | 0,061 | No |
+
+Las otras 17 comparaciones (interés abierto en 1 h y 4 h, ratio de los grandes, volumen comprador/vendedor y el
+resto de bandas) se quedan a menos de 2,5 puntos y ninguna es significativa.
+- **Lectura:** cuando el público está más corto de lo normal en los últimos 30 días, BTC tiende a subir, y al
+  revés: el ratio de cuentas funciona **a la contra**. Es el primer efecto en BTC que supera lo que piden los costes
+  (57,5 % frente a 54,5 %), pero es una mirada descriptiva sobre entrenamiento y validación juntos, no una regla
+  probada fuera de muestra.
+- **Limitaciones:** Binance deja vacíos los ratios de cuentas grandes durante 2022 (y el taker hasta septiembre);
+  esas horas no entran en esas comparaciones. No hay historial de liquidaciones.
+

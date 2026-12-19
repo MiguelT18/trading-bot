@@ -107,9 +107,16 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Calendario macro (E8.9):** `nexa/mercado/calendario_macro.csv` tiene las fechas de FOMC, IPC y empleo de
   EE. UU. de 2020 a 2026 (Fed y BLS) y `nexa/mercado/macro.py` da las horas hasta y desde el dato más cercano,
   en UTC (el horario de verano de Nueva York se calcula a mano, sin tzdata).
-- **Siguiente paso:** sprint 6 (DEC-050): datos de Binance que no son precio, calendario macro y LightGBM
-  (E8.8 a E8.11). Sin ventaja no se pasa a E8.5 ni a la testnet. Noticias y posts de X, después (IDEA-017). En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
-  la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
+- **¿Cambian el movimiento? (E8.10):** `python -m nexa btc-datos` (`nexa/laboratorio/btc_datos.py`) compara, en
+  cada cierre de 1H, si el precio llega antes a +2 o a −2 rangos según funding, interés abierto, ratios y calendario
+  macro. **Resultado:** solo el ratio largos/cortos de todas las cuentas cambia la probabilidad, y a la contra
+  (público muy corto: sube el 57,5 % de las veces; muy largo: el 46,8 %), por encima del 54,5 % que piden los
+  costes. Es descriptivo, no una regla probada fuera de muestra. Ver
+  [BTC en Binance](12-btc-binance.md#datos-de-binance-y-calendario-macro-e810-2026-12-19).
+- **Siguiente paso:** revisar E8.8 a E8.11 y que Miguel decida cómo seguir en BTC: ninguna prueba cumple el
+  criterio y sin ventaja no se pasa a E8.5 ni a la testnet. Noticias y posts de X, después (IDEA-017). En Zentora,
+  cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha de los otros 5 índices faltan sus
+  datos de MT5. La reserva final sigue sin abrir.
 
 ## Etapas
 

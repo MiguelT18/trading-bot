@@ -11,6 +11,7 @@ import yaml
 from nexa.analisis import filtros, senales
 from nexa.laboratorio import (
     btc,
+    btc_datos,
     btc_entradas,
     btc_reglas,
     informe,
@@ -140,6 +141,9 @@ def main() -> None:
     ordenes.add_parser(
         "btc-entradas", help="entradas anticipada y pullback en BTC, contra el azar"
     )
+    ordenes.add_parser(
+        "btc-datos", help="¿cambian funding, interés abierto, ratios o el calendario macro el movimiento de BTC?"
+    )
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -153,6 +157,9 @@ def main() -> None:
         return
     if argumentos.orden == "btc-entradas":
         print(btc_entradas.ejecutar(RAIZ, config))
+        return
+    if argumentos.orden == "btc-datos":
+        print(btc_datos.ejecutar(RAIZ, config))
         return
     if argumentos.orden == "btc-reglas":
         print(btc_reglas.ejecutar(RAIZ, config))
