@@ -24,11 +24,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E1.14 · Economía del activo | 2026-12-19 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.14 · Economía del activo | Nuevo `src/backtest/economia.py` (commit `feat(backtest): medir la economía del activo sin reglas de velas`): compra cada 30 min sin reglas de velas, 6 stops × 4 tiempos, R tras spread y swap, bootstrap por días con Bonferroni, sin tocar la reserva. Resultado: ninguna de las 24 variantes es positiva en ninguno de los 6 índices. Spread real solo en BOOM500 (supuesto en el resto); CRASH1000 con datos incompletos | `python -m pytest` (144), `ruff check .`, `python scripts/contexto.py comprobar` y leer «Economía del activo» en `docs/02-estrategia.md`. Mutaciones sugeridas: stop sin salto a la apertura, límite del tramo, fecha de salida, denominador de R. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

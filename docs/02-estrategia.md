@@ -300,6 +300,33 @@ liquidez, una barrida reciente o el tiempo desde el último spike no mueven la t
   **(supuesto, sin comprobar aquí)**, lo que encajaría con este resultado.
 - **Según DEC-040 y E1.9, se para y se avisa a Miguel antes de seguir** con E1.10 en adelante.
 
+## Economía del activo (E1.14, 2026-12-19)
+Tras E1.9, se mide si **comprar sin reglas de velas** tiene esperanza positiva: una compra cada 30 minutos
+(en Crash, una venta), con stop a 2, 4, 8, 16, 32 o 64 rangos típicos y salida a los 30, 120, 480 o 1440
+minutos (24 variantes). R = resultado entre lo que se pierde si salta el stop, con spread y swap. Solo
+entrenamiento y validación; límite inferior con bootstrap por días y corrección de Bonferroni (24 variantes).
+Código: `src/backtest/economia.py`; las tablas completas se escriben en `datos/resultados/economia.md`.
+
+| Índice | Operaciones por variante | Mejor R bruta | Mejor R neta | Su límite inferior | Positivas |
+|---|---|---|---|---|---|
+| BOOM500 | 13953 | +0.042 (stop 2, 30 min) | -0.016 (stop 64, 30 min) | -0.023 | 0 de 24 |
+| BOOM300N | 13913 | +0.022 (stop 2, 30 min) | -0.006 (stop 64, 30 min) | -0.011 | 0 de 24 |
+| BOOM1000 | 13912 | +0.146 (stop 2, 1440 min) | -0.025 (stop 64, 30 min) | -0.034 | 0 de 24 |
+| CRASH300N | 13910 | -0.002 (stop 64, 30 min) | -0.005 (stop 64, 30 min) | -0.010 | 0 de 24 |
+| CRASH500 | 13910 | +0.067 (stop 64, 1440 min) | +0.007 (stop 64, 1440 min) | -0.179 | 0 de 24 |
+| CRASH1000 | 10162 | +0.024 (stop 2, 30 min) | -0.028 (stop 64, 30 min) | -0.039 | 0 de 24 |
+
+**Veredicto: ninguna de las 24 variantes tiene esperanza positiva tras costes en ninguno de los 6 índices.**
+- Antes de costes, la esperanza ronda 0 (la mejor, BOOM1000 con +0,146 R, no resiste el intervalo): coherente con
+  un reloj de spikes sin memoria (E1.9) y un precio que cae entre spikes lo justo para compensarlos.
+- El spread cuesta más que cualquier ventaja bruta: con stops cortos pierde entre 0,03 y 0,35 R por operación.
+- **Limitaciones:** solo BOOM500 usa el spread real de MT5; en los demás se supone la misma fracción del
+  precio **(supuesto)**. CRASH1000 tiene datos incompletos (386.387 velas, de 2026-03-07 a 2026-11-30, por
+  fallos de la descarga: pendiente de rehacer en E1.11). Los intervalos son optimistas por el solapamiento
+  de operaciones (el stop de 64 rangos con 1440 minutos se solapa casi siempre).
+- **Lo que no cubre:** entradas con ventaja de información distinta de las velas, ni gestión que cambie el
+  tamaño con el tiempo. Si nada da ventaja, lo que sigue es una decisión de Miguel sobre el rumbo del proyecto.
+
 ## Resultado con la tendencia por fuerza en 1H y 15m (2026-12-18)
 Mismos 60 días, 108 combinaciones. **8 ganan en los dos periodos**, antes ninguna. Las dos con
 muestra suficiente: 15m, `directa`, take profit `liquidez`, 1H y 15m a favor (+0,56 USD en
