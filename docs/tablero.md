@@ -33,6 +33,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E8.4-b · Entradas de Miguel (anticipada y pullback) en BTC | 2026-12-19 | Desarrollador (agente) |
 | E8.8 · Datos que no son precio (Binance) | 2026-12-19 | Desarrollador (agente) |
 | E8.9 · Calendario macro de EE. UU. | 2026-12-19 | Desarrollador (agente) |
 | E8.10 · ¿Cambian el movimiento? (1H) | 2026-12-19 | Desarrollador (agente) |

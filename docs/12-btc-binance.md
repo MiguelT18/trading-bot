@@ -79,6 +79,28 @@ Miguel aprobó buscar reglas con movimientos de 1H y 4H, donde los costes pesan 
   del intervalo bootstrap del 90 % (por días) mayor que 0, superar al 95 % de las series al azar, al menos
   100 operaciones, caída máxima de 20R o menos y factor de recuperación de 1 o más. La reserva sigue cerrada.
 
+## Reglas de E8.4-b: las entradas de Miguel (escritas antes de mirar resultados, 2026-12-19)
+E8.4 no probó la entrada anticipada (la de Miguel, DEC-018) ni la de retroceso. Miguel aprobó probarlas.
+En sentido de compra; para vender se usa el reflejo (precios cambiados de signo). Parámetros de
+`config.yaml` (`estrategia`), sin ajustar para BTC **(supuesto)**.
+- **Zonas y barridas** en velas de 1H o 4H; las entradas se resuelven con velas de 5m.
+- **anticipada:** orden pendiente 3 velas pequeñas por encima de la zona, válida durante la vela de 1H o 4H
+  siguiente; cada zona se usa una vez. Vela pequeña: mediana del cuerpo de las velas bajistas de 5m entre
+  las 200 anteriores **(supuesto: en Boom se mide en 1m)**. Stop tras el mínimo de giro anterior a la zona,
+  con 0,1 rangos de margen.
+- **pullback:** tras una barrida, una vela de 5m cierra por encima del último máximo menor y después el
+  precio retrocede el 50 % del impulso; si no ocurre en el plazo de una vela de 1H o 4H **(supuesto)**, o se
+  pierde antes el extremo de la barrida, no hay operación. Stop tras ese extremo, con 0,1 rangos de margen.
+- **Objetivo:** la siguiente zona contraria (`liquidez`) o el doble del stop (`2R`). Salida como mucho a las
+  24 velas de 1H o 4H. Una operación abierta a la vez, también en la selección.
+- En la vela de entrada cuenta el stop si lo toca y no cuenta el objetivo **(prudente)**. Comisión de orden a
+  mercado en las dos puntas, aunque la orden pendiente podría pagar menos.
+- **Variantes:** 2 temporalidades × 2 entradas × 2 objetivos = **8**. Con las 40 y 12 anteriores van 60: el
+  umbral contra el azar es el **99 %**.
+- **Walk-forward, periodo y criterio:** los de E8.4.
+- **Azar:** por cada operación, 30 entradas al azar de la misma ventana, temporalidad y sentido, con las mismas
+  distancias de stop y objetivo medidas en rangos típicos; 200 series que toman una de cada grupo.
+
 ## Resultados
 
 ### Medición base (E8.3, 2026-12-19)
