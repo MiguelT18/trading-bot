@@ -116,6 +116,11 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   (público muy corto: sube el 57,5 % de las veces; muy largo: el 46,8 %), por encima del 54,5 % que piden los
   costes. Es descriptivo, no una regla probada fuera de muestra. Ver
   [BTC en Binance](12-btc-binance.md#datos-de-binance-y-calendario-macro-e810-2026-12-19).
+- **LightGBM (E8.11):** `python -m nexa btc-ia` (`nexa/laboratorio/btc_ia.py`) entrena el modelo con todo lo
+  anterior en 14 ventanas walk-forward (2022-01 a 2025-07) y opera con umbral 0,55 o 0,60. **Resultado: no cumple**:
+  gana algo antes de costes (+0,05R por operación, mejor que el 96 a 98 % del azar, por debajo del 99 %), pero
+  pierde tras costes (−273R y −167R). Ver [BTC en Binance](12-btc-binance.md#lightgbm-con-todos-los-datos-e811-2026-12-19).
+  E8.8 a E8.11, pendientes de revisión.
 - **Siguiente paso:** revisar E8.8 a E8.11 y que Miguel decida cómo seguir en BTC: ninguna prueba cumple el
   criterio y sin ventaja no se pasa a E8.5 ni a la testnet. Noticias y posts de X, después (IDEA-017). En Zentora,
   cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha de los otros 5 índices faltan sus

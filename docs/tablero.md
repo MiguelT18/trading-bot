@@ -35,14 +35,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E8.8 · Datos que no son precio (Binance) | 2026-12-19 | Desarrollador (agente) |
-| E8.9 · Calendario macro de EE. UU. | 2026-12-19 | Desarrollador (agente) |
-| E8.10 · ¿Cambian el movimiento? (1H) | 2026-12-19 | Desarrollador (agente) |
-| E8.11 · Combinar con LightGBM | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E8.8 a E8.11 · Datos de Binance, calendario macro y LightGBM | Reglas fijadas antes en c3247d0. `nexa/mercado/binance_metricas.py` (métricas de 5m desde 2020-09, en `descargar-binance`; arreglo de medidas vacías de 2022), `nexa/mercado/macro.py` y `calendario_macro.csv` (FOMC, IPC y empleo 2020-2026), `nexa/laboratorio/btc_datos.py` (`btc-datos`, 21 comparaciones) y `nexa/laboratorio/btc_ia.py` (`btc-ia`, LightGBM walk-forward, 2 umbrales, umbral del azar al 99 %). Resultado: el ratio de cuentas cambia la probabilidad a la contra (57,5 % y 46,8 %), pero LightGBM **no cumple** (gana +0,05R en bruto y pierde tras costes) | `python -m pytest`, `ruff check .`, contexto; `python -m nexa btc-datos` (1 min) y `python -m nexa btc-ia` (1,5 min) reproducen [BTC en Binance](12-btc-binance.md#datos-de-binance-y-calendario-macro-e810-2026-12-19). Comprobar que no se mira el futuro (métricas con 5 min de retraso, entrenamiento solo con resultados ya cerrados) ni la reserva, y una muestra de fechas del calendario contra la Fed y el BLS |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

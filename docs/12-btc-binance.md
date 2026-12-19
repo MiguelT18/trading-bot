@@ -263,3 +263,21 @@ resto de bandas) se quedan a menos de 2,5 puntos y ninguna es significativa.
 - **Limitaciones:** Binance deja vacíos los ratios de cuentas grandes durante 2022 (y el taker hasta septiembre);
   esas horas no entran en esas comparaciones. No hay historial de liquidaciones.
 
+### LightGBM con todos los datos (E8.11, 2026-12-19)
+`python -m nexa btc-ia` (código en `nexa/laboratorio/btc_ia.py`; tablas en `datos/resultados/btc_ia.md`, alrededor
+de 1,5 minutos). Reglas [escritas antes](#reglas-de-e810-y-e811-datos-de-binance-macro-y-lightgbm-escritas-antes-de-mirar-resultados-2026-12-19);
+no se cambió nada tras ver los resultados. 14 ventanas de 3 meses, de 2022-01 a 2025-07.
+
+| Variante | Operaciones | Aciertos | R bruta media | R neta media | R neta total | Caída | Supera azar |
+|---|---|---|---|---|---|---|---|
+| Umbral 0,55 | 3.889 | 51,7 % | +0,046 | −0,070 | −273,2 | 288,8R | 98 % |
+| Umbral 0,60 | 2.627 | 51,7 % | +0,051 | −0,063 | −166,8 | 182,5R | 96 % |
+
+**Veredicto: el modelo no cumple el criterio.** Acierta el sentido en el 51,9 % de las horas (la clase
+mayoritaria daría el 50,9 %) y gana un poco antes de costes, mejor que el azar en el 96 a 98 % de las series,
+pero por debajo del 99 % que toca con 62 variantes. Comisión, deslizamiento y funding cuestan unos 0,116R por
+operación y se comen esa ventaja: las dos variantes pierden tras costes. La reserva sigue sin abrir.
+- **Lo que más usa el modelo:** la distancia a los datos macro (11 % y 9 %), el tamaño del rango, el ratio de
+  cuentas y el de los grandes, la fuerza de 4H y el funding. El interés abierto y el volumen taker casi no cuentan.
+- **Limitaciones:** parámetros del modelo fijos, sin ajustar; stop y objetivo iguales (1R) y a 2 rangos de 1H, con
+  lo que los costes pesan mucho; una operación a la vez.

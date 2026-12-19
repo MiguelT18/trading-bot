@@ -19,6 +19,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     btc.py                    Medición base en BTC (E8.3): esperanza sin reglas y si la liquidez y la estructura cambian el movimiento.
     btc_datos.py              Datos que no son precio en BTC (E8.10): ¿cambian el movimiento de 1H el funding, el interés abierto, los ratios y la macro?
     btc_entradas.py           Las entradas de Miguel en BTC (E8.4-b): anticipada y pullback en 1H y 4H, contra el azar.
+    btc_ia.py                 LightGBM con precio, liquidez, datos de Binance y calendario macro en BTC (E8.11): walk-forward contra el azar.
     btc_reglas.py             Reglas de liquidez en BTC en 1H y 4H (E8.4): walk-forward en R, contra el azar y con el criterio de DEC-039.
     calibracion.py            Ajusta las medidas de tendencia a lo que Miguel marcó y mide cuánto coinciden.
     costes_binance.py         Costes de una operación en futuros de Binance (E8.2): comisión, deslizamiento y funding, en R.
@@ -59,6 +60,7 @@ tests/                        Pruebas del servicio de Python.
     test_btc.py               Pruebas de la medición base en BTC (E8.3), con velas de 5m inventadas.
     test_btc_datos.py         Pruebas de los datos que no son precio en BTC (E8.10).
     test_btc_entradas.py      Pruebas de las entradas anticipada y pullback en BTC (E8.4-b), con velas inventadas.
+    test_btc_ia.py            Pruebas del modelo LightGBM de BTC (E8.11).
     test_btc_reglas.py        Pruebas de las reglas de BTC en 1H y 4H (E8.4), con velas inventadas.
     test_calibracion.py       Pruebas de la calibración con las marcas de Miguel.
     test_costes_binance.py    Pruebas de los costes de Binance (E8.2), con cuentas a mano.
