@@ -90,8 +90,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   costes, una variante de 40 apenas pasa. La liquidez sí cambia la probabilidad del movimiento (zonas de
   máximos, barridas de mínimos), pero de 2 a 6 puntos, por debajo del 59,3 % que piden los costes en 15m, y
   en sentido de continuación, no de giro. Detalle en [BTC en Binance](12-btc-binance.md#resultados).
-- **Siguiente paso:** Miguel decide si E8.4 busca reglas en BTC a escala de 1H
-  o 4H (donde los costes pesan menos). En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
+- **Siguiente paso:** E8.4 en curso (aprobada por Miguel): reglas de liquidez en BTC en 1H y 4H con
+  walk-forward ([reglas](12-btc-binance.md#reglas-de-e84-escritas-antes-de-mirar-resultados-2026-12-19)). En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
   la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
 
 ## Etapas

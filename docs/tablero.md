@@ -16,6 +16,8 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
   BTCUSDT perpetuo de Binance, costes de Binance y una medición base (esperanza bruta y neta, y si la
   liquidez y la estructura cambian la probabilidad del movimiento). Tareas: E8.1, E8.2 y E8.3 (hechas) y E8.3-a
   (mejoras de la revisión).
+- **Sprint 5 · Reglas de BTC en 1H y 4H** (etapa 8), desde el 2026-12-19. Objetivo: saber si alguna regla de
+  liquidez cumple el criterio de DEC-039 fuera de muestra, con la reserva cerrada. Tareas: E8.4.
 
 ## Por hacer
 | Tarea | Notas |
@@ -26,6 +28,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E8.4 · Reglas de BTC en 1H y 4H con walk-forward | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

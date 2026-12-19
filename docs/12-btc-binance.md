@@ -56,6 +56,29 @@ con los costes de Binance en lugar de los de MT5:
 
 Si E8.3 no encuentra nada que medir, se para y se avisa a Miguel antes de seguir.
 
+## Reglas de E8.4 (escritas antes de mirar resultados, 2026-12-19)
+Miguel aprobó buscar reglas con movimientos de 1H y 4H, donde los costes pesan menos que en 15m (E8.3).
+- **Señales**, al cierre de cada vela de 1H o 4H, con las zonas y barridas de `nexa/analisis/liquidez.py` en
+  los dos sentidos (mínimos y máximos reflejados):
+  - **giro tras barrida** (la idea de Miguel): tras barrer mínimos, compra; tras barrer máximos, vende;
+  - **continuación tras barrida** (lo que sugiere E8.3): tras barrer mínimos, vende; tras barrer máximos, compra;
+  - **ruptura**: con una zona de máximos a menos de 1 rango típico por encima, compra; con una zona de mínimos a
+    menos de 1 rango por debajo, vende. Si hay señales opuestas en la misma vela, no se opera.
+- **Operación:** entra a la apertura siguiente, stop a 1 o 2 rangos típicos de la temporalidad, objetivo a 2R y
+  salida a las 24 velas de la temporalidad si no toca ninguno (1 día en 1H, 4 días en 4H). Se resuelve con
+  velas de 5m; si una toca stop y objetivo, cuenta el stop. Una operación abierta a la vez por variante.
+- **Variantes:** 2 temporalidades × 3 ideas × 2 stops = **12**. Con 20 o menos, el umbral contra el azar es el
+  95 %. Objetivo y tiempo máximo fijos **(supuesto)**, para no multiplicar variantes.
+- **Walk-forward** sobre entrenamiento + validación: se elige la variante con mejor R neta media (al menos 20
+  operaciones y media mayor que 0; si ninguna, no se opera) en los 12 meses anteriores, se prueba en los 3
+  siguientes y se avanza 3 meses, desde 2021-01 hasta 2025-07 (18 ventanas). Para elegir solo cuentan
+  operaciones ya cerradas. Se informa también cada variante fija en todo ese periodo.
+- **Azar:** misma ventana, mismo sentido, stop, objetivo y tiempo máximo que cada operación, entrando en una vela
+  al azar de la ventana; 200 series.
+- **Criterio fuera de muestra** (DEC-039, umbrales de `config.yaml`): R neta total positiva, límite inferior
+  del intervalo bootstrap del 90 % (por días) mayor que 0, superar al 95 % de las series al azar, al menos
+  100 operaciones, caída máxima de 20R o menos y factor de recuperación de 1 o más. La reserva sigue cerrada.
+
 ## Resultados
 
 ### Medición base (E8.3, 2026-12-19)
