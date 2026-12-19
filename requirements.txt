@@ -1,3 +1,5 @@
+lightgbm  # Modelo de E8.11 (trae numpy)
+numpy
 pyyaml
 websockets
 
