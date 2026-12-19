@@ -10,12 +10,13 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 - **Sprint 2 · ¿Hay ventaja que medir?** (etapa 1), del 2026-12-18 al 2026-12-19. **Cerrado sin ventaja:**
   E1.6-a, E1.9 y E1.14 hechas; E1.7 y E1.10 a E1.13 canceladas (DEC-041).
 - **Sprint 3 · Diseño de Zentora** (etapa 7). Objetivo: un diseño del gráfico y la guía al trader que
-  Miguel apruebe. Tareas: E7.1 y E7.2 (hechas)
-  y E7.2-a (mejoras de la revisión).
+  Miguel apruebe. Tareas: E7.1, E7.2, E7.2-a y E7.3-a (hechas)
+  y E7.3-b (mejoras de la revisión).
 
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E7.3-b · Cerrar los huecos de la revisión de E7.3-a | Ninguno bloquea. (1) Con el stop justo en el límite (6000 → 5990,54, lote 0,2) avisa «Pasa del máximo por operación (2.00 USD)» y a la vez da 0,2 como lote permitido (error de coma flotante). (2) Con números descomunales (`entrada=1e308&lote=190`) la API responde 200 con `Infinity`, que no es JSON válido; debe ser 400. (3) Pruebas que faltan: divisor del swap (365; hoy el redondeo lo oculta), aviso de compra en Crash, stop igual a la entrada sin objetivo, objetivo igual a la entrada, infinito, tope de lote máximo y que la API pase objetivo, lote y saldo. (4) `zentora/src/proxy.ts` no tiene prueba automática. (5) En ventas la ficha suma el spread a la distancia; documentar en [Riesgo](03-gestion-de-riesgo.md) que es una estimación prudente **(supuesto)** |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -24,8 +25,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E7.3-a · Líneas de la operación y ficha de riesgo | `nexa/riesgo/ficha.py` y `/api/ficha` (compra o venta según el stop; pérdida y ganancia con spread, swap por noche, lote máximo por 2 USD y 1 % del saldo, avisos); en `zentora/`, `FichaRiesgo.tsx` y `lineas.ts` (líneas arrastrables). Probado en Chrome con BOOM500: colocar y arrastrar el stop. Commits `feat(riesgo)...` y `feat(grafico): colocar la operación...` | `python -m pytest` (173), ruff, contexto, `npm run build` y `typecheck`; arrancar los dos servicios. Revisar las cuentas de la ficha a mano |
-| E7.2-a · Cerrar los huecos de la revisión de E7.2 | `zentora/src/proxy.ts` rechaza un `Host` ajeno; dos pruebas nuevas (solo `127.0.0.1`, ritmo); rutas antiguas y guía corregidas. Commit `fix(grafico): cerrar los huecos de la revisión de E7.2` | pytest, ruff, contexto, `npm run build`; `curl -H "Host: malo.example" http://127.0.0.1:3000/api/opciones` debe dar 403 |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -34,6 +33,8 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E7.3-a · Líneas de la operación y ficha de riesgo | 2026-12-19 | Revisor (agente). pytest 173 ok, ruff ok, contexto ok, `npm run build` y `typecheck` ok. Cuentas a mano con `config.yaml` correctas (pérdida, ganancia, swap, lote máximo sin violaciones en 100.000 casos); entradas inválidas dan 400 y ningún caso dio 500. 28 mutaciones en `ficha.py` y `api.py`: 21 detectadas, 7 sobreviven (E7.3-b). Frontend revisado leyendo el código (no probado en navegador por el revisor): no deja fichas desfasadas ni de otro índice, quita sus escuchas y el texto no promete predicción. Publicada la 0.31.0 |
+| E7.2-a · Cerrar los huecos de la revisión de E7.2 | 2026-12-19 | Revisor (agente). Con los dos servicios arrancados, un `Host` ajeno da 403 por Next.js en la página, `/api/opciones` y `/api/ficha`, y `localhost` y `127.0.0.1` dan 200; las pruebas detectan que la API escuche en `0.0.0.0`; guía y rutas corregidas. Publicada la 0.31.0 |
 | Carpetas con los nombres Nexa y Zentora (DEC-047, DEC-048) | 2026-12-19 | Revisor (agente). pytest 157 ok, ruff ok, contexto ok, `npm run build` y `typecheck` ok. Sin referencias rotas a las rutas o nombres antiguos en código, scripts, hooks, config ni documentación viva (queda `src/...` en una idea, ya en E7.2-a); 141 enlaces correctos; `RAIZ` apunta a la raíz; `python -m nexa --help` y `versiones.py` leen `nexa/`; `.env`, `datos/`, `node_modules` y `.next` ignorados. Los dos servicios arrancados: solo `127.0.0.1`, opciones y velas por `/api` y la página responden 200. Publicada la 0.30.0 |
 | E7.2 · Gráfico en el navegador y nueva organización del repositorio (DEC-046) | 2026-12-19 | Revisor (agente). pytest 157 ok (las mismas 157 pruebas que antes de reorganizar), ruff ok, contexto ok, `npm run build` y `typecheck` ok. Enlaces de la documentación correctos; `RAIZ` apunta a la raíz; `python -m nexa` funciona desde `api/`. Con los dos servicios arrancados: solo escuchan en `127.0.0.1`, rutas ajenas 404, `Host` ajeno 403 en la API, velas en vivo por `/api`. 12 mutaciones en `servidor/`: 10 detectadas, 2 sobreviven (apuntadas en E7.2-a, sin bloqueo). Publicada la 0.29.0 |
 | E7.1 · Diseño de Zentora | 2026-12-19 | Miguel (eligió navegador y pidió construirlo) |
