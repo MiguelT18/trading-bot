@@ -3,6 +3,15 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.35.0] · 2026-12-19 · Más datos de BTC y un primer modelo de IA: aún sin ventaja
+
+### Añadido
+- `python -m nexa descargar-binance` baja ahora también, de los archivos públicos de Binance y sin cuenta, el **interés abierto** de BTC y cuántos traders están comprados o vendidos (todos y los más grandes), cada 5 minutos desde septiembre de 2020. Binance no publica las liquidaciones pasadas. Hace falta instalar las dependencias nuevas: `pip install -r requirements.txt`.
+- Nexa conoce el **calendario de datos económicos de EE. UU.** de 2020 a 2026: reuniones de la Fed, inflación (IPC) y empleo, con su hora exacta.
+- `python -m nexa btc-datos` mira si esos datos cambian hacia dónde va BTC en las horas siguientes. Lo único claro: cuando la mayoría de las cuentas está más vendida de lo normal, BTC tiende a subir, y al revés. Es una observación, todavía no una regla probada.
+- `python -m nexa btc-ia` prueba un primer **modelo de IA** (LightGBM) que junta todo: precio, liquidez, datos de Binance y calendario. Se pone a prueba como en la realidad: cada trimestre aprende solo con lo que ya había pasado y se mira cómo le va en los tres meses siguientes, con los costes reales de Binance.
+- Resultado: **el modelo no cumple el criterio**. Acierta algo más que tirar una moneda y gana un poco antes de costes, pero la comisión y el funding se comen esa ventaja y termina perdiendo. Por eso Nexa sigue sin proponer entradas en BTC. Los datos guardados para la prueba final siguen sin tocar.
+
 ## [0.34.0] · 2026-12-19 · Tus entradas en BTC: tampoco hay ventaja
 
 ### Añadido
