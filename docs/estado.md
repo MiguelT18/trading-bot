@@ -94,8 +94,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   de liquidez en 1H y 4H (giro, continuación y ruptura, con 2 stops) y una selección walk-forward de 18 ventanas
   sobre 2021-01 a 2025-07, contra el azar y con el criterio de DEC-039. **Resultado: no cumple** (selección
   −14,5R en 314 operaciones; la mejor variante fija, +19,7R, no se distingue del azar). Detalle en
-  [BTC en Binance](12-btc-binance.md#reglas-en-1h-y-4h-e84-2026-12-19).
-- **Siguiente paso:** revisar E8.4; después decide Miguel cómo sigue la etapa 8, porque sin ventaja no se pasa a
+  [BTC en Binance](12-btc-binance.md#reglas-en-1h-y-4h-e84-2026-12-19). Revisado y publicado en la 0.33.0; detalles
+  menores en E8.4-a.
+- **Siguiente paso:** decide Miguel cómo sigue la etapa 8, porque sin ventaja no se pasa a
   E8.5 ni a la testnet. En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para
   la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
 
