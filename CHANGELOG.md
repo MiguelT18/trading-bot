@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.28.0] · 2026-12-19 · ¿Se gana comprando sin mirar las velas?
+
+### Añadido
+- Medición de la economía del activo en los 6 índices: comprar en los Boom (vender en los Crash) cada 30 minutos sin mirar velas, probando 6 distancias de stop y 4 tiempos máximos, con entrenamiento y validación y nunca con la reserva final.
+- Resultado: ninguna de las 24 combinaciones tiene una ganancia esperada positiva, distinguible del azar, después de spread y swap en ningún índice. Antes de costes tampoco se ve ventaja.
+- Aviso: el spread solo es el real de MetaTrader 5 en BOOM500; en los otros 5 índices es una estimación.
+
 ## [0.27.0] · 2026-12-19 · ¿Avisan las zonas de un spike?
 
 ### Añadido
