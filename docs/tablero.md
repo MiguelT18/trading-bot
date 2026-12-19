@@ -15,6 +15,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E1.14 · Economía del activo | **Devuelta en la 1.ª revisión (2026-12-19). El veredicto se confirma** (ninguna variante positiva en los 6 índices, tampoco con spread y swap a 0); falta: (1) rehacer las cifras de CRASH1000 en `docs/02-estrategia.md`, `docs/estado.md` y `datos/resultados/economia.md`: el archivo ya está completo (525.558 velas, 2025-12-19 a 2026-12-19) y da 13.909 operaciones, mejor bruta +0,049 (stop 2, 30 min), mejor neta -0,032 (stop 64, 30 min), límite -0,042, 0 de 24; quitar el aviso de datos incompletos. (2) Corregir en `docs/02-estrategia.md` «con stops cortos pierde entre 0,03 y 0,35 R»: con stop 2 las medias netas van de unos -0,05 a -0,49 R. (3) Añadir pruebas que hoy faltan; sobreviven estas mutaciones de `economia.py`: `analizar` hasta el fin de la reserva, sin `invertir` en Crash, `rango_tipico(minutos, i + 1, ...)` (mira el futuro), entrada a `close`, stop con `<`, stop y tiempo en la misma vela (`<` en vez de `<=`), sin Bonferroni y spread supuesto 0 |
 | E1.10 · Validación robusta | Walk-forward (4 meses / 1 / avanzar 1) sobre entrenamiento + validación, en R, bootstrap y contador de variantes. Reserva intacta |
 | E1.11 · Más datos | 1 año de velas de 1m de los 6 índices, ticks para velas ambiguas y distribución real del spread de MT5 |
 | E1.12 · Limpiar variantes | Quitar las que dan resultados idénticos, hacer E1.8 (recalibrar la tendencia con casos de entrenamiento; necesita marcas de Miguel) y revisar la entrada `anticipada` |
@@ -28,7 +29,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E1.14 · Economía del activo | Nuevo `src/backtest/economia.py` (commit `feat(backtest): medir la economía del activo sin reglas de velas`): compra cada 30 min sin reglas de velas, 6 stops × 4 tiempos, R tras spread y swap, bootstrap por días con Bonferroni, sin tocar la reserva. Resultado: ninguna de las 24 variantes es positiva en ninguno de los 6 índices. Spread real solo en BOOM500 (supuesto en el resto); CRASH1000 con datos incompletos | `python -m pytest` (144), `ruff check .`, `python scripts/contexto.py comprobar` y leer «Economía del activo» en `docs/02-estrategia.md`. Mutaciones sugeridas: stop sin salto a la apertura, límite del tramo, fecha de salida, denominador de R. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
