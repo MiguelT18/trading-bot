@@ -7,11 +7,20 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 - **Sprint 1 · Prueba justa** (etapa 1). Objetivo: que `python -m src backtest` mida con costes de
   MT5, por tramos de fecha y contra la referencia al azar, con más historial.
 - Tareas: E1.1 a E1.5, más E1.3-a y E1.4-a. **Cerrado** (ver el resumen abajo).
-- **Sprint 2 · Estrategia de spikes** (etapa 1), empezado el 2026-12-18 con el visto bueno de Miguel para E1.6. Detalle en «Siguientes sprints».
+- **Sprint 2 · ¿Hay ventaja que medir?** (etapa 1), empezado el 2026-12-18 y replanteado el 2026-12-19 con
+  el visto bueno de Miguel (DEC-039, DEC-040). Objetivo: saber si la probabilidad de spike cambia con lo que
+  mira la estrategia y medir en R, con walk-forward y más datos, contra el criterio nuevo, sin tocar la
+  reserva. Tareas en orden: E1.6-a (en revisión), E1.9, E1.10, E1.11, E1.12 (con E1.8), E1.13 y E1.7.
 
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E1.9 · Test de ventaja del proceso | Tasa de spike por vela cerca de zonas, tras barrida y según el tiempo desde el último spike, con intervalos. Si no cambia, parar y avisar a Miguel |
+| E1.10 · Validación robusta | Walk-forward (4 meses / 1 / avanzar 1) sobre entrenamiento + validación, en R, bootstrap y contador de variantes. Reserva intacta |
+| E1.11 · Más datos | 1 año de velas de 1m de los 6 índices, ticks para velas ambiguas y distribución real del spread de MT5 |
+| E1.12 · Limpiar variantes | Quitar las que dan resultados idénticos, hacer E1.8 (recalibrar la tendencia con casos de entrenamiento; necesita marcas de Miguel) y revisar la entrada `anticipada` |
+| E1.13 · Riesgo e informe | Tiempo máximo y cierre antes de 00:00 UTC como variantes; el informe calcula el criterio de DEC-039 desde `config.yaml` |
+| E1.7 · Búsqueda acotada | La última del sprint: unas 30 combinaciones, 1 a 3 elegidas y un solo paso por la reserva con el criterio de DEC-039 |
 
 ## En curso
 | Tarea | Desde | Agente |
@@ -39,22 +48,14 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | E1.1 · Más historial (solo BOOM500, DEC-036) | 2026-12-18 | Revisor (agente). pytest 93 ok, ruff ok, contexto ok; 525.570 velas, sin duplicados, ordenadas, 5 huecos de 2 a 8 min |
 
 ## Siguientes sprints (propuesta)
-- **Sprint 2 · Estrategia de spikes (propuesto, sin empezar).**
-  - **Objetivo:** encontrar, con una búsqueda acotada y sin tocar la reserva, 1 a 3 combinaciones que se
-    puedan pasar por el criterio de la etapa 1 (DEC-038).
-  - **Tareas:** E1.6 (filtros con los criterios de descarte de Miguel), E1.7 (búsqueda de unas 30
-    combinaciones en entrenamiento, elección en validación y paso único por la reserva) y, si la tendencia
-    falla mucho, E1.8 (revisión de discrepancias). Orden sugerido: E1.8 antes que E1.7 si Miguel aporta casos.
-  - **Entregable:** tabla de resultados en [Estrategia](02-estrategia.md) y veredicto frente al criterio.
-  - **Qué necesita de Miguel antes de abrir la reserva:**
-    1. Recalibrar la tendencia (DEC-024) con casos de **entrenamiento**: los casos de la revisión a ciegas
-       ya caen en la reserva y no sirven. Hacen falta marcas nuevas (E1.8).
-    2. Decidir qué hacer con las 200 operaciones: con unas 49 por tramo de ~73 días no se llegará. Opciones:
-       bajar el mínimo, ampliar la reserva con el tiempo o probar más índices (DEC-036). La regla de 200 la
-       aprobó él: no se cambia sin su decisión.
-    3. Confirmar los criterios de descarte (E1.6), que son suyos.
-  - No se empieza hasta que Miguel lo apruebe, porque depende de sus datos y decisiones.
-- Las etapas 2 a 6 se convierten en sprints al llegar a ellas.
+- **Entregable del sprint 2:** tabla de tasas de E1.9, resultados walk-forward en R en [Estrategia](02-estrategia.md)
+  y veredicto frente al criterio de DEC-039.
+- **Qué necesita de Miguel:**
+  1. Casos marcados en el tramo de **entrenamiento** para recalibrar la tendencia (E1.8 dentro de E1.12):
+     los de la revisión a ciegas caen en la reserva y no sirven.
+  2. Confirmar los umbrales de los filtros de descarte (E1.6), que son supuestos.
+  3. Varias lecturas del spread en su terminal demo a distintas horas (E1.11).
+- Si E1.9 no encuentra cambio en la probabilidad de spike, se para y decide Miguel antes de seguir.
 - Las etapas 2 a 6 se convierten en sprints al llegar a ellas.
 
 ## Resúmenes de sprints cerrados
