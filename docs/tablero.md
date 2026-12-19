@@ -24,11 +24,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E1.9 · Test de ventaja del proceso | 2026-12-19 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E1.9 · Test de ventaja del proceso | Nuevo `src/backtest/ventaja.py` y comando `python -m src ventaja`: tasa de spike por vela de 1m según distancia a la zona de liquidez (4 tramos), minutos desde la última barrida (3) y velas desde el último spike (7), cada tramo frente al resto con intervalo de Wilson y corrección de Bonferroni; solo entrenamiento + validación (la reserva no se toca). Resultado en BOOM500 (420.025 minutos, 8,28 % de spikes por vela): **la probabilidad de spike no cambia en ningún tramo** (tasas de 7,2 % a 8,6 %; la más cercana, p = 0,056 frente a un umbral de 0,0036). Según la tarea, se para y se avisa a Miguel. Comprobado con mutaciones (mirar 1 h adelante, pasar del límite, adelantar el último spike). Commits: `feat(backtest): medir si cambia la probabilidad de spike`, `feat(backtest): añadir el comando python -m src ventaja` | `python -m pytest` (137, con `tests/test_ventaja.py`), `ruff check .`, `python scripts/contexto.py comprobar`, `python -m src ventaja` (~40 s) y leer «Test de ventaja del proceso» en `docs/02-estrategia.md`. **No ejecutar `--tramo reserva`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
