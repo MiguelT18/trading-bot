@@ -19,7 +19,7 @@ estrategia:
     1H: {n: 90, umbral: 0.30}
     15m: {n: 90, umbral: 0.45}
     4H: {n: 30, umbral: 0.30}   # supuesto, sin calibrar: solo lo usa el filtro «4H en contra»
-  filtros_activos: []       # nombres de api/zentora/analisis/filtros.py; `--filtro` en la línea de órdenes los sustituye
+  filtros_activos: []       # nombres de nexa/analisis/filtros.py; `--filtro` en la línea de órdenes los sustituye
   # Filtros de descarte (E1.6). Umbrales supuestos, sin confirmar por Miguel.
   filtros:
     fuerza_minima: 0.6        # |F| de 1H a favor por debajo de esto se descarta

@@ -54,7 +54,7 @@ siguientes; un **mínimo de giro**, lo mismo con los mínimos. N = 3 en temporal
 N = 2 en las bajas **(supuesto)**. Es la versión automática de lo que Miguel dibujaba a mano.
 
 ### 2. Tendencia (1H y 15m) (DEC-024)
-- Se mide con la **fuerza** F de [medidas.py](../api/zentora/analisis/medidas.py) sobre las últimas N
+- Se mide con la **fuerza** F de [medidas.py](../nexa/analisis/medidas.py) sobre las últimas N
   velas **cerradas**: alcista si F ≥ umbral, bajista si F ≤ -umbral, **sin tendencia** si |F| es menor.
 - N y umbral salen de las marcas de Miguel en BOOM500 (`config.yaml`, `estrategia.tendencia`):
   1H N = 90, umbral 0,30; 15m N = 90, umbral 0,45.
@@ -178,7 +178,7 @@ su distribución). El swap cuesta unos 0,82 USD por noche (6.480 × 0,2 × 23 % 
 cerrar antes de las 00:00 UTC se medirá como variante (E1.13).
 
 ## Filtros de descarte (E1.6)
-Cuatro filtros en `api/zentora/analisis/filtros.py`, **apagados por defecto**; cada uno descarta la señal si se
+Cuatro filtros en `nexa/analisis/filtros.py`, **apagados por defecto**; cada uno descarta la señal si se
 cumple. Los umbrales son supuestos (`estrategia.filtros` de `config.yaml`) que Miguel no ha confirmado:
 
 | Filtro | Criterio de Miguel | Se descarta si |
@@ -190,7 +190,7 @@ cumple. Los umbrales son supuestos (`estrategia.filtros` de `config.yaml`) que M
 
 Cada señal guarda las medidas que usan (`fuerza_1h`, `eficiencia_15m`, `tendencia_4h`,
 `eficiencia_retroceso`), calculadas solo con velas cerradas. Se activan con `estrategia.filtros_activos` de
-`config.yaml` o con `python -m zentora backtest --filtro <nombre>` (repetible; sustituye a la lista de config). **Primera mirada (2026-12-18, solo para ver que funcionan; no es una elección):** un filtro cada vez, con
+`config.yaml` o con `python -m nexa backtest --filtro <nombre>` (repetible; sustituye a la lista de config). **Primera mirada (2026-12-18, solo para ver que funcionan; no es una elección):** un filtro cada vez, con
 el tope de 2 USD y las 108 combinaciones. Combinaciones que ganan en entrenamiento y validación: sin filtro
 16; `fuerza_debil` 24; `lateral` 18; `pullback_perfecto` 14; `4h_en_contra` 18. La mejor combinación según
 el entrenamiento supera al azar en validación al 78 % sin filtro, 95 % con `fuerza_debil`, 56,5 % con
@@ -262,7 +262,7 @@ Con el tope de 2 USD (DEC-037), 108 combinaciones, entrenamiento y validación:
 
 ## Test de ventaja del proceso (E1.9, 2026-12-19)
 Pregunta: ¿cambia la probabilidad de que la **vela de 1m siguiente** sea un spike según lo que mira la
-estrategia? Se mide con el módulo `api/zentora/laboratorio/ventaja.py` (`python -m zentora ventaja`, escribe
+estrategia? Se mide con el módulo `nexa/laboratorio/ventaja.py` (`python -m nexa ventaja`, escribe
 `datos/resultados/ventaja.md`) sobre BOOM500, **solo entrenamiento y validación** (420.025 minutos, 34.768
 con spike: **8,28 % por vela**). Spike = la definición de la estrategia (vela alcista con rango mayor de 4
 veces el típico). Tres dimensiones, cada tramo frente al resto de su dimensión, con intervalo de Wilson del
@@ -305,7 +305,7 @@ Tras E1.9, se mide si **comprar sin reglas de velas** tiene esperanza positiva: 
 (en Crash, una venta), con stop a 2, 4, 8, 16, 32 o 64 rangos típicos y salida a los 30, 120, 480 o 1440
 minutos (24 variantes). R = resultado entre lo que se pierde si salta el stop, con spread y swap. Solo
 entrenamiento y validación; límite inferior con bootstrap por días y corrección de Bonferroni (24 variantes).
-Código: `api/zentora/laboratorio/economia.py`; las tablas completas se escriben en `datos/resultados/economia.md`.
+Código: `nexa/laboratorio/economia.py`; las tablas completas se escriben en `datos/resultados/economia.md`.
 
 | Índice | Operaciones por variante | Mejor R bruta | Mejor R neta | Su límite inferior | Positivas |
 |---|---|---|---|---|---|
@@ -351,7 +351,7 @@ Mismos 60 días. **Ninguna de las 108 combinaciones gana en los dos periodos.**
   coincidir con la que ve Miguel, y no mide su «fuerza».
 
 ## Tendencia por temporalidades (2026-12-02)
-`python -m zentora temporalidades` mide, **activo por activo** (sin mezclar índices) y sin juicio, las
+`python -m nexa temporalidades` mide, **activo por activo** (sin mezclar índices) y sin juicio, las
 últimas 20 velas de 1D, 4H, 1H, 30m, 15m y 1m (1.359 muestras por activo, una por hora). El acuerdo
 es el porcentaje de momentos en que dos temporalidades marcan el mismo signo de F; el azar es 50 %.
 - **Se parecen entre sí 1H, 30m y 15m** en los 6 activos: 1H–30m 72-77 % y 30m–15m 73-75 %.

@@ -41,15 +41,15 @@ costes, en los datos que nunca vio.
 | Tarea | Qué hacer | Entrega |
 |---|---|---|
 | E1.1 | **Más historial.** Bajar 6 a 12 meses de velas de 1m de los 6 índices. Comprobar cuánto da la API de Deriv; si no basta, usar el historial de MT5 (`copy_rates_range` del paquete `MetaTrader5`) **(supuesto)** | Archivos en `datos/historico/` y los meses que cubren, en [Estrategia](02-estrategia.md) |
-| E1.2 | **Tramos por fecha.** Partir el historial en entrenamiento (60 %), validación (20 %) y reserva (20 %), por orden de fecha **(supuesto)**. Fechas fijas en `config.yaml` | Opción de tramo en `python -m zentora backtest`; pruebas |
-| E1.3 | **Simulador de MT5.** Cambiar el simulador de multiplicadores a lotes: tamaño de contrato, lote mínimo y paso, spread y swap de cada índice. Los valores se leen una vez de la terminal (`symbol_info`) y se guardan en `config.yaml`. Pasar [Riesgo](03-gestion-de-riesgo.md) de stake y multiplicador a lotes | `api/zentora/laboratorio/simulador.py` con costes de MT5; pruebas con casos a mano |
+| E1.2 | **Tramos por fecha.** Partir el historial en entrenamiento (60 %), validación (20 %) y reserva (20 %), por orden de fecha **(supuesto)**. Fechas fijas en `config.yaml` | Opción de tramo en `python -m nexa backtest`; pruebas |
+| E1.3 | **Simulador de MT5.** Cambiar el simulador de multiplicadores a lotes: tamaño de contrato, lote mínimo y paso, spread y swap de cada índice. Los valores se leen una vez de la terminal (`symbol_info`) y se guardan en `config.yaml`. Pasar [Riesgo](03-gestion-de-riesgo.md) de stake y multiplicador a lotes | `nexa/laboratorio/simulador.py` con costes de MT5; pruebas con casos a mano |
 | E1.4 | **Referencia al azar.** Entradas al azar, con la misma frecuencia, stop y take profit que la estrategia | Columna «azar» en el informe del backtest |
 | E1.5 | **Criterio de éxito escrito** antes de mirar resultados: ver «Criterio de paso» abajo. Se anota en [Estrategia](02-estrategia.md) | Texto en el documento |
-| E1.6 | **Criterios de descarte de Miguel** (en [Estrategia](02-estrategia.md)): fuerza débil, lateralización con piso y techo, pullback demasiado perfecto, temporalidad mayor en contra. Cada uno como filtro que se puede activar o no | Filtros en `api/zentora/analisis/`, con pruebas |
+| E1.6 | **Criterios de descarte de Miguel** (en [Estrategia](02-estrategia.md)): fuerza débil, lateralización con piso y techo, pullback demasiado perfecto, temporalidad mayor en contra. Cada uno como filtro que se puede activar o no | Filtros en `nexa/analisis/`, con pruebas |
 | E1.8 | **Revisión de discrepancias.** Recalibrar N y umbral de la tendencia (DEC-024) con casos marcados por Miguel en el tramo de **entrenamiento** (los 40 casos actuales caen en la reserva) y revisar con él los casos en que su marca y la fórmula no coinciden. Se hace dentro de E1.12 | Ajuste de N y umbral (DEC-024) |
 | E1.9 | **Test de ventaja del proceso.** Medir si la probabilidad de spike por vela de 1m cambia cerca de las zonas de liquidez, tras una barrida o según el tiempo desde el último spike: tasa de riesgo (*hazard*) por tramos, comparada con la general, con intervalos de confianza. Solo entrenamiento + validación. **Si no cambia, se informa a Miguel antes de seguir:** ninguna regla de velas tendrá ventaja | Tabla de tasas con intervalos en [Estrategia](02-estrategia.md) y veredicto |
 | E1.14 | **Economía del activo.** Medir si comprar a intervalos fijos, sin reglas de velas, tiene esperanza positiva en R tras costes, en los 6 índices | Tabla y veredicto en [Estrategia](02-estrategia.md) |
-| E1.10 | **Validación robusta.** Walk-forward con varias ventanas (por ejemplo, ajustar 4 meses, probar 1, avanzar 1) sobre entrenamiento + validación; resultados en R; intervalo bootstrap de la media en R por operación; contador de variantes probadas guardado en `datos/resultados/` y mostrado en el informe. La reserva sigue intacta | Opción walk-forward en `python -m zentora backtest`; pruebas |
+| E1.10 | **Validación robusta.** Walk-forward con varias ventanas (por ejemplo, ajustar 4 meses, probar 1, avanzar 1) sobre entrenamiento + validación; resultados en R; intervalo bootstrap de la media en R por operación; contador de variantes probadas guardado en `datos/resultados/` y mostrado en el informe. La reserva sigue intacta | Opción walk-forward en `python -m nexa backtest`; pruebas |
 | E1.11 | **Más datos.** Un año de velas de 1m de los 6 índices (DEC-040); ticks (`ticks_history` de Deriv) para resolver las velas en que se tocan stop y objetivo a la vez; varias lecturas del spread de MT5 a distintas horas y simular con esa distribución en vez de un valor fijo | Archivos en `datos/historico/`, spread en `config.yaml`, simulador con pruebas |
 | E1.12 | **Limpiar variantes.** Quitar o fusionar las que dan resultados idénticos («esperar tras spike», filtros redundantes como «sin filtro» frente a «a favor de 1H» con `fuerza_debil`), hacer E1.8 y revisar por qué la entrada `anticipada` (la de Miguel) no sale arriba | Menos combinaciones en el informe; análisis en [Estrategia](02-estrategia.md) |
 | E1.13 | **Riesgo e informe.** Tiempo máximo por operación y cierre antes de las 00:00 UTC para no pagar swap, como **variantes medidas**; el informe calcula el criterio de DEC-039 (R, bootstrap, caída en R, factor de recuperación, umbral según el nº de variantes) leyendo los valores de `config.yaml` | Columnas del criterio en el informe; pruebas |
@@ -76,9 +76,9 @@ ventaja** (DEC-040).
 | Tarea | Qué hacer | Entrega |
 |---|---|---|
 | E2.1 | **Diario de señales:** guardar **todas** las señales brutas, antes de las reglas de riesgo (unas 1.600 en la mejor combinación, no solo las ~40 aceptadas), con sus características y su resultado en R | `datos/resultados/senales.csv` |
-| E2.2 | **Entrenamiento walk-forward con purga y embargo:** entrenar con los meses antiguos, probar en el mes siguiente y avanzar, sin operaciones de entrenamiento que se solapen en el tiempo con las de prueba. Regresión logística como modelo base para comparar con LightGBM; probabilidades calibradas; importancia de cada característica | `api/zentora/ia/` con pruebas |
+| E2.2 | **Entrenamiento walk-forward con purga y embargo:** entrenar con los meses antiguos, probar en el mes siguiente y avanzar, sin operaciones de entrenamiento que se solapen en el tiempo con las de prueba. Regresión logística como modelo base para comparar con LightGBM; probabilidades calibradas; importancia de cada característica | `nexa/ia/` con pruebas |
 | E2.3 | **Comparación** estrategia sola vs estrategia + IA en meses no vistos, y elección del umbral de nota | Tabla en [Filtro de IA](05-filtro-ia.md) |
-| E2.4 | **Reentrenamiento periódico:** comando que reentrena con los datos nuevos (mensual **(supuesto)**) y solo sustituye el modelo si mejora en el último mes no visto | `python -m zentora entrenar`; modelos fechados en `datos/modelos/` |
+| E2.4 | **Reentrenamiento periódico:** comando que reentrena con los datos nuevos (mensual **(supuesto)**) y solo sustituye el modelo si mejora en el último mes no visto | `python -m nexa entrenar`; modelos fechados en `datos/modelos/` |
 
 **Criterio de paso:** con la IA, el beneficio neto o la caída máxima mejoran en los meses no vistos.
 **Si no mejora:** el filtro queda apagado y se sigue con la estrategia sola.
@@ -89,7 +89,7 @@ estrategia ni al filtro. Detalle en [Filtro de IA](05-filtro-ia.md#aprendizaje-p
 
 | Tarea | Qué hacer | Entrega |
 |---|---|---|
-| E3.1 | **Entorno de simulación** sobre el simulador de MT5: el agente solo decide dentro de la operación (salir antes, mover el stop) o el tamaño del lote dentro de los límites de riesgo | `api/zentora/ia/refuerzo/` con pruebas |
+| E3.1 | **Entorno de simulación** sobre el simulador de MT5: el agente solo decide dentro de la operación (salir antes, mover el stop) o el tamaño del lote dentro de los límites de riesgo | `nexa/ia/refuerzo/` con pruebas |
 | E3.2 | **Entrenamiento y comparación** con la etapa 2 en meses no vistos | Tabla en [Filtro de IA](05-filtro-ia.md) |
 | E3.3 | **Ajuste de vez en cuando:** si sirve, se reentrena con menos frecuencia que el filtro (trimestral **(supuesto)**) | Comando y registro de versiones |
 
@@ -101,10 +101,10 @@ Especificación en [Personalización](09-personalizacion.md) y [Modos](04-modos-
 
 | Tarea | Qué hacer | Entrega |
 |---|---|---|
-| E4.1 | **Perfil de usuario** en `config.yaml` (sección `perfil`), validado al arrancar | `api/zentora/perfil.py` con pruebas |
+| E4.1 | **Perfil de usuario** en `config.yaml` (sección `perfil`), validado al arrancar | `nexa/perfil.py` con pruebas |
 | E4.2 | **Explicación de cada señal:** el «por qué» como una lista de pasos, cada uno con su frase corta **y lo que se dibujaría** (zona, línea, nivel o marca, con su temporalidad, sus velas y sus precios), a partir de los datos de la señal (tendencia, liquidez, barrida, nota de la IA). Así el gráfico de la etapa 7 la puede dibujar sin cambiar nada | Explicación en JSON y su texto para el aviso, con pruebas |
 | E4.3 | **Modo manual:** el aviso llega al celular (ntfy) con entrada, stop, take profit, lote y el por qué; el usuario acepta o rechaza | Avisos con botones de ntfy; registro de la respuesta |
-| E4.4 | **Conexión con MT5:** leer cuenta y posiciones, comprobar que es **demo** y abrir o cerrar órdenes | `api/zentora/mercado/mt5.py` con pruebas simuladas |
+| E4.4 | **Conexión con MT5:** leer cuenta y posiciones, comprobar que es **demo** y abrir o cerrar órdenes | `nexa/mercado/mt5.py` con pruebas simuladas |
 | E4.5 | **Modo automático y cambio de modo** sin reiniciar, también desde el celular | Comando o aviso de ntfy para cambiar de modo |
 | E4.6 | **Prueba en demo:** 1 a 2 semanas en manual y después 1 a 2 en automático | Resultados en [Estado](estado.md) |
 | E4.7 | **Aviso de versión nueva:** al arrancar, si la versión cambió desde la última ejecución, el agente manda por ntfy un resumen de las novedades sacado de la sección del [CHANGELOG](../CHANGELOG.md) (DEC-033) | Aviso con pruebas |
@@ -133,7 +133,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | Tarea | Qué hacer | Entrega |
 |---|---|---|
 | E7.1 | **Diseño:** pantallas, cómo llega el motor en C++ a la pantalla (app de escritorio o navegador con WebAssembly **(supuesto)**) y cómo habla con el agente en Python | Documento de diseño en `docs/`, aprobado por Miguel |
-| E7.2 | **Gráfico en el navegador** (DEC-044): velas en vivo de los 6 índices con Lightweight Charts, cambio de temporalidad, zoom y desplazamiento, interfaz en Next.js (`web/`) y API en Python (DEC-045) | `python -m zentora servir` y `npm run dev` en `web/`, con pruebas |
+| E7.2 | **Gráfico en el navegador** (DEC-044): velas en vivo de los 6 índices con Lightweight Charts, cambio de temporalidad, zoom y desplazamiento, interfaz en Next.js (`zentora/`) y API en Python (DEC-045) | `python -m nexa servir` y `npm run dev` en `zentora/`, con pruebas |
 | E7.3 | **Herramientas de dibujo** que el agente controla: zonas, líneas, niveles, flechas y textos, a partir de la explicación de E4.2 | Dibujos sobre el gráfico, con pruebas |
 | E7.4 | **Chat al lado del gráfico:** un modelo de lenguaje explica la señal paso a paso y cada paso se dibuja a la vez | Chat sincronizado con los dibujos |
 | E7.5 | **Guía del trader:** el usuario pregunta sobre lo que ve en el gráfico y la IA responde marcando en él | Preguntas y respuestas con dibujos |

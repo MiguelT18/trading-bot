@@ -17,7 +17,7 @@ venv/
 .claude/settings.local.json
 
 # Interfaz de Zentora (Next.js)
-web/node_modules/
-web/.next/
-web/*.tsbuildinfo
-web/next-env.d.ts
+zentora/node_modules/
+zentora/.next/
+zentora/*.tsbuildinfo
+zentora/next-env.d.ts

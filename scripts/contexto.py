@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-CARPETAS_CODIGO = ("api", "scripts")
+CARPETAS_CODIGO = ("nexa", "scripts", "tests")
 ARCHIVOS_VIGILADOS = ("config.yaml",)
 IGNORADAS = {"__pycache__", ".pytest_cache", ".ruff_cache"}
 ESTADO = "docs/estado.md"
