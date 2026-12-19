@@ -18,7 +18,7 @@ from nexa.laboratorio import (
     temporalidades,
     ventaja,
 )
-from nexa.mercado import binance, deriv, velas
+from nexa.mercado import binance, binance_metricas, deriv, velas
 from nexa.servidor import api as servidor
 
 RAIZ = Path(__file__).resolve().parents[1]  # config.yaml y datos/ están en la raíz.
@@ -89,7 +89,7 @@ def main() -> None:
     ordenes = parser.add_subparsers(dest="orden", required=True)
     ordenes.add_parser("descargar", help="baja el histórico de velas")
     ordenes.add_parser(
-        "descargar-binance", help="baja velas y funding de BTCUSDT perpetuo (data.binance.vision)"
+        "descargar-binance", help="baja velas, funding y métricas de BTCUSDT perpetuo (data.binance.vision)"
     )
     backtest = ordenes.add_parser("backtest", help="compara las variantes con el histórico")
     backtest.add_argument(
@@ -147,6 +147,7 @@ def main() -> None:
     if argumentos.orden == "descargar-binance":
         datos = config["binance"]
         fallos = binance.descargar(RAIZ, datos["simbolo"], datos["granularidad"], datos["desde"])
+        fallos += binance_metricas.descargar(RAIZ, datos["simbolo"])
         if fallos:
             raise SystemExit("No se pudo completar la descarga de:\n  " + "\n  ".join(fallos))
         return
