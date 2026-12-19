@@ -132,7 +132,8 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 - **Qué:** una interfaz con un gráfico de velas, solo con los activos que opera el agente, y un
   chat al lado. La IA explica el porqué de cada entrada y lo marca con herramientas de dibujo a
   medida que lo explica, y guía al trader cuando pregunta.
-- **Motor de velas propio en C++:** elección de Miguel. Da control total y rendimiento; a cambio,
+- **Cambio (DEC-044):** se hace en el navegador con Lightweight Charts en vez del motor propio en C++.
+- **Motor de velas propio en C++ (descartado):** elección de Miguel. Da control total y rendimiento; a cambio,
   es mucho más trabajo que usar una librería de gráficos existente. El diseño (E7.1) define cómo
   se muestra (escritorio o navegador con WebAssembly).
 - **Base que se prepara antes:** la explicación de cada señal se guarda como pasos con lo que

@@ -1,6 +1,6 @@
 # 11. Diseño de Zentora (E7.1)
 
-> **Borrador, pendiente de la aprobación de Miguel** (2026-12-19). Lo marcado **(supuesto)** no está confirmado.
+> Aprobado para empezar por Miguel el 2026-12-19, en el navegador (DEC-044). Lo marcado **(supuesto)** no está confirmado.
 
 ## Qué es
 Un gráfico de velas de los índices Boom y Crash con un chat de IA al lado. **Guía, no predice**
@@ -47,6 +47,8 @@ los de BOOM500. Mientras falten, la ficha de los otros índices dice que no pued
 Velas (API pública de Deriv) ─> Python: velas, medidas, zonas, ficha de riesgo ─> Gráfico y chat
                                          └─> Modelo de lenguaje (texto y qué dibujar)
 ```
+- Se ve en el navegador con Lightweight Charts; un servidor en Python, solo en `127.0.0.1`, entrega la
+  página y las velas (DEC-044).
 - La parte en Python reutiliza `src/api`, `src/velas.py` y `src/estrategia`.
 - Los dibujos viajan como datos (tipo, temporalidad, horas y precios), el formato de E4.2.
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.
@@ -54,7 +56,6 @@ Velas (API pública de Deriv) ─> Python: velas, medidas, zonas, ficha de riesg
 ## Decisiones que faltan
 | Pregunta | Opciones | Recomendación |
 |---|---|---|
-| ¿Cómo se ve? | **A.** Navegador con una librería de velas ya hecha. **B.** Motor propio en C++ (DEC-030), en escritorio o con WebAssembly | A: se prueba antes; B cuesta mucho más. Elegir A sustituye esa parte de DEC-030 |
 | ¿Qué modelo de lenguaje? | Claude por API (de pago por uso) u otro, también local | Claude por API **(supuesto)**; el coste se estima antes de E7.4 |
 | ¿Dónde se ejecuta? | En el equipo de Miguel, o en un servidor para otros usuarios | En tu equipo primero; el acceso con Supabase (E7.8) antes de abrirlo a otros |
 

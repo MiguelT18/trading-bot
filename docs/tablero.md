@@ -10,7 +10,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 - **Sprint 2 · ¿Hay ventaja que medir?** (etapa 1), del 2026-12-18 al 2026-12-19. **Cerrado sin ventaja:**
   E1.6-a, E1.9 y E1.14 hechas; E1.7 y E1.10 a E1.13 canceladas (DEC-041).
 - **Sprint 3 · Diseño de Zentora** (etapa 7). Objetivo: un diseño del gráfico y la guía al trader que
-  Miguel apruebe. Tareas: E7.1.
+  Miguel apruebe. Tareas: E7.1 (hecha) y E7.2.
 
 ## Por hacer
 | Tarea | Notas |
@@ -19,6 +19,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E7.2 · Gráfico en el navegador | 2026-12-19 | Claude (desarrollador) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
@@ -27,11 +28,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
 |---|---|---|
-| E7.1 · Diseño de Zentora | Borrador en [Diseño de Zentora](11-diseno-zentora.md); el plan exige que Miguel lo apruebe | Que Miguel elija navegador o motor en C++ y apruebe el diseño |
 
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E7.1 · Diseño de Zentora | 2026-12-19 | Miguel (eligió navegador y pidió construirlo) |
 | E1.14 · Economía del activo | 2026-12-19 | Revisor (agente). 2.ª revisión: pytest 151 ok, ruff ok, contexto ok. Las 8 mutaciones de `economia.py` hacen fallar alguna prueba (restauradas). Las seis filas de la tabla de [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19) coinciden con `economia.ejecutar` sobre los 6 índices (CRASH1000: 525.558 velas, 13.909 operaciones) y la frase de los stops cortos es correcta. Repetido sin spread ni swap: ninguna variante positiva. La reserva no se toca. Observación sin bloqueo: E1.14 no tiene fila en el Plan de trabajo. Publicada la 0.28.0 |
 | E1.9 · Test de ventaja del proceso | 2026-12-19 | Revisor (agente). pytest 137 ok, ruff ok, contexto ok. `observar` no mira el futuro: cada fila usa velas cerradas hasta el cierre de la vela i (estado de 15m = último con cierre <= cierre de i; barridas y spikes se actualizan antes de leer) y el objetivo es el spike de i+1; la reserva no se toca (límite en validación; no existe `reserva_usada.json`). Estadística revisada: Wilson, p con varianza conjunta, Bonferroni 0,05/14, cada tramo frente al resto de su dimensión (incluye minutos sin dato). Mutaciones en `ventaja.py` detectadas (1 fallo cada una): `bisect_right(cierres, cierre + 3600)`, `hasta + 600`, `ultimo_spike = i + 1`; restauradas. `python -m src ventaja` reproduce 420.025 minutos, 34.768 spikes, 8,28 % y ninguna fila marcada. Veredicto «no cambia» respaldado para efectos de más de ~0,3 puntos (IC de ±0,2); no descarta efectos menores ni otra definición de spike; solapamiento de velas hace los IC optimistas, lo que refuerza el «no cambia». Aviso a Miguel según la tarea. Publicada la 0.27.0 |
 | E1.6-a · Probar que las medidas de los filtros no miran el futuro | 2026-12-19 | Revisor (agente). pytest 128 ok, ruff ok, contexto ok. Las tres pruebas no son tautológicas: comparan con las medidas de la última vela cerrada en el momento conocido y con un cálculo independiente del retroceso. Mutaciones en `generar` detectadas: `hora.medidas_en(conocido + 7200)` (1 fallo), `quince ... + 3600` (1), `cuatro_horas.en(conocido + 30000)` (2), retroceso hasta `indice + 1` (2) y desde `inicio_retroceso + 1` (1). Observación de proceso, sin fallo: el commit 05d4ffc (`docs(tablero)`) incluye también las pruebas y estado.md porque un commit previo fue rechazado por el hook. Solo `test`: no se publica versión |
