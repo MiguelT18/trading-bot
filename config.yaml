@@ -86,3 +86,16 @@ mt5:
       swap_dias: [1, 1, 1, 1, 1, 1, 1]  # de domingo a sábado: se cobra todos los días, sin triple
       sesiones: 24/7
       ejecucion: fill_or_kill
+
+# BTC en Binance (etapa 8, DEC-049; docs/12-btc-binance.md). Datos públicos de data.binance.vision, sin cuenta.
+binance:
+  simbolo: BTCUSDT         # perpetuo de futuros USDⓈ-M
+  granularidad: 300        # velas de 5m; 15m, 1H y 4H se construyen con ellas
+  desde: "2020-01"         # primer mes que se descarga
+  # Tramos por fecha (UTC, el fin no entra), unos 60/20/20 de los meses (DEC-026). La reserva no se mira hasta el final.
+  tramos:
+    entrenamiento: [2020-01-01, 2024-03-01]
+    validacion: [2024-03-01, 2025-07-01]
+    reserva: [2025-07-01, 2026-12-01]
+  comision: 0.0005         # taker (orden a mercado), fracción del nominal por lado; maker 0,0002 (VIP 0, 2026-12-19)
+  deslizamiento: 0.0001    # fracción del precio por lado (supuesto)

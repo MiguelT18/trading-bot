@@ -26,6 +26,7 @@ nexa/                       Nexa, el agente de IA de Zentora: mercado, análisis
     tramos.py               Tramos de fechas del backtest: entrenamiento, validación y reserva final (DEC-026).
     ventaja.py              Test de ventaja (E1.9): ¿cambia la probabilidad de spike cerca de las zonas, tras una barrida o con el tiempo?
   mercado/                  Datos de mercado: descarga de Deriv y velas.
+    binance.py              Datos públicos de futuros de Binance (data.binance.vision): velas y funding, sin cuenta ni claves.
     deriv.py                Descarga de velas por la API pública de Deriv (sin token, solo lectura).
     velas.py                Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   riesgo/                   Reglas de riesgo y control de cuenta demo.
@@ -57,6 +58,7 @@ tests/                      Pruebas del servicio de Python.
     test_tramos.py
     test_ventaja.py         Pruebas del test de ventaja (E1.9).
   mercado/                  Pruebas de mercado.
+    test_binance.py         Pruebas de la descarga de velas y funding de Binance (sin red: un servidor inventado).
     test_datos.py           Pruebas de la descarga y el guardado de velas.
   proyecto/                 Pruebas de proyecto.
     test_alta_usuario.py    Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.

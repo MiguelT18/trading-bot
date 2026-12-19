@@ -14,7 +14,9 @@ solo hace posible que exista. Se mide antes de confiar.
 - **Contrato:** BTCUSDT perpetuo de Binance (futuros USDⓈ-M).
 - **Datos:** velas de 5 minutos y tasas de funding desde 2020-01, de [data.binance.vision](https://data.binance.vision),
   público, **sin cuenta ni claves**. Se guardan en `datos/historico/BTCUSDT_300.csv` y `BTCUSDT_funding.csv`.
-  Se usan velas de 5m (y no de 1m) para que siete años quepan en memoria con el código actual: el
+  Descargado el 2026-12-19: 726.523 velas (2020-01-01 a 2026-11-30) y 7.578 cobros de funding, todos a las
+  00, 08 y 16 UTC. Un solo hueco: el 2021-10-28 faltan unas 80 h de velas; el laboratorio no entra si le
+  falta una vela. Se usan velas de 5m (y no de 1m) para que siete años quepan en memoria con el código actual: el
   laboratorio construye 15m, 1H y 4H con ellas **(supuesto: 5m basta para resolver stop y objetivo; si
   una vela toca los dos, cuenta el stop)**.
 - **Tramos por fecha** (DEC-026, fechas en `config.yaml`, sección `binance`): entrenamiento

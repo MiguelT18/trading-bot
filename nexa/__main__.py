@@ -10,7 +10,7 @@ import yaml
 
 from nexa.analisis import filtros, senales
 from nexa.laboratorio import informe, revision, temporalidades, ventaja
-from nexa.mercado import deriv, velas
+from nexa.mercado import binance, deriv, velas
 from nexa.servidor import api as servidor
 
 RAIZ = Path(__file__).resolve().parents[1]  # config.yaml y datos/ están en la raíz.
@@ -80,6 +80,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m nexa", description=__doc__)
     ordenes = parser.add_subparsers(dest="orden", required=True)
     ordenes.add_parser("descargar", help="baja el histórico de velas")
+    ordenes.add_parser(
+        "descargar-binance", help="baja velas y funding de BTCUSDT perpetuo (data.binance.vision)"
+    )
     backtest = ordenes.add_parser("backtest", help="compara las variantes con el histórico")
     backtest.add_argument(
         "--ejemplo", action="store_true", help="narra operaciones de la mejor combinación"
@@ -124,6 +127,12 @@ def main() -> None:
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
+    if argumentos.orden == "descargar-binance":
+        datos = config["binance"]
+        fallos = binance.descargar(RAIZ, datos["simbolo"], datos["granularidad"], datos["desde"])
+        if fallos:
+            raise SystemExit("No se pudo completar la descarga de:\n  " + "\n  ".join(fallos))
+        return
     if argumentos.orden == "servir":
         servidor.servir(argumentos.puerto, config)
         return

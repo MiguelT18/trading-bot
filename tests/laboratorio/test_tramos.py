@@ -56,3 +56,24 @@ def test_la_reserva_solo_se_puede_mirar_una_vez(tmp_path):
     gastar_reserva(tmp_path, datetime(2026, 12, 20, tzinfo=UTC))
     with pytest.raises(SystemExit, match="2026-12-20"):
         gastar_reserva(tmp_path)
+
+
+def test_tramos_de_otra_seccion():
+    config = {"binance": {"tramos": {
+        "entrenamiento": ["2020-01-01", "2024-03-01"],
+        "validacion": ["2024-03-01", "2025-07-01"],
+        "reserva": ["2025-07-01", "2026-12-01"],
+    }}}
+    fechas = limites(config, "binance")
+    assert fechas["entrenamiento"][0] == a_epoch("2020-01-01")
+    assert fechas["reserva"][1] == a_epoch("2026-12-01")
+
+
+def test_tramos_de_binance_en_config_yaml():
+    from pathlib import Path
+
+    import yaml
+
+    config = yaml.safe_load((Path(__file__).resolve().parents[2] / "config.yaml").read_text(encoding="utf-8"))
+    fechas = limites(config, "binance")
+    assert fechas["validacion"][1] == fechas["reserva"][0]

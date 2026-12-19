@@ -16,9 +16,9 @@ def a_epoch(valor: date | datetime | str) -> int:
     return int(valor.replace(tzinfo=UTC).timestamp())
 
 
-def limites(config: dict) -> dict[str, tuple[int, int]]:
-    """Inicio y fin (excluido) de cada tramo. Seguidos, sin solaparse y en orden."""
-    fechas = config["backtest"]["tramos"]
+def limites(config: dict, seccion: str = "backtest") -> dict[str, tuple[int, int]]:
+    """Inicio y fin (excluido) de cada tramo de `config[seccion]`. Seguidos, sin solaparse y en orden."""
+    fechas = config[seccion]["tramos"]
     if set(fechas) != set(TRAMOS):
         raise ValueError(f"Los tramos de config.yaml deben ser {', '.join(TRAMOS)}.")
     resultado = {t: (a_epoch(fechas[t][0]), a_epoch(fechas[t][1])) for t in TRAMOS}
