@@ -25,6 +25,7 @@ MESES_ELEGIR = 12
 MESES_PROBAR = 3
 MINIMO_ELEGIR = 20  # Operaciones cerradas para poder elegir una variante.
 REPETICIONES_AZAR = 200
+VARIANTES_ANTERIORES = 40  # Las de la economía (E8.3): cuentan para el umbral contra el azar.
 
 
 class Variante(NamedTuple):
@@ -407,7 +408,7 @@ def ejecutar(raiz: Path, config: dict) -> str:
     pasos = caminar(por_variante, lista_ventanas)
     elegidas = [o for _, _, ops in pasos for o in ops]
     seleccion = medir(elegidas, series_azar(elegidas, tablas, lista_ventanas))
-    comprobaciones = criterio(seleccion, config, len(por_variante))
+    comprobaciones = criterio(seleccion, config, len(por_variante) + VARIANTES_ANTERIORES)
     texto = informe(fijas, pasos, seleccion, comprobaciones, {"desde": _fecha(inicio), "hasta": _fecha(hasta)})
     destino = raiz / "datos" / "resultados"
     destino.mkdir(parents=True, exist_ok=True)
