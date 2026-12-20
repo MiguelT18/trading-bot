@@ -20,7 +20,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Revisado y publicado en la 0.39.1. Queda un caso extremo en E7.3-c.
 - **Dibujos automáticos (E7.3):** el gráfico muestra las zonas de liquidez más cercanas (3 por lado), las últimas
   barridas (10 por lado) y la tendencia de 1H y 15m, sin la vela en formación (`nexa/analisis/dibujos.py`, ruta
-  `/api/dibujos`). Se pueden ocultar. Corregido lo que devolvió el revisor; pendiente de segunda revisión.
+  `/api/dibujos`). Se pueden ocultar. Aprobado en la segunda revisión; detalles menores en E7.3-e.
 - **Hecho:** `python -m nexa descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
@@ -93,7 +93,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   publicado en la 0.39.0.
 - **Etapa 9, en curso (DEC-056):** seguimiento de tendencia en 13 mercados con la regla publicada, sin optimizar.
   [Reglas y criterio](13-tendencia-multiactivo.md) escritos antes de simular. La reserva (2025-01 a 2026-11) no se mira.
-- **Siguiente paso:** en Zentora, los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha
+- **Siguiente paso:** en Zentora, las líneas y textos que pida el chat (E7.3-d) y el chat (E7.4). Para la ficha
   de los otros 5 índices faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
 
 ## Etapas
