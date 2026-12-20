@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.45.1] · 2026-12-20 · Nexa usa Binance Demo
+
+### Corregido
+- Las cuentas de práctica de Binance son ahora las de **Binance Demo**: crea ahí tus claves y guárdalas en `.env` como `BINANCE_DEMO_API_KEY` y `BINANCE_DEMO_API_SECRET`. La testnet de contado sigue admitida, con sus propias claves (`BINANCE_TESTNET_API_KEY` y `..._SECRET`). Los nombres anteriores ya no valen, y la antigua testnet de futuros tampoco.
+- Un fallo al conectar con IBKR ya no impide que el botón de parada cierre Binance.
+
 ## [0.45.0] · 2026-12-20 · Nexa puede operar sola en cuentas de práctica
 
 ### Añadido
