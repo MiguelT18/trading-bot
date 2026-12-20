@@ -17,12 +17,14 @@ def abrir(raiz: Path, config: dict, con_ibkr: bool = True, fallos: list | None =
     """Las cuentas que tienen claves (Binance) o están activadas (IBKR). Se comprueba todo antes de conectar.
 
     Con `fallos`, una cuenta que no responde se anota ahí y se sigue con las demás (para el botón de parada).
+    Tampoco un bloqueo de IBKR impide entonces cerrar Binance: esa cuenta no se abre y se anota.
     """
     ajustes = config["automatico"]
     urls = {"contado": exigir_binance("contado", ajustes["binance_contado"]),
             "futuros": exigir_binance("futuros", ajustes["binance_futuros"])}
     ibkr = ajustes["ibkr"]
-    exigir_ibkr(ibkr["equipo"], ibkr["puerto"])
+    if fallos is None:
+        exigir_ibkr(ibkr["equipo"], ibkr["puerto"])
 
     cuentas = {}
     valores = leer_env(raiz / ".env", tuple(c for par in CLAVES.values() for c in par))
@@ -33,10 +35,10 @@ def abrir(raiz: Path, config: dict, con_ibkr: bool = True, fallos: list | None =
     if con_ibkr and ibkr["activo"]:
         try:
             cuentas["ibkr"] = Papel(ibkr["equipo"], ibkr["puerto"], ibkr["cliente"])
-        except ErrorCuenta as error:
+        except (ErrorCuenta, Bloqueo) as error:  # Papel comprueba el puerto y que la sesión sea de papel.
             if fallos is None:
                 raise
-            fallos.append(str(error))
+            fallos.append(f"ibkr: {error}")
     if not cuentas:
         raise Bloqueo("No hay ninguna cuenta de práctica: faltan las claves de la testnet en .env "
                       f"({', '.join(c for par in CLAVES.values() for c in par)}) o activar automatico.ibkr.")

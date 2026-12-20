@@ -78,6 +78,10 @@ las posiciones de la cuenta antes de hacer nada.
   (desde la carpeta del proyecto): `schtasks /create /sc onlogon /tn Nexa /tr "cmd /c cd /d %CD% && python -m nexa vigilar"`.
 - Si el equipo está apagado o suspendido, Nexa no opera ni puede avisar.
 - Las órdenes son siempre hacia una posición objetivo: tras un reinicio o una respuesta perdida no se repiten.
+- Si una pata de la financiación se queda sin la otra (fallo, rechazo o posición desaparecida), Nexa reduce la que
+  sobra, avisa y no reintenta esa moneda hasta el día siguiente (UTC).
+- `parar` no repite una orden sin ejecutar. A los 5 segundos vuelve a mirar: en Binance cierra lo nuevo; en IBKR solo
+  avisa, porque allí una venta de más abriría un corto.
 
 ## Aprendizaje: campeón y aspirante (criterio escrito antes; sin programar, E11.7)
 Cada mes se entrena un modelo nuevo (aspirante). Sustituye al actual (campeón) **solo si**, en los 3 meses que

@@ -122,8 +122,9 @@ class Contado(Binance):
         return Ejecucion(str(datos["orderId"]), hecho, precio, comisiones)
 
     def abiertas(self) -> list[Abierta]:
-        return [Abierta(str(o["orderId"]), o["symbol"], o["side"], float(o["origQty"]), "STOP" in o["type"])
-                for s in self.simbolos for o in self._pedir("GET", "/api/v3/openOrders", {"symbol": s})]
+        datos = [o for s in self.simbolos for o in self._pedir("GET", "/api/v3/openOrders", {"symbol": s})]
+        return _ordenes(datos, lambda o: Abierta(
+            str(o["orderId"]), o["symbol"], o["side"], float(o["origQty"]), "STOP" in o["type"]))
 
     def cancelar(self, orden: Abierta) -> None:
         self._pedir("DELETE", "/api/v3/order", {"symbol": orden.simbolo, "orderId": orden.id})
@@ -191,12 +192,16 @@ class Futuros(Binance):
         return str(datos["algoId"])
 
     def abiertas(self) -> list[Abierta]:
-        normales = [Abierta(str(o["orderId"]), o["symbol"], o["side"], float(o["origQty"]), False)
-                    for o in self._pedir("GET", "/fapi/v1/openOrders")]
+        return self._normales() + self._stops()
+
+    def _normales(self) -> list[Abierta]:
+        return _ordenes(self._pedir("GET", "/fapi/v1/openOrders"), lambda o: Abierta(
+            str(o["orderId"]), o["symbol"], o["side"], float(o["origQty"]), False))
+
+    def _stops(self) -> list[Abierta]:
         # La forma de la respuesta de las condicionales está sin comprobar contra la testnet (supuesto).
-        stops = [Abierta(str(o["algoId"]), o["symbol"], o["side"], float(o.get("quantity") or 0), True)
-                 for o in self._pedir("GET", "/fapi/v1/openAlgoOrders")]
-        return normales + stops
+        return _ordenes(self._pedir("GET", "/fapi/v1/openAlgoOrders"), lambda o: Abierta(
+            str(o["algoId"]), o["symbol"], o["side"], float(o.get("quantity") or 0), True))
 
     def cancelar(self, orden: Abierta) -> None:
         if orden.es_stop:
@@ -205,8 +210,16 @@ class Futuros(Binance):
             self._pedir("DELETE", "/fapi/v1/order", {"symbol": orden.simbolo, "orderId": orden.id})
 
     def cancelar_todo(self) -> None:
-        for orden in self.abiertas():
-            self.cancelar(orden)
+        for leer in (self._normales, self._stops):  # Si fallan las condicionales, las normales ya están canceladas.
+            for orden in leer():
+                self.cancelar(orden)
+
+
+def _ordenes(datos, convertir) -> list[Abierta]:
+    try:
+        return [convertir(o) for o in datos]
+    except (TypeError, KeyError, ValueError, AttributeError):
+        raise ErrorCuenta("Binance devolvió las órdenes abiertas con una forma inesperada.") from None
 
 
 def _texto(numero: float) -> str:

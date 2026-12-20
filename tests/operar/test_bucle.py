@@ -78,6 +78,34 @@ def test_si_falla_el_contado_no_vende_el_perpetuo(tmp_path):
     assert b.cuentas["futuros"].enviadas == []
 
 
+@pytest.mark.parametrize("moneda_sin_cubrir", ["fallo_de_futuros", "perdida_del_dia", "desaparece_el_corto"])
+def test_ninguna_pata_se_queda_sola(tmp_path, moneda_sin_cubrir):
+    b, avisos = bucle(tmp_path), []
+    b.avisar = avisos.append
+    contado, futuros = b.cuentas["contado"], b.cuentas["futuros"]
+    if moneda_sin_cubrir == "fallo_de_futuros":
+        futuros.falla = True
+    else:
+        contado.libro = {"BTCUSDT": 4.9, "ETHUSDT": 4.9}
+        if moneda_sin_cubrir == "perdida_del_dia":
+            b._saldo_del_dia(10_300)
+        else:
+            futuros.falla = True  # Si respondiera, lo correcto sería reponer el corto.
+    b.ciclo()
+    assert contado.libro == {"BTCUSDT": 0, "ETHUSDT": 0}
+    assert any("sin cubrir" in a for a in avisos)
+    enviadas = len(contado.enviadas)
+    b.ciclo()  # El mismo día no lo reintenta.
+    assert len(contado.enviadas) == enviadas
+
+
+def test_si_desaparece_el_corto_y_futuros_responde_se_repone(tmp_path):
+    b = bucle(tmp_path, contado=Cuenta(5000, {"BTCUSDT": 4.9, "ETHUSDT": 4.9}))
+    b.ciclo()
+    assert b.cuentas["futuros"].libro == {"BTCUSDT": -4.9, "ETHUSDT": -4.9}
+    assert b.cuentas["contado"].enviadas == []
+
+
 def test_con_una_orden_pendiente_no_repite(tmp_path):
     contado = Cuenta(5000)
     contado.pendientes = [Abierta("1", "BTCUSDT", "BUY", 1, False)]

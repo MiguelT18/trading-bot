@@ -29,9 +29,13 @@ class Bucle:
     def _anotar(self, tipo: str, **datos) -> None:
         registro.anotar(self.raiz, CANDIDATA, self.reloj(), tipo, **datos)
 
+    def _dia(self) -> str:
+        return time.strftime("%Y-%m-%d", time.gmtime(self.reloj()))
+
     def _avisar_una_vez(self, texto: str) -> None:
-        if texto not in self._avisados:
-            self._avisados.add(texto)
+        """Una vez al día."""
+        if (self._dia(), texto) not in self._avisados:
+            self._avisados.add((self._dia(), texto))
             self.avisar(texto)
 
     def ciclo(self) -> None:
@@ -58,6 +62,8 @@ class Bucle:
             cuentas, saldo, posiciones, precios, self.config["riesgo"], ajustes["distancia_sin_stop"],
             ajustes["coste_estimado"], self.config["financiacion"]["desbalance"],
         )
+        deshechas = self._estado().get("deshechas", {})  # Una pareja deshecha no se reintenta hasta mañana.
+        objetivos = [o for o in objetivos if deshechas.get(o.simbolo) != self._dia()]
         rotas = {o.pareja for o in objetivos if (o.cuenta, o.simbolo) in pendientes}
         # Primero lo que reduce riesgo; después, lo que abre.
         objetivos.sort(key=lambda o: not limites.reduce(posiciones.get((o.cuenta, o.simbolo), 0.0), o.cantidad))
@@ -66,6 +72,7 @@ class Bucle:
                 numero, objetivo, posiciones, precios, saldo, saldo_del_dia, bool(ajenas)
             ):
                 rotas.add(objetivo.pareja)  # Si falla una pata, no se envía la otra.
+        self._deshacer_cojas(posiciones, precios, pendientes, saldo, saldo_del_dia, bool(ajenas))
         self._cobros()
         self._semana()
 
@@ -79,9 +86,46 @@ class Bucle:
             self.avisar("Nexa: informe semanal en datos/resultados/automatico_semanal.md")
         self._guardar(estado)
 
+    def _deshacer_cojas(self, posiciones, precios, pendientes, saldo, saldo_del_dia, hay_ajenas) -> None:
+        """Ninguna pata se queda sin la otra: se reduce la que sobra hasta lo que está cubierto."""
+        actuales = dict(posiciones)
+        for nombre in ("contado", "futuros"):
+            try:  # Se relee por si una orden entró aunque se perdiera la respuesta.
+                leidas = self.cuentas[nombre].posiciones()
+            except ErrorCuenta:
+                continue  # Se usa lo que se sabía.
+            for simbolo in self.config["automatico"]["mercados_binance"]:
+                actuales[nombre, simbolo] = leidas.get(simbolo, 0.0)
+        for numero, simbolo in enumerate(self.config["automatico"]["mercados_binance"]):
+            largo = actuales.get(("contado", simbolo), 0.0)
+            corto = actuales.get(("futuros", simbolo), 0.0)
+            if abs(largo) + abs(corto) == 0 or (
+                largo > 0 > corto
+                and abs(largo + corto) / ((largo - corto) / 2) <= self.config["financiacion"]["desbalance"]
+            ):
+                continue
+            cubierto = max(min(largo, -corto), 0.0)
+            sobra = [(c, q) for c, q in (("contado", cubierto), ("futuros", -cubierto))
+                     if self.cuentas[c].redondear(simbolo, abs(q - actuales.get((c, simbolo), 0.0)), precios[c, simbolo])]
+            if not sobra:
+                continue  # Solo quedan restos que no se pueden operar.
+            if ("contado", simbolo) in pendientes or ("futuros", simbolo) in pendientes:
+                self._avisar_una_vez(f"Nexa: {simbolo} está sin cubrir y tiene una orden pendiente. Revísalo.")
+                continue
+            self._anotar("sin_cubrir", simbolo=simbolo, contado=largo, futuros=corto)
+            self._avisar_una_vez(f"Nexa: {simbolo} quedó sin cubrir; deshace lo que sobra y no lo reintenta hoy.")
+            estado = self._estado()
+            estado.setdefault("deshechas", {})[simbolo] = self._dia()
+            self._guardar(estado)
+            for cuenta, cantidad in sobra:
+                objetivo = candidatas.Objetivo(cuenta, simbolo, cantidad, f"{CANDIDATA}:{simbolo}")
+                if not self._ajustar(numero + 2 * len(sobra), objetivo, actuales, precios, saldo, saldo_del_dia,
+                                     hay_ajenas):
+                    self._avisar_una_vez(f"Nexa: no pudo deshacer {simbolo} en {cuenta}. Revísalo a mano.")
+
     def _saldo_del_dia(self, saldo: float) -> float:
         estado = self._estado()
-        dia = time.strftime("%Y-%m-%d", time.gmtime(self.reloj()))
+        dia = self._dia()
         if estado.get("dia", [""])[0] != dia:
             estado["dia"] = [dia, saldo]
             self._guardar(estado)
@@ -116,6 +160,7 @@ class Bucle:
         pedida = {"cuenta": objetivo.cuenta, "simbolo": objetivo.simbolo, "lado": lado, "cantidad_pedida": cantidad}
         if motivo:
             self._anotar("rechazo", motivo=motivo, **pedida)
+            self._avisar_una_vez(f"Nexa: orden de {objetivo.simbolo} en {objetivo.cuenta} rechazada ({motivo}).")
             return False
         identificador = f"nx-{objetivo.simbolo[:3]}-{objetivo.cuenta[0]}{numero}-{int(self.reloj() * 1000)}"
         try:

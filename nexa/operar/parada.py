@@ -6,6 +6,7 @@ from pathlib import Path
 from nexa.operar.ordenes import ErrorCuenta
 
 PASADAS = 20  # Una venta grande puede no caber en una sola orden.
+ESPERA = 5  # Segundos antes de volver a mirar.
 
 
 def marca(raiz: Path) -> Path:
@@ -25,31 +26,77 @@ def reanudar(raiz: Path) -> None:
     marca(raiz).unlink(missing_ok=True)
 
 
-def cerrar_todo(cuentas: dict) -> list[str]:
-    """Devuelve lo que no se pudo cancelar o cerrar; un fallo no detiene lo demás."""
+def cerrar_todo(cuentas: dict, dormir=time.sleep) -> list[str]:
+    """Devuelve lo que no se pudo cancelar o cerrar. Ningún fallo detiene lo demás.
+
+    Una segunda vuelta, unos segundos después, recoge lo que el bucle estuviera enviando. En IBKR solo se avisa:
+    allí una venta de más abriría un corto.
+    """
     fallos: list[str] = []
+    fallidos: set = set()
     for nombre, cuenta in cuentas.items():
         try:
             cuenta.cancelar_todo()
-        except ErrorCuenta as error:
-            fallos.append(f"{nombre}: no se pudieron cancelar las órdenes ({error})")
-        fallidos: set[str] = set()
-        for pasada in range(PASADAS):
-            try:
-                pendientes = {s: q for s, q in cuenta.posiciones().items()
-                              if s not in fallidos and cuenta.redondear(s, abs(q))}
-            except ErrorCuenta as error:
-                fallos.append(f"{nombre}: no se pudieron leer las posiciones ({error})")
-                break
-            if not pendientes:
-                break
-            for numero, (simbolo, cantidad) in enumerate(pendientes.items()):
-                try:
-                    cuenta.enviar(simbolo, "SELL" if cantidad > 0 else "BUY", cuenta.redondear(simbolo, abs(cantidad)),
-                                  f"nx-parar-{int(time.time())}-{pasada}-{numero}", reducir=True)
-                except ErrorCuenta as error:
-                    fallidos.add(simbolo)
-                    fallos.append(f"{nombre} {simbolo}: no se pudo cerrar ({error})")
-        else:
-            fallos.append(f"{nombre}: tras {PASADAS} pasadas aún quedan posiciones")
+        except Exception as error:  # noqa: BLE001  # El botón de parada sigue pase lo que pase.
+            fallos.append(f"{nombre}: no se pudieron cancelar las órdenes ({_texto(error)})")
+        _cerrar(nombre, cuenta, fallidos, fallos)
+    dormir(ESPERA)
+    for nombre, cuenta in cuentas.items():
+        if nombre != "ibkr":
+            _cerrar(nombre, cuenta, fallidos, fallos)
+        try:
+            quedan = [s for s, q in _abiertas_por_cerrar(nombre, cuenta).items() if (nombre, s) not in fallidos]
+        except Exception as error:  # noqa: BLE001
+            quedan = []
+            fallos.append(f"{nombre}: no se pudo comprobar que no queda nada ({_texto(error)})")
+        if quedan:
+            fallos.append(f"{nombre}: todavía aparecen posiciones en {', '.join(quedan)}")
     return fallos
+
+
+def _texto(error: Exception) -> str:
+    return str(error) if isinstance(error, ErrorCuenta) else type(error).__name__
+
+
+def _cantidad(nombre: str, cuenta, simbolo: str, cantidad: float) -> float:
+    # En contado, un resto por debajo del mínimo en USDT no se puede vender; en futuros, reducir sí se puede.
+    precio = cuenta.precio(simbolo) if nombre == "contado" else None
+    return cuenta.redondear(simbolo, cantidad, precio)
+
+
+def _abiertas_por_cerrar(nombre: str, cuenta) -> dict[str, float]:
+    return {s: q for s, q in cuenta.posiciones().items() if q and _cantidad(nombre, cuenta, s, abs(q))}
+
+
+def _cerrar(nombre: str, cuenta, fallidos: set, fallos: list[str]) -> None:
+    """Cierra una vez lo que se lee ahora. Nunca envía más de lo leído ni repite una orden sin ejecutar."""
+    try:
+        posiciones = _abiertas_por_cerrar(nombre, cuenta)
+    except Exception as error:  # noqa: BLE001
+        fallos.append(f"{nombre}: no se pudieron leer las posiciones ({_texto(error)})")
+        return
+    try:
+        en_cola = {o.simbolo for o in cuenta.abiertas() if not o.es_stop}
+    except Exception:  # noqa: BLE001
+        en_cola = set()  # Ya se avisó al cancelar; en Binance cerrar de todos modos no puede abrir un corto.
+    for numero, (simbolo, posicion) in enumerate(posiciones.items()):
+        if (nombre, simbolo) in fallidos:
+            continue
+        try:
+            if simbolo in en_cola:
+                raise ErrorCuenta("hay una orden sin ejecutar; no se envía otra")
+            restante = abs(posicion)
+            for trozo in range(PASADAS):
+                cantidad = _cantidad(nombre, cuenta, simbolo, restante)
+                if not cantidad:
+                    break
+                hecho = cuenta.enviar(simbolo, "SELL" if posicion > 0 else "BUY", cantidad,
+                                      f"nx-parar-{int(time.time())}-{numero}-{trozo}", reducir=True)
+                if hecho.cantidad < cantidad * 0.999:
+                    raise ErrorCuenta(f"se ejecutaron {hecho.cantidad} de {cantidad}; la orden puede seguir en cola")
+                restante -= hecho.cantidad
+            else:
+                raise ErrorCuenta(f"tras {PASADAS} órdenes aún queda posición")
+        except Exception as error:  # noqa: BLE001
+            fallidos.add((nombre, simbolo))
+            fallos.append(f"{nombre} {simbolo}: no se pudo cerrar ({_texto(error)})")

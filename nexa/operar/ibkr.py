@@ -31,6 +31,7 @@ class Papel:
         raise ErrorCuenta("IBKR no devolvió el saldo de la cuenta.")
 
     def posiciones(self) -> dict[str, float]:
+        getattr(self.ib, "sleep", lambda _: None)(1)  # ib_async solo actualiza mientras atiende sus mensajes.
         return {p.contract.localSymbol or p.contract.symbol: float(p.position) for p in self.ib.positions() if p.position}
 
     def precio(self, simbolo: str) -> float:
