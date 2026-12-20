@@ -30,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E11.8 · Despliegue de práctica en Render con Supabase (**devuelta**) | Revisión del 2026-12-20, con respuestas simuladas. **Corregir:** (1) quien pierde el turno y lo recupera usa el estado antiguo (`Supabase._copia` no se borra al soltar `bucle`): no ve las parejas deshechas ni el saldo del día que dejó el otro, y al guardar los pisa. (2) `almacen._enviar_http` sigue redirecciones y reenvía la clave de servicio a otro equipo; bloquearlas como en Binance. (3) Un error del almacén que no sea `ErrorCuenta` (p. ej. `IncompleteRead`) rompe `parar` antes de cerrar las cuentas; capturar cualquier error ahí y en `_pedir`. Cada uno, con su prueba. **No bloquean:** con `NEXA_ALMACEN` sin poner, `parar` no detiene al de la nube y no lo avisa; el SQL sigue sin ejecutarse contra una base |
 | E11-c-a · Detalles de la revisión de E11-c | Ninguno bloquea. (1) Si la orden entra pero la consulta falla, se anota como fallo y no como orden: falta en el registro y en el informe de costes (las posiciones sí se releen). (2) Las órdenes de `parar` tampoco se anotan en el registro. (3) Sin prueba: consulta que falla siempre y orden que sigue `NEW` |
 | E11-b-a · Detalles de la revisión de E11-b | Ninguno bloquea. (1) Un `IBKR_HOST` o `IBKR_PORT` de `.env` que no sea el de papel en este equipo (incluso `localhost`) impide arrancar aunque IBKR esté desactivado. (2) [Reglas](15-automatico.md#bloqueo-de-cuentas-reales) no dice que en contado se admite el «/api» final, y el informe semanal y otros textos aún dicen «testnet» |
 | E11-a · Detalles de la segunda revisión de la etapa 11 | Ninguno bloquea. (1) Sin prueba: que `parar` no envíe si ya hay una orden en cola y que en IBKR no haya segunda vuelta de ventas (quitarlo no rompe nada). (2) **Resuelto** (E11-b, 0.45.1). (3) En IBKR, si fallan a la vez la cancelación y la lectura de órdenes, `parar` envía aunque haya una en cola. (4) Si la orden de futuros queda en cola, se vende el contado y el corto que entre después se recompra en el ciclo siguiente. (5) La forma de las órdenes condicionales sigue sin comprobar contra la testnet |
@@ -58,7 +59,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E11.8 · Despliegue de práctica en Render con Supabase (trading-bot-c9) | `cca3d8b` almacén (archivo o Supabase), migración `0002` y botones; `9eb53a6` turno, `python -m nexa.nube`, `render.yaml` y aviso desde GitHub Actions. **Sin probar contra Supabase ni Render**: la migración no está aplicada | `python -m pytest tests/operar`; [Despliegue](16-despliegue-practica.md). Buscar: órdenes duplicadas entre dos instancias o tras reiniciar, fugas de claves, SQL con RLS abierto, `parar` que no detenga al de la nube. Hay un `vigilar` corriendo: no ejecutar `operar`, `vigilar` ni `parar` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
