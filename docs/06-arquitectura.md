@@ -108,6 +108,7 @@ tests/                            Pruebas del servicio de Python.
     test_conexion.py              Pruebas de la conexión y del bloqueo de cuentas reales, sin red.
     test_limites.py               Pruebas de los límites de cada orden y del botón de parada.
     test_ordenes.py               Pruebas del envío y la cancelación de órdenes, con cuentas simuladas.
+    test_registro.py              Pruebas del registro y del informe semanal.
   proyecto/                       Pruebas de proyecto.
     test_alta_usuario.py          Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.
     test_contexto.py              Pruebas del mecanismo de contexto (scripts/contexto.py).

@@ -50,6 +50,7 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Saldo y posiciones de las cuentas de práctica: `python -m nexa saldo`
 - Automático en cuentas de práctica: `python -m nexa vigilar` (arranca `operar` y lo reinicia si se cae). **Envía
   órdenes: solo si Miguel lo pide**
+- Informe semanal del automático: `python -m nexa informe-semanal` (el bucle también lo escribe cada 7 días)
 - **Botón de parada:** `python -m nexa parar` cancela y cierra todo; `python -m nexa reanudar` quita la marca
 - Zentora son dos servicios, cada uno en su terminal: la API `python -m nexa servir` (`--puerto`, 8765) y la
   interfaz `cd zentora && npm install && npm run dev` (http://127.0.0.1:3000; `NEXA_API` si la API está en

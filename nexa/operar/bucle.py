@@ -67,6 +67,17 @@ class Bucle:
             ):
                 rotas.add(objetivo.pareja)  # Si falla una pata, no se envía la otra.
         self._cobros()
+        self._semana()
+
+    def _semana(self) -> None:
+        """Escribe el informe una vez por semana (cada 7 días desde la primera vez)."""
+        estado = self._estado()
+        ultimo = estado.setdefault("informe", self.reloj())
+        if self.reloj() - ultimo >= 7 * 86400:
+            registro.informe_semanal(self.raiz, self.config, self.reloj())
+            estado["informe"] = self.reloj()
+            self.avisar("Nexa: informe semanal en datos/resultados/automatico_semanal.md")
+        self._guardar(estado)
 
     def _saldo_del_dia(self, saldo: float) -> float:
         estado = self._estado()

@@ -4,7 +4,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
-- **Etapa 11 en curso (DEC-062):** Nexa en automático **solo en cuentas de práctica** (testnet de Binance y papel de IBKR). [Reglas](15-automatico.md). Programado: conexión y lectura de saldo (`python -m nexa saldo`). Envío y cancelación de órdenes. Límites de DEC-061 y botón de parada (`parar`, `reanudar`). Bucle automático con la financiación (`operar`) y vigilante (`vigilar`). **Sin probar contra ninguna cuenta: faltan las claves.**
+- **Etapa 11 en curso (DEC-062):** Nexa en automático **solo en cuentas de práctica** (testnet de Binance y papel de IBKR). [Reglas](15-automatico.md). Programado: conexión y lectura de saldo (`python -m nexa saldo`). Envío y cancelación de órdenes. Límites de DEC-061 y botón de parada (`parar`, `reanudar`). Bucle automático con la financiación (`operar`) y vigilante (`vigilar`). Registro e informe semanal (`informe-semanal`). **Sin probar contra ninguna cuenta: faltan las claves.**
 - **Objetivo (DEC-057):** rentabilidad con seguimiento de tendencia en varios mercados reales, mostrados en Zentora.
   Los índices sintéticos se [archivaron](archivo/sinteticos/README.md). **No hay ventaja demostrada.**
 - **Etapa 10 cerrada sin ventaja (DEC-058):** cobrar la financiación aprobó en 2020-2024 (7,26 % anual) y no se

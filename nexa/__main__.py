@@ -33,7 +33,7 @@ from nexa.mercado import (
     miedo,
     velas,
 )
-from nexa.operar import cuentas, parada, proceso
+from nexa.operar import cuentas, parada, proceso, registro
 from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo
 from nexa.servidor import api as servidor
@@ -175,6 +175,7 @@ def main() -> None:
     ordenes.add_parser("reanudar", help="quita la marca de parada")
     ordenes.add_parser("operar", help="bucle automático en las cuentas de práctica")
     ordenes.add_parser("vigilar", help="arranca «operar» y lo reinicia y avisa si se cae")
+    ordenes.add_parser("informe-semanal", help="resume los últimos 7 días del automático")
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -209,6 +210,9 @@ def main() -> None:
             raise SystemExit(proceso.vigilar(RAIZ, config["automatico"]["intervalo_s"], proceso.avisador(RAIZ)))
         except KeyboardInterrupt:
             return
+    if argumentos.orden == "informe-semanal":
+        print(registro.informe_semanal(RAIZ, config, time.time()))
+        return
     if argumentos.orden == "descargar-binance":
         datos = config["binance"]
         fallos = binance.descargar(RAIZ, datos["simbolo"], datos["granularidad"], datos["desde"])
