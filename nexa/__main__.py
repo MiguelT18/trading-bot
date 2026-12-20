@@ -16,6 +16,7 @@ from nexa.laboratorio import (
     btc_ia,
     btc_publico,
     btc_reglas,
+    btc_tendencia,
     informe,
     revision,
     temporalidades,
@@ -148,6 +149,7 @@ def main() -> None:
     )
     ordenes.add_parser("btc-ia", help="LightGBM en BTC con todos los datos: walk-forward en R contra el azar")
     ordenes.add_parser("btc-publico", help="la señal del público en 4H, contra el azar")
+    ordenes.add_parser("btc-tendencia", help="la señal del público frente a compras tras subidas")
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -176,6 +178,9 @@ def main() -> None:
         return
     if argumentos.orden == "btc-publico":
         print(btc_publico.ejecutar(RAIZ, config))
+        return
+    if argumentos.orden == "btc-tendencia":
+        print(btc_tendencia.ejecutar(RAIZ, config))
         return
     if argumentos.orden == "servir":
         servidor.servir(argumentos.puerto, config)

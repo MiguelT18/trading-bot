@@ -38,11 +38,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E8.13 · Control de tendencia de la señal del público | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E8.13 · Control de tendencia de la señal del público | Reglas y DEC-053 en 89c8c35, antes de ejecutar. `nexa/laboratorio/btc_tendencia.py` y `python -m nexa btc-tendencia`. **Aprueba:** +0,098R frente a −0,061R de la base, 100 % de 1.000 series. Escrito el criterio de confirmación de la reserva (propuesta) | `python -m pytest`, `ruff check .`, contexto; `python -m nexa btc-tendencia` (1 min) reproduce [BTC en Binance](12-btc-binance.md#control-de-tendencia-de-la-señal-del-público-e813-2026-12-19). Comprobar la base, que la reserva no interviene y que la regla no cambió |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

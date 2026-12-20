@@ -359,3 +359,30 @@ laboratorio, da las mismas 484 operaciones, +47,52R y 13,84R de caída. No cambi
   positivo y 30 operaciones. Con unas 150 operaciones esperadas, una señal sin ventaja saldría en positivo
   cerca de una vez de cada tres, según cómo se mueva BTC. Conviene que Miguel fije qué cuenta como confirmada
   **antes** de abrirla.
+
+### Control de tendencia de la señal del público (E8.13, 2026-12-19)
+`python -m nexa btc-tendencia` (código en `nexa/laboratorio/btc_tendencia.py`; tabla en
+`datos/resultados/btc_tendencia.md`). Reglas [escritas antes](#reglas-de-e813-es-la-señal-algo-más-que-seguir-la-subida-escritas-antes-de-ejecutar-2026-12-19)
+(DEC-053); se ejecutó una vez, sin cambios.
+
+| Operaciones | R neta señal | R neta base (tras subidas) | Diferencia | 95 % de la base | Series superadas |
+|---|---|---|---|---|---|
+| 484 | +0,098 | −0,061 | +0,159 | +0,008 | 100 % de 1.000 |
+
+**Veredicto: aprueba las tres condiciones.** Comprar tras una subida de 24 h, sin la señal, pierde; la señal no es
+solo seguir esa subida. Sigue siendo con los datos en los que se descubrió, y no se probó con otras definiciones
+de tendencia (por ejemplo 72 h): no demuestra rentabilidad.
+
+## Criterio de confirmación en la reserva de BTC (propuesto, escrito antes de abrirla)
+**La reserva no se abre sin la autorización expresa de Miguel**, que puede cambiar este criterio antes de darla;
+después, no. Se mira **una sola vez**, del 2025-07-01 al 2026-12-01, con la regla de E8.12 sin cambios. La señal
+queda confirmada solo si cumple **todo**:
+1. Al menos 30 operaciones.
+2. R neta media tras costes mayor que 0.
+3. Supera al menos al **95 %** de 1.000 series de compras al azar tras subidas de 24 h (como E8.13).
+4. Caída máxima de 20R o menos.
+
+**Si falla cualquiera, se cierra BTC como vía de ganar dinero.** Si cumple todas, el paso siguiente es seguirla en
+papel con datos en vivo, no operar. **Fuerza de la prueba (aproximación):** con unas 150 operaciones, si el efecto
+real fuera como el medido, aprobaría unas 6 de cada 10 veces; si no hubiera efecto frente a la base, 1 de cada 20.
+Es decir, puede descartar una señal que sí funcione.
