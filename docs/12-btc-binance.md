@@ -146,6 +146,23 @@ En sentido de compra; para vender se usa el reflejo (precios cambiados de signo)
 - **Qué significa el resultado:** **si falla alguna condición, se cierra BTC** (DEC-052). Si pasa todas, **no
   demuestra rentabilidad**: la señal se descubrió en estos mismos datos; decidiría Miguel cómo confirmarla.
 
+## Reglas de E8.13: ¿es la señal algo más que seguir la subida? (escritas antes de ejecutar, 2026-12-19)
+La revisión de E8.12 vio que el 77 % de las horas con señal vienen de una subida de 24 h (45 % sin señal). Esta
+prueba (DEC-053) solo puede descartar la señal; no cambia la regla ni prueba otra.
+- **Subida de 24 h:** al cierre de la vela, el precio está por encima de la apertura de la vela de 1H de 23 h
+  antes (`ret_24h > 0` de E8.10; reproduce el 77 % y el 45 %).
+- **Señal:** la de E8.12 tal cual, con sus 484 operaciones, también las que no vienen de una subida.
+- **Base:** por cada operación de la señal, una compra en un cierre de 4H al azar **con subida de 24 h** de la
+  misma ventana de 3 meses (incluye los cierres que además tienen señal). Mismo stop, objetivo, tiempo máximo,
+  costes y funding. **1.000 series**, semilla 1.
+- **Periodo:** 2020-10-01 a 2025-07-01. **La reserva no se abre.**
+- **Aprueba solo si cumple las tres:** (a) la R neta media de la señal supera al menos al **95 %** de las 1.000
+  series; (b) su R neta media tras costes es positiva (en E8.12 ya se vio: +0,098); (c) la R neta media de la
+  señal menos la media de las series es mayor que 0.
+- **Si no aprueba:** se cierra BTC como vía de ganar dinero y la reserva queda sin abrir.
+- **Si aprueba:** se escribe el criterio de confirmación de la reserva y se espera la autorización expresa de
+  Miguel para abrirla.
+
 ## Resultados
 
 ### Medición base (E8.3, 2026-12-19)
