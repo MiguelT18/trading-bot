@@ -59,6 +59,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E11.10 · Versión y commit en `/salud` (trading-bot-c9) | `55957f2`: `/salud` añade `version` y `commit`; `comprobar` los compara, los de aquí y los de Render, con la última etiqueta publicada | `python -m pytest tests/operar`; que `/salud` no exponga nada más. Render opera: no ejecutar `operar`, `vigilar`, `parar`, `reanudar` ni `informe-semanal` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
