@@ -1,0 +1,2 @@
+# Lo único que necesita el automático en el servidor (python -m nexa.nube).
+pyyaml

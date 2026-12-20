@@ -8,6 +8,7 @@ la descripción de cada módulo sale de la primera línea de su docstring.
 ```
 nexa/                             Nexa, el agente de IA de Zentora: mercado, análisis, riesgo, laboratorio y API de la app.
   __main__.py                     Punto de entrada: python -m nexa <orden>.
+  nube.py                         Arranque en un servidor (Render): el vigilante en segundo plano y un /salud por HTTP. Solo Binance Demo.
   analisis/                       Análisis del precio: estructura, tendencia, liquidez y señales.
     dibujos.py                    Lo que Zentora dibuja sobre el gráfico: tendencia, zonas de liquidez y barridas, como datos (E7.3).
     estructura.py                 Puntos de giro, tendencia, rango típico.
@@ -110,6 +111,7 @@ tests/                            Pruebas del servicio de Python.
     test_bucle.py                 Pruebas del bucle automático y del vigilante, con cuentas simuladas.
     test_conexion.py              Pruebas de la conexión y del bloqueo de cuentas reales, sin red.
     test_limites.py               Pruebas de los límites de cada orden y del botón de parada.
+    test_nube.py                  Pruebas del arranque en el servidor: /salud, turnos y lo que se despliega.
     test_ordenes.py               Pruebas del envío y la cancelación de órdenes, con cuentas simuladas.
     test_registro.py              Pruebas del registro y del informe semanal.
   proyecto/                       Pruebas de proyecto.

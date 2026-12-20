@@ -1,0 +1,29 @@
+# Despierta y vigila el Nexa de práctica en Render (DEC-063). GitHub puede retrasar o saltarse ejecuciones.
+name: salud
+
+on:
+  schedule:
+    - cron: "3-53/10 * * * *" # Cada 10 minutos, fuera del minuto 0, que es el más cargado.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  salud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Llamar a /salud (dos intentos)
+        env:
+          URL: ${{ secrets.NEXA_SALUD_URL }}
+          TEMA: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$URL" ]; then echo "Sin el secreto NEXA_SALUD_URL: no hay nada que vigilar."; exit 0; fi
+          probar() { curl --silent --show-error --fail --max-time 90 --output /dev/null "$URL"; }
+          probar && exit 0
+          sleep 60
+          probar && exit 0
+          if [ -n "$TEMA" ]; then
+            curl --silent --max-time 30 -d "Nexa no responde bien en Render (dos intentos seguidos)." "https://ntfy.sh/$TEMA" > /dev/null
+          fi
+          exit 1

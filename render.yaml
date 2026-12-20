@@ -1,0 +1,27 @@
+# Despliegue de PRÁCTICA (DEC-063, docs/16-despliegue-practica.md). Solo Binance Demo; no vale para dinero real.
+# Los secretos no van aquí: Render los pide al crear el Blueprint.
+services:
+  - type: web
+    name: nexa-practica
+    runtime: python
+    plan: free
+    region: frankfurt # Binance bloquea las direcciones de EE. UU.
+    buildCommand: pip install -r requirements-nube.txt
+    startCommand: python -m nexa.nube
+    healthCheckPath: /salud
+    autoDeployTrigger: "off" # Cada commit no reinicia el bot: se publica con «Manual Deploy».
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: NEXA_ALMACEN
+        value: supabase
+      - key: BINANCE_DEMO_API_KEY
+        sync: false
+      - key: BINANCE_DEMO_API_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: NTFY_TOPIC
+        sync: false
