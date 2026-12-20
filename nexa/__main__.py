@@ -33,7 +33,7 @@ from nexa.mercado import (
     miedo,
     velas,
 )
-from nexa.operar import cuentas, parada, proceso, registro
+from nexa.operar import almacen, botones, cuentas, proceso, registro
 from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo
 from nexa.servidor import api as servidor
@@ -188,21 +188,8 @@ def main() -> None:
         except (Bloqueo, ErrorCuenta) as error:
             raise SystemExit(str(error)) from None
         return
-    if argumentos.orden == "parar":
-        parada.activar(RAIZ)  # Primero la marca: desde ya no se abre nada.
-        fallos: list[str] = []
-        try:
-            fallos += parada.cerrar_todo(cuentas.abrir(RAIZ, config, fallos=fallos))
-        except Bloqueo as error:
-            fallos.append(str(error))
-        if fallos:
-            raise SystemExit("Nexa queda parada, pero REVISA A MANO:\n  " + "\n  ".join(fallos))
-        print("Nexa parada: órdenes canceladas y posiciones cerradas. Para volver: python -m nexa reanudar")
-        return
-    if argumentos.orden == "reanudar":
-        parada.reanudar(RAIZ)
-        print("Marca de parada quitada.")
-        return
+    if argumentos.orden in ("parar", "reanudar"):
+        raise SystemExit(botones.parar(RAIZ, config) if argumentos.orden == "parar" else botones.reanudar(RAIZ, config))
     if argumentos.orden == "operar":
         raise SystemExit(proceso.operar(RAIZ, config))
     if argumentos.orden == "vigilar":
@@ -211,7 +198,7 @@ def main() -> None:
         except KeyboardInterrupt:
             return
     if argumentos.orden == "informe-semanal":
-        print(registro.informe_semanal(RAIZ, config, time.time()))
+        print(registro.informe_semanal(almacen.abrir(RAIZ, config), config, time.time()))
         return
     if argumentos.orden == "descargar-binance":
         datos = config["binance"]

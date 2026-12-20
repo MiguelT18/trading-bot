@@ -29,15 +29,15 @@ def leer(raiz: Path, candidata: str) -> list[dict]:
     return filas
 
 
-def informe_semanal(raiz: Path, config: dict, ahora: float) -> str:
-    """Los últimos 7 días de cada candidata frente a lo que supusieron sus pruebas. Lo escribe en datos/resultados/."""
+def informe_semanal(almacen, config: dict, ahora: float) -> str:
+    """Los últimos 7 días de cada candidata frente a lo que supusieron sus pruebas. Lo guarda en el almacén."""
     fin = datetime.fromtimestamp(ahora, UTC)
     desde = fin - timedelta(days=7)
     lineas = [f"# Automático en cuentas de práctica: {desde:%Y-%m-%d} a {fin:%Y-%m-%d}", "",
               "Testnet: precios y liquidez propios. Estas cifras **no** demuestran lo que pasaría en real."]
     supuestos = config["financiacion"]
     for candidata in config["automatico"]["candidatas"]:
-        filas = [f for f in leer(raiz, candidata) if datetime.fromisoformat(f["momento"]) >= desde]
+        filas = almacen.leer(candidata, desde)
         ordenes = [f for f in filas if f["tipo"] == "orden"]
         lineas += ["", f"## {candidata.capitalize()}", "",
                    (f"- Órdenes: {len(ordenes)}; rechazadas por límites: {sum(f['tipo'] == 'rechazo' for f in filas)}; "
@@ -61,7 +61,5 @@ def informe_semanal(raiz: Path, config: dict, ahora: float) -> str:
                           f"({100 * (saldos[-1] / saldos[0] - 1):+.2f} %; incluye el vaivén de monedas sin cubrir).")
     lineas += ["", "Pruebas de la financiación: 7,26 % anual en 2020-2024 y 1,29 % en 2025-2026 (docs/14)."]
     texto = "\n".join(lineas) + "\n"
-    salida = raiz / "datos" / "resultados" / "automatico_semanal.md"
-    salida.parent.mkdir(parents=True, exist_ok=True)
-    salida.write_text(texto, encoding="utf-8")
+    almacen.informe(ahora, texto)
     return texto

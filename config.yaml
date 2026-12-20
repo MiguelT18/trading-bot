@@ -137,4 +137,5 @@ automatico:
   distancia_sin_stop: 0.10     # riesgo de una posición sin stop: un movimiento del 10 % (supuesto)
   coste_estimado: 0.002        # ida y vuelta, para medir el riesgo (supuesto)
   intervalo_s: 300             # segundos entre ciclos
+  almacen: archivo             # o supabase (despliegue, docs/16); NEXA_ALMACEN en .env o el entorno manda
   ibkr: {activo: false, equipo: 127.0.0.1, puerto: 4002, cliente: 17}  # activar con IB Gateway de papel abierto

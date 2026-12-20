@@ -45,7 +45,9 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     miedo.py                      Índice de miedo y codicia cripto de alternative.me (E8.15): un valor diario de 0 a 100.
     velas.py                      Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   operar/                         Nexa en automático en cuentas de práctica (etapa 11, DEC-062; docs/15-automatico.md).
+    almacen.py                    Dónde guarda Nexa su registro, su estado, la parada, los informes y el turno: archivos locales o Supabase.
     binance.py                    Testnet de Binance, contado y futuros USDⓈ-M, por su API REST oficial y firmada.
+    botones.py                    Botones de parada y reanudación: marcan el almacén y la copia local, y cierran las cuentas de práctica.
     bucle.py                      Un ciclo automático: leer las cuentas, pedir a la candidata lo que quiere, pasar los límites y enviar.
     candidatas.py                 Qué posiciones quiere cada candidata (ninguna está aprobada).
     cuentas.py                    Abre las cuentas de práctica configuradas, después de comprobar que ninguna es real.
@@ -104,6 +106,7 @@ tests/                            Pruebas del servicio de Python.
     test_macro.py                 Pruebas del calendario macro de EE. UU. (E8.9).
     test_miedo.py                 Pruebas de la descarga del índice de miedo y codicia, sin red.
   operar/
+    test_almacen.py               Pruebas del almacén en Supabase (simulado), del turno y de los botones.
     test_bucle.py                 Pruebas del bucle automático y del vigilante, con cuentas simuladas.
     test_conexion.py              Pruebas de la conexión y del bloqueo de cuentas reales, sin red.
     test_limites.py               Pruebas de los límites de cada orden y del botón de parada.

@@ -1,33 +1,35 @@
 """Un ciclo automático: leer las cuentas, pedir a la candidata lo que quiere, pasar los límites y enviar."""
 
-import json
 import time
 from pathlib import Path
 
-from nexa.operar import candidatas, limites, parada, registro
+from nexa.operar import candidatas, limites, registro
+from nexa.operar.almacen import Archivo, ErrorAlmacen
 from nexa.operar.ordenes import ErrorCuenta
 
 CANDIDATA = "financiacion"  # La única programada; la tendencia espera a la cuenta de IBKR.
+TURNO = 180  # Segundos que dura el turno si no se renueva.
 
 
 class Bucle:
-    def __init__(self, raiz: Path, config: dict, cuentas: dict, avisar=lambda texto: None, reloj=time.time):
+    def __init__(self, raiz: Path, config: dict, cuentas: dict, avisar=lambda texto: None, reloj=time.time,
+                 almacen=None, dueno: str = "local"):
         self.raiz, self.config, self.cuentas = raiz, config, cuentas
         self.avisar, self.reloj = avisar, reloj
-        self._archivo = raiz / "datos" / "operar" / "estado.json"
+        self.almacen, self.dueno = almacen or Archivo(raiz), dueno
         self._avisados: set[str] = set()
 
-    def _estado(self) -> dict:
-        return json.loads(self._archivo.read_text(encoding="utf-8")) if self._archivo.is_file() else {}
-
-    def _guardar(self, estado: dict) -> None:
-        self._archivo.parent.mkdir(parents=True, exist_ok=True)
-        temporal = self._archivo.with_suffix(".tmp")
-        temporal.write_text(json.dumps(estado), encoding="utf-8")
-        temporal.replace(self._archivo)
-
     def _anotar(self, tipo: str, **datos) -> None:
-        registro.anotar(self.raiz, CANDIDATA, self.reloj(), tipo, **datos)
+        self.almacen.anotar(CANDIDATA, self.reloj(), tipo, **datos)
+
+    def _sin_permiso(self, reduce: bool) -> str | None:
+        """Motivo para no enviar ahora: parada o turno de otro. Sin almacén solo se puede reducir."""
+        try:
+            if not self.almacen.tomar(self.dueno, TURNO):
+                return "otro_nexa"
+            return "parada" if self.almacen.parado() else None
+        except ErrorAlmacen:
+            return None if reduce else "sin_almacen"
 
     def _dia(self) -> str:
         return time.strftime("%Y-%m-%d", time.gmtime(self.reloj()))
@@ -39,7 +41,7 @@ class Bucle:
             self.avisar(texto)
 
     def ciclo(self) -> None:
-        if parada.activa(self.raiz) or CANDIDATA not in self.config["automatico"]["candidatas"]:
+        if self.almacen.parado() or CANDIDATA not in self.config["automatico"]["candidatas"]:
             return
         if not {"contado", "futuros"} <= set(self.cuentas):
             self._avisar_una_vez("Nexa: la financiación necesita las claves de contado y de futuros; no opera.")
@@ -62,7 +64,7 @@ class Bucle:
             cuentas, saldo, posiciones, precios, self.config["riesgo"], ajustes["distancia_sin_stop"],
             ajustes["coste_estimado"], self.config["financiacion"]["desbalance"],
         )
-        deshechas = self._estado().get("deshechas", {})  # Una pareja deshecha no se reintenta hasta mañana.
+        deshechas = self.almacen.estado().get("deshechas", {})  # Una pareja deshecha no se reintenta hasta mañana.
         objetivos = [o for o in objetivos if deshechas.get(o.simbolo) != self._dia()]
         rotas = {o.pareja for o in objetivos if (o.cuenta, o.simbolo) in pendientes}
         # Primero lo que reduce riesgo; después, lo que abre.
@@ -78,13 +80,13 @@ class Bucle:
 
     def _semana(self) -> None:
         """Escribe el informe una vez por semana (cada 7 días desde la primera vez)."""
-        estado = self._estado()
+        estado = self.almacen.estado()
         ultimo = estado.setdefault("informe", self.reloj())
         if self.reloj() - ultimo >= 7 * 86400:
-            registro.informe_semanal(self.raiz, self.config, self.reloj())
+            registro.informe_semanal(self.almacen, self.config, self.reloj())
             estado["informe"] = self.reloj()
-            self.avisar("Nexa: informe semanal en datos/resultados/automatico_semanal.md")
-        self._guardar(estado)
+            self.avisar("Nexa: informe semanal guardado.")
+        self.almacen.guardar_estado(estado)
 
     def _deshacer_cojas(self, posiciones, precios, pendientes, saldo, saldo_del_dia, hay_ajenas) -> None:
         """Ninguna pata se queda sin la otra: se reduce la que sobra hasta lo que está cubierto."""
@@ -114,9 +116,9 @@ class Bucle:
                 continue
             self._anotar("sin_cubrir", simbolo=simbolo, contado=largo, futuros=corto)
             self._avisar_una_vez(f"Nexa: {simbolo} quedó sin cubrir; deshace lo que sobra y no lo reintenta hoy.")
-            estado = self._estado()
+            estado = self.almacen.estado()
             estado.setdefault("deshechas", {})[simbolo] = self._dia()
-            self._guardar(estado)
+            self.almacen.guardar_estado(estado)
             for cuenta, cantidad in sobra:
                 objetivo = candidatas.Objetivo(cuenta, simbolo, cantidad, f"{CANDIDATA}:{simbolo}")
                 if not self._ajustar(numero + 2 * len(sobra), objetivo, actuales, precios, saldo, saldo_del_dia,
@@ -124,11 +126,11 @@ class Bucle:
                     self._avisar_una_vez(f"Nexa: no pudo deshacer {simbolo} en {cuenta}. Revísalo a mano.")
 
     def _saldo_del_dia(self, saldo: float) -> float:
-        estado = self._estado()
+        estado = self.almacen.estado()
         dia = self._dia()
         if estado.get("dia", [""])[0] != dia:
             estado["dia"] = [dia, saldo]
-            self._guardar(estado)
+            self.almacen.guardar_estado(estado)
             self._anotar("saldo", saldo=saldo)
         return estado["dia"][1]
 
@@ -151,7 +153,7 @@ class Bucle:
         despues = antes + (cantidad if diferencia > 0 else -cantidad)
         libro = [self._posicion(c, q, precios) for c, q in posiciones.items() if c != clave]
         reduce = limites.reduce(antes, despues)
-        motivo = "parada" if parada.activa(self.raiz) else None
+        motivo = self._sin_permiso(reduce)
         motivo = motivo or ("posicion_desconocida" if hay_ajenas and not reduce else None)
         motivo = motivo or limites.motivo_rechazo(
             self.config["riesgo"], libro, self._posicion(clave, despues, precios), antes, saldo, saldo_del_dia,
@@ -181,13 +183,13 @@ class Bucle:
 
     def _cobros(self) -> None:
         """Anota la financiación cobrada o pagada desde la última vez."""
-        estado = self._estado()
+        estado = self.almacen.estado()
         desde = estado.get("cobros_desde", int(self.reloj() * 1000))
         nuevos = self.cuentas["futuros"].cobros(desde)
         for cobro in nuevos:
             self._anotar("financiacion", simbolo=cobro["simbolo"], importe=cobro["importe"])
         estado["cobros_desde"] = max([desde, *(c["momento"] + 1 for c in nuevos)])
-        self._guardar(estado)
+        self.almacen.guardar_estado(estado)
 
 
 def _en_usdt(comisiones: dict, simbolo: str, precio: float) -> float | None:

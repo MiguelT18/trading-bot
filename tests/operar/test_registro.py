@@ -1,6 +1,7 @@
 """Pruebas del registro y del informe semanal."""
 
 from nexa.operar import registro
+from nexa.operar.almacen import Archivo
 from tests.operar.test_bucle import CONFIG, bucle
 
 AHORA = 1_800_000_000.0
@@ -11,7 +12,7 @@ def test_el_informe_compara_costes_reales_con_los_de_las_pruebas(tmp_path):
     registro.anotar(tmp_path, "financiacion", AHORA, "financiacion", simbolo="BTCUSDT", importe=0.25)
     registro.anotar(tmp_path, "financiacion", AHORA - 30 * 86400, "financiacion", simbolo="BTCUSDT", importe=99)
     registro.anotar(tmp_path, "financiacion", AHORA, "saldo", saldo=10_100.0)
-    texto = registro.informe_semanal(tmp_path, CONFIG, AHORA)
+    texto = registro.informe_semanal(Archivo(tmp_path), CONFIG, AHORA)
     assert "Órdenes: 4" in texto and "0.25" in texto and "99" not in texto.split("Financiación cobrada")[1][:20]
     assert "las pruebas: 0.100 %" in texto and "deslizamiento medio 10.0 pb" in texto
     assert "+1.00 %" in texto
