@@ -131,7 +131,6 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Comando de la reserva (E8.14):** `python -m nexa btc-reserva` ensaya con los datos ya usados y reproduce E8.13;
   solo `--abrir-reserva` (sin abreviaturas) mira la reserva, una vez, y si no hay huecos. **No se ha abierto.**
   Revisado y publicado en la 0.38.0; detalles menores en E8.14-a.
-  Corregido tras la primera revisión; pendiente de la segunda.
 - **Siguiente paso:** Miguel decide si autoriza abrir la reserva de BTC con el criterio
   escrito en [BTC en Binance](12-btc-binance.md#criterio-de-confirmación-en-la-reserva-de-btc-propuesto-escrito-antes-de-abrirla). Noticias y posts de X, después (IDEA-017). En
   Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha de los otros 5 índices

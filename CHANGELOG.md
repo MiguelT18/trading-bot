@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.38.0] · 2026-12-19 · BTC: la prueba final está preparada, sin ejecutar
+
+### Añadido
+- `python -m nexa btc-reserva` **ensaya** la prueba final de la regla de BTC con los datos ya usados. No decide nada ni toca los datos guardados para esa prueba.
+- La prueba de verdad solo se ejecuta escribiendo la opción completa `--abrir-reserva`, **una única vez** y con tu autorización. Si faltan datos o hay huecos grandes, se niega sin gastar el intento.
+- **La prueba final no se ha ejecutado.** La regla sigue sin confirmar y no hay ninguna promesa de que gane dinero.
+
 ## [0.37.0] · 2026-12-19 · BTC: la regla pasa un segundo control, sigue sin confirmar
 
 ### Añadido
