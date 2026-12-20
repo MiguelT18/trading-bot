@@ -1,0 +1,144 @@
+"""Un ciclo automático: leer las cuentas, pedir a la candidata lo que quiere, pasar los límites y enviar."""
+
+import json
+import time
+from pathlib import Path
+
+from nexa.operar import candidatas, limites, parada, registro
+from nexa.operar.ordenes import ErrorCuenta
+
+CANDIDATA = "financiacion"  # La única programada; la tendencia espera a la cuenta de IBKR.
+
+
+class Bucle:
+    def __init__(self, raiz: Path, config: dict, cuentas: dict, avisar=lambda texto: None, reloj=time.time):
+        self.raiz, self.config, self.cuentas = raiz, config, cuentas
+        self.avisar, self.reloj = avisar, reloj
+        self._archivo = raiz / "datos" / "operar" / "estado.json"
+        self._avisados: set[str] = set()
+
+    def _estado(self) -> dict:
+        return json.loads(self._archivo.read_text(encoding="utf-8")) if self._archivo.is_file() else {}
+
+    def _guardar(self, estado: dict) -> None:
+        self._archivo.parent.mkdir(parents=True, exist_ok=True)
+        temporal = self._archivo.with_suffix(".tmp")
+        temporal.write_text(json.dumps(estado), encoding="utf-8")
+        temporal.replace(self._archivo)
+
+    def _anotar(self, tipo: str, **datos) -> None:
+        registro.anotar(self.raiz, CANDIDATA, self.reloj(), tipo, **datos)
+
+    def _avisar_una_vez(self, texto: str) -> None:
+        if texto not in self._avisados:
+            self._avisados.add(texto)
+            self.avisar(texto)
+
+    def ciclo(self) -> None:
+        if parada.activa(self.raiz) or CANDIDATA not in self.config["automatico"]["candidatas"]:
+            return
+        if not {"contado", "futuros"} <= set(self.cuentas):
+            self._avisar_una_vez("Nexa: la financiación necesita las claves de contado y de futuros; no opera.")
+            return
+        ajustes = self.config["automatico"]
+        cuentas = {n: self.cuentas[n] for n in ("contado", "futuros")}
+        saldo = sum(c.saldo() for c in cuentas.values())
+        saldo_del_dia = self._saldo_del_dia(saldo)
+        posiciones = {(n, s): q for n, c in cuentas.items() for s, q in c.posiciones().items() if q}
+        simbolos = ajustes["mercados_binance"]
+        precios = {(n, s): c.precio(s) for n, c in cuentas.items() for s in simbolos}
+        ajenas = sorted(s for _, s in posiciones if s not in simbolos)
+        for n, s in posiciones:
+            precios.setdefault((n, s), cuentas[n].precio(s))
+        if ajenas:
+            self._avisar_una_vez(f"Nexa: hay posiciones que no reconoce ({', '.join(ajenas)}). No abre nada.")
+        pendientes = {(n, o.simbolo) for n, c in cuentas.items() for o in c.abiertas() if not o.es_stop}
+
+        objetivos = candidatas.financiacion(
+            cuentas, saldo, posiciones, precios, self.config["riesgo"], ajustes["distancia_sin_stop"],
+            ajustes["coste_estimado"], self.config["financiacion"]["desbalance"],
+        )
+        rotas = {o.pareja for o in objetivos if (o.cuenta, o.simbolo) in pendientes}
+        # Primero lo que reduce riesgo; después, lo que abre.
+        objetivos.sort(key=lambda o: not limites.reduce(posiciones.get((o.cuenta, o.simbolo), 0.0), o.cantidad))
+        for numero, objetivo in enumerate(objetivos):
+            if objetivo.pareja not in rotas and not self._ajustar(
+                numero, objetivo, posiciones, precios, saldo, saldo_del_dia, bool(ajenas)
+            ):
+                rotas.add(objetivo.pareja)  # Si falla una pata, no se envía la otra.
+        self._cobros()
+
+    def _saldo_del_dia(self, saldo: float) -> float:
+        estado = self._estado()
+        dia = time.strftime("%Y-%m-%d", time.gmtime(self.reloj()))
+        if estado.get("dia", [""])[0] != dia:
+            estado["dia"] = [dia, saldo]
+            self._guardar(estado)
+            self._anotar("saldo", saldo=saldo)
+        return estado["dia"][1]
+
+    def _posicion(self, clave: tuple, cantidad: float, precios: dict) -> limites.Posicion:
+        cuenta, simbolo = clave
+        pareja = f"{CANDIDATA}:{simbolo}" if simbolo in self.config["automatico"]["mercados_binance"] else ""
+        return limites.Posicion(cuenta, simbolo, cantidad, precios[clave],
+                                self.config["automatico"]["distancia_sin_stop"], pareja)
+
+    def _ajustar(self, numero, objetivo, posiciones, precios, saldo, saldo_del_dia, hay_ajenas) -> bool:
+        """Envía la orden que acerca una posición a su objetivo. False si se rechazó o falló."""
+        clave = (objetivo.cuenta, objetivo.simbolo)
+        cuenta, precio = self.cuentas[objetivo.cuenta], precios[clave]
+        antes = posiciones.get(clave, 0.0)
+        diferencia = objetivo.cantidad - antes
+        cantidad = cuenta.redondear(objetivo.simbolo, abs(diferencia), precio)
+        if not cantidad:
+            return True
+        lado = "BUY" if diferencia > 0 else "SELL"
+        despues = antes + (cantidad if diferencia > 0 else -cantidad)
+        libro = [self._posicion(c, q, precios) for c, q in posiciones.items() if c != clave]
+        reduce = limites.reduce(antes, despues)
+        motivo = "parada" if parada.activa(self.raiz) else None
+        motivo = motivo or ("posicion_desconocida" if hay_ajenas and not reduce else None)
+        motivo = motivo or limites.motivo_rechazo(
+            self.config["riesgo"], libro, self._posicion(clave, despues, precios), antes, saldo, saldo_del_dia,
+            self.config["automatico"]["coste_estimado"],
+        )
+        pedida = {"cuenta": objetivo.cuenta, "simbolo": objetivo.simbolo, "lado": lado, "cantidad_pedida": cantidad}
+        if motivo:
+            self._anotar("rechazo", motivo=motivo, **pedida)
+            return False
+        identificador = f"nx-{objetivo.simbolo[:3]}-{objetivo.cuenta[0]}{numero}-{int(self.reloj() * 1000)}"
+        try:
+            hecho = cuenta.enviar(objetivo.simbolo, lado, cantidad, identificador,
+                                  reducir=reduce and objetivo.cuenta == "futuros")
+        except ErrorCuenta as error:
+            # Si la orden llegó a entrar, el siguiente ciclo lo ve en las posiciones: no se duplica.
+            self._anotar("fallo", error=str(error), **pedida)
+            self._avisar_una_vez(f"Nexa: falló una orden de {objetivo.simbolo} en {objetivo.cuenta}.")
+            return False
+        signo = 1 if lado == "BUY" else -1
+        desliz = signo * (hecho.precio / precio - 1) * 10_000 if hecho.precio else None
+        self._anotar("orden", id=hecho.id, cantidad=hecho.cantidad, precio_esperado=precio, precio=hecho.precio,
+                     deslizamiento_pb=desliz, comisiones=hecho.comisiones,
+                     comision_usdt=_en_usdt(hecho.comisiones, objetivo.simbolo, hecho.precio), **pedida)
+        posiciones[clave] = antes + signo * hecho.cantidad
+        return hecho.cantidad >= cantidad * 0.999
+
+    def _cobros(self) -> None:
+        """Anota la financiación cobrada o pagada desde la última vez."""
+        estado = self._estado()
+        desde = estado.get("cobros_desde", int(self.reloj() * 1000))
+        nuevos = self.cuentas["futuros"].cobros(desde)
+        for cobro in nuevos:
+            self._anotar("financiacion", simbolo=cobro["simbolo"], importe=cobro["importe"])
+        estado["cobros_desde"] = max([desde, *(c["momento"] + 1 for c in nuevos)])
+        self._guardar(estado)
+
+
+def _en_usdt(comisiones: dict, simbolo: str, precio: float) -> float | None:
+    """None si alguna comisión va en una moneda que no se sabe convertir (BNB, por ejemplo)."""
+    total = 0.0
+    for moneda, importe in comisiones.items():
+        if moneda not in ("USDT", simbolo.removesuffix("USDT")):
+            return None
+        total += importe if moneda == "USDT" else importe * precio
+    return total

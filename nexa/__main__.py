@@ -33,7 +33,7 @@ from nexa.mercado import (
     miedo,
     velas,
 )
-from nexa.operar import cuentas, parada
+from nexa.operar import cuentas, parada, proceso
 from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo
 from nexa.servidor import api as servidor
@@ -173,6 +173,8 @@ def main() -> None:
     ordenes.add_parser("saldo", help="saldo y posiciones de las cuentas de práctica")
     ordenes.add_parser("parar", help="botón de parada: cancela y cierra todo en las cuentas de práctica")
     ordenes.add_parser("reanudar", help="quita la marca de parada")
+    ordenes.add_parser("operar", help="bucle automático en las cuentas de práctica")
+    ordenes.add_parser("vigilar", help="arranca «operar» y lo reinicia y avisa si se cae")
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -200,6 +202,13 @@ def main() -> None:
         parada.reanudar(RAIZ)
         print("Marca de parada quitada.")
         return
+    if argumentos.orden == "operar":
+        raise SystemExit(proceso.operar(RAIZ, config))
+    if argumentos.orden == "vigilar":
+        try:
+            raise SystemExit(proceso.vigilar(RAIZ, config["automatico"]["intervalo_s"], proceso.avisador(RAIZ)))
+        except KeyboardInterrupt:
+            return
     if argumentos.orden == "descargar-binance":
         datos = config["binance"]
         fallos = binance.descargar(RAIZ, datos["simbolo"], datos["granularidad"], datos["desde"])

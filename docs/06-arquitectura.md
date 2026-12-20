@@ -46,11 +46,15 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     velas.py                      Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   operar/                         Nexa en automático en cuentas de práctica (etapa 11, DEC-062; docs/15-automatico.md).
     binance.py                    Testnet de Binance, contado y futuros USDⓈ-M, por su API REST oficial y firmada.
+    bucle.py                      Un ciclo automático: leer las cuentas, pedir a la candidata lo que quiere, pasar los límites y enviar.
+    candidatas.py                 Qué posiciones quiere cada candidata (ninguna está aprobada).
     cuentas.py                    Abre las cuentas de práctica configuradas, después de comprobar que ninguna es real.
     ibkr.py                       Cuenta de papel de IBKR por IB Gateway o TWS en este equipo, con ib_async.
     limites.py                    Límites de DEC-061 aplicados a cada orden antes de enviarla.
     ordenes.py                    Lo común a las órdenes de cualquier cuenta de práctica.
     parada.py                     Botón de parada: deja una marca, cancela las órdenes y cierra las posiciones de las cuentas de práctica.
+    proceso.py                    El proceso que corre el bucle y el vigilante que lo reinicia si se cae, avisando al celular (ntfy).
+    registro.py                   Registro de lo que hace Nexa en automático, un archivo por candidata (datos/operar/registro/).
     seguridad.py                  Bloqueo de cuentas reales: Nexa se niega a arrancar ante una dirección o una cuenta que no sea de práctica.
   riesgo/                         Reglas de riesgo y control de cuenta demo.
     ficha.py                      Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
@@ -100,6 +104,7 @@ tests/                            Pruebas del servicio de Python.
     test_macro.py                 Pruebas del calendario macro de EE. UU. (E8.9).
     test_miedo.py                 Pruebas de la descarga del índice de miedo y codicia, sin red.
   operar/
+    test_bucle.py                 Pruebas del bucle automático y del vigilante, con cuentas simuladas.
     test_conexion.py              Pruebas de la conexión y del bloqueo de cuentas reales, sin red.
     test_limites.py               Pruebas de los límites de cada orden y del botón de parada.
     test_ordenes.py               Pruebas del envío y la cancelación de órdenes, con cuentas simuladas.

@@ -174,6 +174,12 @@ class Futuros(Binance):
             comisiones = {}
         return Ejecucion(str(datos["orderId"]), float(datos["executedQty"]), float(datos["avgPrice"]), comisiones)
 
+    def cobros(self, desde_ms: int) -> list[dict]:
+        """Financiación cobrada (positiva) o pagada desde `desde_ms`."""
+        datos = self._pedir("GET", "/fapi/v1/income", {"incomeType": "FUNDING_FEE", "startTime": desde_ms,
+                                                       "limit": 1000})
+        return [{"momento": int(d["time"]), "simbolo": d["symbol"], "importe": float(d["income"])} for d in datos]
+
     def stop(self, simbolo: str, lado: str, cantidad: float, precio: float, id_cliente: str) -> str:
         """Stop a mercado que solo reduce. Binance los lleva como órdenes condicionales («algo»)."""
         tic = self.reglas(simbolo)["tic"]

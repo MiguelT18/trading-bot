@@ -133,4 +133,8 @@ automatico:
   binance_contado: https://testnet.binance.vision
   binance_futuros: https://demo-fapi.binance.com
   mercados_binance: [BTCUSDT, ETHUSDT]
+  candidatas: [financiacion]   # ninguna aprobada; la tendencia (E9.1) espera a la cuenta de IBKR
+  distancia_sin_stop: 0.10     # riesgo de una posición sin stop: un movimiento del 10 % (supuesto)
+  coste_estimado: 0.002        # ida y vuelta, para medir el riesgo (supuesto)
+  intervalo_s: 300             # segundos entre ciclos
   ibkr: {activo: false, equipo: 127.0.0.1, puerto: 4002, cliente: 17}  # activar con IB Gateway de papel abierto

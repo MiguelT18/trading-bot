@@ -57,6 +57,14 @@ contado de Binance «cerrar» es vender todo el BTC y ETH a USDT, también el qu
 | Financiación (E10.1, no se confirmó) | BTC y ETH, contado y perpetuo | Testnet de Binance | [Financiación](14-financiacion.md) |
 | Tendencia de 12 meses (E9.1, no aprobó) | La cesta de E9.1 | IBKR papel | [Tendencia](13-tendencia-multiactivo.md) |
 
+**Programada hoy: solo la financiación.** La tendencia espera a la cuenta de papel: hay que comprobar con ella el
+contrato de cada mercado, y su señal usa precios de 2025-2026, que son la reserva sin mirar de E9.1. Las órdenes, los
+saldos y el botón de parada de IBKR ya están.
+
+La financiación no usa la mitad del capital por moneda, como en sus pruebas: cada pata se dimensiona para arriesgar un
+0,5 % (unos 4,9 % del saldo). Nexa gestiona **todo** el BTC y ETH del contado de la testnet, así que al arrancar vende
+lo que sobre de lo que la testnet regala.
+
 Qué candidatas operan lo confirma Miguel **(supuesto)**. Cada una tiene su registro aparte: órdenes, precio pedido y
 obtenido, comisiones, deslizamiento, financiación y resultado. Cada semana, un informe las compara con sus pruebas.
 
@@ -65,6 +73,11 @@ Las testnet tienen precios y liquidez propios: sus costes y resultados **no** de
 ## Proceso
 Nexa corre en un proceso vigilado: si se cae, se vuelve a arrancar y avisa al celular (`NTFY_TOPIC`); al arrancar lee
 las posiciones de la cuenta antes de hacer nada.
+
+- Arranque: `python -m nexa vigilar`. Para que vuelva tras reiniciar el equipo, Miguel puede crear la tarea de Windows
+  (desde la carpeta del proyecto): `schtasks /create /sc onlogon /tn Nexa /tr "cmd /c cd /d %CD% && python -m nexa vigilar"`.
+- Si el equipo está apagado o suspendido, Nexa no opera ni puede avisar.
+- Las órdenes son siempre hacia una posición objetivo: tras un reinicio o una respuesta perdida no se repiten.
 
 ## Aprendizaje: campeón y aspirante (criterio escrito antes; sin programar, E11.7)
 Cada mes se entrena un modelo nuevo (aspirante). Sustituye al actual (campeón) **solo si**, en los 3 meses que
