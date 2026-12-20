@@ -20,6 +20,7 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 11. [Diseño de Zentora](11-diseno-zentora.md): gráfico y guía al trader
 12. [BTC en Binance](12-btc-binance.md): etapa 8, datos, costes y resultados
 13. [Tendencia en varios mercados](13-tendencia-multiactivo.md): etapa 9, reglas y resultados
+14. [Financiación de futuros](14-financiacion.md): etapa 10, reglas, riesgos y resultados
 - [Tablero](tablero.md): estado de cada tarea (Kanban)
 - [Ideas y propuestas](ideas-y-propuestas.md): lista viva de ideas
 - [Registro de decisiones](decisiones.md): lo aprobado y por qué

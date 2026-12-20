@@ -45,6 +45,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E10.1 · Financiación de futuros de cripto (DEC-058) | 2026-12-20 | Implementador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

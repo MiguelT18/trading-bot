@@ -115,6 +115,17 @@ cierra la etapa 9. **Si aprueba,** se escribe el criterio de la reserva y Miguel
 
 **Cerrada (2026-12-20):** E9.1 no aprueba (Sharpe 0,17 y peor caída del 60 %).
 
+## Etapa 10 · Financiación de futuros de cripto
+Objetivo: saber si cobrar la financiación, con el contado comprado y el perpetuo vendido, rinde tras costes (DEC-058).
+Reglas, costes, criterio y riesgos en [Financiación](14-financiacion.md).
+
+| Tarea | Qué hacer | Entrega |
+|---|---|---|
+| E10.1 | **Una regla fija** en BTC y ETH, solo con el descubrimiento (2020 a 2024) | `python -m nexa descargar-financiacion` y `python -m nexa financiacion`; aprobado o no |
+
+**Criterio de paso:** el de [E10.1](14-financiacion.md#periodos-y-criterio), todo a la vez. **Si falla,** se cierra la
+etapa 10. **Si aprueba,** se escribe el criterio de confirmación y Miguel decide si se mira; después, testnet y papel.
+
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).
 Antes hay que cerrar los puntos de «Por comprobar» de [Estado](estado.md).
