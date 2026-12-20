@@ -1,18 +1,27 @@
-"""API local de Nexa: entrega velas y fichas de riesgo a la app (zentora/), solo en este equipo."""
+"""API local de Nexa: entrega velas, dibujos y fichas de riesgo a la app (zentora/), solo en este equipo."""
 
 import json
+import time
+from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 import websockets
 
+from nexa.analisis import dibujos
 from nexa.mercado.deriv import ErrorDeriv
+from nexa.mercado.velas import Vela
 from nexa.riesgo import ficha
 from nexa.servidor.velas_vivo import INDICES, TEMPORALIDADES, Velas
 
 
-def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTTPServer:
+def crear(
+    velas: Velas,
+    puerto: int,
+    config: dict | None = None,
+    reloj: Callable[[], float] = time.time,
+) -> ThreadingHTTPServer:
     class Peticion(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
             # Evita que otra web llegue al servidor con un nombre que apunte a este equipo.
@@ -25,20 +34,44 @@ def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTT
                     HTTPStatus.OK,
                     {"indices": INDICES, "temporalidades": list(TEMPORALIDADES)},
                 )
-            if url.path == "/api/velas":
+            if url.path in ("/api/velas", "/api/dibujos"):
                 parametros = parse_qs(url.query)
+                indice = parametros.get("indice", [""])[0]
+                temporalidad = parametros.get("temporalidad", [""])[0]
                 try:
-                    datos = velas.ultimas(
-                        parametros.get("indice", [""])[0], parametros.get("temporalidad", [""])[0]
-                    )
+                    if url.path == "/api/velas":
+                        cuerpo = {"velas": velas.ultimas(indice, temporalidad)}
+                    else:
+                        cuerpo = self._dibujos(indice, temporalidad)
                 except ValueError as error:
                     return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
                 except (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException):
                     return self._json(HTTPStatus.BAD_GATEWAY, {"error": "Deriv no responde."})
-                return self._json(HTTPStatus.OK, {"velas": datos})
+                return self._json(HTTPStatus.OK, cuerpo)
             if url.path == "/api/ficha":
                 return self._ficha(parse_qs(url.query))
             return self._json(HTTPStatus.NOT_FOUND, {"error": "No existe."})
+
+        def _dibujos(self, indice: str, temporalidad: str) -> dict:
+            if config is None:
+                raise ValueError("Falta la configuración.")
+            ahora = reloj()
+
+            def cerradas(marco: str) -> list[Vela]:
+                lista = [
+                    Vela(v["time"], v["open"], v["high"], v["low"], v["close"])
+                    for v in velas.ultimas(indice, marco)
+                ]
+                return dibujos.cerradas(lista, TEMPORALIDADES[marco], ahora)
+
+            estrategia = config["estrategia"]
+            return {
+                "dibujos": dibujos.dibujar(cerradas(temporalidad), TEMPORALIDADES[temporalidad], estrategia),
+                "tendencia": [
+                    dibujos.tendencia(cerradas(marco), marco, estrategia)
+                    for marco in dibujos.TEMPORALIDADES_TENDENCIA
+                ],
+            }
 
         def _ficha(self, parametros: dict[str, list[str]]) -> None:
             def numero(nombre: str) -> float | None:

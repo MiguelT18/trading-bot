@@ -145,3 +145,21 @@ def test_la_ficha_de_riesgo_por_la_api():
     finally:
         web.shutdown()
         web.server_close()
+
+
+def test_los_dibujos_por_la_api():
+    velas, _, pedidos = crear_velas()
+    config = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))
+    web = servidor.crear(velas, 0, config, reloj=lambda: 1_000_000.0)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{web.server_address[1]}/api/dibujos?indice=BOOM500&temporalidad="
+        estado, cuerpo = leer(url + "5m")
+        datos = json.loads(cuerpo)
+        assert estado == 200 and datos["dibujos"] == []
+        assert [t["temporalidad"] for t in datos["tendencia"]] == ["1H", "15m"]
+        assert [p["granularity"] for p in pedidos] == [300, 3600, 900]
+        assert leer(url + "2m")[0] == 400
+    finally:
+        web.shutdown()
+        web.server_close()
