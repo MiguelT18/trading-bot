@@ -58,6 +58,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E11.9 · `parar` anota sus órdenes y el informe recoge las antiguas (trading-bot-c9) | `876d3f2`: `parar` anota en el almacén después de cerrar; el informe añade las órdenes que ningún informe guardado recogió (marca en el propio texto, sin migración). Aparte, se copiaron a Supabase 8 órdenes del equipo de Miguel y se reconstruyeron las 4 de `parar` (12 en total) | `python -m pytest tests/operar`; que anotar no pueda impedir ni retrasar el cierre y que ninguna orden se informe dos veces como antigua. Render opera en Demo: no ejecutar `operar`, `vigilar` ni `parar` (con el `.env` actual, `parar` cierra lo de Render) |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
