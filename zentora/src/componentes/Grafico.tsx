@@ -3,6 +3,7 @@
 import { CandlestickSeries, createChart, type ISeriesApi } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 
+import Analisis from "@/componentes/Analisis";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import { crearLineas } from "@/componentes/lineas";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
@@ -167,6 +168,7 @@ export default function Grafico() {
         {selector("Temporalidad", "temporalidad", opciones?.temporalidades)}
         <p role="status">{estado}</p>
       </header>
+      <Analisis seleccion={seleccion} serie={serie} />
       <div className="zona">
         <main ref={contenedor} aria-label="Gráfico de velas. Horas en UTC." />
         <FichaRiesgo

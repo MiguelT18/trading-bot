@@ -47,6 +47,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.3 · Dibujos automáticos | Commits `feat(analisis)`, `feat(api)` y `feat(grafico)`. Solo la parte automática; líneas, flechas y textos que pida el chat pasan a E7.3-d. No se consultó la guía web (`modern-web-guidance`) | `python -m pytest`, `ruff check .`, contexto; en `zentora/`: `npm test`, `npm run typecheck`, `npm run build`. Con los dos servicios, ver zonas, flechas y tendencia, ocultarlas y cambiar de índice. Comprobar que no se usa la vela en formación |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

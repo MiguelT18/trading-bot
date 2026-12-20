@@ -43,6 +43,14 @@ los de BOOM500. Mientras falten, la ficha de los otros índices dice que no pued
 - **Reglas:** nunca dice que comprar o vender tenga ventaja; los números salen del programa, no del
   modelo de lenguaje; si no tiene el dato, lo dice.
 
+### Dibujos automáticos (E7.3)
+`nexa/analisis/dibujos.py` los calcula y `/api/dibujos` los entrega como datos; la app los pinta y se pueden ocultar.
+- **Zonas:** las 3 de liquidez más cercanas bajo los mínimos y sobre los máximos, en la temporalidad del gráfico.
+- **Barridas:** las 10 últimas de cada lado, como flechas.
+- **Tendencia:** la fuerza de 1H y 15m (DEC-024).
+- Solo cuentan las velas cerradas. Los parámetros se ajustaron con BOOM500; en los otros índices son un
+  **supuesto**, y la pantalla lo avisa.
+
 ## Cómo está hecho
 ```
 Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (Next.js, :3000) <─ Navegador

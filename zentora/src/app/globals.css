@@ -24,7 +24,7 @@ body {
 
 .pantalla {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   height: 100vh;
   height: 100dvh;
 }
@@ -56,6 +56,21 @@ footer {
 
 header p {
   margin-inline-start: auto;
+}
+
+.analisis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.25rem 1rem;
+  border-bottom: 1px solid var(--linea);
+  font-size: 0.8125rem;
+}
+
+.analisis small {
+  color: var(--suave);
+  font-size: inherit;
 }
 
 .zona {

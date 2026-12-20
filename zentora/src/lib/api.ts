@@ -30,3 +30,15 @@ export type Ficha = {
   limite: number;
   avisos: string[];
 };
+
+export type Lado = "abajo" | "arriba";
+export type Dibujo =
+  | { tipo: "zona"; lado: Lado; desde: number; precio: number; toques: number }
+  | { tipo: "barrida"; lado: Lado; hora: number; precio: number; nivel: number; toques: number };
+export type Tendencia = {
+  temporalidad: string;
+  direccion: "alcista" | "bajista" | "lateral" | null;
+  fuerza: number | null;
+};
+export type Analisis = { dibujos: Dibujo[]; tendencia: Tendencia[] };
+export type Capas = { zonas: boolean; barridas: boolean };
