@@ -126,3 +126,11 @@ multiactivo:
     US Tech 100: {fuente: yahoo, codigo: "^NDX", spread: 0.9, swap_largo: -6.38, swap_corto: 2.07}
     Germany 40: {fuente: yahoo, codigo: "^GDAXI", spread: 1.7, swap_largo: -4.66, swap_corto: 0.67}
     Japan 225: {fuente: yahoo, codigo: "^N225", spread: 7.61, swap_largo: -3.23, swap_corto: -0.62}
+
+# Automático en cuentas de práctica (etapa 11, DEC-062; docs/15-automatico.md). Aquí no van claves: van en .env.
+# Nexa se niega a arrancar si una dirección o un puerto no es de práctica.
+automatico:
+  binance_contado: https://testnet.binance.vision
+  binance_futuros: https://demo-fapi.binance.com
+  mercados_binance: [BTCUSDT, ETHUSDT]
+  ibkr: {activo: false, equipo: 127.0.0.1, puerto: 4002, cliente: 17}  # activar con IB Gateway de papel abierto

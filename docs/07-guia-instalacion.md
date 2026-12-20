@@ -16,3 +16,6 @@
    Deriv corta la conexión, vuelve a ejecutarlo: solo pide lo que falta.
 6. **Backtest:** antes define `backtest.tramos` y `backtest.saldo_inicial` en `config.yaml`; después, `python -m nexa backtest`. El informe queda
    en `datos/resultados/`. Solo admite mercados que cotizan en USD.
+7. **Automático (cuentas de práctica, [reglas](15-automatico.md)):** pon las claves de la testnet de Binance en `.env`
+   y, para IBKR, abre IB Gateway con el usuario de papel (API activada, puerto 4002) y pon `automatico.ibkr.activo: true`.
+   `python -m nexa saldo` comprueba la conexión.

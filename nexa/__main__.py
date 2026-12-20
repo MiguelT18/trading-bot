@@ -33,6 +33,9 @@ from nexa.mercado import (
     miedo,
     velas,
 )
+from nexa.operar import cuentas
+from nexa.operar.binance import ErrorCuenta
+from nexa.operar.seguridad import Bloqueo
 from nexa.servidor import api as servidor
 
 RAIZ = Path(__file__).resolve().parents[1]  # config.yaml y datos/ están en la raíz.
@@ -167,10 +170,19 @@ def main() -> None:
     confirmacion.add_argument(
         "--abrir-confirmacion", action="store_true", help="la mira de verdad, una sola vez y con permiso de Miguel"
     )
+    ordenes.add_parser("saldo", help="saldo y posiciones de las cuentas de práctica")
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
     config = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf-8"))
+    if argumentos.orden == "saldo":
+        try:
+            for nombre, cuenta in cuentas.abrir(RAIZ, config).items():
+                abiertas = {s: q for s, q in cuenta.posiciones().items() if q}
+                print(f"{nombre:<8} {cuenta.saldo():,.2f} USD  posiciones: {abiertas or 'ninguna'}")
+        except (Bloqueo, ErrorCuenta) as error:
+            raise SystemExit(str(error)) from None
+        return
     if argumentos.orden == "descargar-binance":
         datos = config["binance"]
         fallos = binance.descargar(RAIZ, datos["simbolo"], datos["granularidad"], datos["desde"])
