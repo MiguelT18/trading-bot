@@ -3,6 +3,14 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.43.0] · 2026-12-20 · La financiación de cripto no se confirma
+
+### Cambiado
+- **Cobrar la financiación de cripto no superó la segunda prueba.** Con datos de 2025 y 2026 que no se habían usado para esta regla habría rendido un 1,29 % anual, por debajo del 4 % que se exigía (lo que dan los dólares sin riesgo). La regla apenas tuvo caídas, pero paga demasiado poco para el riesgo de dejar el dinero en un exchange. Se descarta: no se prueba en demo ni con dinero.
+
+### Añadido
+- Orden para confirmar esa estrategia: por defecto solo hace un ensayo con datos ya usados; la confirmación real se abre una sola vez, con permiso expreso, y no se gasta si la descarga falla o faltan datos. Ya se usó.
+
 ## [0.42.0] · 2026-12-20 · Zentora pasa a mercados reales
 
 ### Cambiado
