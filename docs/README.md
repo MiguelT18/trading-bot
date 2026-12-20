@@ -19,6 +19,7 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 10. [Proceso de trabajo](10-proceso-de-trabajo.md): ciclo de los agentes, sprints y revisión
 11. [Diseño de Zentora](11-diseno-zentora.md): gráfico y guía al trader
 12. [BTC en Binance](12-btc-binance.md): etapa 8, datos, costes y resultados
+13. [Tendencia en varios mercados](13-tendencia-multiactivo.md): etapa 9, reglas y resultados
 - [Tablero](tablero.md): estado de cada tarea (Kanban)
 - [Ideas y propuestas](ideas-y-propuestas.md): lista viva de ideas
 - [Registro de decisiones](decisiones.md): lo aprobado y por qué

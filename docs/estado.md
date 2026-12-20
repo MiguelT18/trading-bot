@@ -91,6 +91,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   extrema pierde tras costes (132 operaciones, −0,10R): **no aprueba**; el sentimiento solo sirve como contexto en
   Zentora. La confirmación no se miró. Revisado y
   publicado en la 0.39.0.
+- **Etapa 9, en curso (DEC-056):** seguimiento de tendencia en 13 mercados con la regla publicada, sin optimizar.
+  [Reglas y criterio](13-tendencia-multiactivo.md) escritos antes de simular. La reserva (2025-01 a 2026-11) no se mira.
 - **Siguiente paso:** en Zentora, los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha
   de los otros 5 índices faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
 
@@ -107,6 +109,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 | 6 | Dinero real con importes pequeños (solo si Miguel lo decide) | En pausa |
 | 7 | Zentora: gráfico de velas propio con chat de IA | En curso |
 | 8 | Buscar ventaja en BTC (Binance) | Cerrada sin ventaja (DEC-054) |
+| 9 | Seguimiento de tendencia en varios mercados | En curso |
 
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 

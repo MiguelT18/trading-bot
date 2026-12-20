@@ -190,6 +190,17 @@ E8.8 a E8.11 y solo con ventaja se pasa a E8.5. Noticias y posts de X, después 
 análisis fundamental se hace general para cualquier activo (DEC-051, IDEA-018): primero como contexto en Zentora y,
 para entradas, validado activo por activo.
 
+## Etapa 9 · Seguimiento de tendencia en varios mercados
+Objetivo: saber si la regla clásica de tendencia, en una cesta fija de mercados, gana tras costes (DEC-056).
+Reglas, costes y criterio en [Tendencia en varios mercados](13-tendencia-multiactivo.md).
+
+| Tarea | Qué hacer | Entrega |
+|---|---|---|
+| E9.1 | **Regla publicada, sin optimizar**, en 13 mercados, solo con el descubrimiento (hasta 2024-12) | `python -m nexa descargar-multiactivo` y `python -m nexa multiactivo`; aprobado o no |
+
+**Criterio de paso:** el de [E9.1](13-tendencia-multiactivo.md#periodos-y-criterio), todo a la vez. **Si falla,** se
+cierra la etapa 9. **Si aprueba,** se escribe el criterio de la reserva y Miguel decide si se abre.
+
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).
 Antes hay que cerrar los puntos de «Por comprobar» de [Estado](estado.md).

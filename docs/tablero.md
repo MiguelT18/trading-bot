@@ -43,6 +43,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E9.1 · Tendencia en varios mercados (DEC-056) | 2026-12-20 | Desarrollador (sesión de la etapa 9) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
