@@ -98,3 +98,32 @@ mercado; comprar siempre con los mismos tamaños; y qué pasa si el swap del pet
 - Los cierres de distintas plazas no son a la misma hora, así que la correlación diaria sale algo más baja.
 - Hasta 1965 solo está el S&P 500, y hasta 2000 faltan metales y petróleo.
 - BTC ya se miró hasta 2026-11 con otra estrategia (E8.14-b), así que para BTC la reserva no es del todo nueva.
+
+## Resultado en el descubrimiento (E9.1, 2026-12-20)
+
+**No aprueba: la etapa 9 se cierra** (DEC-056). La reserva no se ha descargado ni mirado. Del 1928-12 al 2024-12
+(1.152 meses), con una sola variante. Se repite con `python -m nexa descargar-multiactivo` y `python -m nexa multiactivo`.
+
+| Criterio | Pedido | Resultado | Cumple |
+|---|---|---|---|
+| Rendimiento anual tras costes | mayor que 0 | +1,32 % | Sí |
+| Sharpe tras costes | 0,3 o más | 0,17 | **No** |
+| Carteras al azar superadas | 950 de 1.000 | 1.000 (su Sharpe mediano, −0,37) | Sí |
+| Peor caída | 25 % o menos | 60,3 % | **No** |
+
+Para informar, sin efecto en el veredicto:
+
+| | Anual | Sharpe | Peor caída |
+|---|---|---|---|
+| Sin spread ni swap | +7,11 % | 0,61 | 50,1 % |
+| Comprar siempre, mismos tamaños | −1,22 % | −0,03 | 86,0 % |
+| Swap del petróleo como % anual | +0,74 % | 0,12 | 69,7 % |
+| Hasta 2012 | +1,81 % | 0,20 | 60,3 % |
+| Desde 2013, tras publicarse | −2,05 % | −0,11 | 52,5 % |
+
+- **Los costes se llevan casi 6 puntos al año**, sobre todo el swap. Los swaps de 2026 se aplican a toda la
+  historia, así que el coste de las décadas antiguas es solo una aproximación **(supuesto)**.
+- **No es cosa de los primeros años:** desde 2013 pierde, y sin ningún coste la caída sigue siendo del 50 %.
+- El apalancamiento medio fue de 1,62 y se llegó al máximo de 4 en 59 meses.
+- Antes de ver ningún resultado se corrigieron dos errores de lectura de datos: las páginas de la Reserva Federal
+  perdían su primera fila y los futuros de Yahoo salían fechados un día antes en verano. Después no se cambió nada.

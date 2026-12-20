@@ -201,6 +201,8 @@ Reglas, costes y criterio en [Tendencia en varios mercados](13-tendencia-multiac
 **Criterio de paso:** el de [E9.1](13-tendencia-multiactivo.md#periodos-y-criterio), todo a la vez. **Si falla,** se
 cierra la etapa 9. **Si aprueba,** se escribe el criterio de la reserva y Miguel decide si se abre.
 
+**Cerrada (2026-12-20):** E9.1 no aprueba (Sharpe 0,17 y peor caída del 60 %).
+
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).
 Antes hay que cerrar los puntos de «Por comprobar» de [Estado](estado.md).

@@ -91,9 +91,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   extrema pierde tras costes (132 operaciones, −0,10R): **no aprueba**; el sentimiento solo sirve como contexto en
   Zentora. La confirmación no se miró. Revisado y
   publicado en la 0.39.0.
-- **Etapa 9, en curso (DEC-056):** seguimiento de tendencia en 13 mercados con la regla publicada, sin optimizar.
-  [Reglas y criterio](13-tendencia-multiactivo.md) escritos antes de simular. La reserva (2025-01 a 2026-11) no se mira.
-  Programado en `nexa/mercado/diarios.py` y `nexa/laboratorio/multiactivo.py`.
+- **Etapa 9 cerrada sin ventaja (DEC-056):** la tendencia de 12 meses en 13 mercados, sin optimizar, no aprueba
+  (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
+  [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
 - **Siguiente paso:** en Zentora, las líneas y textos que pida el chat (E7.3-d) y el chat (E7.4). Para la ficha
   de los otros 5 índices faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
 
@@ -110,7 +110,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 | 6 | Dinero real con importes pequeños (solo si Miguel lo decide) | En pausa |
 | 7 | Zentora: gráfico de velas propio con chat de IA | En curso |
 | 8 | Buscar ventaja en BTC (Binance) | Cerrada sin ventaja (DEC-054) |
-| 9 | Seguimiento de tendencia en varios mercados | En curso |
+| 9 | Seguimiento de tendencia en varios mercados | Cerrada sin ventaja (DEC-056) |
 
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 

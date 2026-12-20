@@ -44,11 +44,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E9.1 · Tendencia en varios mercados (DEC-056) | 2026-12-20 | Desarrollador (sesión de la etapa 9) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E9.1 · Tendencia en varios mercados (DEC-056) | **No aprueba** (Sharpe 0,17; caída 60 %); la etapa 9 se cierra. Commits bfe8edd (reglas), 42ba684 (código) y el de resultados | `python -m nexa descargar-multiactivo`, `python -m nexa multiactivo` y las reglas de [13](13-tendencia-multiactivo.md) |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
