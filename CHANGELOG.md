@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.39.1] · 2026-12-20 · Ficha de riesgo: avisos más precisos
+
+### Corregido
+- Si la pérdida hasta el stop es **justo** el máximo por operación (por ejemplo 2,00 USD), la ficha ya no avisa de que te pasas.
+- Con precios de entrada absurdamente grandes, la ficha ahora dice que no puede calcular en lugar de fallar al mostrar el resultado.
+
 ## [0.39.0] · 2026-12-20 · BTC se cierra; el miedo y codicia no sirve para entrar
 
 ### Añadido
