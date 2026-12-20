@@ -3,6 +3,15 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.44.0] · 2026-12-20 · Los límites de riesgo siguen a tu saldo
+
+### Cambiado
+- La ficha de riesgo ya no usa cifras fijas en dólares: los límites son un porcentaje de **tu saldo actual** (1 % por operación y 2 % al día) y te recuerda no pasar del 3 % con todo lo abierto (1,5 % entre Bitcoin y Ether). **Si no escribes tu saldo, no muestra límites.**
+- Con tu saldo, la ficha calcula siempre el lote sugerido: arriesga el 0,5 % si no escribes otro porcentaje (como máximo, el 1 %).
+- La prueba con datos históricos (backtest) dimensiona cada operación según el saldo que va quedando. **Antes de ejecutarla hay que indicar el saldo de partida** en la configuración.
+
+La ficha no sabe qué tienes abierto ni cuánto llevas perdido hoy: esas dos cuentas las llevas tú.
+
 ## [0.43.0] · 2026-12-20 · La financiación de cripto no se confirma
 
 ### Cambiado
