@@ -56,6 +56,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E11-b · Binance Demo y cierre con IBKR caído (trading-bot-c9) | `6c82a1b`: contado y futuros en Demo, claves con los nombres de Miguel, `.env` manda en la sesión de IBKR. `91cbaba`: ningún error de IBKR impide cerrar Binance (E11-a, punto 2). `saldo` probado contra Demo | `python -m pytest tests/operar`; comprobar que ninguna dirección real pasa el bloqueo y que cada clave solo va a su entorno |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
