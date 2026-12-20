@@ -22,8 +22,8 @@ arriesga y cuánto cuesta. **No abre, cambia ni cierra operaciones** (DEC-043).
 
 ## Ficha de riesgo
 Al colocar entrada, stop, objetivo y lote muestra, calculado por el programa (nunca por el chat):
-- pérdida en USD si salta el stop, con spread, y si pasa de los límites (2 USD por operación, DEC-037;
-  1 % del saldo al día, DEC-019, con el saldo que escriba el usuario);
+- pérdida en USD si salta el stop, con spread, y si pasa de los límites (1 % del saldo por operación y 2 % al
+  día, DEC-061, con el saldo que escriba el usuario; la ficha **aún no los aplica**, E4.10);
 - coste del spread y swap por cada noche abierta;
 - lote mínimo del mercado y el lote máximo que respeta el límite;
 - ganancia si llega al objetivo y relación con la pérdida;

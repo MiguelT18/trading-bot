@@ -44,7 +44,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   inserta). Falta que Miguel ponga `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en su `.env`. `python scripts/alta_usuario.py <correo> "<nombre>"`
   crea la cuenta de una persona aceptada con usuario y contraseña al azar (lee `SUPABASE_URL` y
   `SUPABASE_SERVICE_ROLE_KEY` del `.env`).
-- **Riesgo:** la pérdida máxima por operación es 2 USD (DEC-037), ver [Riesgo](03-gestion-de-riesgo.md).
+- **Riesgo:** la pérdida máxima por operación es el 1 % del saldo (DEC-061; el código usa aún 2 USD), ver [Riesgo](03-gestion-de-riesgo.md).
 - **BTC en Binance (etapa 8), cerrada (DEC-054):** se midieron reglas de liquidez, las entradas de Miguel, datos que no
   son precio, calendario macro y LightGBM. Solo la señal del público (ratio de cuentas muy corto, 4H) pasó en
   entrenamiento y validación; en la reserva, abierta una vez, **no se confirmó** (126 operaciones, +0,023R netas,
@@ -60,8 +60,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Siguiente paso:** Miguel decide cómo seguir buscando ventaja, ya que la etapa 9 no aprobó. En Zentora quedan las
   líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). La ficha tiene la opción
-  «Riesgo % del saldo», apagada si no se escribe; lo demás no cambia. Está en la app. Revisado y publicado en la 0.42.0. Por decidir: si el
-  máximo de 2 USD por operación sigue valiendo cuando la cuenta crezca.
+  «Riesgo % del saldo», apagada si no se escribe; lo demás no cambia. Está en la app. Revisado y publicado en la 0.42.0.
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).
 - **Límites en % del saldo (DEC-061):** 1 % por operación, 2 % al día y 3 % abierto. Escritos, **sin programar**
   (E4.10): la ficha y el backtest usan todavía 2 y 5 USD.
@@ -83,8 +82,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 
 ## Preguntas pendientes para Miguel
-- ¿El máximo de 2 USD por operación sigue valiendo cuando la cuenta crezca (DEC-059)? Y falta la cifra del riesgo
-  abierto total. No urgen mientras no se opere. Antes del chat (E7.4) habrá que elegir el modelo de lenguaje y aceptar su coste.
+- Qué mercados cuentan como correlacionados además de BTC y ETH (DEC-061). No urge mientras no se opere.
+- Antes del chat (E7.4) habrá que elegir el modelo de lenguaje y aceptar su coste.
 
 ## Por comprobar
 - **Control de cuenta demo:** la regla antigua (token que empieza por `VRTC`) no aparece en la

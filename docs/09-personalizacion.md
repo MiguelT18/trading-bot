@@ -16,7 +16,7 @@ otros traders).
 | `estilo` | `spikes` (intradía) o `largo_plazo` (holdear días). `largo_plazo` solo se activa tras la etapa 5 | `spikes` |
 | `modo` | `automatico` o `manual` ([Modos](04-modos-de-funcionamiento.md)) | `manual` |
 | `indices` | Cualquiera de Boom y Crash 300, 500 y 1000 | Los 6 |
-| `riesgo_diario` | Porcentaje del saldo al empezar el día que se puede perder (DEC-019); el agente lo reparte entre las operaciones | 1 % |
+| `riesgo_diario` | Porcentaje del saldo actual que se puede perder al día (DEC-061); el agente lo reparte entre las operaciones | 2 % |
 | `operaciones_por_dia` | Máximo de operaciones al día, dentro del tope de [riesgo](03-gestion-de-riesgo.md) | 4 **(supuesto)** |
 | `entradas` | Variantes permitidas (`anticipada`, `directa`, `pullback`) | Las que pasen la etapa 1 |
 | `filtro_ia` | Activado o no, y nota mínima | El que gane en la etapa 2 |
