@@ -30,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E11-c-a · Detalles de la revisión de E11-c | Ninguno bloquea. (1) Si la orden entra pero la consulta falla, se anota como fallo y no como orden: falta en el registro y en el informe de costes (las posiciones sí se releen). (2) Las órdenes de `parar` tampoco se anotan en el registro. (3) Sin prueba: consulta que falla siempre y orden que sigue `NEW` |
 | E11-b-a · Detalles de la revisión de E11-b | Ninguno bloquea. (1) Un `IBKR_HOST` o `IBKR_PORT` de `.env` que no sea el de papel en este equipo (incluso `localhost`) impide arrancar aunque IBKR esté desactivado. (2) [Reglas](15-automatico.md#bloqueo-de-cuentas-reales) no dice que en contado se admite el «/api» final, y el informe semanal y otros textos aún dicen «testnet» |
 | E11-a · Detalles de la segunda revisión de la etapa 11 | Ninguno bloquea. (1) Sin prueba: que `parar` no envíe si ya hay una orden en cola y que en IBKR no haya segunda vuelta de ventas (quitarlo no rompe nada). (2) **Resuelto** (E11-b, 0.45.1). (3) En IBKR, si fallan a la vez la cancelación y la lectura de órdenes, `parar` envía aunque haya una en cola. (4) Si la orden de futuros queda en cola, se vende el contado y el corto que entre después se recompra en el ciclo siguiente. (5) La forma de las órdenes condicionales sigue sin comprobar contra la testnet |
 | E4.10-a · Detalles de la revisión de E4.10 | Ninguno bloquea. (1) El informe del backtest dice «una cuenta aparte por mercado», pero la sección conjunta usa una sola cuenta. (2) La pérdida diaria corta al **alcanzar** el 2 %: con 1,9 % perdido aún abre otra de 0,5 % y el día puede acabar en 2,4 %; que Miguel diga si prefiere que no quepa. (3) Sobreviven mutaciones: que el informe no pase el saldo configurado a la simulación (dos sitios), quitar la holgura del límite exacto (ficha, simulador y pérdida diaria) y el lote mínimo cuando el paso es menor |
@@ -57,7 +58,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E11-c · Caída al leer las órdenes de futuros de Demo (trading-bot-c9) | `04bd9a8`: Demo responde `FILLED` sin `avgPrice`; ahora se consulta la orden y lo ilegible es `ErrorCuenta`, y las caídas quedan en `datos/operar/errores.log`. Probado en Demo: abrir, `parar`, `reanudar` y reabrir sin caídas. **Pendiente, sin tarea:** `parar` no anota sus órdenes en el registro | `python -m pytest tests/operar`; hay un `vigilar` corriendo en Demo: no ejecutar `operar`, `vigilar` ni `parar` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -66,6 +66,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E11-c · Caída tras las órdenes de futuros en Demo | 2026-12-20 | Revisor (agente). `04bd9a8`. **Aprobada.** pytest 389, ruff y contexto ok; con respuestas simuladas (sin respuesta, consulta caída, `NEW`, parcial) la orden se envía una sola vez. Detalles en E11-c-a. Versión 0.45.2 |
 | E11-b · Binance Demo y cierre con IBKR caído | 2026-12-20 | Revisor (agente). `6c82a1b` y `91cbaba`. **Aprobada.** pytest 386, ruff y contexto ok; 28 pruebas de direcciones reales o disfrazadas contra el bloqueo, ninguna pasa; cada clave solo va a su entorno. Detalles en E11-b-a. Versión 0.45.1 |
 | E11.1 a E11.6 · Automático en cuentas de práctica (DEC-062) | 2026-12-20 | Revisor (agente). Devuelta una vez (cuatro fallos) y **aprobada** con `5356a60`. pytest 379, ruff y contexto ok; sondas con cuentas simuladas; 6 de 8 mutaciones de los arreglos detectadas. **Sin probar contra ninguna cuenta.** Detalles en E11-a. Versión 0.45.0 |
 | E4.10 · Límites en % del saldo (DEC-061) | 2026-12-20 | Revisor (agente). `8caeb30` y `d86dbe1`. **Aprobada.** pytest 325, ruff, contexto y `npm test`, `typecheck` y `build` ok; 18 de 24 mutaciones detectadas. Detalles en E4.10-a. Versión 0.44.0 |

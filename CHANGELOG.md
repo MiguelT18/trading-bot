@@ -3,6 +3,12 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.45.2] · 2026-12-20 · Nexa ya no se cae al operar futuros
+
+### Corregido
+- En Binance Demo, Nexa se caía y se reiniciaba después de cada orden de futuros porque la respuesta llegaba incompleta. Ahora consulta la orden para saber cómo quedó, sin volver a enviarla.
+- Si vuelve a caerse por un error, queda escrito en `datos/operar/errores.log`.
+
 ## [0.45.1] · 2026-12-20 · Nexa usa Binance Demo
 
 ### Corregido
