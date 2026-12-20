@@ -33,7 +33,7 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Reglas de liquidez en BTC en 1H y 4H, walk-forward contra el azar: `python -m nexa btc-reglas` (escribe `datos/resultados/btc_reglas.md`)
 - Datos de Binance y calendario macro en BTC (¿cambian el movimiento en 1H?): `python -m nexa btc-datos` (escribe `datos/resultados/btc_datos.md`)
 - LightGBM en BTC con todos los datos, walk-forward contra el azar: `python -m nexa btc-ia` (escribe `datos/resultados/btc_ia.md`)
-- Backtest: `python -m nexa backtest` (antes hay que definir `backtest.tramos` en `config.yaml`; solo mercados en
+- Backtest: `python -m nexa backtest` (antes hay que definir `backtest.tramos` y `backtest.saldo_inicial` en `config.yaml`; solo mercados en
   USD; con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se centra en un tipo de entrada;
   `--tramo reserva` mira la reserva final, **solo una vez**; `--filtro <nombre>` activa un filtro de descarte)
 - Entradas anticipada y pullback en BTC: `python -m nexa btc-entradas` (escribe `datos/resultados/btc_entradas.md`)

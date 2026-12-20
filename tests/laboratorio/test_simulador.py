@@ -12,7 +12,6 @@ from nexa.laboratorio.simulador import (
     resultado_usd,
     simular,
     swap_usd,
-    validar_lote,
 )
 from tests.ayudas import REGLAS, serie
 
@@ -20,6 +19,8 @@ COSTES = Costes(
     contrato=1, spread=0, distancia_minima=0, swap_anual=0, swap_dias=(1,) * 7,
     lote_minimo=0.2, lote_paso=0.01, lote_maximo=190,
 )
+
+SALDO = 80  # 0,5 % = 0,4 USD: lote 0,2 con el stop a 2 puntos.
 
 
 def senal(**cambios):
@@ -71,14 +72,6 @@ def test_el_swap_cuenta_las_noches_abiertas():
     assert swap_usd(6000, 0, dia, 0.2, sin_jueves) == 0
 
 
-def test_el_lote_debe_respetar_minimo_maximo_y_paso():
-    validar_lote(0.2, COSTES)
-    validar_lote(0.27, COSTES)
-    for malo in (0.1, 0.205, 191):
-        with pytest.raises(ValueError):
-            validar_lote(malo, COSTES)
-
-
 def test_los_costes_se_leen_de_config_y_falta_un_simbolo():
     oro = {"contrato": 100, "lote_minimo": 0.01, "lote_maximo": 30, "moneda": "USD", "spread": 0.16,
            "punto": 0.01, "swap_largo": -45.0, "swap_corto": 20.0}
@@ -96,23 +89,35 @@ def test_los_costes_se_leen_de_config_y_falta_un_simbolo():
             costes_de_mt5(config, [mal])
 
 
-def test_sin_lote_en_las_reglas_usa_el_minimo_del_mercado():
-    velas = serie((1000, 1005, 999, 1001), (1001, 1002, 1000, 1001))
-    reglas = {k: v for k, v in REGLAS.items() if k != "lote"}
-    costes = COSTES._replace(lote_minimo=0.1)
-    (operacion,), _ = simular([("A", senal())], {"A": velas}, {"A": costes}, reglas)
-    (doble,), _ = simular([("A", senal())], {"A": velas}, {"A": costes}, reglas | {"lote": 0.2})
-    assert doble.resultado == pytest.approx(2 * operacion.resultado)
+def test_el_lote_sigue_al_saldo_actual():
+    velas = serie((1000, 1005, 999, 1001), (1001, 1002, 997, 998), (1000, 1005, 999, 1001))
+    pierde = senal(momento=60, indice=1, entrada=1000.0, stop=998.0, objetivo=1008.0)
+    despues = senal(momento=120, indice=2)
+    (ganada, perdida, tercera), _ = simular(
+        [("A", senal()), ("A", pierde), ("A", despues)], {"A": velas}, {"A": COSTES}, REGLAS, 4000
+    )
+    # 0,5 % de 4000 = 20 USD y 2 por lote: 10 lotes; al ganar 40 sube y al perder baja.
+    assert (ganada.lote, ganada.riesgo) == (10, pytest.approx(20))
+    assert perdida.lote == pytest.approx(10.1) and tercera.lote == pytest.approx(10.04)
+
+
+def test_el_lote_se_redondea_hacia_abajo_y_no_pasa_del_broker():
+    velas = serie((1000, 1005, 999, 1001))
+    (op,), _ = simular([("A", senal())], {"A": velas}, {"A": COSTES}, REGLAS, 110)  # 0,55 / 2 = 0,275.
+    assert op.lote == pytest.approx(0.27)
+    (tope,), _ = simular([("A", senal())], {"A": velas}, {"A": COSTES}, REGLAS, 10_000_000)
+    assert tope.lote == 190
 
 
 def test_simular_cuenta_los_descartes():
     velas = serie((1000, 1005, 999, 1001), (1001, 1002, 1000, 1001))
     lejos = senal(stop=900.0)
     operaciones, descartes = simular(
-        [("XAUUSD", senal()), ("XAUUSD", lejos)], {"XAUUSD": velas}, {"XAUUSD": COSTES}, REGLAS
+        [("XAUUSD", lejos), ("XAUUSD", senal()), ("XAUUSD", senal())],
+        {"XAUUSD": velas}, {"XAUUSD": COSTES}, REGLAS, SALDO,
     )
     assert len(operaciones) == 1
-    assert descartes["stop_demasiado_lejos"] == 1
+    assert descartes == {"stop_demasiado_lejos": 1, "operacion_abierta": 1}
 
 
 def test_mt5_rechaza_stop_o_take_profit_demasiado_cerca():
@@ -120,7 +125,7 @@ def test_mt5_rechaza_stop_o_take_profit_demasiado_cerca():
     velas = serie((1000, 1005, 999, 1001))
     cerca = senal(stop=999.5)  # A 0,5 del precio: menos que el mínimo.
     operaciones, descartes = simular(
-        [("XAUUSD", cerca)], {"XAUUSD": velas}, {"XAUUSD": costes}, REGLAS
+        [("XAUUSD", cerca)], {"XAUUSD": velas}, {"XAUUSD": costes}, REGLAS, SALDO
     )
     assert operaciones == []
     assert descartes["stop_demasiado_cerca"] == 1

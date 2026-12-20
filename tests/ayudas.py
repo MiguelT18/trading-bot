@@ -17,9 +17,9 @@ PARAMETROS = {
     "objetivo_r": 2,
 }
 REGLAS = {
-    "lote": 0.2,
-    "perdida_maxima_stop": 0.5,
-    "perdida_diaria": 5,
+    "riesgo_por_operacion_pct": 0.5,
+    "perdida_maxima_pct": 1,
+    "perdida_diaria_pct": 2,
     "operaciones_dia": 15,
     "racha": 3,
     "pausa_min": 60,

@@ -77,7 +77,7 @@ def test_el_backtest_aplica_los_filtros_activos():
     def senales(activos):
         config = {
             "estrategia": {"filtros_activos": activos, "filtros": {**PARAMETROS_FILTROS, "fuerza_minima": 1e9}},
-            "backtest": {"tramos": tramos},
+            "backtest": {"tramos": tramos, "saldo_inicial": 1000},
             "riesgo": REGLAS,
         }
         filas, _ = evaluar({"XAUUSD": mercado}, costes, config, ("entrenamiento", "validacion"))

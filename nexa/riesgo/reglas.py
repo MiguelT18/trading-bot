@@ -33,25 +33,31 @@ def motivo_distancias(distancia_stop: float, distancia_objetivo: float, minima: 
 
 
 class Limites:
-    """Estado de los límites. Las señales deben llegar en orden de tiempo."""
+    """Estado de los límites. Las señales deben llegar en orden de tiempo.
 
-    def __init__(self, reglas: dict):
+    `saldo` es el saldo actual: crece y baja con cada operación anotada.
+    """
+
+    def __init__(self, reglas: dict, saldo: float):
         self.reglas = reglas
+        self.saldo = saldo
         self._libre_desde = 0  # Hasta entonces hay una operación abierta.
         self._pausa_hasta = 0
         self._racha = 0
         self._abiertas_por_dia: dict[int, int] = {}
         self._resultado_por_dia: dict[int, float] = {}
 
-    def motivo_rechazo(self, momento: int, perdida_hasta_stop: float) -> str | None:
+    def motivo_rechazo(self, momento: int, cabe: bool = True) -> str | None:
+        """`cabe`: si el lote mínimo respeta el riesgo por operación."""
         dia = momento // DIA
-        if perdida_hasta_stop > self.reglas["perdida_maxima_stop"]:
-            return "stop_demasiado_lejos"
         if momento < self._libre_desde:
             return "operacion_abierta"
+        if not cabe:
+            return "stop_demasiado_lejos"
         if momento < self._pausa_hasta:
             return "pausa_por_racha"
-        if self._resultado_por_dia.get(dia, 0.0) <= -self.reglas["perdida_diaria"]:
+        limite = self.saldo * self.reglas["perdida_diaria_pct"] / 100
+        if self._resultado_por_dia.get(dia, 0.0) <= -limite + HOLGURA:
             return "perdida_diaria"
         if self._abiertas_por_dia.get(dia, 0) >= self.reglas["operaciones_dia"]:
             return "operaciones_dia"
@@ -60,6 +66,7 @@ class Limites:
     def registrar(self, apertura: int, cierre: int, resultado: float) -> None:
         """Anota una operación. Como solo hay una a la vez, se registra al abrirla."""
         self._libre_desde = cierre
+        self.saldo += resultado
         dia = apertura // DIA
         self._abiertas_por_dia[dia] = self._abiertas_por_dia.get(dia, 0) + 1
         dia_cierre = cierre // DIA

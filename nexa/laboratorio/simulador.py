@@ -5,7 +5,14 @@ from typing import NamedTuple
 
 from nexa.analisis.senales import Senal
 from nexa.mercado.velas import Vela
-from nexa.riesgo.reglas import DIA, Limites, motivo_distancias
+from nexa.riesgo.reglas import (
+    DIA,
+    HOLGURA,
+    Limites,
+    lote_maximo,
+    motivo_distancias,
+    riesgo_usd,
+)
 
 
 class Costes(NamedTuple):
@@ -30,6 +37,8 @@ class Operacion(NamedTuple):
     motivo: str  # stop, objetivo o fin_de_datos
     resultado: float  # USD, ya con el spread y el swap
     costes: float = 0.0  # USD de spread y swap incluidos en el resultado
+    riesgo: float = 0.0  # USD que se perdían en el stop, con el spread: 1R
+    lote: float = 0.0
 
 
 def resolver(minutos: list[Vela], senal: Senal) -> tuple[int, float, str]:
@@ -65,16 +74,6 @@ def resultado_usd(
     return bruto - spread - swap, spread + swap
 
 
-def validar_lote(lote: float, costes: Costes) -> None:
-    """El lote debe estar entre el mínimo y el máximo y ser múltiplo del paso."""
-    pasos = (lote - costes.lote_minimo) / costes.lote_paso
-    if not costes.lote_minimo <= lote <= costes.lote_maximo or abs(pasos - round(pasos)) > 1e-6:
-        raise ValueError(
-            f"Lote {lote} no válido: entre {costes.lote_minimo} y {costes.lote_maximo}, "
-            f"de {costes.lote_paso} en {costes.lote_paso}."
-        )
-
-
 def costes_de_mt5(config: dict, simbolos: list[str], ventas: list[str] = ()) -> dict[str, Costes]:
     """Lee la especificación de cada mercado; falla si falta alguno o no cotiza en USD."""
     leidos = {}
@@ -105,20 +104,28 @@ def simular(
     mercados: dict[str, list[Vela]],
     costes: dict[str, Costes],
     reglas: dict,
+    saldo: float,
     salidas: dict | None = None,
 ) -> tuple[list[Operacion], Counter]:
-    """Aplica los límites de riesgo a las señales, ordenadas por momento de entrada."""
-    limites = Limites(reglas)
+    """Aplica los límites de riesgo a las señales, ordenadas por momento de entrada.
+
+    Cada operación arriesga el porcentaje por operación del saldo actual, que empieza en `saldo`. Como solo hay
+    una abierta a la vez, el riesgo abierto (total y entre correlacionados) no pasa del de esa operación.
+    """
+    limites = Limites(reglas, saldo)
     operaciones: list[Operacion] = []
     descartes: Counter = Counter()
     salidas = {} if salidas is None else salidas
     for simbolo, senal in sorted(candidatas, key=lambda c: c[1].momento):
         coste = costes[simbolo]
-        lote = reglas.get("lote") or coste.lote_minimo
-        perdida = -resultado_usd(senal.entrada, senal.stop, lote, coste)[0]
+        por_lote = -resultado_usd(senal.entrada, senal.stop, 1.0, coste)[0]
+        lote = lote_maximo(
+            por_lote, riesgo_usd(reglas, limites.saldo) + HOLGURA,
+            coste.lote_paso, coste.lote_minimo, coste.lote_maximo,
+        )
         motivo = motivo_distancias(
             senal.entrada - senal.stop, senal.objetivo - senal.entrada, coste.distancia_minima
-        ) or limites.motivo_rechazo(senal.momento, perdida)
+        ) or limites.motivo_rechazo(senal.momento, lote is not None)
         if motivo:
             descartes[motivo] += 1
             continue
@@ -129,7 +136,9 @@ def simular(
         swap = swap_usd(senal.entrada, senal.momento, momento, lote, coste)
         resultado, gastos = resultado_usd(senal.entrada, precio, lote, coste, swap)
         limites.registrar(senal.momento, momento, resultado)
-        operaciones.append(Operacion(simbolo, senal, momento, precio, razon, resultado, gastos))
+        operaciones.append(
+            Operacion(simbolo, senal, momento, precio, razon, resultado, gastos, por_lote * lote, lote)
+        )
     return operaciones, descartes
 
 

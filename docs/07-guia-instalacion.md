@@ -14,5 +14,5 @@
    en `.env` (`NTFY_TOPIC`).
 5. **Descargar el histórico:** `python -m nexa descargar` (velas de los mercados de `config.yaml`, sin token). Si
    Deriv corta la conexión, vuelve a ejecutarlo: solo pide lo que falta.
-6. **Backtest:** antes define `backtest.tramos` en `config.yaml`; después, `python -m nexa backtest`. El informe queda
+6. **Backtest:** antes define `backtest.tramos` y `backtest.saldo_inicial` en `config.yaml`; después, `python -m nexa backtest`. El informe queda
    en `datos/resultados/`. Solo admite mercados que cotizan en USD.

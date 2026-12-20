@@ -78,6 +78,7 @@ tests/                            Pruebas del servicio de Python.
     test_estadistica.py
     test_financiacion.py          Pruebas del cobro de la financiación (E10.1), con cuentas a mano.
     test_graficos.py              Pruebas de la página de gráficos.
+    test_informe.py               Pruebas del informe de backtest de principio a fin, con velas inventadas.
     test_multiactivo.py
     test_simulador.py             Pruebas del simulador de operaciones.
     test_temporalidades.py        Pruebas de la comparación de tendencia entre temporalidades.

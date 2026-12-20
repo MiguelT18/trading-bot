@@ -8,7 +8,7 @@ from nexa.laboratorio.simulador import Operacion, simular
 
 
 class Azar(NamedTuple):
-    media_azar: float  # USD por operación, promedio de las series al azar.
+    media_azar: float  # R por operación (1R = pérdida hasta el stop), promedio de las series al azar.
     supera_pct: float  # % de series al azar con peor resultado por operación que la estrategia.
     series: int  # Series al azar con alguna operación, sobre las que se calcula.
 
@@ -18,6 +18,7 @@ def referencia_azar(
     minutos: dict,
     costes: dict,
     reglas: dict,
+    saldo: float,
     limites_periodo: dict,
     repeticiones: int,
     semilla: int,
@@ -27,12 +28,13 @@ def referencia_azar(
     Cada serie al azar repite las distancias de stop y objetivo de las operaciones reales, pero
     entra en momentos al azar. Las reglas de riesgo pueden descartar alguna de sus entradas
     (por ejemplo, las que coinciden en el tiempo), así que se comparan **promedios por
-    operación** y no totales, para que tener menos operaciones no regale ventaja.
+    operación** y no totales, para que tener menos operaciones no regale ventaja. Se comparan en R porque el lote
+    cambia con el saldo.
     """
     if not operaciones:
         return None
     azar = random.Random(semilla)
-    real = fmean(o.resultado for o in operaciones)
+    real = fmean(o.resultado / o.riesgo for o in operaciones)
     medias = []
     for _ in range(repeticiones):
         falsas = []
@@ -50,9 +52,9 @@ def referencia_azar(
                 intravela=False,
             )
             falsas.append((op.simbolo, falsa))
-        simuladas, _ = simular(falsas, minutos, costes, reglas)
+        simuladas, _ = simular(falsas, minutos, costes, reglas, saldo)
         if simuladas:
-            medias.append(fmean(o.resultado for o in simuladas))
+            medias.append(fmean(o.resultado / o.riesgo for o in simuladas))
     if not medias:
         return None
     superadas = sum(real > m for m in medias)

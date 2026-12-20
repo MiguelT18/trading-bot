@@ -56,15 +56,14 @@ riesgo:                    # docs/03-gestion-de-riesgo.md
   riesgo_abierto_pct: 3         # sumando todo lo abierto
   riesgo_correlacionado_pct: 1.5 # entre mercados que van juntos
   correlacionados: [[BTCUSD, ETHUSD]]
-  perdida_maxima_stop: 2   # USD hasta el stop, con el spread (DEC-037; antes 0,5)
-  perdida_diaria: 5
   operaciones_dia: 15
   racha: 3
   pausa_min: 60
 
 backtest:
   # Antes de `python -m nexa backtest`: define `tramos` (entrenamiento, validacion y reserva, con fechas fijas)
-  # y, si algún mercado se mide vendiendo, `ventas: [...]`.
+  # y, si algún mercado se mide vendiendo, `ventas: [...]`. Define también `saldo_inicial` (USD): el saldo con el
+  # que empieza la simulación; los límites de `riesgo` son porcentajes del saldo que va quedando.
   minimo_operaciones: 30
   repeticiones_azar: 200
   # Criterio de éxito de la etapa 1 (DEC-039), en R (1R = pérdida hasta el stop con spread).

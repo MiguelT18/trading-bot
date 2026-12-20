@@ -4,6 +4,7 @@ import csv
 import time
 from itertools import product
 from pathlib import Path
+from statistics import fmean
 from typing import NamedTuple
 
 from nexa.analisis import filtros as descarte
@@ -16,10 +17,10 @@ from nexa.laboratorio.simulador import (
     costes_de_mt5,
     metricas,
     simular,
-    validar_lote,
 )
 from nexa.laboratorio.tramos import contiene, gastar_reserva, limites
 from nexa.mercado import velas
+from nexa.riesgo.reglas import riesgo_usd
 
 TEMPORALIDADES = {"30m": 1800, "15m": 900, "5m": 300}
 FILTROS = {
@@ -93,6 +94,7 @@ def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: 
     fechas = limites(config)
     activos = config["estrategia"].get("filtros_activos", [])
     minutos = {s: m.minutos for s, m in mercados.items()}
+    saldo = config["backtest"]["saldo_inicial"]
     salidas: dict = {}
     generadas: dict = {}
     filas, detalle = [], {}
@@ -115,7 +117,7 @@ def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: 
                     (simbolo, s) for s in senales if contiene(fechas[periodo], s.momento)
                 ]
                 operaciones, descartes = simular(
-                    del_periodo, minutos, costes, config["riesgo"], salidas
+                    del_periodo, minutos, costes, config["riesgo"], saldo, salidas
                 )
                 detalle[(combinacion, simbolo, periodo)] = (del_periodo, operaciones)
                 filas.append(
@@ -224,6 +226,13 @@ def ejecutar(
 ) -> None:
     if "tramos" not in config["backtest"]:
         raise SystemExit("Faltan los tramos: define backtest.tramos en config.yaml antes de medir.")
+    saldo = config["backtest"].get("saldo_inicial")
+    if not saldo or saldo <= 0:
+        raise SystemExit("Falta el saldo de partida: define backtest.saldo_inicial (USD) en config.yaml.")
+    try:
+        riesgo_usd(config["riesgo"], saldo)
+    except ValueError as error:
+        raise SystemExit(f"riesgo.riesgo_por_operacion_pct: {error}") from error
     fechas = limites(config)
     if filtros:  # Los de la línea de órdenes sustituyen a los de config.yaml.
         config = {**config, "estrategia": {**config["estrategia"], "filtros_activos": list(filtros)}}
@@ -238,9 +247,6 @@ def ejecutar(
     if not mercados:
         raise SystemExit("No hay datos. Ejecuta antes: python -m nexa descargar")
     costes = costes_de_mt5(config, list(mercados), [s for s in mercados if es_venta(config, s)])
-    if lote := config["riesgo"].get("lote"):
-        for coste in costes.values():
-            validar_lote(lote, coste)
     minutos = {s: m.minutos for s, m in mercados.items()}
     ajustes = config["backtest"]
     filas, detalle = evaluar(mercados, costes, config, periodos)
@@ -253,15 +259,15 @@ def ejecutar(
     en_tramo = {p: indices_del_tramo(mercados, fechas, p) for p in periodos}
 
     def contra_azar(operaciones, periodo):
-        """Columnas «neto/op», «azar/op» y «supera azar %» de un tramo."""
+        """Columnas «R/op», «azar R/op» y «supera azar %» de un tramo."""
         azar = referencia_azar(
-            operaciones, minutos, costes, config["riesgo"], en_tramo[periodo],
+            operaciones, minutos, costes, config["riesgo"], saldo, en_tramo[periodo],
             ajustes["repeticiones_azar"], ajustes["semilla"],
         )
-        por_operacion = round(sum(o.resultado for o in operaciones) / len(operaciones), 3) if operaciones else 0.0
+        por_operacion = round(sum(o.resultado / o.riesgo for o in operaciones) / len(operaciones), 3) if operaciones else 0.0
         return {
-            "neto/op": por_operacion,
-            "azar/op": azar.media_azar if azar else "-",
+            "R/op": por_operacion,
+            "azar R/op": azar.media_azar if azar else "-",
             "supera azar %": azar.supera_pct if azar else "-",
         }
 
@@ -294,7 +300,8 @@ def ejecutar(
         f"Mercados: {', '.join(mercados)}. Sin datos: {', '.join(sin_datos) or 'ninguno'}.",
         (f"Entrenamiento: {fecha(fechas['entrenamiento'][0])} a {fecha(fechas['entrenamiento'][1])}. "
         f"{tramo.capitalize()}: {fecha(fechas[tramo][0])} a {fecha(fechas[tramo][1])}. Cifras en USD, "
-        f"con lote de {config['riesgo'].get('lote') or 'mínimo'} y una operación a la vez por mercado."),
+        f"empezando con {saldo:.2f} USD y arriesgando el {config['riesgo']['riesgo_por_operacion_pct']} % del saldo actual "
+        "en cada operación; una a la vez, con una cuenta aparte por mercado."),
         f"Filtros de descarte activos: {', '.join(activos) or 'ninguno'}.",
         "## Mejores combinaciones según el entrenamiento (con la referencia al azar)",
         tabla(ranking),
@@ -334,16 +341,16 @@ def ejecutar(
     conjunta, azar = [], []
     for periodo in periodos:
         candidatas = [c for s in mercados for c in detalle[(mejor, s, periodo)][0]]
-        operaciones, _ = simular(candidatas, minutos, costes, config["riesgo"])
+        operaciones, _ = simular(candidatas, minutos, costes, config["riesgo"], saldo)
         conjunta.append({"periodo": periodo, **metricas(operaciones)})
         referencia = referencia_azar(
-            operaciones, minutos, costes, config["riesgo"], en_tramo[periodo],
+            operaciones, minutos, costes, config["riesgo"], saldo, en_tramo[periodo],
             ajustes["repeticiones_azar"], ajustes["semilla"],
         )
         if referencia:
             azar.append(
-                f"- {periodo}: la estrategia gana {conjunta[-1]['neto'] / max(1, conjunta[-1]['operaciones']):.3f} USD "
-                f"por operación y el azar {referencia.media_azar:.3f}; supera al {referencia.supera_pct} % "
+                f"- {periodo}: la estrategia gana {fmean(o.resultado / o.riesgo for o in operaciones):.3f} R "
+                f"por operación y el azar {referencia.media_azar:.3f} R; supera al {referencia.supera_pct} % "
                 f"de {referencia.series} series al azar."
             )
     secciones += [
@@ -376,6 +383,8 @@ def ejecutar(
                 "salida": abs(o.salida),
                 "motivo": o.motivo,
                 "resultado_usd": round(o.resultado, 4),
+                "lote": o.lote,
+                "riesgo_usd": round(o.riesgo, 4),
             }
             for o in elegidas
         ],

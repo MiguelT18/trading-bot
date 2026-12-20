@@ -4,7 +4,7 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 
 | Regla | Valor inicial | Qué hace |
 |---|---|---|
-| Lote | El mínimo de cada mercado | Tamaño de la operación en MT5 (DEC-025): la pérdida hasta el stop es (distancia + spread) × contrato × lote |
+| Lote | El que arriesga el 0,5 % del saldo actual (DEC-060), redondeado hacia abajo | La pérdida hasta el stop es (distancia + spread) × contrato × lote; si ni el mínimo cabe, no se opera |
 | Stop loss | Detrás del extremo de la barrida | Nivel de precio que sale del análisis |
 | Pérdida máxima hasta el stop | 1 % del saldo actual (DEC-061), con el spread incluido | Si llegar al stop costaría más, la operación no se abre |
 | Take profit | Siguiente liquidez o 2R | Variantes que compara el backtest |
@@ -19,7 +19,11 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 > Los stop loss y take profit son **niveles de precio** según el análisis (DEC-014, DEC-016). Lo que
 > se limita, como porcentaje del saldo, es cuánto se pierde si salta el stop.
 
-**Pendiente de programar (E4.10):** el backtest usa todavía 2 USD por operación y 5 USD al día (`config.yaml`).
+## En el backtest
+`python -m nexa backtest` empieza con `backtest.saldo_inicial` (lo define quien lo ejecuta; no hay valor por defecto)
+y dimensiona cada operación con el saldo que va quedando. La pérdida diaria se corta al 2 % de ese saldo. Cada mercado
+tiene su cuenta aparte y, como solo hay una operación abierta, el riesgo abierto no pasa del de esa operación. Con un
+lote que cambia, la comparación contra el azar se hace en R (1R = pérdida hasta el stop con spread).
 
 ## Ficha de riesgo en la app
 Antes de una operación, `nexa/riesgo/ficha.py` compara la pérdida hasta el stop (con spread) con los límites de
