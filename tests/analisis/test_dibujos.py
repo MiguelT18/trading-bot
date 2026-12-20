@@ -1,0 +1,67 @@
+"""Pruebas de los dibujos automáticos, con velas inventadas."""
+
+from nexa.analisis import dibujos
+from nexa.mercado.velas import Vela
+
+PARAMETROS = {
+    "giro_bajas": 1, "velas_rango": 3, "spike_veces": 4, "spike_espera": 3, "vida_zona": 100,
+    "tolerancia_iguales": 0.25, "tendencia": {"1H": {"n": 4, "umbral": 0.5}},
+}
+
+
+def vela(i, bajo, alto, cierre=None):
+    cierre = (bajo + alto) / 2 if cierre is None else cierre
+    return Vela(i * 60, cierre, alto, bajo, cierre)
+
+
+# Un mínimo de giro en 90 (vela 4) que la vela 7 perfora y recupera.
+VELAS = [vela(i, *v) for i, v in enumerate(
+    [(100, 102), (100, 102), (100, 102), (99, 101), (90, 100), (99, 101), (100, 102), (88, 101, 100), (100, 102)]
+)]
+
+
+def reflejo(velas):
+    return [Vela(v.epoch, 200 - v.open, 200 - v.low, 200 - v.high, 200 - v.close) for v in velas]
+
+
+def test_la_vela_en_formacion_no_cuenta():
+    assert dibujos.cerradas(VELAS[:3], 60, ahora=179) == VELAS[:2]
+    assert dibujos.cerradas(VELAS[:3], 60, ahora=180) == VELAS[:3]
+
+
+def test_zona_bajo_un_minimo_hasta_que_se_barre():
+    antes = dibujos.dibujar(VELAS[:7], 60, PARAMETROS)
+    zona = next(d for d in antes if d["tipo"] == "zona" and d["lado"] == "abajo")
+    assert (zona["precio"], zona["desde"], zona["toques"]) == (90, 240, 1)
+    despues = dibujos.dibujar(VELAS, 60, PARAMETROS)
+    barrida = next(d for d in despues if d["tipo"] == "barrida" and d["lado"] == "abajo")
+    assert barrida == {"tipo": "barrida", "lado": "abajo", "hora": 420, "precio": 88, "nivel": 90, "toques": 1}
+    assert not any(d["tipo"] == "zona" and d["precio"] == 90 for d in despues)
+
+
+def test_sobre_los_maximos_es_el_reflejo():
+    arriba = [d for d in dibujos.dibujar(reflejo(VELAS), 60, PARAMETROS) if d["lado"] == "arriba"]
+    barrida = next(d for d in arriba if d["tipo"] == "barrida")
+    assert (barrida["hora"], barrida["precio"], barrida["nivel"]) == (420, 112, 110)
+
+
+def test_solo_las_zonas_mas_cercanas(monkeypatch):
+    escalera = []
+    for k in range(6):  # Seis mínimos de giro cada vez más altos.
+        base = 100 + 10 * k
+        escalera += [(base + 5, base + 8), (base, base + 7), (base + 5, base + 8)]
+    velas = [vela(i, *v) for i, v in enumerate([(105, 108)] * 3 + escalera)]
+    precios = [d["precio"] for d in dibujos.dibujar(velas, 60, PARAMETROS) if d["tipo"] == "zona" and d["lado"] == "abajo"]
+    assert precios == [150, 140, 130]
+
+
+def test_sin_velas_no_dibuja():
+    assert dibujos.dibujar([], 60, PARAMETROS) == []
+
+
+def test_tendencia():
+    sube = [vela(i, 100 + 5 * i, 102 + 5 * i) for i in range(4)]
+    assert dibujos.tendencia(sube, "1H", PARAMETROS)["direccion"] == "alcista"
+    assert dibujos.tendencia(reflejo(sube), "1H", PARAMETROS)["direccion"] == "bajista"
+    assert dibujos.tendencia(VELAS[:4], "1H", PARAMETROS)["direccion"] == "lateral"
+    assert dibujos.tendencia(sube[:3], "1H", PARAMETROS) == {"temporalidad": "1H", "direccion": None, "fuerza": None}

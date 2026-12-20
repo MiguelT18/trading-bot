@@ -9,6 +9,7 @@ la descripción de cada módulo sale de la primera línea de su docstring.
 nexa/                         Nexa, el agente de IA de Zentora: mercado, análisis, riesgo, laboratorio y API de la app.
   __main__.py                 Punto de entrada: python -m nexa <orden>.
   analisis/                   Análisis del precio: estructura, tendencia, liquidez y señales.
+    dibujos.py                Lo que Zentora dibuja sobre el gráfico: tendencia, zonas de liquidez y barridas, como datos (E7.3).
     estructura.py             Puntos de giro, tendencia, rango típico y spikes.
     filtros.py                Filtros de descarte de Miguel (E1.6): cada uno se puede activar o no.
     liquidez.py               Zonas de liquidez y barridas (manipulación), en sentido de compra.
@@ -46,7 +47,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     ficha.py                  Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
     reglas.py                 Límites de riesgo de docs/03: deciden si una señal se puede operar.
   servidor/                   API local con la que la app Zentora habla con Nexa.
-    api.py                    API local de Nexa: entrega velas y fichas de riesgo a la app (zentora/), solo en este equipo.
+    api.py                    API local de Nexa: entrega velas, dibujos y fichas de riesgo a la app (zentora/), solo en este equipo.
     velas_vivo.py             Velas recientes de Deriv para el gráfico, con la vela en formación y una caché corta.
 scripts/
   alta_usuario.py             Da de alta en Supabase a una persona aceptada en Zentora, con usuario y contraseña al azar.
@@ -55,6 +56,7 @@ scripts/
 tests/                        Pruebas del servicio de Python.
   ayudas.py                   Utilidades comunes de las pruebas con velas inventadas.
   analisis/                   Pruebas de analisis.
+    test_dibujos.py           Pruebas de los dibujos automáticos, con velas inventadas.
     test_estructura.py        Pruebas de la tendencia y el reflejo de precios.
     test_filtros.py           Pruebas de los filtros de descarte.
     test_liquidez.py          Pruebas de las zonas de liquidez y las barridas.
