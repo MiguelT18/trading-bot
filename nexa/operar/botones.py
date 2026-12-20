@@ -34,7 +34,7 @@ def parar(raiz: Path, config: dict) -> str | None:
 
 def _anotar(guardado, hechas: list[dict]) -> None:
     for orden in hechas:
-        hecho, esperado = orden.pop("hecho"), orden["precio_esperado"]
+        hecho, esperado = orden.pop("hecho"), orden.pop("precio_referencia", None)
         signo = 1 if orden["lado"] == "BUY" else -1
         desliz = signo * (hecho.precio / esperado - 1) * 10_000 if hecho.precio and esperado else None
         try:
@@ -43,7 +43,7 @@ def _anotar(guardado, hechas: list[dict]) -> None:
                 id=hecho.id, cantidad=hecho.cantidad, precio=hecho.precio, deslizamiento_pb=desliz,
                 comisiones=hecho.comisiones,
                 comision_usdt=registro.en_usdt(hecho.comisiones, orden["simbolo"], hecho.precio),
-                origen="parar", **orden)
+                origen="parar", precio_esperado=esperado, referencia="posterior", **orden)
         except Exception as error:  # noqa: BLE001  Lo cerrado, cerrado está; se enseña lo que no se anotó.
             print(f"Sin anotar ({type(error).__name__}): {orden['cuenta']} {orden['simbolo']} {hecho.id}")
 

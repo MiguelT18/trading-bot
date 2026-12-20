@@ -30,7 +30,8 @@ def cerrar_todo(cuentas: dict, dormir=time.sleep, hechas: list | None = None) ->
     """Devuelve lo que no se pudo cancelar o cerrar. Ningún fallo detiene lo demás.
 
     Una segunda vuelta, unos segundos después, recoge lo que el bucle estuviera enviando. En IBKR solo se avisa:
-    allí una venta de más abriría un corto. En `hechas` quedan las órdenes ejecutadas, para anotarlas después.
+    allí una venta de más abriría un corto. En `hechas` quedan las órdenes ejecutadas, para anotarlas después. No se
+    pide ningún precio antes de cerrar: el de referencia se lee al final.
     """
     hechas = [] if hechas is None else hechas
     fallos: list[str] = []
@@ -46,12 +47,15 @@ def cerrar_todo(cuentas: dict, dormir=time.sleep, hechas: list | None = None) ->
         if nombre != "ibkr":
             _cerrar(nombre, cuenta, fallidos, fallos, hechas)
         try:
-            quedan = [s for s, q in _abiertas_por_cerrar(nombre, cuenta).items() if (nombre, s) not in fallidos]
+            quedan = [s for s, q in _abiertas_por_cerrar(nombre, cuenta).items()
+                      if (nombre, s) not in fallidos and not _es_resto(nombre, cuenta, s, abs(q))]
         except Exception as error:  # noqa: BLE001
             quedan = []
             fallos.append(f"{nombre}: no se pudo comprobar que no queda nada ({_texto(error)})")
         if quedan:
             fallos.append(f"{nombre}: todavía aparecen posiciones en {', '.join(quedan)}")
+    for orden in hechas:  # Ya está todo cerrado: ahora sí, para medir el deslizamiento.
+        orden["precio_referencia"] = _precio(cuentas[orden["cuenta"]], orden["simbolo"])
     return fallos
 
 
@@ -59,14 +63,14 @@ def _texto(error: Exception) -> str:
     return str(error) if isinstance(error, ErrorCuenta) else type(error).__name__
 
 
-def _cantidad(nombre: str, cuenta, simbolo: str, cantidad: float) -> float:
-    # En contado, un resto por debajo del mínimo en USDT no se puede vender; en futuros, reducir sí se puede.
-    precio = cuenta.precio(simbolo) if nombre == "contado" else None
-    return cuenta.redondear(simbolo, cantidad, precio)
+def _es_resto(nombre: str, cuenta, simbolo: str, cantidad: float) -> bool:
+    """En contado, lo que no llega al mínimo en USDT no se puede vender; en futuros, reducir sí se puede."""
+    precio = _precio(cuenta, simbolo) if nombre == "contado" else None
+    return precio is not None and not cuenta.redondear(simbolo, cantidad, precio)
 
 
 def _abiertas_por_cerrar(nombre: str, cuenta) -> dict[str, float]:
-    return {s: q for s, q in cuenta.posiciones().items() if q and _cantidad(nombre, cuenta, s, abs(q))}
+    return {s: q for s, q in cuenta.posiciones().items() if q and cuenta.redondear(s, abs(q))}
 
 
 def _precio(cuenta, simbolo: str) -> float | None:
@@ -95,15 +99,20 @@ def _cerrar(nombre: str, cuenta, fallidos: set, fallos: list[str], hechas: list)
                 raise ErrorCuenta("hay una orden sin ejecutar; no se envía otra")
             restante = abs(posicion)
             for trozo in range(PASADAS):
-                cantidad = _cantidad(nombre, cuenta, simbolo, restante)
+                cantidad = cuenta.redondear(simbolo, restante)
                 if not cantidad:
                     break
-                lado, esperado = "SELL" if posicion > 0 else "BUY", _precio(cuenta, simbolo)
-                hecho = cuenta.enviar(simbolo, lado, cantidad, f"nx-parar-{int(time.time())}-{numero}-{trozo}",
-                                      reducir=True)
+                lado = "SELL" if posicion > 0 else "BUY"
+                try:
+                    hecho = cuenta.enviar(simbolo, lado, cantidad, f"nx-parar-{int(time.time())}-{numero}-{trozo}",
+                                          reducir=True)
+                except ErrorCuenta:
+                    if _es_resto(nombre, cuenta, simbolo, cantidad):
+                        break  # Rechazado por pequeño: no hay nada que cerrar.
+                    raise
                 if hecho.cantidad:
                     hechas.append({"momento": time.time(), "cuenta": nombre, "simbolo": simbolo, "lado": lado,
-                                   "cantidad_pedida": cantidad, "precio_esperado": esperado, "hecho": hecho})
+                                   "cantidad_pedida": cantidad, "hecho": hecho})
                 if hecho.cantidad < cantidad * 0.999:
                     raise ErrorCuenta(f"se ejecutaron {hecho.cantidad} de {cantidad}; la orden puede seguir en cola")
                 restante -= hecho.cantidad

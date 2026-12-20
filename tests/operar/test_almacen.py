@@ -227,7 +227,7 @@ def test_el_informe_recoge_una_sola_vez_las_ordenes_antiguas(tmp_path, donde):
     guardado.anotar("financiacion", ahora - 30 * 86400, "orden", id="vieja", **orden)
     guardado.anotar("financiacion", ahora - 3600, "orden", id="nueva", **orden)
     primero = registro.informe_semanal(guardado, CONFIG, ahora)
-    assert "Órdenes: 2" in primero and "1 son anteriores" in primero and "contado:vieja" in primero
+    assert "Órdenes: 2" in primero and "1 son anteriores" in primero and "contado:BTCUSDT:vieja" in primero
     segundo = registro.informe_semanal(guardado, CONFIG, ahora + 7200)
     assert "Órdenes: 1" in segundo and "anteriores" not in segundo
 
@@ -247,3 +247,14 @@ def test_parar_anota_lo_que_cierra_y_cierra_aunque_no_pueda_anotar(tmp_path, mon
         assert (fila["candidata"], fila["tipo"], fila["datos"]["origen"]) == ("financiacion", "orden", "parar")
         assert fila["datos"]["lado"] == "SELL" and fila["datos"]["comision_usdt"] == 0.01
         assert fila["datos"]["deslizamiento_pb"] == pytest.approx(-10)
+        assert (fila["datos"]["referencia"], fila["datos"]["precio_esperado"]) == ("posterior", 100.0)
+
+
+def test_dos_ordenes_con_el_mismo_numero_en_otro_simbolo_no_se_confunden(tmp_path):
+    guardado = almacen.Archivo(tmp_path)
+    ahora = 1_800_000_000.0
+    orden = {"cuenta": "contado", "cantidad": 1, "precio": 100.0, "deslizamiento_pb": None, "comision_usdt": 0.1}
+    guardado.anotar("financiacion", ahora - 3600, "orden", id="7", simbolo="BTCUSDT", **orden)
+    registro.informe_semanal(guardado, CONFIG, ahora)
+    guardado.anotar("financiacion", ahora - 30 * 86400, "orden", id="7", simbolo="ETHUSDT", **orden)
+    assert "1 son anteriores" in registro.informe_semanal(guardado, CONFIG, ahora + 7200)

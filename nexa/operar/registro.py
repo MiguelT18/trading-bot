@@ -19,7 +19,7 @@ def en_usdt(comisiones: dict, simbolo: str, precio: float) -> float | None:
 
 
 def clave_de_orden(fila: dict) -> str:
-    return f"{fila.get('cuenta')}:{fila.get('id')}"
+    return f"{fila.get('cuenta')}:{fila.get('simbolo')}:{fila.get('id')}"  # Binance numera por símbolo.
 
 
 def ordenes_en(texto: str) -> set[str]:
@@ -82,6 +82,9 @@ def informe_semanal(almacen, config: dict, ahora: float) -> str:
             nominal = sum(f["cantidad"] * f["precio"] for f in conocidas)
             medida = f"{100 * sum(f['comision_usdt'] for f in conocidas) / nominal:.3f} %" if nominal else "sin dato"
             desliz = f"{sum(deslices) / len(deslices):.1f} pb" if deslices else "sin dato"
+            despues = sum(f.get("referencia") == "posterior" and f["deslizamiento_pb"] is not None for f in propias)
+            if despues:
+                desliz += f", {despues} de {len(deslices)} contra el precio posterior al cierre"
             lineas.append(f"- {cuenta.capitalize()}: comisión {medida} (las pruebas: {100 * supuestos[comision]:.3f} %); "
                           f"deslizamiento medio {desliz} (las pruebas: {10_000 * supuestos['deslizamiento']:.1f} pb).")
         cobros = [f["importe"] for f in filas if f["tipo"] == "financiacion"]

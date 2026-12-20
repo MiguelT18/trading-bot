@@ -97,5 +97,6 @@ Cada propuesta, aprobada o no, queda registrada. Hoy **no hay ningún modelo que
 y el LightGBM de E8.11 no aprobó.
 
 ## Registro e informe
-`parar` anota las órdenes con las que cierra (`origen: parar`), después de cerrarlas. El informe semanal cubre 7 días y
+`parar` anota las órdenes con las que cierra (`origen: parar`), después de cerrarlas. No pide precios antes de
+cerrar: su deslizamiento se mide contra el precio leído al terminar (`referencia: posterior`), que es aproximado. El informe semanal cubre 7 días y
 añade las órdenes anteriores que ningún informe guardado haya recogido; cada informe deja anotado cuáles recogió.

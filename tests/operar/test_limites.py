@@ -164,3 +164,33 @@ def test_la_marca_queda_hasta_reanudar(tmp_path):
     assert parada.activa(tmp_path)
     parada.reanudar(tmp_path)
     assert not parada.activa(tmp_path)
+
+
+class Vigilada(Cuenta):
+    """Apunta cuándo se le pide el precio y rechaza lo que no llega a 5 USDT."""
+
+    def precio(self, simbolo):
+        self.hecho.append("precio")
+        return 100.0
+
+    def redondear(self, simbolo, cantidad, precio=None):
+        return 0 if precio is not None and cantidad * precio < 5 else super().redondear(simbolo, cantidad)
+
+    def enviar(self, simbolo, lado, cantidad, id_cliente, reducir=False):
+        if cantidad * 100 < 5:
+            raise ErrorCuenta("Filter failure: NOTIONAL")
+        return super().enviar(simbolo, lado, cantidad, id_cliente, reducir)
+
+
+def test_parar_no_pide_precios_antes_de_cerrar():
+    cuenta = Vigilada({"BTCUSDT": 2.0})
+    hechas = []
+    assert parada.cerrar_todo({"contado": cuenta}, dormir=lambda s: None, hechas=hechas) == []
+    assert cuenta.hecho[:2] == ["cancelar", ("BTCUSDT", "SELL", 2.0, True)]
+    assert hechas[0]["precio_referencia"] == 100.0 and "precio" in cuenta.hecho[2:]
+
+
+def test_un_resto_rechazado_por_pequeno_no_es_un_fallo():
+    cuenta = Vigilada({"BTCUSDT": 0.01})  # 1 USDT.
+    assert parada.cerrar_todo({"contado": cuenta}, dormir=lambda s: None) == []
+    assert cuenta.libro == {"BTCUSDT": 0.01}
