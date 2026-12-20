@@ -56,7 +56,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
   36 %, descartada). Los datos diarios ya no se usan en el backtest.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.37.0) en `nexa/__init__.py`.
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.38.0) en `nexa/__init__.py`.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
 - **Acceso a Zentora (DEC-034):** el proyecto `zentora` de Supabase existe (organización Personal
@@ -130,8 +130,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   publicado en la 0.37.0; pruebas que faltan en E8.13-a.
 - **Comando de la reserva (E8.14):** `python -m nexa btc-reserva` ensaya con los datos ya usados y reproduce E8.13;
   solo `--abrir-reserva` (sin abreviaturas) mira la reserva, una vez, y si no hay huecos. **No se ha abierto.**
+  Revisado y publicado en la 0.38.0; detalles menores en E8.14-a.
   Corregido tras la primera revisión; pendiente de la segunda.
-- **Siguiente paso:** corregir E8.14 y revisarla; después, Miguel decide si autoriza abrir la reserva de BTC con el criterio
+- **Siguiente paso:** Miguel decide si autoriza abrir la reserva de BTC con el criterio
   escrito en [BTC en Binance](12-btc-binance.md#criterio-de-confirmación-en-la-reserva-de-btc-propuesto-escrito-antes-de-abrirla). Noticias y posts de X, después (IDEA-017). En
   Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha de los otros 5 índices
   faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
