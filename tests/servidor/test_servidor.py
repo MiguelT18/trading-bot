@@ -136,7 +136,10 @@ def test_la_ficha_de_riesgo_por_la_api():
         estado, cuerpo = leer(url + "BOOM500&entrada=6000&stop=5995&objetivo=6010&lote=0.2")
         datos = json.loads(cuerpo)
         assert estado == 200 and datos["direccion"] == "compra" and datos["perdida"] > 1
-        for mala in ("BOOM500&entrada=6000", "BOOM500&entrada=x&stop=1", "CRASH500&entrada=1&stop=2"):
+        estado, cuerpo = leer(url + "BOOM500&entrada=6000&stop=5995&objetivo=6010&lote=0.3&saldo=100")
+        datos = json.loads(cuerpo)
+        assert (datos["lote"], datos["limite"]) == (0.3, 1.0) and datos["ganancia"] > 0
+        for mala in ("BOOM500&entrada=1e308&stop=1&lote=190", "BOOM500&entrada=6000", "BOOM500&entrada=x&stop=1", "CRASH500&entrada=1&stop=2"):
             estado, cuerpo = leer(url + mala)
             assert estado == 400 and json.loads(cuerpo)["error"]
     finally:

@@ -63,7 +63,8 @@ def test_sin_objetivo_ni_lote():
 @pytest.mark.parametrize(
     "cambios",
     [{"stop": 1000.0}, {"objetivo": 990.0}, {"lote": 0.1}, {"lote": 0.205},
-     {"entrada": float("nan")}, {"saldo": -1.0}, {"stop": float("inf")}],
+     {"entrada": float("nan")}, {"saldo": -1.0}, {"stop": float("inf")}, {"entrada": float("inf")},
+     {"objetivo": float("inf")}, {"objetivo": 1000.0}, {"stop": 1000.0, "objetivo": None}],
 )
 def test_rechaza_lo_que_no_tiene_sentido(cambios):
     with pytest.raises(ValueError):
@@ -73,3 +74,40 @@ def test_rechaza_lo_que_no_tiene_sentido(cambios):
 def test_sin_datos_de_mt5_no_calcula():
     with pytest.raises(ValueError, match="CRASH500"):
         calcular(CONFIG, "CRASH500", 1000.0, 1005.0)
+
+
+def test_en_el_limite_exacto_no_avisa_y_el_lote_cabe():
+    config = {"riesgo": CONFIG["riesgo"], "mt5": {"simbolos": {"BOOM500": CONFIG["mt5"]["simbolos"]["BOOM500"] | {
+        "spread_visto": 0.54}}}}
+    # (9,46 + 0,54) × 0,2 = 2 USD justos; en binario sale 2,0000000000000004.
+    f = calcular(config, "BOOM500", 6000.0, 5990.54, lote=0.2)
+    assert f["perdida"] == 2.0 and f["lote_maximo_permitido"] == 0.2
+    assert not any("Pasa del" in a for a in f["avisos"])
+    por_saldo = calcular(config, "BOOM500", 6000.0, 5990.54, lote=0.2, saldo=200.0)
+    assert not any("Pasa del" in a for a in por_saldo["avisos"])
+    pasado = calcular(config, "BOOM500", 6000.0, 5990.49, lote=0.2)  # 2,01 USD.
+    assert any("máximo por operación" in a for a in pasado["avisos"])
+
+
+def test_numeros_descomunales():
+    with pytest.raises(ValueError, match="demasiado grandes"):
+        ficha(entrada=1e308, stop=995.0, objetivo=None, lote=190.0)
+
+
+def test_el_swap_se_reparte_en_365_dias():
+    f = ficha(entrada=100_000.0, stop=99_995.0, objetivo=None)
+    assert f["swap_noche"] == 20.0  # 36,5 % / 365 = 0,1 % de 100 000 × 0,2; con 360 días saldría 20,28.
+
+
+def test_compra_en_crash_avisa_de_las_caidas():
+    config = {"riesgo": CONFIG["riesgo"], "mt5": {"simbolos": {"CRASH500": CONFIG["mt5"]["simbolos"]["BOOM500"]}}}
+    compra = calcular(config, "CRASH500", 1000.0, 995.0)
+    venta = calcular(config, "CRASH500", 1000.0, 1005.0)
+    assert any("en contra" in a for a in compra["avisos"])
+    assert not any("en contra" in a for a in venta["avisos"])
+
+
+def test_el_lote_permitido_no_pasa_del_maximo_del_broker():
+    config = {"riesgo": CONFIG["riesgo"], "mt5": {"simbolos": {"BOOM500": CONFIG["mt5"]["simbolos"]["BOOM500"] | {
+        "lote_maximo": 0.3}}}}
+    assert calcular(config, "BOOM500", 1000.0, 999.0)["lote_maximo_permitido"] == 0.3

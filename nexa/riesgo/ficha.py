@@ -5,6 +5,7 @@ import math
 from nexa.laboratorio.simulador import Costes, costes_de_mt5, validar_lote
 
 RIESGO_DIARIO = 0.01  # Del saldo al empezar el día (DEC-019).
+HOLGURA = 1e-9  # USD: una pérdida justo en el límite no lo supera por el redondeo binario.
 
 
 def _costes(config: dict, indice: str) -> Costes:
@@ -55,10 +56,14 @@ def calcular(
     limite_diario = None if saldo is None else saldo * RIESGO_DIARIO
     limite = limite_operacion if limite_diario is None else min(limite_operacion, limite_diario)
 
+    swap = costes.swap_anual / 365 * entrada * por_unidad
+    if not all(math.isfinite(x) for x in (perdida, ganancia or 0.0, swap)):
+        raise ValueError("Los números son demasiado grandes para calcular.")
+
     avisos = []
-    if perdida > limite_operacion:
+    if perdida > limite_operacion + HOLGURA:
         avisos.append(f"Pasa del máximo por operación ({limite_operacion:.2f} USD).")
-    if limite_diario is not None and perdida > limite_diario:
+    if limite_diario is not None and perdida > limite_diario + HOLGURA:
         avisos.append(f"Pasa del 1 % de tu saldo para todo el día ({limite_diario:.2f} USD).")
     if distancia < costes.distancia_minima:
         avisos.append(f"El stop está a menos de {costes.distancia_minima:.3f}: MT5 lo rechaza.")
@@ -81,7 +86,7 @@ def calcular(
         "ganancia": None if ganancia is None else round(ganancia, 2),
         "relacion": None if ganancia is None else round(ganancia / perdida, 2),
         "spread": round(spread, 2),
-        "swap_noche": round(costes.swap_anual / 365 * entrada * por_unidad, 2),
+        "swap_noche": round(swap, 2),
         "limite": round(limite, 2),
         "avisos": avisos,
     }
