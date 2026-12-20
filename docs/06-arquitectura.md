@@ -20,6 +20,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     btc_datos.py              Datos que no son precio en BTC (E8.10): ¿cambian el movimiento de 1H el funding, el interés abierto, los ratios y la macro?
     btc_entradas.py           Las entradas de Miguel en BTC (E8.4-b): anticipada y pullback en 1H y 4H, contra el azar.
     btc_ia.py                 LightGBM con precio, liquidez, datos de Binance y calendario macro en BTC (E8.11): walk-forward contra el azar.
+    btc_miedo.py              Miedo y codicia como señal de entrada en BTC (E8.15): una regla, contra el azar en días parecidos.
     btc_publico.py            La señal del público en 4H (E8.12): comprar cuando la mayoría está muy corta, contra el azar.
     btc_reglas.py             Reglas de liquidez en BTC en 1H y 4H (E8.4): walk-forward en R, contra el azar y con el criterio de DEC-039.
     btc_reserva.py            Evaluación de la señal del público en la reserva de BTC (E8.14): una sola vez y con permiso de Miguel.
@@ -39,6 +40,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     binance_metricas.py       Métricas de 5m de futuros de Binance (E8.8): interés abierto, ratios de largos y cortos y volumen comprador.
     deriv.py                  Descarga de velas por la API pública de Deriv (sin token, solo lectura).
     macro.py                  Calendario macro de EE. UU. (E8.9): decisiones de la Fed, IPC y empleo, con su hora en UTC.
+    miedo.py                  Índice de miedo y codicia cripto de alternative.me (E8.15): un valor diario de 0 a 100.
     velas.py                  Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   riesgo/                     Reglas de riesgo y control de cuenta demo.
     ficha.py                  Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
@@ -64,6 +66,7 @@ tests/                        Pruebas del servicio de Python.
     test_btc_datos.py         Pruebas de los datos que no son precio en BTC (E8.10).
     test_btc_entradas.py      Pruebas de las entradas anticipada y pullback en BTC (E8.4-b), con velas inventadas.
     test_btc_ia.py            Pruebas del modelo LightGBM de BTC (E8.11).
+    test_btc_miedo.py         Pruebas de miedo y codicia en BTC (E8.15), con datos inventados.
     test_btc_publico.py       Pruebas de la señal del público en 4H (E8.12), con datos inventados.
     test_btc_reglas.py        Pruebas de las reglas de BTC en 1H y 4H (E8.4), con velas inventadas.
     test_btc_reserva.py       Pruebas de la evaluación de la reserva de BTC (E8.14), con datos inventados: nunca se abre la real.
@@ -82,6 +85,7 @@ tests/                        Pruebas del servicio de Python.
     test_binance_metricas.py  Pruebas de la descarga de métricas de Binance (sin red: un servidor inventado).
     test_datos.py             Pruebas de la descarga y el guardado de velas.
     test_macro.py             Pruebas del calendario macro de EE. UU. (E8.9).
+    test_miedo.py             Pruebas de la descarga del índice de miedo y codicia, sin red.
   proyecto/                   Pruebas de proyecto.
     test_alta_usuario.py      Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.
     test_contexto.py          Pruebas del mecanismo de contexto (scripts/contexto.py).

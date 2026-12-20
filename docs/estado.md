@@ -81,6 +81,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   entrenamiento y validación; en la reserva, abierta una vez, **no se confirmó** (126 operaciones, +0,023R netas,
   supera al 81 % del azar y hacía falta el 95 %). Cifras en [BTC en Binance](12-btc-binance.md). El código y los
   comandos `btc*` y `descargar-binance` quedan como registro. Nunca se operó.
+- **Miedo y codicia (E8.15, DEC-055):** `python -m nexa btc-miedo`. Comprar con miedo extremo y vender con codicia
+  extrema pierde tras costes (132 operaciones, −0,10R): **no aprueba**; el sentimiento solo sirve como contexto en
+  Zentora. Pendiente de revisión.
 - **Siguiente paso:** en Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha
   de los otros 5 índices faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
 

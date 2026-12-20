@@ -462,3 +462,19 @@ Una sola prueba, pedida por Miguel (DEC-055), para descartar o no. Sin variantes
   mayor que 0, al menos **30 operaciones** y caída máxima de **20R** o menos.
 - **Si falla:** el sentimiento solo se usa como contexto en Zentora, no para entradas. **Si aprueba:** se propone
   una prueba con sentimiento de noticias o X y se pregunta a Miguel antes de pagar ninguna fuente.
+
+## Resultado de E8.15: miedo y codicia (2026-12-20)
+`python -m nexa descargar-miedo` (3.241 días, de 2018-02-01 a 2026-12-20; faltan 3 días en 2018 y 1 en 2024) y
+`python -m nexa btc-miedo`. Reglas [escritas antes](#reglas-de-e815-el-índice-de-miedo-y-codicia-escritas-antes-de-mirar-resultados-2026-12-20);
+no se cambió nada tras ver los resultados.
+
+| Descubrimiento (2020-01 a 2025-06) | Operaciones (compras) | R neta media | R neta total | Caída | Base | Series superadas |
+|---|---|---|---|---|---|---|
+| Miedo y codicia | 132 (62) | −0,1025 | −13,5 | 25,0R | −0,2467 | 96,6 % |
+
+- Cumple: superar al 95 % de las series y tener al menos 30 operaciones.
+- **No cumple:** R neta media mayor que 0 (−0,10) ni caída de 20R o menos (25,0R).
+
+**Veredicto: no aprueba. El sentimiento solo se usa como contexto en Zentora, no para entradas.** La regla pierde
+dinero; que supere al azar solo dice que pierde menos que entrar en días parecidos. La confirmación (2025-07 a
+2026-11) **no se miró**. No se probaron variantes ni se busca otra fuente de sentimiento.
