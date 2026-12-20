@@ -1,6 +1,7 @@
 """Dónde guarda Nexa su registro, su estado, la parada, los informes y el turno: archivos locales o Supabase."""
 
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -8,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from nexa.operar import parada, registro
+from nexa.operar.binance import enviar_sin_redireccion
 from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo, leer_env
 
@@ -30,7 +32,7 @@ def abrir(raiz: Path, config: dict, enviar=None):
     partes = urllib.parse.urlsplit(url)
     if partes.scheme != "https" or not (partes.hostname or "").endswith(".supabase.co") or not clave:
         raise Bloqueo("Faltan SUPABASE_URL (https://….supabase.co) o SUPABASE_SERVICE_ROLE_KEY.")
-    return Supabase(url, clave, raiz, enviar or _enviar_http)
+    return Supabase(url, clave, raiz, enviar or enviar_sin_redireccion)
 
 
 class Archivo:
@@ -79,16 +81,12 @@ class Archivo:
         pass
 
 
-def _enviar_http(peticion: urllib.request.Request) -> bytes:
-    with urllib.request.urlopen(peticion, timeout=15) as respuesta:
-        return respuesta.read()
-
-
 class Supabase:
     """Tablas de supabase/migrations/0002_operar.sql, por la API REST y con la clave de servicio."""
 
-    def __init__(self, url: str, clave: str, raiz: Path, enviar=_enviar_http):
-        self.url, self.raiz, self._http = url, raiz, enviar
+    def __init__(self, url: str, clave: str, raiz: Path, enviar=enviar_sin_redireccion, reloj=time.time):
+        self.url, self.raiz, self._http, self._reloj = url, raiz, enviar, reloj
+        self._ajeno, self._renovado = False, None  # Turno: si es de otro y cuándo se renovó.
         self._cabeceras = {"apikey": clave, "Content-Type": "application/json"}
         if not clave.startswith("sb_"):  # Las claves antiguas (JWT) van además como portador; las nuevas, no.
             self._cabeceras["Authorization"] = f"Bearer {clave}"
@@ -104,7 +102,7 @@ class Supabase:
             return json.loads(respuesta) if respuesta else None
         except urllib.error.HTTPError as error:
             raise ErrorAlmacen(f"Supabase {ruta.split('?')[0]}: HTTP {error.code}") from None
-        except (OSError, ValueError) as error:
+        except Exception as error:  # noqa: BLE001  Respuesta cortada o lo que sea: sin almacén, y nada más se rompe.
             raise ErrorAlmacen(f"Supabase {ruta.split('?')[0]}: {type(error).__name__}") from None
 
     def anotar(self, candidata: str, momento: float, tipo: str, **datos) -> None:
@@ -129,6 +127,8 @@ class Supabase:
 
     def _valor(self, clave: str):
         filas = self._pedir("GET", f"operar_estado?clave=eq.{clave}&select=valor")
+        if not isinstance(filas, list) or not all(isinstance(f, dict) and "valor" in f for f in filas):
+            raise ErrorAlmacen("Supabase operar_estado: respuesta inesperada")  # No se toma por «no está parado».
         return filas[0]["valor"] if filas else None
 
     def _poner(self, clave: str, valor) -> None:
@@ -141,6 +141,8 @@ class Supabase:
         return dict(self._copia)
 
     def guardar_estado(self, estado: dict) -> None:
+        if self._ajeno:
+            return  # Con el turno en manos de otro, su estado no se pisa.
         self._copia = dict(estado)
         try:
             self._poner("estado", estado)
@@ -165,7 +167,13 @@ class Supabase:
 
     def tomar(self, dueno: str, segundos: int) -> bool:
         """Toma o renueva el turno; False si lo tiene otro Nexa."""
-        return self._pedir("POST", "rpc/operar_tomar_cerrojo", {"p_dueno": dueno, "p_segundos": segundos}) is True
+        antes = self._reloj()
+        mio = self._pedir("POST", "rpc/operar_tomar_cerrojo", {"p_dueno": dueno, "p_segundos": segundos}) is True
+        # Si es de otro, o el propio llegó a caducar, otro pudo escribir: lo leído ya no vale.
+        if not mio or (self._renovado is not None and antes - self._renovado > segundos):
+            self._copia = None
+        self._ajeno, self._renovado = not mio, antes if mio else None
+        return mio
 
     def soltar(self, dueno: str) -> None:
         self._pedir("DELETE", "operar_cerrojo?" + urllib.parse.urlencode({"dueno": f"eq.{dueno}"}))

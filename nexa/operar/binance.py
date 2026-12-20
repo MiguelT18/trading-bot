@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import http.client
 import json
 import math
 import time
@@ -16,11 +17,11 @@ INTENTOS = 5  # Consultas a una orden recién enviada.
 
 
 class _SinRedireccion(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):  # Una redirección podría sacar la petición de la testnet.
+    def redirect_request(self, *args, **kwargs):  # Una redirección podría llevar la petición y las claves a otro equipo.
         return None
 
 
-def _enviar_http(peticion: urllib.request.Request) -> bytes:
+def enviar_sin_redireccion(peticion: urllib.request.Request) -> bytes:
     with urllib.request.build_opener(_SinRedireccion).open(peticion, timeout=20) as respuesta:
         return respuesta.read()
 
@@ -31,7 +32,7 @@ class Binance:
     tipo = ""
     _dormir = staticmethod(time.sleep)
 
-    def __init__(self, url: str, clave: str, secreto: str, simbolos: list[str], enviar=_enviar_http, reloj=time.time):
+    def __init__(self, url: str, clave: str, secreto: str, simbolos: list[str], enviar=enviar_sin_redireccion, reloj=time.time):
         self.url = exigir_binance(self.tipo, url)
         self.simbolos = list(simbolos)
         self._clave, self._secreto = clave, secreto.encode()
@@ -58,7 +59,7 @@ class Binance:
             except (ValueError, AttributeError):
                 texto = f"HTTP {error.code}"
             raise ErrorCuenta(f"Binance {self.tipo} {ruta}: {texto}") from None
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, http.client.HTTPException) as error:  # Incluye respuestas cortadas.
             raise ErrorCuenta(f"Binance {self.tipo} {ruta}: {type(error).__name__}") from None
 
     def reglas(self, simbolo: str) -> dict:

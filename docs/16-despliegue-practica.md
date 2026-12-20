@@ -11,7 +11,7 @@
 - **En tu equipo** sigue valiendo el modo de archivos (`automatico.almacen: archivo`).
 
 ## Turno: un solo Nexa a la vez
-Antes de operar, y antes de cada orden, Nexa toma o renueva un turno en Supabase que caduca a los 3 minutos. Otra
+Sin redirecciones: las claves no salen hacia otro equipo. Antes de operar, y antes de cada orden, Nexa toma o renueva un turno en Supabase que caduca a los 3 minutos. Otra
 instancia (un despliegue nuevo, tu equipo en modo Supabase) espera. El modo de archivos **no ve el turno**: antes de
 desplegar hay que cerrar el `vigilar` de tu equipo.
 

@@ -1,8 +1,12 @@
 """Pruebas del almacén en Supabase (simulado), del turno y de los botones."""
 
+import http.client
 import json
+import threading
 import urllib.error
+import urllib.request
 from datetime import UTC, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 
 import pytest
@@ -139,3 +143,67 @@ def test_parar_avisa_si_no_puede_marcar_en_supabase(tmp_path, monkeypatch):
     assert "puede volver a abrir" in botones.parar(tmp_path, CONFIG)
     assert "sigue parada" in botones.reanudar(tmp_path, CONFIG)
     assert (tmp_path / "datos" / "operar" / "PARAR").exists()
+
+
+@pytest.mark.parametrize("como", ["lo_toma_otro", "caduca_sin_verlo"])
+def test_al_recuperar_el_turno_se_relee_el_estado(tmp_path, como):
+    base, ahora = Base(), [0.0]
+    a = almacen.Supabase("https://p.supabase.co", "sb_secret_x", tmp_path, enviar=base, reloj=lambda: ahora[0])
+    assert a.tomar("a", 180)
+    a.guardar_estado({"de": "a"})
+    base.turno, base.estado["estado"] = "b", {"de": "b"}
+    if como == "lo_toma_otro":
+        assert not a.tomar("a", 180)
+        a.guardar_estado({"de": "a"})  # Sin turno no pisa nada.
+        assert base.estado["estado"] == {"de": "b"}
+    base.turno = None
+    ahora[0] = 1000
+    assert a.tomar("a", 180) and a.estado() == {"de": "b"}
+
+
+def test_la_clave_no_sigue_una_redireccion(tmp_path):
+    visitas = []
+
+    class Redirige(BaseHTTPRequestHandler):
+        def do_GET(self):
+            visitas.append(self.path)
+            self.send_response(302)
+            self.send_header("Location", "/otro")
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    web = ThreadingHTTPServer(("127.0.0.1", 0), Redirige)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    try:
+        guardado = almacen.Supabase(f"http://127.0.0.1:{web.server_port}", "sb_secret_x", tmp_path)
+        with pytest.raises(almacen.ErrorAlmacen, match="302"):
+            guardado.parado()
+    finally:
+        web.shutdown()
+    assert len(visitas) == 1
+
+
+@pytest.mark.parametrize("respuesta", [http.client.IncompleteRead(b""), b"", b'{"message": "raro"}'])
+def test_una_respuesta_rota_no_impide_parar(tmp_path, monkeypatch, respuesta):
+    def rota(peticion):
+        if isinstance(respuesta, Exception):
+            raise respuesta
+        return respuesta
+
+    guardado = almacen.Supabase("https://p.supabase.co", "sb_secret_x", tmp_path, enviar=rota)
+    with pytest.raises(almacen.ErrorAlmacen):
+        guardado.parado()
+    abiertas = []
+    monkeypatch.setattr(almacen, "abrir", lambda *a: guardado)
+    monkeypatch.setattr(botones.cuentas, "abrir", lambda *a, **k: abiertas.append(1) or {})
+    botones.parar(tmp_path, CONFIG)
+    assert abiertas == [1]
+
+
+def test_parar_en_modo_archivo_avisa_de_que_no_detiene_al_de_la_nube(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("NEXA_ALMACEN", raising=False)
+    monkeypatch.setattr(botones.cuentas, "abrir", lambda *a, **k: {})
+    assert botones.parar(tmp_path, CONFIG) is None
+    assert "solo vale en este equipo" in capsys.readouterr().out
