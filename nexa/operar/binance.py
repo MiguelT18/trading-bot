@@ -3,16 +3,14 @@
 import hashlib
 import hmac
 import json
+import math
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
+from nexa.operar.ordenes import Abierta, Ejecucion, ErrorCuenta
 from nexa.operar.seguridad import exigir_binance
-
-
-class ErrorCuenta(Exception):
-    """La cuenta rechazó o no respondió una petición. El texto no lleva claves ni firmas."""
 
 
 class _SinRedireccion(urllib.request.HTTPRedirectHandler):
@@ -60,6 +58,27 @@ class Binance:
         except (OSError, ValueError) as error:
             raise ErrorCuenta(f"Binance {self.tipo} {ruta}: {type(error).__name__}") from None
 
+    def reglas(self, simbolo: str) -> dict:
+        """Paso y mínimo de cantidad, mínimo en USDT y paso de precio del símbolo."""
+        if simbolo not in self._reglas:
+            filtros = {f["filterType"]: f for f in self._filtros(simbolo)}
+            lote = filtros["LOT_SIZE"]
+            nominal = filtros.get("NOTIONAL") or filtros.get("MIN_NOTIONAL") or {}
+            self._reglas[simbolo] = {
+                "paso": float(lote["stepSize"]), "minimo": float(lote["minQty"]),
+                "nominal": float(nominal.get("minNotional") or nominal.get("notional") or 0),
+                "tic": float(filtros["PRICE_FILTER"]["tickSize"]),
+            }
+        return self._reglas[simbolo]
+
+    def redondear(self, simbolo: str, cantidad: float, precio: float | None = None) -> float:
+        """Hacia abajo al paso del símbolo; 0 si no llega al mínimo."""
+        reglas = self.reglas(simbolo)
+        valor = round(math.floor(cantidad / reglas["paso"] + 1e-9) * reglas["paso"], 8)
+        if valor < reglas["minimo"] or (precio is not None and valor * precio < reglas["nominal"]):
+            return 0.0
+        return valor
+
 
 class Contado(Binance):
     tipo = "contado"
@@ -83,6 +102,33 @@ class Contado(Binance):
         monedas = ((s, saldos.get(s.removesuffix("USDT"), 0.0)) for s in self.simbolos)
         return saldos.get("USDT", 0.0) + sum(q * self.precio(s) for s, q in monedas if q)
 
+    def _filtros(self, simbolo: str) -> list[dict]:
+        return self._pedir("GET", "/api/v3/exchangeInfo", {"symbol": simbolo}, firmado=False)["symbols"][0]["filters"]
+
+    def enviar(self, simbolo: str, lado: str, cantidad: float, id_cliente: str, reducir: bool = False) -> Ejecucion:
+        datos = self._pedir("POST", "/api/v3/order", {
+            "symbol": simbolo, "side": lado, "type": "MARKET", "quantity": _texto(cantidad),
+            "newClientOrderId": id_cliente, "newOrderRespType": "FULL",
+        })
+        hecho = float(datos["executedQty"])
+        comisiones: dict[str, float] = {}
+        for parte in datos.get("fills", []):
+            moneda = parte["commissionAsset"]
+            comisiones[moneda] = comisiones.get(moneda, 0.0) + float(parte["commission"])
+        precio = float(datos["cummulativeQuoteQty"]) / hecho if hecho else 0.0
+        return Ejecucion(str(datos["orderId"]), hecho, precio, comisiones)
+
+    def abiertas(self) -> list[Abierta]:
+        return [Abierta(str(o["orderId"]), o["symbol"], o["side"], float(o["origQty"]), "STOP" in o["type"])
+                for s in self.simbolos for o in self._pedir("GET", "/api/v3/openOrders", {"symbol": s})]
+
+    def cancelar(self, orden: Abierta) -> None:
+        self._pedir("DELETE", "/api/v3/order", {"symbol": orden.simbolo, "orderId": orden.id})
+
+    def cancelar_todo(self) -> None:
+        for simbolo in {o.simbolo for o in self.abiertas()}:  # Sin órdenes, Binance responde con error.
+            self._pedir("DELETE", "/api/v3/openOrders", {"symbol": simbolo})
+
 
 class Futuros(Binance):
     tipo = "futuros"
@@ -105,3 +151,55 @@ class Futuros(Binance):
                 raise ErrorCuenta("Binance futuros está en modo de cobertura: cámbialo a modo de una dirección.")
             abiertas[p["symbol"]] = cantidad
         return abiertas
+
+    def _filtros(self, simbolo: str) -> list[dict]:
+        datos = self._pedir("GET", "/fapi/v1/exchangeInfo", firmado=False)
+        return next(s for s in datos["symbols"] if s["symbol"] == simbolo)["filters"]
+
+    def enviar(self, simbolo: str, lado: str, cantidad: float, id_cliente: str, reducir: bool = False) -> Ejecucion:
+        parametros = {"symbol": simbolo, "side": lado, "type": "MARKET", "quantity": _texto(cantidad),
+                      "newClientOrderId": id_cliente, "newOrderRespType": "RESULT"}
+        if reducir:
+            parametros["reduceOnly"] = "true"
+        datos = self._pedir("POST", "/fapi/v1/order", parametros)
+        comisiones: dict[str, float] = {}
+        try:  # La orden ya está hecha: si no se leen las comisiones, no es un fallo de la orden.
+            for parte in self._pedir("GET", "/fapi/v1/userTrades", {"symbol": simbolo, "orderId": datos["orderId"]}):
+                moneda = parte["commissionAsset"]
+                comisiones[moneda] = comisiones.get(moneda, 0.0) + float(parte["commission"])
+        except ErrorCuenta:
+            comisiones = {}
+        return Ejecucion(str(datos["orderId"]), float(datos["executedQty"]), float(datos["avgPrice"]), comisiones)
+
+    def stop(self, simbolo: str, lado: str, cantidad: float, precio: float, id_cliente: str) -> str:
+        """Stop a mercado que solo reduce. Binance los lleva como órdenes condicionales («algo»)."""
+        tic = self.reglas(simbolo)["tic"]
+        datos = self._pedir("POST", "/fapi/v1/algoOrder", {
+            "algoType": "CONDITIONAL", "symbol": simbolo, "side": lado, "type": "STOP_MARKET",
+            "quantity": _texto(cantidad), "triggerPrice": _texto(round(round(precio / tic) * tic, 8)),
+            "reduceOnly": "true", "clientAlgoId": id_cliente,
+        })
+        return str(datos["algoId"])
+
+    def abiertas(self) -> list[Abierta]:
+        normales = [Abierta(str(o["orderId"]), o["symbol"], o["side"], float(o["origQty"]), False)
+                    for o in self._pedir("GET", "/fapi/v1/openOrders")]
+        # La forma de la respuesta de las condicionales está sin comprobar contra la testnet (supuesto).
+        stops = [Abierta(str(o["algoId"]), o["symbol"], o["side"], float(o.get("quantity") or 0), True)
+                 for o in self._pedir("GET", "/fapi/v1/openAlgoOrders")]
+        return normales + stops
+
+    def cancelar(self, orden: Abierta) -> None:
+        if orden.es_stop:
+            self._pedir("DELETE", "/fapi/v1/algoOrder", {"algoId": orden.id})
+        else:
+            self._pedir("DELETE", "/fapi/v1/order", {"symbol": orden.simbolo, "orderId": orden.id})
+
+    def cancelar_todo(self) -> None:
+        for orden in self.abiertas():
+            self.cancelar(orden)
+
+
+def _texto(numero: float) -> str:
+    """Sin notación científica, que Binance no admite."""
+    return f"{numero:.8f}".rstrip("0").rstrip(".")

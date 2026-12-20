@@ -10,8 +10,9 @@ import pytest
 import yaml
 
 from nexa.operar import cuentas
-from nexa.operar.binance import Contado, ErrorCuenta, Futuros
+from nexa.operar.binance import Contado, Futuros
 from nexa.operar.ibkr import Papel
+from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo
 
 CONFIG = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))

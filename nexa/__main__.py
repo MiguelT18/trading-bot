@@ -34,7 +34,7 @@ from nexa.mercado import (
     velas,
 )
 from nexa.operar import cuentas
-from nexa.operar.binance import ErrorCuenta
+from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo
 from nexa.servidor import api as servidor
 
