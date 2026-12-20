@@ -17,7 +17,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   BOOM500, el único con datos de MT5. Probado en Chrome; revisado y publicado en la 0.31.0. Detalles menores en
   E7.3-b.
 - **E7.3-b:** la ficha ya no avisa de más en el límite exacto de 2 USD y rechaza números descomunales (400).
-  El filtro de la app ya tiene prueba automática (`npm test` en `zentora/`). Pendiente de revisión.
+  Revisado y publicado en la 0.39.1. Queda un caso extremo en E7.3-c.
 - **Hecho:** `python -m nexa descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
@@ -57,7 +57,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
   36 %, descartada). Los datos diarios ya no se usan en el backtest.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.39.0) en `nexa/__init__.py`.
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.39.1) en `nexa/__init__.py`.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
 - **Acceso a Zentora (DEC-034):** el proyecto `zentora` de Supabase existe (organización Personal
@@ -87,7 +87,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   extrema pierde tras costes (132 operaciones, −0,10R): **no aprueba**; el sentimiento solo sirve como contexto en
   Zentora. La confirmación no se miró. Revisado y
   publicado en la 0.39.0.
-- **Siguiente paso:** en Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha
+- **Siguiente paso:** en Zentora, los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha
   de los otros 5 índices faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
 
 ## Etapas
