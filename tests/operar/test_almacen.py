@@ -135,6 +135,13 @@ def test_si_supabase_se_cae_no_abre_mas_deshace_y_no_pierde_el_registro(tmp_path
     assert [f["tipo"] for f in base.registro].count("orden") == 2
 
 
+@pytest.fixture(autouse=True)
+def sin_esperas(monkeypatch):
+    """El botón de parada espera unos segundos entre vueltas; aquí no hay nada que esperar."""
+    cerrar = botones.parada.cerrar_todo
+    monkeypatch.setattr(botones.parada, "cerrar_todo", lambda abiertas: cerrar(abiertas, dormir=lambda s: None))
+
+
 def test_parar_avisa_si_no_puede_marcar_en_supabase(tmp_path, monkeypatch):
     base = Base()
     base.caida = True
