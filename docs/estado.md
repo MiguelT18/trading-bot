@@ -4,7 +4,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
-- **Etapa 11 en curso (DEC-062):** Nexa en automático **solo en cuentas de práctica** (testnet de Binance y papel de IBKR). [Reglas](15-automatico.md). Programado: conexión y lectura de saldo (`python -m nexa saldo`). Envío y cancelación de órdenes. Límites de DEC-061 y botón de parada (`parar`, `reanudar`). Bucle automático con la financiación (`operar`) y vigilante (`vigilar`). Registro e informe semanal (`informe-semanal`). Publicado en la 0.45.0; el paso a Binance Demo, revisado y publicado en la 0.45.1. **Primer arranque en Demo (2026-12-20):** abrió la cobertura de BTC y ETH, pero `operar` se cayó al leer la respuesta de cada orden de futuros; corregido consultando la orden. Registro, estado, parada, informes y turno pueden ir a Supabase (`automatico.almacen`, DEC-063); la migración `0002_operar.sql` está aplicada. Servidor con `/salud` (`python -m nexa.nube`), `render.yaml` y aviso cada 10 minutos desde GitHub Actions. `parar` anota sus órdenes y el informe recoge las antiguas nunca informadas (en Render, tras un «Manual Deploy»). **Desplegado el 2026-12-20:** `nexa-practica` en Render opera la financiación en Demo con el turno en Supabase; en el equipo de Miguel no corre `vigilar`. Corregidos los tres fallos de la primera revisión del despliegue (turno, redirecciones y respuestas cortadas), pendientes de la segunda. Un fallo al conectar con IBKR ya no impide que `parar` cierre Binance. Adaptado a Binance Demo (`demo-api` y `demo-fapi`) y a los nombres de `.env` de Miguel.
+- **Etapa 11 en curso (DEC-062):** Nexa en automático **solo en cuentas de práctica** (testnet de Binance y papel de IBKR). [Reglas](15-automatico.md). Programado: conexión y lectura de saldo (`python -m nexa saldo`). Envío y cancelación de órdenes. Límites de DEC-061 y botón de parada (`parar`, `reanudar`). Bucle automático con la financiación (`operar`) y vigilante (`vigilar`). Registro e informe semanal (`informe-semanal`). Publicado en la 0.45.0; el paso a Binance Demo, revisado y publicado en la 0.45.1. **Primer arranque en Demo (2026-12-20):** abrió la cobertura de BTC y ETH, pero `operar` se cayó al leer la respuesta de cada orden de futuros; corregido consultando la orden. Registro, estado, parada, informes y turno pueden ir a Supabase (`automatico.almacen`, DEC-063); la migración `0002_operar.sql` está aplicada. Servidor con `/salud` (`python -m nexa.nube`), `render.yaml` y aviso cada 10 minutos desde GitHub Actions. `parar` anota sus órdenes y el informe recoge las antiguas nunca informadas (en Render, tras un «Manual Deploy»). **Desplegado el 2026-12-20:** `nexa-practica` en Render opera la financiación en Demo con el turno en Supabase; en el equipo de Miguel no corre `vigilar`. El despliegue (0.46.0) y el registro de `parar` (0.47.0) están revisados. Un fallo al conectar con IBKR ya no impide que `parar` cierre Binance. Adaptado a Binance Demo (`demo-api` y `demo-fapi`) y a los nombres de `.env` de Miguel.
 - **Objetivo (DEC-057):** rentabilidad con seguimiento de tendencia en varios mercados reales, mostrados en Zentora.
   Los índices sintéticos se [archivaron](archivo/sinteticos/README.md). **No hay ventaja demostrada.**
 - **Etapa 10 cerrada sin ventaja (DEC-058):** cobrar la financiación aprobó en 2020-2024 (7,26 % anual) y no se
@@ -34,7 +34,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   zonas se ajustaron con un índice sintético: en mercados reales son un **supuesto**.
 - **Datos locales:** los de Boom y Crash y las marcas de la revisión a ciegas están en `datos/archivo/sinteticos/`.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.46.0) en `nexa/__init__.py`. La etiqueta
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.47.0) en `nexa/__init__.py`. La etiqueta
   `v0.39.1` quedó en el commit anterior al de publicación (mismo código, sin el número nuevo) y no se mueve.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
@@ -57,8 +57,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Etapa 9 cerrada sin ventaja (DEC-056):** la tendencia de 12 meses en 13 mercados, sin optimizar, no aprueba
   (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
-- **Siguiente paso:** desplegar la práctica ([guía](16-despliegue-practica.md), revisada y publicada en la 0.46.0). Que Miguel ponga las claves de Binance Demo ([guía](07-guia-instalacion.md),
-  paso 7) y confirme las candidatas. En Zentora quedan las
+- **Siguiente paso:** que Miguel publique en Render la 0.47.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora quedan las
   líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).

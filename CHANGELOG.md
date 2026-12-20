@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.47.0] · 2026-12-20 · El botón de parada queda en el registro
+
+### Añadido
+- Las órdenes con las que `parar` cierra todo se anotan en el registro, después de cerrar.
+- El informe semanal incluye las órdenes antiguas que ningún informe hubiera recogido, una sola vez.
+- Para que Render lo use hay que publicar allí a mano («Manual Deploy»).
+
 ## [0.46.0] · 2026-12-20 · Nexa de práctica puede vivir en un servidor
 
 ### Añadido

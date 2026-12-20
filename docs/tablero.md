@@ -30,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E11.9-a · Detalles de la revisión de E11.9 | Ninguno bloquea. (1) `parar` pide el precio antes de cada orden solo para medir el deslizamiento: si esa consulta no responde, retrasa la orden hasta 20 s. (2) Una orden se reconoce como informada por cuenta e identificador, y Binance numera por símbolo: añadir el símbolo. (3) Las órdenes de `parar` en IBKR van a «tendencia», que no entra en el informe |
 | E11-c-a · Detalles de la revisión de E11-c | Ninguno bloquea. (1) Si la orden entra pero la consulta falla, se anota como fallo y no como orden: falta en el registro y en el informe de costes (las posiciones sí se releen). (2) Las órdenes de `parar` tampoco se anotan en el registro. (3) Sin prueba: consulta que falla siempre y orden que sigue `NEW` |
 | E11-b-a · Detalles de la revisión de E11-b | Ninguno bloquea. (1) Un `IBKR_HOST` o `IBKR_PORT` de `.env` que no sea el de papel en este equipo (incluso `localhost`) impide arrancar aunque IBKR esté desactivado. (2) [Reglas](15-automatico.md#bloqueo-de-cuentas-reales) no dice que en contado se admite el «/api» final, y el informe semanal y otros textos aún dicen «testnet» |
 | E11-a · Detalles de la segunda revisión de la etapa 11 | Ninguno bloquea. (1) Sin prueba: que `parar` no envíe si ya hay una orden en cola y que en IBKR no haya segunda vuelta de ventas (quitarlo no rompe nada). (2) **Resuelto** (E11-b, 0.45.1). (3) En IBKR, si fallan a la vez la cancelación y la lectura de órdenes, `parar` envía aunque haya una en cola. (4) Si la orden de futuros queda en cola, se vende el contado y el corto que entre después se recompra en el ciclo siguiente. (5) La forma de las órdenes condicionales sigue sin comprobar contra la testnet |
@@ -58,7 +59,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E11.9 · `parar` anota sus órdenes y el informe recoge las antiguas (trading-bot-c9) | `876d3f2`: `parar` anota en el almacén después de cerrar; el informe añade las órdenes que ningún informe guardado recogió (marca en el propio texto, sin migración). Aparte, se copiaron a Supabase 8 órdenes del equipo de Miguel y se reconstruyeron las 4 de `parar` (12 en total) | `python -m pytest tests/operar`; que anotar no pueda impedir ni retrasar el cierre y que ninguna orden se informe dos veces como antigua. Render opera en Demo: no ejecutar `operar`, `vigilar` ni `parar` (con el `.env` actual, `parar` cierra lo de Render) |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -67,6 +67,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E11.9 · `parar` anota sus órdenes y el informe recoge las antiguas | 2026-12-20 | Revisor (agente). `876d3f2`. **Aprobada.** pytest 423, ruff y contexto ok; el registro se escribe después de cerrar y no puede impedirlo. Detalles en E11.9-a. La copia de 12 órdenes a Supabase no se ha comprobado. Versión 0.47.0 |
 | E11.8 · Despliegue de práctica en Render con Supabase (DEC-063) | 2026-12-20 | Revisor (agente). Devuelta una vez (tres fallos) y **aprobada** con `6ec18ff`. pytest 419, ruff y contexto ok; sondas con respuestas simuladas. **Sin probar contra Supabase ni Render**; el SQL no se ha ejecutado. Versión 0.46.0 |
 | E11-c · Caída tras las órdenes de futuros en Demo | 2026-12-20 | Revisor (agente). `04bd9a8`. **Aprobada.** pytest 389, ruff y contexto ok; con respuestas simuladas (sin respuesta, consulta caída, `NEW`, parcial) la orden se envía una sola vez. Detalles en E11-c-a. Versión 0.45.2 |
 | E11-b · Binance Demo y cierre con IBKR caído | 2026-12-20 | Revisor (agente). `6c82a1b` y `91cbaba`. **Aprobada.** pytest 386, ruff y contexto ok; 28 pruebas de direcciones reales o disfrazadas contra el bloqueo, ninguna pasa; cada clave solo va a su entorno. Detalles en E11-b-a. Versión 0.45.1 |
