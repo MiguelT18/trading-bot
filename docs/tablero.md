@@ -51,11 +51,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E11.1 a E11.6 · Automático en cuentas de práctica | 2026-12-20 | trading-bot-c9 |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E11.1 a E11.6 · Automático en cuentas de práctica (trading-bot-c9) | `nexa/operar/`: bloqueo de cuentas reales, órdenes, límites de DEC-061, parada, bucle de financiación, vigilante e informe. Commits c8d3b19, 9f33aa7, b85057b, 23deeda, b0782fb, 69b8d49. **Sin probar contra ninguna cuenta** (faltan las claves); la tendencia en IBKR no está programada | `python -m pytest tests/operar`; comparar con [las reglas](15-automatico.md). Buscar: forma de llegar a una cuenta real, órdenes repetidas, límites que se puedan saltar y que `parar` deje algo abierto |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

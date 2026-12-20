@@ -19,3 +19,7 @@
 7. **Automático (cuentas de práctica, [reglas](15-automatico.md)):** pon las claves de la testnet de Binance en `.env`
    y, para IBKR, abre IB Gateway con el usuario de papel (API activada, puerto 4002) y pon `automatico.ibkr.activo: true`.
    `python -m nexa saldo` comprueba la conexión.
+   - Contado: entra en https://testnet.binance.vision con tu usuario de GitHub y genera la clave (HMAC).
+   - Futuros: en https://testnet.binancefuture.com (sección «API Key») o en demo.binance.com, gestión de API. Las
+     páginas de Binance no coinciden **(supuesto)**; la clave buena es la que `saldo` acepta.
+   - Para que opere: `python -m nexa vigilar`. Para detenerlo y cerrar todo: `python -m nexa parar`.
