@@ -11,7 +11,7 @@ import urllib.request
 import pytest
 import yaml
 
-from nexa import nube
+from nexa import __version__, nube
 from nexa.operar import proceso
 from nexa.operar.ordenes import ErrorCuenta
 from tests.operar.test_bucle import CONFIG
@@ -37,11 +37,12 @@ def test_salud(tmp_path, estado, ciclo, edad, desde, codigo, visto):
     latido(tmp_path, estado, ciclo, edad)
     respuesta = nube.salud(tmp_path, AHORA, AHORA - desde, 300)
     assert (respuesta[0], respuesta[1]["estado"]) == (codigo, visto)
-    assert set(respuesta[1]) == {"estado", "ultimo_ciclo"}  # Pública: nada de saldos.
+    assert set(respuesta[1]) == {"estado", "ultimo_ciclo", "version", "commit"}  # Pública: nada más.
 
 
 def test_salud_sin_ciclo_todavia_y_con_el_vigilante_detenido(tmp_path):
-    assert nube.salud(tmp_path, AHORA, AHORA - 30, 300) == (200, {"estado": "arrancando", "ultimo_ciclo": None})
+    esperado = {"estado": "arrancando", "ultimo_ciclo": None, "version": __version__, "commit": "abc1234"}
+    assert nube.salud(tmp_path, AHORA, AHORA - 30, 300, revision="abc1234") == (200, esperado)
     assert nube.salud(tmp_path, AHORA, AHORA - 700, 300)[0] == 503
     assert nube.salud(tmp_path, AHORA, AHORA, 300, detenido=True)[0] == 503
 
@@ -122,3 +123,36 @@ def test_lo_que_se_despliega_no_lleva_secretos():
     assert con_valor == {"PYTHON_VERSION", "NEXA_ALMACEN"}
     assert not any("IBKR" in v["key"] for v in servicio["envVars"])
     assert nube.configuracion(nube.RAIZ)["automatico"]["ibkr"]["activo"] is False
+
+
+def test_el_commit_es_el_de_render_el_de_git_o_local(tmp_path, monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "99a27b6c0ffee")
+    assert nube.commit(tmp_path) == "99a27b6"
+    monkeypatch.delenv("RENDER_GIT_COMMIT")
+    monkeypatch.setattr(nube, "_git", lambda *a: "")
+    assert nube.commit(tmp_path) == "local"
+
+
+def test_la_ultima_etiqueta_se_ordena_por_numero(tmp_path, monkeypatch):
+    refs = "a1\trefs/tags/v0.9.0\nb2\trefs/tags/v0.47.1\nc3\trefs/tags/v0.5.2"
+    monkeypatch.setattr(nube, "_git", lambda *a: refs)
+    assert nube.ultima_etiqueta(tmp_path) == "0.47.1"
+
+
+@pytest.mark.parametrize("remoto, avisos", [
+    ({"version": __version__, "commit": "abc1234"}, 0),
+    ({"version": "0.1.0", "commit": "abc1234"}, 1),
+    ({"estado": "activo"}, 1),  # Un servidor anterior, sin versión.
+    (None, 1),
+])
+def test_comprobar_avisa_si_no_corre_la_ultima_version(tmp_path, monkeypatch, capsys, remoto, avisos):
+    monkeypatch.delenv("NEXA_SALUD_URL", raising=False)
+    pedidas = []
+
+    def leer(url):
+        pedidas.append(url)
+        return remoto
+
+    nube.comprobar_version(tmp_path, CONFIG, leer=leer, etiqueta=lambda raiz: __version__)
+    assert capsys.readouterr().out.count("AVISO") == avisos
+    assert pedidas == ["https://nexa-practica.onrender.com/salud"]

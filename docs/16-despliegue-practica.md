@@ -10,6 +10,9 @@
 - **GitHub Actions:** cada 10 minutos llama a `/salud`; si fallan dos intentos seguidos, avisa por ntfy.
 - **En tu equipo** sigue valiendo el modo de archivos (`automatico.almacen: archivo`).
 
+`/salud` devuelve solo estado, hora del último ciclo, versión y commit. `python -m nexa.nube comprobar` los compara con
+la última etiqueta publicada y avisa si Render se quedó atrás (dirección: `automatico.salud_url` o `NEXA_SALUD_URL`).
+
 ## Turno: un solo Nexa a la vez
 Sin redirecciones: las claves no salen hacia otro equipo. Antes de operar, y antes de cada orden, Nexa toma o renueva un turno en Supabase que caduca a los 3 minutos. Otra
 instancia (un despliegue nuevo, tu equipo en modo Supabase) espera. El modo de archivos **no ve el turno**: antes de
