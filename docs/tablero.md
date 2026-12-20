@@ -39,6 +39,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E8.14 · Comando de la reserva de BTC (sin abrirla) | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

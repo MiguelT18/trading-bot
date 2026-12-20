@@ -402,3 +402,13 @@ queda confirmada solo si cumple **todo**:
 papel con datos en vivo, no operar. **Fuerza de la prueba (aproximación):** con unas 150 operaciones, si el efecto
 real fuera como el medido, aprobaría unas 6 de cada 10 veces; si no hubiera efecto frente a la base, 1 de cada 20.
 Es decir, puede descartar una señal que sí funcione.
+
+### Detalles de ejecución (E8.14, escritos antes de abrirla; no cambian el criterio)
+- **Comando:** `python -m nexa btc-reserva` hace un **ensayo** con entrenamiento y validación, sin tocar la
+  reserva. Solo `python -m nexa btc-reserva --abrir-reserva`, **con la autorización expresa de Miguel**, la mira.
+- Regla de E8.12 y base de E8.13, con **semilla 1**, 1.000 series y ventanas de 3 meses desde 2025-07-01.
+- Se empieza sin operación abierta. El percentil usa los 30 días anteriores, también los de antes de la reserva.
+  Solo entran operaciones que caben enteras antes del 2026-12-01.
+- **Una sola vez:** antes de calcular comprueba que los datos llegan al final; el resultado se guarda en
+  `datos/resultados/reserva_btc_usada.json` antes de mostrarse, y con ese archivo el comando se niega a
+  repetirlo. `reserva_usada.json` es el de Boom y no interviene.

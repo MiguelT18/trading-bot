@@ -172,6 +172,7 @@ costes de Binance (comisión y funding) en lugar de los de MT5.
 | E8.11 | **Combinar con LightGBM:** precio, liquidez, datos de Binance y calendario como características; walk-forward (entrena con lo anterior, prueba 3 meses); opera si la probabilidad pasa de un umbral, con stop y objetivo iguales al recorrido medido; en R tras costes, contra el azar y con el criterio de DEC-039 | `python -m nexa btc-ia`; resultados frente al criterio |
 | E8.12 | **Último intento (DEC-052):** la señal del público como regla en 4H ([reglas](12-btc-binance.md#reglas-de-e812-la-señal-del-público-en-4h-escritas-antes-de-mirar-resultados-2026-12-19)) | `python -m nexa btc-publico`; resultado frente al criterio |
 | E8.13 | **Control de tendencia (DEC-053):** la señal del público frente a compras al azar tras subidas de 24 h | `python -m nexa btc-tendencia`; aprobado o no |
+| E8.14 | **Comando de la reserva de BTC:** evalúa el criterio propuesto una sola vez; por defecto solo ensaya. No abre la reserva | `python -m nexa btc-reserva`; pruebas; el ensayo reproduce E8.13 |
 | E8.5 | **Nexa propone, Miguel decide:** propuestas de entrada de BTC en Zentora con su ficha de riesgo; marcadas como experimento mientras E8.4 no pase el criterio | Propuestas en la app, con pruebas |
 | E8.6 | **Opera sola en la testnet** de Binance unas semanas, solo si E8.4 cumple el criterio | Resultados en [Estado](estado.md) frente al backtest |
 | E8.7 | **Dinero real**, solo si Miguel lo decide: poco capital y límite de pérdida diario | Decisión de Miguel |
