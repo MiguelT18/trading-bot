@@ -1,6 +1,26 @@
-"""Límites de riesgo de docs/03: deciden si una señal se puede operar."""
+"""Límites de riesgo de docs/03: cuánto arriesgar y si una señal se puede operar."""
+
+import math
 
 DIA = 86400
+HOLGURA = 1e-9  # USD: una pérdida justo en el límite no lo supera por el redondeo binario.
+RIESGO_MINIMO_PCT = 0.5  # Por operación, en % del saldo actual (DEC-060).
+
+
+def riesgo_usd(reglas: dict, saldo: float, pct: float | None = None) -> float:
+    """USD que se arriesgan en una operación: `pct` % del saldo actual (DEC-060 y DEC-061)."""
+    pct = reglas["riesgo_por_operacion_pct"] if pct is None else pct
+    maximo = reglas["perdida_maxima_pct"]
+    if not RIESGO_MINIMO_PCT <= pct <= maximo:
+        raise ValueError(f"El riesgo por operación va de {RIESGO_MINIMO_PCT} a {maximo:g} % del saldo.")
+    return saldo * pct / 100
+
+
+def lote_maximo(perdida_por_lote: float, limite: float, paso: float, minimo: float, maximo: float) -> float | None:
+    """Mayor múltiplo de `paso` cuya pérdida no pasa de `limite`; None si ni el mínimo cabe."""
+    pasos = math.floor(min(limite / perdida_por_lote, maximo) / paso + 1e-9)
+    lote = round(pasos * paso, 8)
+    return lote if pasos >= 1 and lote >= minimo else None
 
 
 def motivo_distancias(distancia_stop: float, distancia_objetivo: float, minima: float) -> str | None:

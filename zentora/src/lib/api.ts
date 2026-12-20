@@ -29,8 +29,8 @@ export type Ficha = {
   spread: number;
   swap_noche: number; // Negativo: se cobra.
   lote_por_riesgo: number | null;
-  riesgo_usd: number | null; // null si no se pidió el lote por riesgo.
-  limite: number;
+  riesgo_usd: number | null; // null sin saldo.
+  limite: number | null; // Máximo por operación; null sin saldo.
   avisos: string[];
 };
 

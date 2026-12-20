@@ -9,8 +9,8 @@ const CAMPOS = [
   ["stop", "Stop"],
   ["objetivo", "Objetivo (opcional)"],
   ["lote", "Lote"],
-  ["saldo", "Saldo en USD (opcional)"],
-  ["riesgo", "Riesgo % del saldo (opcional, 0,5 a 1)"],
+  ["saldo", "Saldo actual en USD (para los límites)"],
+  ["riesgo", "Riesgo % del saldo (0,5 si se deja vacío; máximo 1)"],
 ] as const;
 
 type Props = {
@@ -109,8 +109,12 @@ export default function FichaRiesgo({ mercado, operacion, alCambiar, alColocar }
                   <dd>{ficha.lote_por_riesgo ?? `ni el mínimo (${ficha.lote_minimo}) cabe`}</dd>
                 </>
               )}
-              <dt>Lote máximo sin pasar de {usd(ficha.limite)}</dt>
-              <dd>{ficha.lote_maximo_permitido ?? `ni el mínimo (${ficha.lote_minimo}) cabe`}</dd>
+              {ficha.limite !== null && (
+                <>
+                  <dt>Lote máximo sin pasar de {usd(ficha.limite)}</dt>
+                  <dd>{ficha.lote_maximo_permitido ?? `ni el mínimo (${ficha.lote_minimo}) cabe`}</dd>
+                </>
+              )}
             </dl>
             <ul>
               {ficha.avisos.map((aviso) => (

@@ -11,7 +11,9 @@ ORO = {"contrato": 100, "lote_minimo": 0.01, "lote_maximo": 30, "moneda": "USD",
        "punto": 0.01, "swap_largo": -45.0, "swap_corto": 20.0}
 INDICE = {"contrato": 1, "lote_minimo": 0.1, "lote_maximo": 750, "moneda": "USD", "spread": 0.5,
           "swap_largo": -36.0, "swap_corto": 18.0}
-CONFIG = {"riesgo": {"perdida_maxima_stop": 2}, "mercados": {"ORO": ORO, "INDICE": INDICE}}
+REGLAS = {"riesgo_por_operacion_pct": 0.5, "perdida_maxima_pct": 1, "perdida_diaria_pct": 2,
+          "riesgo_abierto_pct": 3, "riesgo_correlacionado_pct": 1.5, "correlacionados": [["ORO", "PLATA"]]}
+CONFIG = {"riesgo": REGLAS, "mercados": {"ORO": ORO, "INDICE": INDICE}}
 
 
 def ficha(mercado="ORO", config=CONFIG, **cambios):
@@ -25,8 +27,8 @@ def test_compra_calculada_a_mano():
     assert (f["direccion"], f["perdida"], f["ganancia"], f["spread"]) == ("compra", 1.5, 2.5, 0.5)
     assert f["relacion"] == pytest.approx(1.67, abs=0.01)
     assert f["swap_noche"] == 0.45
-    assert f["lote_maximo_permitido"] == 0.01  # 2 / 150 por lote = 0,0133.
-    assert len(f["avisos"]) == 1  # Solo el del hueco.
+    assert (f["limite"], f["lote_maximo_permitido"], f["riesgo_usd"]) == (None, None, None)
+    assert "Escribe tu saldo" in f["avisos"][0] and len(f["avisos"]) == 2
 
 
 def test_la_venta_puede_cobrar_swap():
@@ -42,31 +44,43 @@ def test_swap_en_porcentaje_anual_de_360_dias():
 
 
 def test_el_cambio_pasa_todo_a_dolares():
-    f = ficha(cambio=2.0)
+    f = ficha(cambio=2.0, saldo=200)
     assert (f["perdida"], f["ganancia"], f["spread"], f["swap_noche"]) == (3.0, 5.0, 1.0, 0.9)
     assert f["lote_maximo_permitido"] is None
 
 
-def test_los_limites_por_operacion_y_por_saldo():
-    lejos = ficha(stop=1990.0)
-    assert any("máximo por operación" in a for a in lejos["avisos"])
-    assert lejos["lote_maximo_permitido"] is None
-    poco = ficha(saldo=50.0)  # 1 % = 0,50.
-    assert poco["limite"] == 0.5 and any("1 %" in a for a in poco["avisos"])
-    assert ficha(saldo=1000.0)["limite"] == 2
+def test_los_limites_son_un_porcentaje_del_saldo_actual():
+    # Pérdida: 1,5 USD por 0,01 lotes.
+    f = ficha(saldo=200)  # 1 % = 2; 0,5 % = 1.
+    assert (f["limite"], f["riesgo_usd"]) == (2.0, 1.0)
+    assert f["lote_maximo_permitido"] == 0.01 and f["lote_por_riesgo"] is None
+    assert not any("Pasa de" in a for a in f["avisos"])
+    assert ficha(saldo=2000)["limite"] == 20.0  # Sin topes en USD.
+    poco = ficha(saldo=100)  # 1 % = 1 y 2 % = 2.
+    assert poco["lote_maximo_permitido"] is None
+    assert any("máximo por operación: 1 %" in a for a in poco["avisos"])
+    assert not any("todo un día" in a for a in poco["avisos"])
+    assert any("todo un día: 2 %" in a for a in ficha(saldo=50)["avisos"])
+
+
+def test_recuerda_el_riesgo_abierto_y_el_de_los_que_van_juntos():
+    (aviso,) = [a for a in ficha(saldo=1000)["avisos"] if "abierto" in a]
+    assert "30.00 USD (3 %" in aviso and "Entre ORO y PLATA, 15.00 USD (1,5 %)" in aviso
+    (solo,) = [a for a in ficha("INDICE", saldo=1000, lote=None)["avisos"] if "abierto" in a]
+    assert "Entre" not in solo
 
 
 def test_en_el_limite_exacto_no_avisa_y_el_lote_cabe():
-    f = ficha(stop=1998.5, objetivo=None)  # (1,5 + 0,5) × 1 = 2 USD.
+    f = ficha(stop=1998.5, objetivo=None, saldo=200)  # (1,5 + 0,5) × 1 = 2 USD = 1 %.
     assert f["perdida"] == 2.0 and f["lote_maximo_permitido"] == 0.01
-    assert not any("Pasa del" in a for a in f["avisos"])
+    assert not any("Pasa de" in a for a in f["avisos"])
 
 
 def test_el_lote_permitido_va_en_multiplos_del_minimo_y_no_pasa_del_broker():
-    f = ficha("INDICE", entrada=1000.0, stop=999.0, objetivo=None, lote=None)
+    f = ficha("INDICE", entrada=1000.0, stop=999.0, objetivo=None, lote=None, saldo=200)
     assert f["lote"] == 0.1 and f["lote_maximo_permitido"] == 1.3  # 2 / 1,5 = 1,33.
     corto = CONFIG | {"mercados": {"INDICE": INDICE | {"lote_maximo": 0.3}}}
-    assert ficha("INDICE", corto, lote=0.1)["lote_maximo_permitido"] == 0.3
+    assert ficha("INDICE", corto, lote=0.1, saldo=200)["lote_maximo_permitido"] == 0.3
 
 
 @pytest.mark.parametrize(
@@ -93,8 +107,7 @@ def test_la_configuracion_real_calcula_en_todos_sus_mercados():
         assert calcular(config, nombre, 100.0, 99.0)["perdida"] >= 0
 
 
-CON_RIESGO = {"riesgo": {"perdida_maxima_stop": 2, "perdida_diaria": 5, "riesgo_por_operacion_pct": 0.5},
-              "mercados": {"ORO": ORO, "INDICE": INDICE}}
+CON_RIESGO = CONFIG
 
 
 def por_riesgo(saldo, pct=0.5, **cambios):
@@ -112,18 +125,14 @@ def test_el_lote_crece_y_baja_con_el_saldo_actual():
     assert por_riesgo(100)["lote_por_riesgo"] is None  # Ni el mínimo cabe: no se sube.
 
 
-def test_la_perdida_diaria_no_crece_con_el_saldo():
+def test_el_riesgo_no_tiene_tope_en_dolares():
     f = por_riesgo(1_000_000)
-    assert (f["riesgo_usd"], f["lote_por_riesgo"]) == (5.0, 0.5)
-    assert any("Con ese riesgo pasas" in a for a in f["avisos"])
+    assert (f["riesgo_usd"], f["lote_por_riesgo"]) == (5000.0, 500.0)
 
 
-def test_sin_riesgo_la_ficha_no_cambia():
+def test_sin_porcentaje_usa_el_de_la_configuracion():
     normal = calcular(CON_RIESGO, "INDICE", 1000.0, 990.5, saldo=1000)
-    con = por_riesgo(1000)
-    assert normal["lote_por_riesgo"] is None and normal["riesgo_usd"] is None
-    for clave in ("lote", "lote_maximo_permitido", "perdida", "limite"):
-        assert normal[clave] == con[clave]
+    assert normal == por_riesgo(1000)
 
 
 @pytest.mark.parametrize("saldo, pct", [(None, 0.5), (400, 0.4), (400, 1.1), (400, float("nan"))])
@@ -135,4 +144,6 @@ def test_riesgo_no_valido(saldo, pct):
 def test_por_defecto_usa_el_porcentaje_de_la_configuracion():
     assert lote_por_riesgo(CON_RIESGO, INDICE, 10.0, 400) == (0.2, 2.0)
     real = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))
-    assert real["riesgo"]["riesgo_por_operacion_pct"] == 0.5
+    claves = ("riesgo_por_operacion_pct", "perdida_maxima_pct", "perdida_diaria_pct",
+              "riesgo_abierto_pct", "riesgo_correlacionado_pct", "correlacionados")
+    assert [real["riesgo"][c] for c in claves] == [0.5, 1, 2, 3, 1.5, [["BTCUSD", "ETHUSD"]]]

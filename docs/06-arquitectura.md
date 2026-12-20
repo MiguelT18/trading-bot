@@ -46,7 +46,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     velas.py                      Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   riesgo/                         Reglas de riesgo y control de cuenta demo.
     ficha.py                      Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
-    reglas.py                     Límites de riesgo de docs/03: deciden si una señal se puede operar.
+    reglas.py                     Límites de riesgo de docs/03: cuánto arriesgar y si una señal se puede operar.
   servidor/                       API local con la que la app Zentora habla con Nexa.
     api.py                        API local de Nexa: entrega velas, dibujos y fichas de riesgo a la app (zentora/), solo en este equipo.
     velas_vivo.py                 Velas recientes de Deriv para el gráfico, con la vela en formación y una caché corta.

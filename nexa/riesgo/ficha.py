@@ -2,9 +2,7 @@
 
 import math
 
-RIESGO_DIARIO = 0.01  # Del saldo al empezar el día (DEC-019).
-HOLGURA = 1e-9  # USD: una pérdida justo en el límite no lo supera por el redondeo binario.
-RIESGO_PCT = (0.5, 1.0)  # Mínimo y máximo por operación, en % del saldo actual (DEC-059).
+from nexa.riesgo.reglas import HOLGURA, lote_maximo, riesgo_usd
 
 
 def datos_de(config: dict, mercado: str) -> dict:
@@ -15,25 +13,42 @@ def datos_de(config: dict, mercado: str) -> dict:
 
 
 def _lote_maximo(perdida_por_lote: float, limite: float, datos: dict) -> float | None:
-    """Mayor múltiplo del lote mínimo (supuesto) cuya pérdida no pasa del límite; None si ni el mínimo cabe."""
+    """Lote máximo del mercado, en múltiplos del lote mínimo (supuesto)."""
     minimo = datos["lote_minimo"]
-    pasos = math.floor(min(limite / perdida_por_lote, datos["lote_maximo"]) / minimo + 1e-9)
-    return round(pasos * minimo, 2) if pasos >= 1 else None
+    return lote_maximo(perdida_por_lote, limite, minimo, minimo, datos["lote_maximo"])
 
 
 def lote_por_riesgo(
     config: dict, datos: dict, perdida_por_lote: float, saldo: float, pct: float | None = None
 ) -> tuple[float | None, float]:
-    """Lote que arriesga `pct` % del saldo actual (DEC-059) y los USD que se arriesgan como mucho.
+    """Lote que arriesga `pct` % del saldo actual (DEC-060) y los USD que se arriesgan como mucho.
 
     Nunca se redondea hacia arriba: el lote es None si ni el mínimo cabe.
     """
-    pct = config["riesgo"]["riesgo_por_operacion_pct"] if pct is None else pct
-    if not RIESGO_PCT[0] <= pct <= RIESGO_PCT[1]:
-        raise ValueError(f"El riesgo por operación va de {RIESGO_PCT[0]} a {RIESGO_PCT[1]:.0f} % del saldo.")
-    # La pérdida diaria máxima no crece con el saldo.
-    riesgo = min(saldo * pct / 100, config["riesgo"]["perdida_diaria"])
+    riesgo = riesgo_usd(config["riesgo"], saldo, pct)
     return _lote_maximo(perdida_por_lote, riesgo + HOLGURA, datos), riesgo
+
+
+def _pct(valor: float) -> str:
+    return f"{valor:g}".replace(".", ",")
+
+
+def _avisos_de_limites(reglas: dict, mercado: str, perdida: float, saldo: float) -> list[str]:
+    """Límites de DEC-061 sobre el saldo actual. La ficha no sabe qué hay abierto ni lo perdido hoy."""
+    avisos = []
+    for clave, texto in (("perdida_maxima_pct", "Pasa del máximo por operación"),
+                         ("perdida_diaria_pct", "Pasa de la pérdida máxima de todo un día")):
+        limite = saldo * reglas[clave] / 100
+        if perdida > limite + HOLGURA:
+            avisos.append(f"{texto}: {_pct(reglas[clave])} % de tu saldo ({limite:.2f} USD).")
+    abierto = reglas["riesgo_abierto_pct"]
+    texto = (f"Sumando lo que ya tengas abierto, no arriesgues más de {saldo * abierto / 100:.2f} USD "
+             f"({_pct(abierto)} % del saldo).")
+    junto = reglas["riesgo_correlacionado_pct"]
+    for grupo in reglas["correlacionados"]:
+        if mercado in grupo:
+            texto += f" Entre {' y '.join(grupo)}, {saldo * junto / 100:.2f} USD ({_pct(junto)} %)."
+    return avisos + [texto]
 
 
 def _swap_por_noche(datos: dict, compra: bool, entrada: float, unidades: float) -> float:
@@ -81,42 +96,35 @@ def calcular(
     ganancia = None if objetivo is None else abs(objetivo - entrada) * unidades * cambio - spread
     swap = _swap_por_noche(datos, compra, entrada, unidades) * cambio
 
-    limite_operacion = config["riesgo"]["perdida_maxima_stop"]
-    limite_diario = None if saldo is None else saldo * RIESGO_DIARIO
-    limite = limite_operacion if limite_diario is None else min(limite_operacion, limite_diario)
-
     relacion = None if ganancia is None else ganancia / perdida
     if not all(math.isfinite(x) for x in (perdida, ganancia or 0.0, relacion or 0.0, swap)):
         raise ValueError("Los números son demasiado grandes para calcular.")
 
     perdida_por_lote = (distancia + datos["spread"]) * datos["contrato"] * cambio
-    lote_riesgo = riesgo_usd = None
-    if riesgo_pct is not None:
-        if saldo is None:
+    limite = lote_riesgo = riesgo = None
+    if saldo is None:
+        if riesgo_pct is not None:
             raise ValueError("Para calcular el lote por riesgo escribe tu saldo.")
-        lote_riesgo, riesgo_usd = lote_por_riesgo(config, datos, perdida_por_lote, saldo, riesgo_pct)
-
-    avisos = []
-    if perdida > limite_operacion + HOLGURA:
-        avisos.append(f"Pasa del máximo por operación ({limite_operacion:.2f} USD).")
-    if limite_diario is not None and perdida > limite_diario + HOLGURA:
-        avisos.append(f"Pasa del 1 % de tu saldo para todo el día ({limite_diario:.2f} USD).")
-    if riesgo_usd is not None and riesgo_usd > limite_operacion + HOLGURA:
-        avisos.append(f"Con ese riesgo pasas del máximo por operación ({limite_operacion:.2f} USD).")
+        avisos = ["Escribe tu saldo para ver los límites de riesgo: son un % de él."]
+    else:
+        reglas = config["riesgo"]
+        limite = saldo * reglas["perdida_maxima_pct"] / 100
+        lote_riesgo, riesgo = lote_por_riesgo(config, datos, perdida_por_lote, saldo, riesgo_pct)
+        avisos = _avisos_de_limites(reglas, mercado, perdida, saldo)
     avisos.append("Un hueco o un movimiento brusco puede saltarse el stop: puedes perder más de lo calculado.")
 
     return {
         "direccion": "compra" if compra else "venta",
         "lote": lote,
         "lote_minimo": minimo,
-        "lote_maximo_permitido": _lote_maximo(perdida_por_lote, limite, datos),
+        "lote_maximo_permitido": None if limite is None else _lote_maximo(perdida_por_lote, limite + HOLGURA, datos),
         "lote_por_riesgo": lote_riesgo,
-        "riesgo_usd": None if riesgo_usd is None else round(riesgo_usd, 2),
+        "riesgo_usd": None if riesgo is None else round(riesgo, 2),
         "perdida": round(perdida, 2),
         "ganancia": None if ganancia is None else round(ganancia, 2),
         "relacion": None if relacion is None else round(relacion, 2),
         "spread": round(spread, 2),
         "swap_noche": round(swap, 2),
-        "limite": round(limite, 2),
+        "limite": None if limite is None else round(limite, 2),
         "avisos": avisos,
     }
