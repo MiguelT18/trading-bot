@@ -68,12 +68,15 @@ class Binance:
                 "paso": float(lote["stepSize"]), "minimo": float(lote["minQty"]),
                 "nominal": float(nominal.get("minNotional") or nominal.get("notional") or 0),
                 "tic": float(filtros["PRICE_FILTER"]["tickSize"]),
+                # Máximo de una orden a mercado; 0 o ausente: sin tope conocido.
+                "maximo": float(filtros.get("MARKET_LOT_SIZE", {}).get("maxQty") or 0),
             }
         return self._reglas[simbolo]
 
     def redondear(self, simbolo: str, cantidad: float, precio: float | None = None) -> float:
         """Hacia abajo al paso del símbolo; 0 si no llega al mínimo."""
         reglas = self.reglas(simbolo)
+        cantidad = min(cantidad, reglas["maximo"] or cantidad)
         valor = round(math.floor(cantidad / reglas["paso"] + 1e-9) * reglas["paso"], 8)
         if valor < reglas["minimo"] or (precio is not None and valor * precio < reglas["nominal"]):
             return 0.0

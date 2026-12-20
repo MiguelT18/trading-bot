@@ -28,7 +28,7 @@ Nexa **se niega a arrancar** si:
 No hay ninguna opción para saltarse el bloqueo. Pasar a real exige **otro DEC y la autorización expresa de Miguel**.
 
 ## Límites (DEC-061), en cada orden
-Sobre el saldo actual de la cuenta donde va la orden:
+Sobre el saldo actual de la casa donde va la orden (Binance suma contado y futuros; IBKR, aparte):
 
 | Límite | Valor |
 |---|---|
@@ -37,7 +37,8 @@ Sobre el saldo actual de la cuenta donde va la orden:
 | Riesgo abierto total | 3 % |
 | Riesgo abierto en BTC + ETH | 1,5 % |
 
-- **Riesgo de una posición:** cantidad × distancia al stop, más los costes estimados.
+- **Riesgo de una posición:** cantidad × distancia al stop, más los costes estimados
+  (`automatico.coste_estimado`, **(supuesto)**). Una pareja cubierta cuenta una vez, por su pata mayor **(supuesto)**.
 - **Candidatas sin stop** (así se probaron): el riesgo se cuenta como si el precio se moviera un
   `automatico.distancia_sin_stop` (10 % **(supuesto)**). Las que apuestan a la dirección dejan además una orden stop a
   esa distancia en la cuenta; las cubiertas (contado contra perpetuo) no, porque el stop rompería la cobertura. Esto se

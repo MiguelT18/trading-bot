@@ -33,7 +33,7 @@ from nexa.mercado import (
     miedo,
     velas,
 )
-from nexa.operar import cuentas
+from nexa.operar import cuentas, parada
 from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo
 from nexa.servidor import api as servidor
@@ -171,6 +171,8 @@ def main() -> None:
         "--abrir-confirmacion", action="store_true", help="la mira de verdad, una sola vez y con permiso de Miguel"
     )
     ordenes.add_parser("saldo", help="saldo y posiciones de las cuentas de práctica")
+    ordenes.add_parser("parar", help="botón de parada: cancela y cierra todo en las cuentas de práctica")
+    ordenes.add_parser("reanudar", help="quita la marca de parada")
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -182,6 +184,21 @@ def main() -> None:
                 print(f"{nombre:<8} {cuenta.saldo():,.2f} USD  posiciones: {abiertas or 'ninguna'}")
         except (Bloqueo, ErrorCuenta) as error:
             raise SystemExit(str(error)) from None
+        return
+    if argumentos.orden == "parar":
+        parada.activar(RAIZ)  # Primero la marca: desde ya no se abre nada.
+        fallos: list[str] = []
+        try:
+            fallos += parada.cerrar_todo(cuentas.abrir(RAIZ, config, fallos=fallos))
+        except Bloqueo as error:
+            fallos.append(str(error))
+        if fallos:
+            raise SystemExit("Nexa queda parada, pero REVISA A MANO:\n  " + "\n  ".join(fallos))
+        print("Nexa parada: órdenes canceladas y posiciones cerradas. Para volver: python -m nexa reanudar")
+        return
+    if argumentos.orden == "reanudar":
+        parada.reanudar(RAIZ)
+        print("Marca de parada quitada.")
         return
     if argumentos.orden == "descargar-binance":
         datos = config["binance"]

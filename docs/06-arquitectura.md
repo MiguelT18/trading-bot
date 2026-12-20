@@ -48,7 +48,9 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     binance.py                    Testnet de Binance, contado y futuros USDⓈ-M, por su API REST oficial y firmada.
     cuentas.py                    Abre las cuentas de práctica configuradas, después de comprobar que ninguna es real.
     ibkr.py                       Cuenta de papel de IBKR por IB Gateway o TWS en este equipo, con ib_async.
+    limites.py                    Límites de DEC-061 aplicados a cada orden antes de enviarla.
     ordenes.py                    Lo común a las órdenes de cualquier cuenta de práctica.
+    parada.py                     Botón de parada: deja una marca, cancela las órdenes y cierra las posiciones de las cuentas de práctica.
     seguridad.py                  Bloqueo de cuentas reales: Nexa se niega a arrancar ante una dirección o una cuenta que no sea de práctica.
   riesgo/                         Reglas de riesgo y control de cuenta demo.
     ficha.py                      Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
@@ -99,6 +101,7 @@ tests/                            Pruebas del servicio de Python.
     test_miedo.py                 Pruebas de la descarga del índice de miedo y codicia, sin red.
   operar/
     test_conexion.py              Pruebas de la conexión y del bloqueo de cuentas reales, sin red.
+    test_limites.py               Pruebas de los límites de cada orden y del botón de parada.
     test_ordenes.py               Pruebas del envío y la cancelación de órdenes, con cuentas simuladas.
   proyecto/                       Pruebas de proyecto.
     test_alta_usuario.py          Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.

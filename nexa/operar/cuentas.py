@@ -4,6 +4,7 @@ from pathlib import Path
 
 from nexa.operar.binance import Contado, Futuros
 from nexa.operar.ibkr import Papel
+from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo, exigir_binance, exigir_ibkr, leer_env
 
 CLAVES = {
@@ -12,8 +13,11 @@ CLAVES = {
 }
 
 
-def abrir(raiz: Path, config: dict, con_ibkr: bool = True) -> dict:
-    """Las cuentas que tienen claves (Binance) o están activadas (IBKR). Se comprueba todo antes de conectar."""
+def abrir(raiz: Path, config: dict, con_ibkr: bool = True, fallos: list | None = None) -> dict:
+    """Las cuentas que tienen claves (Binance) o están activadas (IBKR). Se comprueba todo antes de conectar.
+
+    Con `fallos`, una cuenta que no responde se anota ahí y se sigue con las demás (para el botón de parada).
+    """
     ajustes = config["automatico"]
     urls = {"contado": exigir_binance("contado", ajustes["binance_contado"]),
             "futuros": exigir_binance("futuros", ajustes["binance_futuros"])}
@@ -27,7 +31,12 @@ def abrir(raiz: Path, config: dict, con_ibkr: bool = True) -> dict:
         if clave and secreto:
             cuentas[nombre] = clase(urls[nombre], clave, secreto, ajustes["mercados_binance"])
     if con_ibkr and ibkr["activo"]:
-        cuentas["ibkr"] = Papel(ibkr["equipo"], ibkr["puerto"], ibkr["cliente"])
+        try:
+            cuentas["ibkr"] = Papel(ibkr["equipo"], ibkr["puerto"], ibkr["cliente"])
+        except ErrorCuenta as error:
+            if fallos is None:
+                raise
+            fallos.append(str(error))
     if not cuentas:
         raise Bloqueo("No hay ninguna cuenta de práctica: faltan las claves de la testnet en .env "
                       f"({', '.join(c for par in CLAVES.values() for c in par)}) o activar automatico.ibkr.")
