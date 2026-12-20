@@ -20,7 +20,7 @@ def abrir(raiz: Path, config: dict, con_ibkr: bool = True, fallos: list | None =
     """Las cuentas que tienen claves (Binance) o están activadas (IBKR). Se comprueba todo antes de conectar.
 
     Con `fallos`, una cuenta que no responde se anota ahí y se sigue con las demás (para el botón de parada).
-    Tampoco un bloqueo de IBKR impide entonces cerrar Binance: esa cuenta no se abre y se anota.
+    Ningún fallo ni bloqueo de IBKR impide entonces cerrar Binance: esa cuenta no se abre y se anota.
     """
     ajustes = config["automatico"]
     urls = {"contado": exigir_binance("contado", ajustes["binance_contado"]),
@@ -37,10 +37,11 @@ def abrir(raiz: Path, config: dict, con_ibkr: bool = True, fallos: list | None =
     if con_ibkr and ajustes["ibkr"]["activo"]:
         try:
             cuentas["ibkr"] = Papel(*_sesion_ibkr(ajustes["ibkr"], valores))  # Comprueba puerto y sesión de papel.
-        except (ErrorCuenta, Bloqueo) as error:
+        except Exception as error:  # Al parar, nada de IBKR puede impedir que se cierre Binance.
             if fallos is None:
                 raise
-            fallos.append(f"ibkr: {error}")
+            conocido = isinstance(error, (ErrorCuenta, Bloqueo))
+            fallos.append(f"ibkr: {error if conocido else type(error).__name__}")
     if not cuentas:
         nombres = sorted({c for nombre in urls for c in CLAVES[urls[nombre]]})
         raise Bloqueo("No hay ninguna cuenta de práctica: faltan las claves en .env "

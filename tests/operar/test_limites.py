@@ -134,6 +134,22 @@ def test_un_bloqueo_de_ibkr_no_impide_cerrar_binance(tmp_path, monkeypatch):
         cuentas_practica.abrir(tmp_path, config)
 
 
+@pytest.mark.parametrize("error", [RuntimeError("bucle de eventos"), ImportError("ib_async")])
+def test_cualquier_error_al_conectar_con_ibkr_deja_cerrar_binance(tmp_path, monkeypatch, error):
+    def papel(*_):
+        raise error
+
+    monkeypatch.setattr(cuentas_practica, "Papel", papel)
+    (tmp_path / ".env").write_text("BINANCE_TESTNET_API_KEY=a\nBINANCE_TESTNET_API_SECRET=b\n", encoding="utf-8")
+    config = {"automatico": {"binance_contado": SPOT, "binance_futuros": FUT, "mercados_binance": ["BTCUSDT"],
+                             "ibkr": {"activo": True, "equipo": "127.0.0.1", "puerto": 4002, "cliente": 1}}}
+    fallos = []
+    assert list(cuentas_practica.abrir(tmp_path, config, fallos=fallos)) == ["contado"]
+    assert fallos == [f"ibkr: {type(error).__name__}"]
+    with pytest.raises(type(error)):
+        cuentas_practica.abrir(tmp_path, config)
+
+
 def test_una_forma_inesperada_de_las_condicionales_es_un_error_de_cuenta():
     web = Web({("GET", "/fapi/v1/openOrders"): [{"orderId": 1, "symbol": "BTCUSDT", "side": "BUY", "origQty": "1"}],
                ("GET", "/fapi/v1/openAlgoOrders"): {"total": 0, "orders": []}, ("DELETE", "/fapi/v1/order"): {}})
