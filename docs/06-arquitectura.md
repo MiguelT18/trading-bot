@@ -10,7 +10,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
   __main__.py                 Punto de entrada: python -m nexa <orden>.
   analisis/                   Análisis del precio: estructura, tendencia, liquidez y señales.
     dibujos.py                Lo que Zentora dibuja sobre el gráfico: tendencia, zonas de liquidez y barridas, como datos (E7.3).
-    estructura.py             Puntos de giro, tendencia, rango típico y spikes.
+    estructura.py             Puntos de giro, tendencia, rango típico.
     filtros.py                Filtros de descarte de Miguel (E1.6): cada uno se puede activar o no.
     liquidez.py               Zonas de liquidez y barridas (manipulación), en sentido de compra.
     medidas.py                Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas.
@@ -26,18 +26,15 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     btc_reglas.py             Reglas de liquidez en BTC en 1H y 4H (E8.4): walk-forward en R, contra el azar y con el criterio de DEC-039.
     btc_reserva.py            Evaluación de la señal del público en la reserva de BTC (E8.14): una sola vez y con permiso de Miguel.
     btc_tendencia.py          Control de tendencia de la señal del público (E8.13): frente a compras al azar tras subidas de 24 h.
-    calibracion.py            Ajusta las medidas de tendencia a lo que Miguel marcó y mide cuánto coinciden.
     costes_binance.py         Costes de una operación en futuros de Binance (E8.2): comisión, deslizamiento y funding, en R.
-    economia.py               Economía del activo (E1.14): ¿tiene esperanza positiva comprar a intervalos fijos, sin reglas de velas?
+    estadistica.py            Límite inferior de la media de R por bootstrap de días, para juzgar resultados de operaciones.
     graficos.py               Página HTML con el gráfico de velas de cada operación de ejemplo.
     informe.py                Compara las variantes, controla contra el azar y escribe el informe.
     multiactivo.py            Seguimiento de tendencia en varios mercados (E9.1): regla publicada, con costes y contra signos al azar.
-    revision.py               Revisión a ciegas: Miguel marca la tendencia de momentos al azar de un activo, sin ver el futuro.
     simulador.py              Simula las operaciones de una lista de señales y calcula sus métricas.
     temporalidades.py         Compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m, un activo cada vez.
     tramos.py                 Tramos de fechas del backtest: entrenamiento, validación y reserva final (DEC-026).
-    ventaja.py                Test de ventaja (E1.9): ¿cambia la probabilidad de spike cerca de las zonas, tras una barrida o con el tiempo?
-  mercado/                    Datos de mercado: descarga de Deriv y velas.
+  mercado/                    Datos de mercado: descargas (Deriv, Binance, cierres diarios, calendario) y velas.
     binance.py                Datos públicos de futuros de Binance (data.binance.vision): velas y funding, sin cuenta ni claves.
     binance_metricas.py       Métricas de 5m de futuros de Binance (E8.8): interés abierto, ratios de largos y cortos y volumen comprador.
     deriv.py                  Descarga de velas por la API pública de Deriv (sin token, solo lectura).
@@ -75,16 +72,13 @@ tests/                        Pruebas del servicio de Python.
     test_btc_reglas.py        Pruebas de las reglas de BTC en 1H y 4H (E8.4), con velas inventadas.
     test_btc_reserva.py       Pruebas de la evaluación de la reserva de BTC (E8.14), con datos inventados: nunca se abre la real.
     test_btc_tendencia.py     Pruebas del control de tendencia (E8.13), con datos inventados.
-    test_calibracion.py       Pruebas de la calibración con las marcas de Miguel.
     test_costes_binance.py    Pruebas de los costes de Binance (E8.2), con cuentas a mano.
-    test_economia.py          Pruebas de la economía del activo (E1.14).
+    test_estadistica.py
     test_graficos.py          Pruebas de la página de gráficos.
     test_multiactivo.py
-    test_revision.py          Pruebas de la revisión a ciegas.
     test_simulador.py         Pruebas del simulador de operaciones.
     test_temporalidades.py    Pruebas de la comparación de tendencia entre temporalidades.
     test_tramos.py
-    test_ventaja.py           Pruebas del test de ventaja (E1.9).
   mercado/                    Pruebas de mercado.
     test_binance.py           Pruebas de la descarga de velas y funding de Binance (sin red: un servidor inventado).
     test_binance_metricas.py  Pruebas de la descarga de métricas de Binance (sin red: un servidor inventado).

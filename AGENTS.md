@@ -35,9 +35,6 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - LightGBM en BTC con todos los datos, walk-forward contra el azar: `python -m nexa btc-ia` (escribe `datos/resultados/btc_ia.md`)
 - Backtest: `python -m nexa backtest` (con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se
   centra en un tipo de entrada; `--tramo reserva` mira la reserva final, **solo una vez**; `--filtro <nombre>` activa un filtro de descarte)
-- Revisión a ciegas: `python -m nexa revisar` (momentos al azar de BOOM500 del tramo de entrenamiento, en
-  `datos/revision/revision_entrenamiento.html`; `--tramo validacion` cambia el tramo, la reserva nunca; `--indice` cambia el activo;
-  con `--respuestas <archivo>` (el CSV o la página guardada con respuestas) ajusta las fórmulas de tendencia a tus marcas)
 - Entradas anticipada y pullback en BTC: `python -m nexa btc-entradas` (escribe `datos/resultados/btc_entradas.md`)
 - La señal del público en 4H, último intento en BTC: `python -m nexa btc-publico` (escribe `datos/resultados/btc_publico.md`)
 - Control de tendencia de la señal del público: `python -m nexa btc-tendencia` (escribe `datos/resultados/btc_tendencia.md`)
@@ -48,7 +45,6 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Zentora son dos servicios, cada uno en su terminal: la API `python -m nexa servir` (`--puerto`, 8765) y la
   interfaz `cd zentora && npm install && npm run dev` (http://127.0.0.1:3000; `NEXA_API` si la API está en
   otra dirección). Antes de confirmar cambios en `zentora/`: `npm test`, `npm run typecheck` y `npm run build`
-- Test de ventaja (¿cambia la probabilidad de spike?): `python -m nexa ventaja` (escribe `datos/resultados/ventaja.md`)
 - Tendencia por temporalidades: `python -m nexa temporalidades --indice BOOM500` (sin `--indice`, cada
   activo por separado; `--n` fija las velas medidas)
 - Alta de un usuario aceptado en Zentora: `python scripts/alta_usuario.py <correo> "<nombre>"`

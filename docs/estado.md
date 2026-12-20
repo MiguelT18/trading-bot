@@ -36,21 +36,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Datos locales:** BOOM500 tiene 365 días de velas de 1 minuto (525.570, del 2025-12-18 al 2026-12-18);
   los otros 5 índices también tienen un año. Un año de diarias de los 6.
 - **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
-- **Revisión a ciegas (DEC-021, DEC-022):** solo BOOM500. `python -m nexa revisar` saca los casos de un tramo de
-  `config.yaml` (`--tramo entrenamiento`, por defecto, o `validacion`; la reserva nunca) y crea
-  `datos/revision/revision_<tramo>.html` y `medidas_<tramo>.csv`, sin tocar `revision.html` ni las respuestas
-  antiguas. La de entrenamiento está generada y espera las marcas de Miguel (E1.8). Muestra 40 momentos al azar, separados al menos un día (sin ver el futuro), y pide
-  tendencia y fuerza, y una descripción libre, en 1H, 15m, 5m y 1m (12 campos por caso). Sin decisión de entrada.
-  Un caso está completo con tendencia, fuerza y descripción en las 4 (DEC-023).
-  La página muestra un caso cada vez (píldora flotante con la cuadrícula de casos; las pestañas
-  resumen lo marcado y lo que falta) y permite guardar las
-  respuestas dentro del propio archivo, para pasarlo a otra persona. Regenerarla las conserva.
-  Su guion y su estilo están en `nexa/laboratorio/revision.js` y `revision.css`. Tiene
-  atajos de teclado. Las
-  transiciones se reducen si el sistema pide menos movimiento.
-  Las fórmulas de tendencia aún no las usa la estrategia.
 - **Medidas de tendencia:** fuerza, eficiencia y R² en `nexa/analisis/medidas.py` (DEC-020).
-  `nexa/laboratorio/calibracion.py` las ajusta a las marcas de Miguel y mide el acuerdo.
 - **Temporalidades:** `nexa/laboratorio/temporalidades.py` compara la tendencia de un activo en 1D, 4H,
   1H, 30m, 15m y 1m (un activo cada vez, sin mezclar). Se usa con `python -m nexa temporalidades --indice BOOM500`.
   Resultado en [Estrategia](02-estrategia.md): 1H, 30m y 15m se parecen; 1D y 1m casi no.
@@ -80,8 +66,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Criterio de éxito (DEC-039, sustituye a DEC-038):** aprobado por Miguel el 2026-12-19; en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039). Mide en R, fuera de muestra (walk-forward) y en la reserva: 100 operaciones fuera y 30 en la reserva, caída de 20R como mucho, factor de recuperación ≥ 1 y ventaja sobre el azar al 95 % (99 % con más de 20 variantes) con bootstrap. Los umbrales ya están en `config.yaml` (`backtest`), pero el código aún no los lee (E1.13).
 - **Revisión del 2026-12-19:** aún no se ve ventaja. La mejor combinación supera al azar con pocas operaciones y un 26 % de aciertos; muchas de las 108 combinaciones son idénticas; el spread se come cerca de la mitad de la ganancia y el swap cuesta unos 0,82 USD por noche. Detalle y motivos del criterio nuevo en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039).
 - **Filtros de descarte (E1.6):** `nexa/analisis/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
-- **Test de ventaja (E1.9):** `python -m nexa ventaja` mide si la probabilidad de spike cambia cerca de zonas, tras barridas o con el tiempo. Resultado en BOOM500: **no cambia** (tasa 8,28 %, ningún tramo significativo), revisado y publicado en la 0.27.0. Ver [Estrategia](02-estrategia.md#test-de-ventaja-del-proceso-e19-2026-12-19).
-- **Economía del activo (E1.14):** `nexa/laboratorio/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Revisado y publicado en la 0.28.0.
+- **Sintéticos, en retirada:** la revisión a ciegas, la calibración, el test de ventaja (E1.9) y la economía del
+  activo (E1.14) se eliminaron del código; sus resultados quedan en [Estrategia](02-estrategia.md).
 - **BTC en Binance (etapa 8), cerrada (DEC-054):** se midieron reglas de liquidez, las entradas de Miguel, datos que no
   son precio, calendario macro y LightGBM. Solo la señal del público (ratio de cuentas muy corto, 4H) pasó en
   entrenamiento y validación; en la reserva, abierta una vez, **no se confirmó** (126 operaciones, +0,023R netas,

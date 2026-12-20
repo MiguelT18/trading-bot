@@ -9,7 +9,7 @@ from typing import NamedTuple
 from nexa.analisis.estructura import invertir, rango_tipico
 from nexa.analisis.liquidez import recorrer
 from nexa.analisis.medidas import SerieDireccion
-from nexa.laboratorio import economia
+from nexa.laboratorio import estadistica
 from nexa.laboratorio.costes_binance import CostesBinance, TablaFunding, resultado_r
 from nexa.laboratorio.tramos import limites
 from nexa.mercado import binance, velas
@@ -161,11 +161,11 @@ def simular(
 
 class _Valor(NamedTuple):
     epoch: int
-    r_neto: float  # `economia.limite_inferior` lee este campo.
+    r_neto: float  # `estadistica.limite_inferior` lee este campo.
 
 
 def _limite(ops: list[Operacion], variantes: int, campo: str) -> float:
-    return economia.limite_inferior(
+    return estadistica.limite_inferior(
         [_Valor(o.epoch, getattr(o, campo)) for o in ops], variantes
     )
 

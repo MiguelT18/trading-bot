@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 from nexa.analisis.estructura import invertir
 from nexa.analisis.liquidez import Estado, recorrer
-from nexa.laboratorio import btc, economia
+from nexa.laboratorio import btc, estadistica
 from nexa.laboratorio.costes_binance import CostesBinance, TablaFunding, resultado_r
 from nexa.laboratorio.tramos import a_epoch, limites
 from nexa.mercado.velas import Vela, agrupar
@@ -284,7 +284,7 @@ def medir(operaciones: list[Operacion], azar: list[float]) -> Metricas:
         total,
         caida,
         total / caida if caida else (float("inf") if total > 0 else 0.0),
-        economia.limite_inferior([_Valor(o.epoch, o.r_neto) for o in operaciones]),
+        estadistica.limite_inferior([_Valor(o.epoch, o.r_neto) for o in operaciones]),
         100 * sum(a < media for a in azar) / len(azar) if azar else 0.0,
     )
 

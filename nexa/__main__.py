@@ -21,9 +21,7 @@ from nexa.laboratorio import (
     btc_tendencia,
     informe,
     multiactivo,
-    revision,
     temporalidades,
-    ventaja,
 )
 from nexa.mercado import binance, binance_metricas, deriv, diarios, miedo, velas
 from nexa.servidor import api as servidor
@@ -118,26 +116,11 @@ def main() -> None:
         default=[],
         help="activa un filtro de descarte (se puede repetir); sustituye a filtros_activos",
     )
-    revisar = ordenes.add_parser("revisar", help="revisión a ciegas de entradas anticipadas")
-    revisar.add_argument("--casos", type=int, default=40)
-    revisar.add_argument("--semilla", type=int, default=1)
-    revisar.add_argument("--indice", default=revision.ACTIVO, help="activo que se revisa")
-    revisar.add_argument(
-        "--tramo",
-        choices=revision.TRAMOS_REVISABLES,
-        default="entrenamiento",
-        help="tramo de config.yaml del que salen los casos; nunca la reserva",
-    )
-    revisar.add_argument("--respuestas", type=Path, help="compara tus respuestas con lo ocurrido")
     tendencia = ordenes.add_parser(
         "temporalidades", help="compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m"
     )
     tendencia.add_argument("--indice", help="un solo activo; sin él, cada uno por separado")
     tendencia.add_argument("--n", type=int, default=20, help="velas medidas en cada temporalidad")
-    prueba = ordenes.add_parser(
-        "ventaja", help="mide si la probabilidad de spike cambia con lo que mira la estrategia"
-    )
-    prueba.add_argument("--indice", help="activo; por defecto el primero de config.yaml")
     ordenes.add_parser(
         "btc", help="medición base en BTC: esperanza sin reglas y efecto de la liquidez y la estructura"
     )
@@ -218,18 +201,6 @@ def main() -> None:
         servidor.servir(argumentos.puerto, config)
         return
 
-    if argumentos.orden == "revisar":
-        if argumentos.respuestas:
-            revision.corregir(RAIZ, argumentos.respuestas)
-        else:
-            revision.preparar(
-                RAIZ, config, argumentos.casos, argumentos.semilla, argumentos.indice,
-                argumentos.tramo,
-            )
-        return
-    if argumentos.orden == "ventaja":
-        print(ventaja.ejecutar(RAIZ, config, argumentos.indice or config["indices"][0]))
-        return
     if argumentos.orden == "temporalidades":
         activos = [argumentos.indice] if argumentos.indice else config["indices"]
         for activo in activos:
