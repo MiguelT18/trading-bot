@@ -39,11 +39,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E8.14 · Comando de la reserva de BTC (sin abrirla) | 2026-12-19 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E8.14 · Comando de la reserva de BTC (sin abrirla) | `nexa/laboratorio/btc_reserva.py` y `python -m nexa btc-reserva`: ensayo por defecto; `--abrir-reserva` la mira una vez y guarda la marca antes de mostrar. Criterio sin cambios; detalles fijados en docs/12. El ensayo reproduce E8.13. De paso cubre parte de E8.13-a (nada posterior al final entra en el cálculo). **La reserva no se ha abierto** | `python -m pytest`, `ruff check .`, contexto; `python -m nexa btc-reserva` **sin** `--abrir-reserva` (1 min). Revisar el camino de la reserva leyendo el código y con datos inventados, nunca con los reales |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

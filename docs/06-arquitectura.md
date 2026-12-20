@@ -22,6 +22,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     btc_ia.py                 LightGBM con precio, liquidez, datos de Binance y calendario macro en BTC (E8.11): walk-forward contra el azar.
     btc_publico.py            La señal del público en 4H (E8.12): comprar cuando la mayoría está muy corta, contra el azar.
     btc_reglas.py             Reglas de liquidez en BTC en 1H y 4H (E8.4): walk-forward en R, contra el azar y con el criterio de DEC-039.
+    btc_reserva.py            Evaluación de la señal del público en la reserva de BTC (E8.14): una sola vez y con permiso de Miguel.
     btc_tendencia.py          Control de tendencia de la señal del público (E8.13): frente a compras al azar tras subidas de 24 h.
     calibracion.py            Ajusta las medidas de tendencia a lo que Miguel marcó y mide cuánto coinciden.
     costes_binance.py         Costes de una operación en futuros de Binance (E8.2): comisión, deslizamiento y funding, en R.
@@ -65,6 +66,7 @@ tests/                        Pruebas del servicio de Python.
     test_btc_ia.py            Pruebas del modelo LightGBM de BTC (E8.11).
     test_btc_publico.py       Pruebas de la señal del público en 4H (E8.12), con datos inventados.
     test_btc_reglas.py        Pruebas de las reglas de BTC en 1H y 4H (E8.4), con velas inventadas.
+    test_btc_reserva.py       Pruebas de la evaluación de la reserva de BTC (E8.14), con datos inventados: nunca se abre la real.
     test_btc_tendencia.py     Pruebas del control de tendencia (E8.13), con datos inventados.
     test_calibracion.py       Pruebas de la calibración con las marcas de Miguel.
     test_costes_binance.py    Pruebas de los costes de Binance (E8.2), con cuentas a mano.
