@@ -172,6 +172,22 @@ etapa 10. **Si aprueba,** se escribe el criterio de confirmación y Miguel decid
 **Cerrada (2026-12-20):** E10.1 aprobó en el descubrimiento (7,26 % anual) y **no se confirmó** en 2025-2026 (1,29 %,
 se pedía 4 %). Cifras en [Financiación](14-financiacion.md#resultado-en-la-confirmación-2025-01-a-2026-11-2026-12-20).
 
+## Etapa 11 · Nexa en automático en cuentas de práctica
+Objetivo: que Nexa opere sola en la testnet de Binance y en papel de IBKR (DEC-062), sin dinero real. Reglas en
+[Automático](15-automatico.md). Las tareas van en este orden.
+
+| Tarea | Qué hacer | Entrega |
+|---|---|---|
+| E11.1 | Decisión, reglas, plan y tablero | [Automático](15-automatico.md) |
+| E11.2 | Conexión y lectura de saldo, con el bloqueo de cuentas reales | `python -m nexa saldo`, con pruebas |
+| E11.3 | Envío y cancelación de órdenes | Funciones con pruebas simuladas |
+| E11.4 | Límites de DEC-061 en cada orden y botón de parada | `python -m nexa parar` y `reanudar`, con pruebas |
+| E11.5 | Bucle automático en un proceso vigilado | `python -m nexa vigilar`, con pruebas |
+| E11.6 | Registro por candidata e informe semanal | `python -m nexa informe-semanal`, con pruebas |
+| E11.7 | Campeón y aspirante, cuando haya un modelo | Reentrenamiento mensual con el criterio escrito |
+
+**Criterio de paso:** semanas funcionando sin órdenes duplicadas ni límites superados. Ni así se pasa a real.
+
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).
 Antes hay que cerrar los puntos de «Por comprobar» de [Estado](estado.md).

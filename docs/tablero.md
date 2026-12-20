@@ -51,6 +51,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E11.1 a E11.6 · Automático en cuentas de práctica | 2026-12-20 | trading-bot-c9 |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

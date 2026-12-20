@@ -21,6 +21,7 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 12. [BTC en Binance](12-btc-binance.md): etapa 8, datos, costes y resultados
 13. [Tendencia en varios mercados](13-tendencia-multiactivo.md): etapa 9, reglas y resultados
 14. [Financiación de futuros](14-financiacion.md): etapa 10, reglas, riesgos y resultados
+15. [Automático en cuentas de práctica](15-automatico.md): etapa 11, reglas, límites y parada
 - [Tablero](tablero.md): estado de cada tarea (Kanban)
 - [Ideas y propuestas](ideas-y-propuestas.md): lista viva de ideas
 - [Registro de decisiones](decisiones.md): lo aprobado y por qué

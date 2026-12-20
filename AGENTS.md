@@ -71,9 +71,9 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - **No añadas variantes que no cambien resultados:** si dos dan cifras idénticas, fusiónalas.
 - **Costes reales:** spread y swap por noche en MT5 Deriv; en Binance, comisión por lado, deslizamiento y funding.
 - **Contra el azar** con el mismo tamaño y los mismos costes, y en varios periodos y mercados.
-- **En BTC, el modo automático (testnet) solo llega con el criterio cumplido** (E8.6, DEC-049). No crees
-  cuentas ni pongas claves de Binance.
-- **No empieces IA ni automatices** sin ventaja demostrada.
+- **Automático solo en cuentas de práctica** (testnet de Binance y papel de IBKR, DEC-062, [reglas](docs/15-automatico.md)).
+  Las claves las crea y las pone Miguel en `.env`; no crees cuentas.
+- **Nunca cuenta real:** exige otro DEC y la autorización expresa de Miguel. **No empieces IA** sin su criterio escrito.
 
 ## Trabajar por commits (obligatorio, DEC-017 y DEC-031)
 Miguel quiere ver el avance paso a paso en GitHub. Nunca hagas todos los cambios de una vez.
@@ -129,7 +129,7 @@ etiqueta `vX.Y.Z` en Git.
 - `1.0.0` solo cuando Miguel declare el bot estable (ver [docs/README.md](docs/README.md)).
 
 ## Reglas de seguridad
-- Solo cuenta demo, salvo que Miguel cambie la configuración a propósito.
+- Solo cuentas de práctica. Pasar a real exige un DEC nuevo y la autorización expresa de Miguel.
 - No leas, muestres ni subas `.env`. No pidas el token en el chat.
 - No ejecutes nada que abra operaciones sin que Miguel lo pida.
 
