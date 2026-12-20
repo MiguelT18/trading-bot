@@ -19,7 +19,8 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
   `from nexa.<paquete> import ...`. Mapa en [docs/06-arquitectura.md](docs/06-arquitectura.md).
 - `zentora/`: la app (Next.js y TypeScript): `src/app`, `src/componentes` y `src/lib`. Solo habla con la API
   de `nexa/servidor/`.
-- `tests/`: pruebas de Nexa y de los scripts, en subcarpetas como las de `nexa/` más `proyecto/`.
+- `tests/`: pruebas de Nexa y de los scripts, en subcarpetas como las de `nexa/` más `proyecto/`. Las de la app
+  están en `zentora/pruebas/`.
 - `scripts/`: solo herramientas de desarrollo del repositorio.
 - `config.yaml` y `.env`: en la raíz. `datos/`: todo lo generado, fuera de Git.
 - Cada paquete y módulo empieza con un docstring de una línea: alimenta el mapa.
@@ -44,7 +45,7 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Índice de miedo y codicia: `python -m nexa descargar-miedo` y `python -m nexa btc-miedo` (E8.15)
 - Zentora son dos servicios, cada uno en su terminal: la API `python -m nexa servir` (`--puerto`, 8765) y la
   interfaz `cd zentora && npm install && npm run dev` (http://127.0.0.1:3000; `NEXA_API` si la API está en
-  otra dirección). Antes de confirmar cambios en `zentora/`: `npm run typecheck` y `npm run build`
+  otra dirección). Antes de confirmar cambios en `zentora/`: `npm test`, `npm run typecheck` y `npm run build`
 - Test de ventaja (¿cambia la probabilidad de spike?): `python -m nexa ventaja` (escribe `datos/resultados/ventaja.md`)
 - Tendencia por temporalidades: `python -m nexa temporalidades --indice BOOM500` (sin `--indice`, cada
   activo por separado; `--n` fija las velas medidas)

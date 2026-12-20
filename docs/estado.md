@@ -17,7 +17,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   BOOM500, el único con datos de MT5. Probado en Chrome; revisado y publicado en la 0.31.0. Detalles menores en
   E7.3-b.
 - **E7.3-b:** la ficha ya no avisa de más en el límite exacto de 2 USD y rechaza números descomunales (400).
-  Pendiente de revisión.
+  El filtro de la app ya tiene prueba automática (`npm test` en `zentora/`). Pendiente de revisión.
 - **Hecho:** `python -m nexa descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
