@@ -57,7 +57,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Etapa 9 cerrada sin ventaja (DEC-056):** la tendencia de 12 meses en 13 mercados, sin optimizar, no aprueba
   (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
-- **Siguiente paso:** revisar E11.1 a E11.6 y que Miguel ponga las claves de la testnet ([guía](07-guia-instalacion.md),
+- **Siguiente paso:** corregir lo que devolvió la revisión de E11.1 a E11.6 ([Tablero](tablero.md)); no usar el automático hasta entonces. Después, que Miguel ponga las claves de la testnet ([guía](07-guia-instalacion.md),
   paso 7) y confirme las candidatas. En Zentora quedan las
   líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
