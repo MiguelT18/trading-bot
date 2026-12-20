@@ -53,6 +53,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| DEC-061 · Límites de riesgo en % | Solo documentación: decisiones, plan, riesgo, estado. El código no cambia (E4.10) | Contra las cuatro reglas de Miguel; contexto |
 | E10.2 · Comando protegido de la confirmación | Cierra el punto 1 de E10.1-a: una sola vez, con aviso de uso y topes en el código. No se ha abierto | `python -m nexa financiacion-confirmacion` (ensayo); pytest, ruff, contexto. **Sin `--abrir-confirmacion`** |
 
 ## Bloqueado

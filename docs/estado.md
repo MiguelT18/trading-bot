@@ -63,6 +63,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   «Riesgo % del saldo», apagada si no se escribe; lo demás no cambia. Está en la app. Revisado y publicado en la 0.42.0. Por decidir: si el
   máximo de 2 USD por operación sigue valiendo cuando la cuenta crezca.
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).
+- **Límites en % del saldo (DEC-061):** 1 % por operación, 2 % al día y 3 % abierto. Escritos, **sin programar**
+  (E4.10): la ficha y el backtest usan todavía 2 y 5 USD.
 
 ## Etapas
 

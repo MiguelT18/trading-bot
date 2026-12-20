@@ -36,8 +36,12 @@ Vale para los modos **manual y automático**.
   si baja, baja. Entre **0,5 % y 1 %**, por defecto 0,5 % (`riesgo.riesgo_por_operacion_pct`). La pérdida se cuenta
   hasta el stop, con el spread. El lote se redondea hacia abajo; si ni el mínimo cabe, no se opera.
 - **Sin stop** (como la financiación, E10.1): se reinvierte lo cobrado.
-- **Límites que no cambian con el saldo:** pérdida diaria máxima (`riesgo.perdida_diaria`), riesgo abierto total y
-  lote mínimo, máximo y paso de cada símbolo. El riesgo abierto total **aún no tiene cifra** ni se calcula.
+- **Límites, todos en % del saldo actual** (DEC-061); no hay cifras fijas en USD:
+  - **Por operación:** como mucho **1 %**.
+  - **Pérdida diaria:** **2 %**.
+  - **Riesgo abierto total:** **3 %**, y como mucho **1,5 %** entre mercados correlacionados. BTC y ETH cuentan como
+    uno; qué otros mercados van juntos **está por definir**.
+  - El lote mínimo, máximo y el paso los pone cada símbolo y no cambian.
 - **Aviso:** el interés compuesto multiplica la esperanza, no la crea. Con esperanza negativa vacía la cuenta más
   rápido.
 
@@ -48,7 +52,9 @@ Vale para los modos **manual y automático**.
 - **Parada:** si la caída real supera la peor de las pruebas, o los costes reales salen claramente más altos, **se para
   todo** y se revisa antes de añadir dinero.
 - **Registro:** Nexa anota los depósitos aparte de lo que gana la estrategia, para que un aporte no parezca ganancia.
-- **Por concretar** antes del primer aporte: qué margen cuenta como «parecido» y como «claramente más alto».
+- **Parecido a las pruebas** (DEC-061): la rentabilidad real es al menos la **mitad** de la probada y la caída real no
+  pasa de la peor probada.
+- **Claramente más alto** (DEC-061): los costes reales pasan de **1,5 veces** los calculados.
 
 ### Dónde se aplica
 Al afinar Nexa en **demo** (IBKR paper, testnet de Binance) y después en **real**. En real **no se activa nada** sin una
@@ -59,6 +65,7 @@ costes que usa hoy el programa son los de MT5 Deriv, no los de IBKR.
 |---|---|---|
 | E4.8 | **Lote por riesgo en la ficha:** opción «riesgo % del saldo actual», sin cambiar lo que hace por defecto (hecha, 0.42.0) | `nexa/riesgo/ficha.py`, la app y pruebas |
 | E4.9 | **Registro de depósitos, resultados y regla de parada**, cuando haya una cuenta demo conectada | Depósitos aparte de ganancias y aviso de parada, con pruebas |
+| E4.10 | **Límites en % del saldo (DEC-061)** en la ficha, el backtest y `config.yaml`, quitando los 2 y 5 USD | Pruebas; el riesgo abierto, cuando haya una cuenta conectada |
 
 ## Etapa 4 · Personalización y modos automático y manual
 Objetivo: que el usuario elija cómo opera el agente y que pueda pasar de automático a manual.
