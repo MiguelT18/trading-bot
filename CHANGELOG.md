@@ -3,6 +3,14 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.40.0] · 2026-12-20 · El gráfico marca zonas, barridas y tendencia
+
+### Añadido
+- El gráfico dibuja las **zonas de liquidez** más cercanas al precio (hasta 3 por encima y 3 por debajo) y las últimas **barridas** (hasta 10 de cada lado) como flechas. Cada una se puede ocultar con su casilla.
+- Junto al gráfico se ve la **tendencia** de 1 hora y de 15 minutos, con su fuerza.
+- Los dibujos solo usan velas ya cerradas: nada cambia por la vela que todavía se está formando.
+- Son una descripción de lo que pasó, **no una señal de entrada**. Solo en BOOM500 se midió si la probabilidad de spike cambia cerca de las zonas de abajo o tras las barridas de 15 minutos, y no cambió. En los demás índices no se ha medido, y los ajustes se hicieron con BOOM500.
+
 ## [0.39.1] · 2026-12-20 · Ficha de riesgo: avisos más precisos
 
 ### Corregido

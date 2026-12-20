@@ -20,7 +20,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Revisado y publicado en la 0.39.1. Queda un caso extremo en E7.3-c.
 - **Dibujos automáticos (E7.3):** el gráfico muestra las zonas de liquidez más cercanas (3 por lado), las últimas
   barridas (10 por lado) y la tendencia de 1H y 15m, sin la vela en formación (`nexa/analisis/dibujos.py`, ruta
-  `/api/dibujos`). Se pueden ocultar. Aprobado en la segunda revisión; detalles menores en E7.3-e.
+  `/api/dibujos`). Se pueden ocultar. Aprobado en la segunda revisión y publicado en la 0.40.0; detalles menores en E7.3-e.
 - **Hecho:** `python -m nexa descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
@@ -60,7 +60,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
   36 %, descartada). Los datos diarios ya no se usan en el backtest.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.39.1) en `nexa/__init__.py`. La etiqueta
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.40.0) en `nexa/__init__.py`. La etiqueta
   `v0.39.1` quedó en el commit anterior al de publicación (mismo código, sin el número nuevo) y no se mueve.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
