@@ -412,3 +412,8 @@ Es decir, puede descartar una señal que sí funcione.
 - **Una sola vez:** antes de calcular comprueba que los datos llegan al final; el resultado se guarda en
   `datos/resultados/reserva_btc_usada.json` antes de mostrarse, y con ese archivo el comando se niega a
   repetirlo. `reserva_usada.json` es el de Boom y no interviene.
+- **Datos completos** (revisión de E8.14): antes de calcular comprueba, solo con las fechas, que no haya huecos
+  de más de 1 h en velas, 12 h en el ratio de cuentas (también en los 30 días anteriores) y 9 h en funding. Los
+  límites salen de los datos ya usados (fuera de dos anomalías de 2021, los mayores fueron 5 min, 10,5 h y 8 h).
+  Si no se cumplen, no abre y no gasta la reserva; decide Miguel.
+- **Al abrirla**, anotar el resultado en este documento en el mismo momento: la marca está fuera de Git.

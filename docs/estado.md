@@ -129,7 +129,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   las compras al azar tras subidas de 24 h (+0,098R frente a −0,061R). Sigue sin demostrar rentabilidad. Revisado y
   publicado en la 0.37.0; pruebas que faltan en E8.13-a.
 - **Comando de la reserva (E8.14):** `python -m nexa btc-reserva` ensaya con los datos ya usados y reproduce E8.13;
-  solo `--abrir-reserva` mira la reserva, una vez. **No se ha abierto.** Devuelta en la revisión: abreviaturas de la opción y huecos sin detectar (ver el [Tablero](tablero.md)).
+  solo `--abrir-reserva` (sin abreviaturas) mira la reserva, una vez, y si no hay huecos. **No se ha abierto.**
+  Corregido tras la primera revisión; pendiente de la segunda.
 - **Siguiente paso:** corregir E8.14 y revisarla; después, Miguel decide si autoriza abrir la reserva de BTC con el criterio
   escrito en [BTC en Binance](12-btc-binance.md#criterio-de-confirmación-en-la-reserva-de-btc-propuesto-escrito-antes-de-abrirla). Noticias y posts de X, después (IDEA-017). En
   Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha de los otros 5 índices

@@ -151,7 +151,9 @@ def main() -> None:
     ordenes.add_parser("btc-ia", help="LightGBM en BTC con todos los datos: walk-forward en R contra el azar")
     ordenes.add_parser("btc-publico", help="la señal del público en 4H, contra el azar")
     ordenes.add_parser("btc-tendencia", help="la señal del público frente a compras tras subidas")
-    reserva = ordenes.add_parser("btc-reserva", help="ensaya la evaluación de la reserva de BTC")
+    reserva = ordenes.add_parser(  # Sin abreviaturas: `--a` no puede abrir la reserva.
+        "btc-reserva", allow_abbrev=False, help="ensaya la evaluación de la reserva de BTC"
+    )
     reserva.add_argument(
         "--abrir-reserva", action="store_true", help="la mira de verdad, una sola vez y con permiso de Miguel"
     )

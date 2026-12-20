@@ -2,6 +2,7 @@
 
 import json
 from datetime import UTC, datetime
+from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
@@ -13,6 +14,10 @@ MINIMO_OPERACIONES = 30
 SUPERA_MINIMO = 95.0  # % de series de la base con media menor que la de la señal.
 CAIDA_MAXIMA_R = 20.0
 MARCA = "reserva_btc_usada.json"
+# Hueco máximo tolerado en la reserva, fijado mirando solo los datos ya usados (docs/12-btc-binance.md).
+HUECO_VELAS = 3600
+HUECO_METRICAS = 12 * 3600
+HUECO_FUNDING = 9 * 3600
 
 
 class Evaluacion(NamedTuple):
@@ -43,10 +48,24 @@ def periodo(config: dict, primera_metrica: int, abrir: bool) -> tuple[int, int]:
     return max(fechas["entrenamiento"][0], calentamiento), fechas["validacion"][1]
 
 
-def faltan_datos(datos: list, metricas: list, cobros: list, hasta: int, granularidad: int) -> list[str]:
-    """Series que no llegan al final del periodo; solo mira sus fechas."""
-    margenes = (("velas", datos, granularidad), ("métricas", metricas, 86400), ("funding", cobros, 2 * 8 * 3600))
-    return [nombre for nombre, serie, margen in margenes if not serie or serie[-1].epoch < hasta - margen]
+def faltan_datos(datos: list, metricas: list, cobros: list, desde: int, hasta: int) -> list[str]:
+    """Series con huecos mayores que lo tolerado entre `desde` y `hasta`; solo mira sus fechas.
+
+    Las métricas se piden también los 30 días anteriores (percentil) y solo cuentan las que traen el ratio
+    de cuentas, que es la señal.
+    """
+    calentamiento = desde - btc_datos.VENTANA_PERCENTIL * btc_datos.HORA
+    series = (
+        ("velas", [v.epoch for v in datos], desde, HUECO_VELAS),
+        ("métricas", [m.epoch for m in metricas if m.ratio_cuentas is not None], calentamiento, HUECO_METRICAS),
+        ("funding", [c.epoch for c in cobros], desde, HUECO_FUNDING),
+    )
+    faltan = []
+    for nombre, epochs, inicio, maximo in series:
+        puntos = [inicio, *(e for e in epochs if inicio <= e < hasta), hasta]
+        if any(b - a > maximo for a, b in pairwise(puntos)):
+            faltan.append(nombre)
+    return faltan
 
 
 def evaluar(datos: list, metricas: list, cobros: list, calendario, config: dict, desde: int, hasta: int) -> Evaluacion:
@@ -107,9 +126,9 @@ def ejecutar(raiz: Path, config: dict, abrir: bool = False) -> str:
     datos, metricas, cobros, calendario = btc_datos.cargar_todo(raiz, config)
     desde, hasta = periodo(config, metricas[0].epoch, abrir)
     if abrir:
-        faltan = faltan_datos(datos, metricas, cobros, hasta, config["binance"]["granularidad"])
+        faltan = faltan_datos(datos, metricas, cobros, desde, hasta)
         if faltan:
-            raise SystemExit(f"No se abre la reserva: no llegan hasta el final {', '.join(faltan)}. "
+            raise SystemExit(f"No se abre la reserva: hay huecos o faltan datos en {', '.join(faltan)}. "
                              "Ejecuta antes: python -m nexa descargar-binance")
     evaluacion = evaluar(datos, metricas, cobros, calendario, config, desde, hasta)
     texto = informe(evaluacion, desde, hasta, abrir)
