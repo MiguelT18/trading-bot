@@ -33,7 +33,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   zonas se ajustaron con un índice sintético: en mercados reales son un **supuesto**.
 - **Datos locales:** los de Boom y Crash y las marcas de la revisión a ciegas están en `datos/archivo/sinteticos/`.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.41.0) en `nexa/__init__.py`. La etiqueta
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.42.0) en `nexa/__init__.py`. La etiqueta
   `v0.39.1` quedó en el commit anterior al de publicación (mismo código, sin el número nuevo) y no se mueve.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
@@ -59,7 +59,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Siguiente paso:** Miguel decide cómo seguir buscando ventaja, ya que la etapa 9 no aprobó. En Zentora quedan las
   líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 - **Tamaño de posición (DEC-059, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). La ficha tiene la opción
-  «Riesgo % del saldo», apagada si no se escribe; lo demás no cambia. Está en la app. Revisado, sin publicar todavía. Por decidir: si el
+  «Riesgo % del saldo», apagada si no se escribe; lo demás no cambia. Está en la app. Revisado y publicado en la 0.42.0. Por decidir: si el
   máximo de 2 USD por operación sigue valiendo cuando la cuenta crezca.
 
 ## Etapas

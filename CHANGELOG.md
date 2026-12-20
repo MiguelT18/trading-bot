@@ -3,6 +3,22 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.42.0] · 2026-12-20 · Zentora pasa a mercados reales
+
+### Cambiado
+- El proyecto deja los índices Boom y Crash y trabaja con **mercados reales**. Zentora muestra 12: Bitcoin, Ether, oro, plata, cuatro pares de divisas y cuatro índices bursátiles (el petróleo no está disponible en la fuente de precios).
+- La ficha de riesgo calcula en los 12 mercados, pasa a dólares (de forma aproximada) los que cotizan en yenes o euros y dice si el swap **se paga o se cobra**. El spread que usa es el mínimo publicado por Deriv: el real puede ser mayor.
+- Con el mercado cerrado (fines de semana, noches) el gráfico se queda en las últimas velas, y en 1 minuto se ven muy pocas.
+- Los ajustes de tendencia y de zonas todavía no se han comprobado en estos mercados. **Todavía no hay ninguna ventaja confirmada en ellos.**
+- Si usas el proyecto desde la terminal: `config.yaml` lista `mercados` en lugar de `indices` y `mt5`, `temporalidades` usa `--mercado` en lugar de `--indice`, y antes de `backtest` hay que definir sus periodos (solo mercados en dólares). Vuelve a ejecutar `python -m nexa descargar` para bajar las velas nuevas.
+
+### Añadido
+- **Lote según tu saldo:** en la ficha puedes escribir tu saldo y un riesgo del 0,5 % al 1 %, y te dice el lote que arriesga como mucho esa parte; crece y baja con la cuenta y nunca pasa de 5 USD. Está apagado si no escribes el porcentaje, y avisa si supera tu máximo por operación. En yenes la conversión es aproximada y el riesgo real puede pasarse un poco. Es la regla para las pruebas en cuenta demo: en real no se activa sin una estrategia aprobada y tu autorización. El interés compuesto multiplica lo que ya se gana o se pierde, no crea ganancias.
+- **Cobrar la financiación de cripto: primera prueba superada.** Probamos a comprar Bitcoin y Ether y a la vez vender la misma cantidad en futuros, para no depender de si el precio sube o baja y cobrar el pago periódico entre quienes operan futuros. Entre 2020 y 2024, descontadas comisiones y costes simulados, habría rendido un 7,26 % anual. No es regular: la mayor parte viene de 2020 y 2021; 2022 dio un 0,23 % y 2023 un 3,64 %. Es una simulación con datos pasados y falta comprobarla con 2025 y 2026. No incluye riesgos como la quiebra o el bloqueo de Binance, una liquidación en un movimiento brusco o que la moneda USDT pierda su valor, con los que se puede perder mucho o todo el capital. La app no opera con esto. Se repite con `python -m nexa descargar-financiacion` y `python -m nexa financiacion`.
+
+### Eliminado
+- Los estudios que solo servían para los índices sintéticos (órdenes `revisar` y `ventaja`, y la medición de su economía). Sus resultados quedan archivados en la documentación.
+
 ## [0.41.0] · 2026-12-20 · Seguir la tendencia en 13 mercados no pasa la prueba
 
 ### Añadido
