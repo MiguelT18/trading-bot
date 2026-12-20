@@ -125,7 +125,7 @@ def test_un_bloqueo_de_ibkr_no_impide_cerrar_binance(tmp_path, monkeypatch):
         raise Bloqueo("sesión real")
 
     monkeypatch.setattr(cuentas_practica, "Papel", papel)
-    (tmp_path / ".env").write_text("BINANCE_TESTNET_SPOT_KEY=a\nBINANCE_TESTNET_SPOT_SECRET=b\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("BINANCE_TESTNET_API_KEY=a\nBINANCE_TESTNET_API_SECRET=b\n", encoding="utf-8")
     config = {"automatico": {"binance_contado": SPOT, "binance_futuros": FUT, "mercados_binance": ["BTCUSDT"],
                              "ibkr": {"activo": True, "equipo": "127.0.0.1", "puerto": 4001, "cliente": 1}}}
     fallos = []

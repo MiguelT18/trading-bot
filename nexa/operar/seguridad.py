@@ -4,9 +4,10 @@ import os
 from pathlib import Path
 
 # Las únicas direcciones admitidas. No hay opción para saltarse esta lista: pasar a real exige otro DEC.
+# testnet.binancefuture.com ya no está: redirige a Binance Demo.
 DIRECCIONES = {
-    "contado": ("https://testnet.binance.vision",),
-    "futuros": ("https://demo-fapi.binance.com", "https://testnet.binancefuture.com"),
+    "contado": ("https://demo-api.binance.com", "https://testnet.binance.vision"),
+    "futuros": ("https://demo-fapi.binance.com",),
 }
 PUERTOS_PAPEL = (4002, 7497)  # IB Gateway y TWS en papel; 4001 y 7496 son los reales.
 SALIDA_BLOQUEO = 3  # Código de salida que el vigilante no reintenta.
@@ -17,6 +18,9 @@ class Bloqueo(Exception):
 
 
 def exigir_binance(tipo: str, url: str) -> str:
+    """Devuelve la dirección base. En contado se admite con el «/api» final que da la documentación."""
+    if tipo == "contado":
+        url = url.removesuffix("/api")
     if url not in DIRECCIONES[tipo]:
         raise Bloqueo(f"Binance {tipo}: «{url}» no es una dirección de prueba. Nexa solo opera en cuentas de práctica.")
     return url

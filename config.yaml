@@ -130,7 +130,7 @@ multiactivo:
 # Automático en cuentas de práctica (etapa 11, DEC-062; docs/15-automatico.md). Aquí no van claves: van en .env.
 # Nexa se niega a arrancar si una dirección o un puerto no es de práctica.
 automatico:
-  binance_contado: https://testnet.binance.vision
+  binance_contado: https://demo-api.binance.com   # o https://testnet.binance.vision (otras claves)
   binance_futuros: https://demo-fapi.binance.com
   mercados_binance: [BTCUSDT, ETHUSDT]
   candidatas: [financiacion]   # ninguna aprobada; la tendencia (E9.1) espera a la cuenta de IBKR

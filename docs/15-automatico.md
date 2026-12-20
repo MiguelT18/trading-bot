@@ -11,12 +11,13 @@ Zentora sigue sin operar (DEC-043).
 ## Conexiones
 | Cuenta | Para qué | Direcciones permitidas |
 |---|---|---|
-| Testnet de Binance, contado | BTC y ETH al contado | `https://testnet.binance.vision` |
-| Testnet de Binance, futuros USDⓈ-M | BTC y ETH perpetuos | `https://demo-fapi.binance.com` o `https://testnet.binancefuture.com` |
+| Binance Demo, contado | BTC y ETH al contado | `https://demo-api.binance.com` (o la testnet, `https://testnet.binance.vision`) |
+| Binance Demo, futuros USDⓈ-M | BTC y ETH perpetuos | `https://demo-fapi.binance.com` |
 | Cuenta de papel de IBKR | El resto de mercados | IB Gateway o TWS en este equipo, puertos 4002 y 7497, con `ib_async` |
 
-Las claves de prueba de Binance van en `.env` (`BINANCE_TESTNET_SPOT_KEY`, `..._SPOT_SECRET`, `..._FUTURES_KEY`,
-`..._FUTURES_SECRET`). IBKR no usa clave: la sesión la abre Miguel en IB Gateway con el usuario de papel. En el código y
+Las claves de prueba de Binance van en `.env`: `BINANCE_DEMO_API_KEY` y `..._SECRET` (Demo, contado y futuros) y
+`BINANCE_TESTNET_API_KEY` y `..._SECRET` (testnet de contado). `IBKR_HOST`, `IBKR_PORT` e `IBKR_CLIENT_ID`, si están,
+mandan sobre `config.yaml`. Los precios de Demo se parecen a los reales, pero no lo son. IBKR no usa clave: la sesión la abre Miguel en IB Gateway con el usuario de papel. En el código y
 en `config.yaml` no hay ninguna clave.
 
 ## Bloqueo de cuentas reales

@@ -33,7 +33,9 @@ class Web:
 
 
 @pytest.mark.parametrize("clase, url", [
-    (Contado, "https://api.binance.com"), (Contado, "http://testnet.binance.vision"), (Contado, FUT),
+    (Contado, "https://api.binance.com"), (Contado, "https://api.binance.com/api"), (Contado, FUT),
+    (Contado, "http://testnet.binance.vision"), (Contado, "https://demo-api.binance.com.otro.es"),
+    (Contado, "https://demo-api.binance.com/api/api"), (Futuros, "https://testnet.binancefuture.com"),
     (Futuros, "https://fapi.binance.com"), (Futuros, "https://demo-fapi.binance.com.otro.es"),
 ])
 def test_una_direccion_real_no_arranca(clase, url):
@@ -116,13 +118,32 @@ def test_una_cuenta_real_se_desconecta_y_no_arranca(lista):
     assert not ib.abierta
 
 
-def test_abrir_usa_las_claves_del_env_y_bloquea_una_url_real(tmp_path, monkeypatch):
-    for clave in (c for par in cuentas.CLAVES.values() for c in par):
+TODAS = [c for par in cuentas.CLAVES.values() for c in par] + list(cuentas.IBKR)
+
+
+def configurar(**cambios):
+    return CONFIG | {"automatico": CONFIG["automatico"] | cambios}
+
+
+def test_abrir_usa_las_claves_de_cada_direccion_y_bloquea_una_url_real(tmp_path, monkeypatch):
+    for clave in TODAS:
         monkeypatch.delenv(clave, raising=False)
-    with pytest.raises(Bloqueo, match="BINANCE_TESTNET_SPOT_KEY"):
+    with pytest.raises(Bloqueo, match="BINANCE_DEMO_API_KEY"):
         cuentas.abrir(tmp_path, CONFIG, con_ibkr=False)
-    (tmp_path / ".env").write_text("BINANCE_TESTNET_SPOT_KEY=a\nBINANCE_TESTNET_SPOT_SECRET='b'\n", encoding="utf-8")
-    assert list(cuentas.abrir(tmp_path, CONFIG, con_ibkr=False)) == ["contado"]
-    real = CONFIG | {"automatico": CONFIG["automatico"] | {"binance_futuros": "https://fapi.binance.com"}}
+    (tmp_path / ".env").write_text("BINANCE_DEMO_API_KEY=a\nBINANCE_DEMO_API_SECRET='b'\n", encoding="utf-8")
+    assert list(cuentas.abrir(tmp_path, CONFIG, con_ibkr=False)) == ["contado", "futuros"]
+    # La testnet de contado tiene sus propias claves: las de Demo no se le envían.
+    testnet = configurar(binance_contado=SPOT + "/api")
+    assert list(cuentas.abrir(tmp_path, testnet, con_ibkr=False)) == ["futuros"]
+    (tmp_path / ".env").write_text("BINANCE_TESTNET_API_KEY=c\nBINANCE_TESTNET_API_SECRET=d\n", encoding="utf-8")
+    assert cuentas.abrir(tmp_path, testnet, con_ibkr=False)["contado"].url == SPOT
     with pytest.raises(Bloqueo):
-        cuentas.abrir(tmp_path, real, con_ibkr=False)
+        cuentas.abrir(tmp_path, configurar(binance_futuros="https://fapi.binance.com"), con_ibkr=False)
+
+
+def test_el_puerto_de_ibkr_del_env_manda_y_tambien_se_bloquea(tmp_path, monkeypatch):
+    for clave in TODAS:
+        monkeypatch.delenv(clave, raising=False)
+    (tmp_path / ".env").write_text("IBKR_PORT=4001\n", encoding="utf-8")
+    with pytest.raises(Bloqueo, match="4001"):
+        cuentas.abrir(tmp_path, CONFIG, con_ibkr=False)

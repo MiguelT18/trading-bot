@@ -7,10 +7,13 @@ from nexa.operar.ibkr import Papel
 from nexa.operar.ordenes import ErrorCuenta
 from nexa.operar.seguridad import Bloqueo, exigir_binance, exigir_ibkr, leer_env
 
-CLAVES = {
-    "contado": ("BINANCE_TESTNET_SPOT_KEY", "BINANCE_TESTNET_SPOT_SECRET"),
-    "futuros": ("BINANCE_TESTNET_FUTURES_KEY", "BINANCE_TESTNET_FUTURES_SECRET"),
+DEMO = ("BINANCE_DEMO_API_KEY", "BINANCE_DEMO_API_SECRET")  # Una misma clave para contado y futuros.
+CLAVES = {  # Según la dirección: cada entorno de prueba tiene las suyas.
+    "https://demo-api.binance.com": DEMO,
+    "https://demo-fapi.binance.com": DEMO,
+    "https://testnet.binance.vision": ("BINANCE_TESTNET_API_KEY", "BINANCE_TESTNET_API_SECRET"),
 }
+IBKR = ("IBKR_HOST", "IBKR_PORT", "IBKR_CLIENT_ID")  # Si están en .env, mandan sobre config.yaml.
 
 
 def abrir(raiz: Path, config: dict, con_ibkr: bool = True, fallos: list | None = None) -> dict:
@@ -22,24 +25,32 @@ def abrir(raiz: Path, config: dict, con_ibkr: bool = True, fallos: list | None =
     ajustes = config["automatico"]
     urls = {"contado": exigir_binance("contado", ajustes["binance_contado"]),
             "futuros": exigir_binance("futuros", ajustes["binance_futuros"])}
-    ibkr = ajustes["ibkr"]
+    valores = leer_env(raiz / ".env", tuple(c for par in CLAVES.values() for c in par) + IBKR)
     if fallos is None:
-        exigir_ibkr(ibkr["equipo"], ibkr["puerto"])
+        exigir_ibkr(*_sesion_ibkr(ajustes["ibkr"], valores)[:2])
 
     cuentas = {}
-    valores = leer_env(raiz / ".env", tuple(c for par in CLAVES.values() for c in par))
     for nombre, clase in (("contado", Contado), ("futuros", Futuros)):
-        clave, secreto = (valores.get(c) for c in CLAVES[nombre])
+        clave, secreto = (valores.get(c) for c in CLAVES[urls[nombre]])
         if clave and secreto:
             cuentas[nombre] = clase(urls[nombre], clave, secreto, ajustes["mercados_binance"])
-    if con_ibkr and ibkr["activo"]:
+    if con_ibkr and ajustes["ibkr"]["activo"]:
         try:
-            cuentas["ibkr"] = Papel(ibkr["equipo"], ibkr["puerto"], ibkr["cliente"])
-        except (ErrorCuenta, Bloqueo) as error:  # Papel comprueba el puerto y que la sesión sea de papel.
+            cuentas["ibkr"] = Papel(*_sesion_ibkr(ajustes["ibkr"], valores))  # Comprueba puerto y sesión de papel.
+        except (ErrorCuenta, Bloqueo) as error:
             if fallos is None:
                 raise
             fallos.append(f"ibkr: {error}")
     if not cuentas:
-        raise Bloqueo("No hay ninguna cuenta de práctica: faltan las claves de la testnet en .env "
-                      f"({', '.join(c for par in CLAVES.values() for c in par)}) o activar automatico.ibkr.")
+        nombres = sorted({c for nombre in urls for c in CLAVES[urls[nombre]]})
+        raise Bloqueo("No hay ninguna cuenta de práctica: faltan las claves en .env "
+                      f"({', '.join(nombres)}) o activar automatico.ibkr.")
     return cuentas
+
+
+def _sesion_ibkr(ajustes: dict, valores: dict) -> tuple[str, int, int]:
+    try:
+        return (valores.get("IBKR_HOST", ajustes["equipo"]), int(valores.get("IBKR_PORT", ajustes["puerto"])),
+                int(valores.get("IBKR_CLIENT_ID", ajustes["cliente"])))
+    except ValueError:
+        raise Bloqueo("IBKR_PORT e IBKR_CLIENT_ID tienen que ser números.") from None
