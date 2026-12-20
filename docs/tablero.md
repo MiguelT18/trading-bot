@@ -58,7 +58,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E11.8 · Despliegue de práctica en Render con Supabase (trading-bot-c9), segunda revisión | `6ec18ff` corrige los tres fallos: copia del estado al perder o caducar el turno, redirecciones y respuestas cortadas; `parar` en modo archivo avisa de que no detiene al de la nube. Sigue sin probar contra Supabase ni Render | `python -m pytest tests/operar`; repetir los tres casos. Hay un `vigilar` corriendo: no ejecutar `operar`, `vigilar` ni `parar` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -67,6 +66,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E11.8 · Despliegue de práctica en Render con Supabase (DEC-063) | 2026-12-20 | Revisor (agente). Devuelta una vez (tres fallos) y **aprobada** con `6ec18ff`. pytest 419, ruff y contexto ok; sondas con respuestas simuladas. **Sin probar contra Supabase ni Render**; el SQL no se ha ejecutado. Versión 0.46.0 |
 | E11-c · Caída tras las órdenes de futuros en Demo | 2026-12-20 | Revisor (agente). `04bd9a8`. **Aprobada.** pytest 389, ruff y contexto ok; con respuestas simuladas (sin respuesta, consulta caída, `NEW`, parcial) la orden se envía una sola vez. Detalles en E11-c-a. Versión 0.45.2 |
 | E11-b · Binance Demo y cierre con IBKR caído | 2026-12-20 | Revisor (agente). `6c82a1b` y `91cbaba`. **Aprobada.** pytest 386, ruff y contexto ok; 28 pruebas de direcciones reales o disfrazadas contra el bloqueo, ninguna pasa; cada clave solo va a su entorno. Detalles en E11-b-a. Versión 0.45.1 |
 | E11.1 a E11.6 · Automático en cuentas de práctica (DEC-062) | 2026-12-20 | Revisor (agente). Devuelta una vez (cuatro fallos) y **aprobada** con `5356a60`. pytest 379, ruff y contexto ok; sondas con cuentas simuladas; 6 de 8 mutaciones de los arreglos detectadas. **Sin probar contra ninguna cuenta.** Detalles en E11-a. Versión 0.45.0 |

@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.46.0] · 2026-12-20 · Nexa de práctica puede vivir en un servidor
+
+### Añadido
+- Todo lo preparado para que la Nexa **de práctica** (solo Binance Demo) funcione en Render sin tu equipo encendido, guardando en Supabase el registro, los informes y la parada. **Todavía no está desplegada ni probada contra Supabase o Render**, y no vale para dinero real.
+- Un turno para que nunca operen dos Nexa a la vez y una dirección `/salud`, que no muestra saldos, con aviso al celular si deja de responder.
+- `python -m nexa parar` detiene también la del servidor si tu `.env` tiene `NEXA_ALMACEN=supabase`; si no, te avisa de que solo vale en tu equipo.
+
 ## [0.45.2] · 2026-12-20 · Nexa ya no se cae al operar futuros
 
 ### Corregido
