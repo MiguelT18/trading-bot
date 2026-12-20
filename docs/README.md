@@ -8,10 +8,10 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 - [Estado del proyecto](estado.md): fase actual, siguiente paso y preguntas pendientes
 
 1. [Visión general](01-vision-general.md)
-2. [Estrategia](02-estrategia.md)
+2. [Archivo: índices sintéticos](archivo/sinteticos/README.md): estrategia de spikes (antes, documento 2)
 3. [Gestión de riesgo](03-gestion-de-riesgo.md)
 4. [Modos de funcionamiento](04-modos-de-funcionamiento.md)
-5. [Filtro de IA](05-filtro-ia.md)
+5. El filtro de IA está en el [archivo](archivo/sinteticos/05-filtro-ia.md)
 6. [Arquitectura](06-arquitectura.md)
 7. [Guía de instalación](07-guia-instalacion.md)
 8. [Plan de trabajo](08-plan-de-trabajo.md): etapas, tareas y criterios de paso

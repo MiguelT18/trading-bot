@@ -4,8 +4,8 @@ Perfil elegido: **prudente**. Todos los valores se cambian en `config.yaml`.
 
 | Regla | Valor inicial | Qué hace |
 |---|---|---|
-| Lote | 0,2 (el mínimo de BOOM500) | Tamaño de la operación en MT5 (DEC-025); a 1 USD por punto de precio y lote, la pérdida hasta el stop es la distancia al stop × 0,2 |
-| Stop loss | Detrás del extremo de la barrida | Nivel de precio que sale del análisis ([Estrategia](02-estrategia.md)) |
+| Lote | El mínimo de cada mercado | Tamaño de la operación en MT5 (DEC-025): la pérdida hasta el stop es (distancia + spread) × contrato × lote |
+| Stop loss | Detrás del extremo de la barrida | Nivel de precio que sale del análisis |
 | Pérdida máxima hasta el stop | 2 USD (DEC-037), con el spread incluido | Si llegar al stop costaría más, la operación no se abre |
 | Take profit | Siguiente liquidez o 2R | Variantes que compara el backtest |
 | Operaciones abiertas | máx. 1 en total | Nunca hay más de una operación a la vez |
@@ -34,37 +34,13 @@ límite se calcula sobre el **saldo al empezar el día** y no es fijo; una recar
 cuenta desde el siguiente. Todavía no está programada; el backtest usa
 la tabla de arriba, cuyos 5 USD diarios solo equivalen al 1 % con 500 USD.
 
-## Condiciones de MT5 (BOOM500, 2026-12-18)
-Leídas de la terminal web de la cuenta demo y guardadas en `config.yaml` (`mt5.simbolos`). El
-simulador del backtest las usa (E1.3):
+## Condiciones de MT5 y huecos
+Contrato, lote, spread y swap de cada mercado están en `config.yaml` (`mercados`), leídos de
+[deriv.com/trading-specifications](https://deriv.com/trading-specifications); las unidades del swap y sus límites,
+en [Tendencia en varios mercados](13-tendencia-multiactivo.md#costes-símbolos-de-mt5-deriv). La distancia mínima del
+stop que exige MT5 no está publicada, así que la ficha no la comprueba.
 
-| Condición | Valor |
-|---|---|
-| Contrato | 1 USD por unidad de precio y lote |
-| Lote | de 0,2 a 190, de 0,01 en 0,01 |
-| Spread | flotante; el backtest usa 0,54 de precio, fijo **(supuesto)**. Se paga al abrir (se compra al ask) |
-| Distancia mínima del stop y del objetivo al precio | 1,173 de precio |
-| Swap | −23 % anual del valor de la posición, cada noche, sin triple. La noche cambia a las 00:00 UTC **(supuesto)** |
-
-Las señales con el stop o el objetivo a menos de la distancia mínima se descartan.
-
-**Swap por noche:** con lote 0,2 y precio de unos 6.480, cada noche cuesta unos 0,82 USD
-(6.480 × 0,2 × 23 % / 365), casi medio R. La tarea E1.13 mide como **variante** un tiempo máximo por
-operación y el cierre antes de las 00:00 UTC; no se aplica hasta que gane en el backtest.
-
-**Spread:** el fijo de 0,54 se leyó una sola vez y ya es cerca de la mitad de lo que gana la mejor
-combinación. La tarea E1.11 registra varias lecturas a distintas horas y el simulador pasará a usar esa
-distribución.
-
-**Efecto con el lote mínimo (0,2):** el stop debe estar entre 1,173 y unos 9,46 de precio del
-punto de entrada (2 USD de pérdida máxima menos el spread de 0,108 USD, entre 0,2). Con el tope
-anterior de 0,50 USD el máximo era 1,96 y casi todas las señales se descartaban por «stop demasiado
-lejos»; Miguel lo subió a 2 USD (DEC-037).
-
-## Nota sobre los spikes
-En un spike, el precio puede saltar más allá del stop loss y la operación puede cerrarse con
-una pérdida mayor de la prevista hasta el stop. Con lotes **no hay tope** de pérdida igual al stake: un hueco puede perder más que lo previsto hasta el stop. El backtest lo simula
-de forma conservadora (sale al precio de apertura si abre más allá del stop).
+Con lotes **no hay tope** de pérdida: un hueco (fin de semana, noticia) puede perder más de lo previsto hasta el stop.
 
 ## Seguridad del token
 - El token se guarda en el archivo `.env`, en tu ordenador, y está excluido de Git.

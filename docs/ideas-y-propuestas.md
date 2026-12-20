@@ -10,11 +10,11 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-003 | 2026-11-30 | Ejecutar el bot 24/7 en un servidor (VPS) | Claude | Propuesta (tras la fase 4) | [Visión general](01-vision-general.md) |
 | IDEA-004 | 2026-11-30 | Alertas como notificación push al celular (ntfy) en lugar de Telegram | Miguel | Aprobada | DEC-008, [Modos](04-modos-de-funcionamiento.md) |
 | IDEA-005 | 2026-11-30 | Panel web (dashboard) para ver y controlar el bot desde el navegador | Miguel | Propuesta (fase 2) | Ver detalle |
-| IDEA-006 | 2026-11-30 | Ajustar las reglas con capturas de operaciones antiguas de Miguel | Claude | Propuesta | Ver detalle |
+| IDEA-006 | 2026-11-30 | Ajustar las reglas con capturas de operaciones antiguas de Miguel | Claude | Cerrada (DEC-057) | Ver detalle |
 | IDEA-007 | 2026-11-30 | Que el bot aprenda de sus errores: revisar cada pérdida y no repetirla | Miguel | Propuesta (fase 2, con la IA) | Ver detalle, [Filtro de IA](05-filtro-ia.md) |
 | IDEA-008 | 2026-11-30 | Vender el bot en el futuro y que se adapte a la forma de operar de cada usuario | Miguel | Propuesta (después de la fase 5) | Ver detalle |
-| IDEA-009 | 2026-11-30 | Medir la tendencia y su fuerza con fórmulas calibradas con lo que ve Miguel | Miguel | Aprobada | DEC-020, ver detalle |
-| IDEA-010 | 2026-12-02 | Revisión a ciegas solo con BOOM500, en momentos al azar y con 7 temporalidades | Miguel | Aprobada | DEC-021, ver detalle |
+| IDEA-009 | 2026-11-30 | Medir la tendencia y su fuerza con fórmulas calibradas con lo que ve Miguel | Miguel | Cerrada (DEC-057) | DEC-020, ver detalle |
+| IDEA-010 | 2026-12-02 | Revisión a ciegas solo con BOOM500, en momentos al azar y con 7 temporalidades | Miguel | Cerrada (DEC-057) | DEC-021, ver detalle |
 | IDEA-011 | 2026-12-18 | Aprendizaje por refuerzo de vez en cuando, además del filtro de IA | Miguel | Aprobada como experimento (etapa 3) | DEC-026, [Filtro de IA](05-filtro-ia.md#aprendizaje-por-refuerzo) |
 | IDEA-012 | 2026-12-18 | Estilo largo plazo: entradas que se mantienen varios días | Miguel | Aprobada (etapa 5) | DEC-026, [Plan de trabajo](08-plan-de-trabajo.md) |
 | IDEA-013 | 2026-12-18 | Agentes en ciclo continuo con Scrum, Kanban y un revisor | Miguel | Aprobada | DEC-029, [Proceso de trabajo](10-proceso-de-trabajo.md) |

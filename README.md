@@ -1,12 +1,11 @@
-# Trading Bot · Boom & Crash (Deriv)
+# Zentora y Nexa · mercados reales
 
-Bot en Python que sigue la tendencia en los índices sintéticos **Boom** y **Crash** de Deriv.
-Puede funcionar en **modo alertas** (solo avisa) o en **modo automático** (opera solo),
-siempre empezando en **cuenta demo** y con un riesgo prudente.
+Guía para operar en mercados reales (divisas, oro, plata, índices y criptomonedas). **Zentora** es la app y **Nexa**
+su agente, en Python. El objetivo es la rentabilidad con seguimiento de tendencia en varios mercados; **todavía no hay
+ninguna ventaja demostrada**, y el programa no predice entradas ni abre operaciones.
 
 ## Estructura y arranque
-**Zentora** es la app y **Nexa** su agente de IA.
-- `nexa/`: el agente, en Python (datos, análisis, riesgo, backtest y API).
+- `nexa/`: el agente (datos, análisis, riesgo, laboratorio y API).
 - `zentora/`: la app, en Next.js.
 - `tests/`, `docs/`, `scripts/`, `config.yaml` y `datos/` (generado) en la raíz.
 
@@ -24,6 +23,4 @@ cd zentora && npm install && npm run dev     # terminal 2: http://127.0.0.1:3000
 
 ## Aviso
 
-Ningún bot garantiza ganancias. Boom y Crash son índices sintéticos que se generan
-con números aleatorios. Este proyecto se prueba primero con backtest y en demo, y solo
-pasa a dinero real si el propietario lo decide.
+Operar con apalancamiento puede perder dinero rápido. Nada se usa con dinero real sin que el propietario lo decida.

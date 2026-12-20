@@ -40,7 +40,7 @@ solo hace posible que exista. Se mide antes de confiar.
   Código: `nexa/laboratorio/costes_binance.py`.
 
 ## Reglas de medición
-Las mismas de la etapa 1 ([criterio de DEC-039](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039)),
+Las mismas de la etapa 1 ([criterio de DEC-039](archivo/sinteticos/02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039)),
 con los costes de Binance en lugar de los de MT5:
 - Esperanza en R tras comisiones y funding, nunca solo en USD.
 - Comparación contra el azar y bootstrap por días, con corrección por el número de variantes.
