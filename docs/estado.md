@@ -59,7 +59,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Siguiente paso:** Miguel decide cómo seguir buscando ventaja, ya que la etapa 9 no aprobó. En Zentora quedan las
   líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 - **Tamaño de posición (DEC-059, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). La ficha tiene la opción
-  «Riesgo % del saldo», apagada si no se escribe; lo demás no cambia. Pendiente de revisión. Por decidir: si el
+  «Riesgo % del saldo», apagada si no se escribe; lo demás no cambia. Está en la app. Pendiente de revisión. Por decidir: si el
   máximo de 2 USD por operación sigue valiendo cuando la cuenta crezca.
 
 ## Etapas

@@ -17,7 +17,7 @@ export async function pedir<T>(url: string, signal?: AbortSignal): Promise<T> {
 export type Campo = "entrada" | "stop" | "objetivo";
 export type Precios = Partial<Record<Campo, number>>;
 // Lo que escribe el usuario, como texto de los campos.
-export type Operacion = Record<Campo | "lote" | "saldo", string>;
+export type Operacion = Record<Campo | "lote" | "saldo" | "riesgo", string>;
 export type Ficha = {
   direccion: "compra" | "venta";
   lote: number;
@@ -28,6 +28,8 @@ export type Ficha = {
   relacion: number | null;
   spread: number;
   swap_noche: number; // Negativo: se cobra.
+  lote_por_riesgo: number | null;
+  riesgo_usd: number | null; // null si no se pidió el lote por riesgo.
   limite: number;
   avisos: string[];
 };

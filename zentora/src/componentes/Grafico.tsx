@@ -152,6 +152,7 @@ export default function Grafico() {
       objetivo: precio(ultima.close + 2 * distancia),
       lote: String(mercado.lote_minimo),
       saldo: "",
+      riesgo: "",
     });
   }
 

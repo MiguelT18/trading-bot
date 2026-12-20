@@ -10,6 +10,7 @@ const CAMPOS = [
   ["objetivo", "Objetivo (opcional)"],
   ["lote", "Lote"],
   ["saldo", "Saldo en USD (opcional)"],
+  ["riesgo", "Riesgo % del saldo (opcional, 0,5 a 1)"],
 ] as const;
 
 type Props = {
@@ -102,6 +103,12 @@ export default function FichaRiesgo({ mercado, operacion, alCambiar, alColocar }
               <dd>{usd(ficha.spread)}</dd>
               <dt>Swap por cada noche</dt>
               <dd>{ficha.swap_noche < 0 ? `cobras ${usd(-ficha.swap_noche)}` : `pagas ${usd(ficha.swap_noche)}`}</dd>
+              {ficha.riesgo_usd !== null && (
+                <>
+                  <dt>Lote para arriesgar como mucho {usd(ficha.riesgo_usd)}</dt>
+                  <dd>{ficha.lote_por_riesgo ?? `ni el mínimo (${ficha.lote_minimo}) cabe`}</dd>
+                </>
+              )}
               <dt>Lote máximo sin pasar de {usd(ficha.limite)}</dt>
               <dd>{ficha.lote_maximo_permitido ?? `ni el mínimo (${ficha.lote_minimo}) cabe`}</dd>
             </dl>

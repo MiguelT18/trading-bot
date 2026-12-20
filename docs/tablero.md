@@ -45,11 +45,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E4.8 · Lote por riesgo en la ficha (DEC-059) | 2026-12-20 | Implementador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E4.8 · Lote por riesgo en la ficha (DEC-059) | `docs(riesgo)`, `feat(riesgo)` y `feat(grafico)`. Regla en el plan y opción «Riesgo % del saldo», apagada por defecto. No probado en el navegador | `python -m pytest`, `ruff check .`, contexto; en `zentora/`: `npm test`, `typecheck`, `build`. Sin riesgo la ficha responde igual que antes; nunca redondea el lote hacia arriba |
 | E10.1 · Financiación de futuros de cripto (DEC-058) | **Aprueba** en descubrimiento (7,26 % anual, Sharpe 8,7, caída 0,86 %, 18 de 20 trimestres). Reglas 7c65b44, antes del código 81cd4c3 | `python -m nexa descargar-financiacion` y `python -m nexa financiacion`; pytest, ruff, contexto |
 | Paso a mercados reales (DEC-057) | Sin estudios de sintéticos, sin spikes; Zentora y la ficha con 12 mercados; documentos de sintéticos archivados. Tres commits: retirada, archivo y mercados reales | `python -m pytest`, `ruff check .`; en `zentora/`: `npm test`, `npm run typecheck`, `npm run build`; arrancar los dos servicios y recorrer los mercados y la ficha |
 
