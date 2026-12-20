@@ -23,6 +23,10 @@ Antes de una operación, `nexa/riesgo/ficha.py` compara la pérdida hasta el sto
 operación (`riesgo.perdida_maxima_stop`) y, si se escribe el saldo, con el 1 % de DEC-019. No sabe cuánto se
 ha perdido ya en el día.
 
+La pérdida calculada es la distancia al stop más el spread, tanto en compras como en ventas. En las ventas es una
+estimación prudente **(supuesto)**: no está comprobado a qué precio salta el stop en MT5, así que se cuenta el
+spread aunque pudiera estar ya incluido en la distancia.
+
 ## Regla de Miguel (DEC-019, pendiente de programar)
 Arriesgar como mucho el **1 % del capital al día**, repartido en 3, 4 o las operaciones necesarias.
 El capital es **dinámico**: cambia según lo que recargue (por ejemplo 20 o 50 USD), así que el
