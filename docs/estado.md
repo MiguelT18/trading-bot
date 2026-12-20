@@ -19,9 +19,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **E7.3-b:** la ficha ya no avisa de más en el límite exacto de 2 USD y rechaza números descomunales (400).
   Revisado y publicado en la 0.39.1. Queda un caso extremo en E7.3-c.
 - **Dibujos automáticos (E7.3):** el gráfico muestra las zonas de liquidez más cercanas (3 por lado), las últimas
-  barridas (10 por lado) y la tendencia de 1H y 15m, solo con velas cerradas (`nexa/analisis/dibujos.py`,
-  ruta `/api/dibujos`). Se pueden ocultar. Devuelta por el revisor: la caché puede colar la vela en formación, el aviso en pantalla
-  dice más de lo medido y faltan pruebas (lista en el [Tablero](tablero.md)). Sin versión publicada.
+  barridas (10 por lado) y la tendencia de 1H y 15m, sin la vela en formación (`nexa/analisis/dibujos.py`, ruta
+  `/api/dibujos`). Se pueden ocultar. Corregido lo que devolvió el revisor; pendiente de segunda revisión.
 - **Hecho:** `python -m nexa descargar` baja las velas por la API pública, sin token, a unas
   20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
 - **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).

@@ -48,7 +48,7 @@ los de BOOM500. Mientras falten, la ficha de los otros índices dice que no pued
 - **Zonas:** las 3 de liquidez más cercanas bajo los mínimos y sobre los máximos, en la temporalidad del gráfico.
 - **Barridas:** las 10 últimas de cada lado, como flechas.
 - **Tendencia:** la fuerza de 1H y 15m (DEC-024).
-- Solo cuentan las velas cerradas. Los parámetros se ajustaron con BOOM500; en los otros índices son un
+- Solo cuentan las velas cerradas: la última de Deriv, en formación, se descarta siempre. Los parámetros se ajustaron con BOOM500; en los otros índices son un
   **supuesto**, y la pantalla lo avisa.
 
 ## Cómo está hecho

@@ -24,25 +24,31 @@ def reflejo(velas):
     return [Vela(v.epoch, 200 - v.open, 200 - v.low, 200 - v.high, 200 - v.close) for v in velas]
 
 
-def test_la_vela_en_formacion_no_cuenta():
-    assert dibujos.cerradas(VELAS[:3], 60, ahora=179) == VELAS[:2]
-    assert dibujos.cerradas(VELAS[:3], 60, ahora=180) == VELAS[:3]
+def test_la_ultima_vela_esta_en_formacion_y_no_cuenta():
+    assert dibujos.cerradas(VELAS[:3]) == VELAS[:2]
+    assert dibujos.cerradas([]) == []
 
 
 def test_zona_bajo_un_minimo_hasta_que_se_barre():
-    antes = dibujos.dibujar(VELAS[:7], 60, PARAMETROS)
+    antes = dibujos.dibujar(VELAS[:7], PARAMETROS)
     zona = next(d for d in antes if d["tipo"] == "zona" and d["lado"] == "abajo")
     assert (zona["precio"], zona["desde"], zona["toques"]) == (90, 240, 1)
-    despues = dibujos.dibujar(VELAS, 60, PARAMETROS)
+    despues = dibujos.dibujar(VELAS, PARAMETROS)
     barrida = next(d for d in despues if d["tipo"] == "barrida" and d["lado"] == "abajo")
     assert barrida == {"tipo": "barrida", "lado": "abajo", "hora": 420, "precio": 88, "nivel": 90, "toques": 1}
     assert not any(d["tipo"] == "zona" and d["precio"] == 90 for d in despues)
 
 
 def test_sobre_los_maximos_es_el_reflejo():
-    arriba = [d for d in dibujos.dibujar(reflejo(VELAS), 60, PARAMETROS) if d["lado"] == "arriba"]
+    arriba = [d for d in dibujos.dibujar(reflejo(VELAS), PARAMETROS) if d["lado"] == "arriba"]
     barrida = next(d for d in arriba if d["tipo"] == "barrida")
     assert (barrida["hora"], barrida["precio"], barrida["nivel"]) == (420, 112, 110)
+
+
+def test_la_zona_sobre_un_maximo_tiene_el_precio_reflejado():
+    zonas = [d for d in dibujos.dibujar(reflejo(VELAS[:7]), PARAMETROS) if d["tipo"] == "zona"]
+    arriba = next(d for d in zonas if d["lado"] == "arriba")
+    assert (arriba["precio"], arriba["desde"], arriba["toques"]) == (110, 240, 1)
 
 
 def test_solo_las_zonas_mas_cercanas(monkeypatch):
@@ -51,12 +57,12 @@ def test_solo_las_zonas_mas_cercanas(monkeypatch):
         base = 100 + 10 * k
         escalera += [(base + 5, base + 8), (base, base + 7), (base + 5, base + 8)]
     velas = [vela(i, *v) for i, v in enumerate([(105, 108)] * 3 + escalera)]
-    precios = [d["precio"] for d in dibujos.dibujar(velas, 60, PARAMETROS) if d["tipo"] == "zona" and d["lado"] == "abajo"]
+    precios = [d["precio"] for d in dibujos.dibujar(velas, PARAMETROS) if d["tipo"] == "zona" and d["lado"] == "abajo"]
     assert precios == [150, 140, 130]
 
 
 def test_sin_velas_no_dibuja():
-    assert dibujos.dibujar([], 60, PARAMETROS) == []
+    assert dibujos.dibujar([], PARAMETROS) == []
 
 
 def test_tendencia():

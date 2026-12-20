@@ -150,7 +150,7 @@ def test_la_ficha_de_riesgo_por_la_api():
 def test_los_dibujos_por_la_api():
     velas, _, pedidos = crear_velas()
     config = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))
-    web = servidor.crear(velas, 0, config, reloj=lambda: 1_000_000.0)
+    web = servidor.crear(velas, 0, config)
     threading.Thread(target=web.serve_forever, daemon=True).start()
     try:
         url = f"http://127.0.0.1:{web.server_address[1]}/api/dibujos?indice=BOOM500&temporalidad="
@@ -160,6 +160,25 @@ def test_los_dibujos_por_la_api():
         assert [t["temporalidad"] for t in datos["tendencia"]] == ["1H", "15m"]
         assert [p["granularity"] for p in pedidos] == [300, 3600, 900]
         assert leer(url + "2m")[0] == 400
+    finally:
+        web.shutdown()
+        web.server_close()
+
+
+def test_la_api_no_usa_la_vela_en_formacion():
+    # Cuatro velas planas y una quinta disparada, todavía en formación.
+    planas = [{"epoch": i * 60, "open": 100, "high": 101, "low": 99, "close": 100} for i in range(4)]
+    disparada = {"epoch": 240, "open": 100, "high": 200, "low": 99, "close": 200}
+    velas, _, _ = crear_velas({"candles": [*planas, disparada]})
+    estrategia = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))["estrategia"]
+    estrategia["tendencia"] = {"1H": {"n": 4, "umbral": 0.5}, "15m": {"n": 5, "umbral": 0.5}}
+    web = servidor.crear(velas, 0, {"estrategia": estrategia})
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{web.server_address[1]}/api/dibujos?indice=BOOM500&temporalidad=1m"
+        hora, quince = json.loads(leer(url)[1])["tendencia"]
+        assert (hora["direccion"], hora["fuerza"]) == ("lateral", 0.0)  # Solo las cuatro planas.
+        assert quince["direccion"] is None  # Faltaría una vela para las cinco.
     finally:
         web.shutdown()
         web.server_close()

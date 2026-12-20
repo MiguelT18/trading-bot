@@ -72,8 +72,9 @@ export default function Analisis({
       {casilla("barridas", "Barridas")}
       <span>Tendencia: {datos ? datos.tendencia.map(resumen).join(" · ") : "…"}</span>
       <small>
-        Describe lo ocurrido, no predice: cerca de zonas o tras barridas la probabilidad de spike no cambió.
-        Medidas ajustadas con BOOM500.
+        Describe lo ocurrido, no predice. Medido solo en BOOM500: la probabilidad de spike no cambió cerca de zonas
+        bajo el precio ni tras barridas de 15m bajo mínimos; lo demás, también en los CRASH, no se ha medido. Ajustes
+        hechos con BOOM500.
       </small>
     </div>
   );

@@ -10,9 +10,13 @@ ZONAS_POR_LADO = 3  # Las más cercanas al precio: con más, el gráfico no se l
 BARRIDAS = 10  # Las últimas.
 
 
-def cerradas(velas: list[Vela], granularidad: int, ahora: float) -> list[Vela]:
-    """Sin la vela en formación: un dibujo no puede cambiar antes de que cierre."""
-    return [v for v in velas if v.epoch + granularidad <= ahora]
+def cerradas(velas: list[Vela]) -> list[Vela]:
+    """Sin la última de Deriv, que está en formación: solo se sabe cerrada una vela si ya hay otra detrás.
+
+    No depende del reloj del equipo ni de cuándo se pidieron las velas (la API las guarda unos segundos).
+    Justo tras un cierre, antes de que llegue la vela nueva, se pierde una cerrada: se ve en el siguiente refresco.
+    """
+    return velas[:-1]
 
 
 def tendencia(velas: list[Vela], temporalidad: str, parametros: dict) -> dict:
@@ -28,13 +32,14 @@ def tendencia(velas: list[Vela], temporalidad: str, parametros: dict) -> dict:
     }
 
 
-def _de_un_lado(velas: list[Vela], granularidad: int, parametros: dict, lado: str) -> list[dict]:
+def _de_un_lado(velas: list[Vela], parametros: dict, lado: str) -> list[dict]:
     """Zonas y barridas bajo los mínimos («abajo») o sobre los máximos («arriba»)."""
     # La liquidez está escrita sobre mínimos: para los máximos se reflejan los precios.
     signo = 1 if lado == "abajo" else -1
     vistas = velas if lado == "abajo" else invertir(velas)
     estado, barridas = None, []
-    for estado in recorrer(vistas, granularidad, parametros):
+    # Con granularidad 0, el «momento» de cada estado es el de la propia vela.
+    for estado in recorrer(vistas, 0, parametros):
         if estado.barrida:
             barridas.append(estado.barrida)
     if estado is None:
@@ -47,7 +52,7 @@ def _de_un_lado(velas: list[Vela], granularidad: int, parametros: dict, lado: st
         {
             "tipo": "barrida",
             "lado": lado,
-            "hora": b.momento - granularidad,  # La vela que la hizo.
+            "hora": b.momento,  # La vela que la hizo.
             "precio": signo * b.extremo,
             "nivel": signo * b.nivel,
             "toques": b.toques,
@@ -56,8 +61,6 @@ def _de_un_lado(velas: list[Vela], granularidad: int, parametros: dict, lado: st
     ]
 
 
-def dibujar(velas: list[Vela], granularidad: int, parametros: dict) -> list[dict]:
+def dibujar(velas: list[Vela], parametros: dict) -> list[dict]:
     """Recibe solo velas cerradas."""
-    return _de_un_lado(velas, granularidad, parametros, "abajo") + _de_un_lado(
-        velas, granularidad, parametros, "arriba"
-    )
+    return _de_un_lado(velas, parametros, "abajo") + _de_un_lado(velas, parametros, "arriba")

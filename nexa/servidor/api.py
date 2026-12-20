@@ -1,8 +1,6 @@
 """API local de Nexa: entrega velas, dibujos y fichas de riesgo a la app (zentora/), solo en este equipo."""
 
 import json
-import time
-from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -16,12 +14,7 @@ from nexa.riesgo import ficha
 from nexa.servidor.velas_vivo import INDICES, TEMPORALIDADES, Velas
 
 
-def crear(
-    velas: Velas,
-    puerto: int,
-    config: dict | None = None,
-    reloj: Callable[[], float] = time.time,
-) -> ThreadingHTTPServer:
+def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTTPServer:
     class Peticion(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
             # Evita que otra web llegue al servidor con un nombre que apunte a este equipo.
@@ -55,18 +48,17 @@ def crear(
         def _dibujos(self, indice: str, temporalidad: str) -> dict:
             if config is None:
                 raise ValueError("Falta la configuración.")
-            ahora = reloj()
 
             def cerradas(marco: str) -> list[Vela]:
                 lista = [
                     Vela(v["time"], v["open"], v["high"], v["low"], v["close"])
                     for v in velas.ultimas(indice, marco)
                 ]
-                return dibujos.cerradas(lista, TEMPORALIDADES[marco], ahora)
+                return dibujos.cerradas(lista)
 
             estrategia = config["estrategia"]
             return {
-                "dibujos": dibujos.dibujar(cerradas(temporalidad), TEMPORALIDADES[temporalidad], estrategia),
+                "dibujos": dibujos.dibujar(cerradas(temporalidad), estrategia),
                 "tendencia": [
                     dibujos.tendencia(cerradas(marco), marco, estrategia)
                     for marco in dibujos.TEMPORALIDADES_TENDENCIA
