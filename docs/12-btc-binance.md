@@ -5,7 +5,7 @@
 > estado en el [Tablero](tablero.md).
 
 > **Cerrada el 2026-12-19 (DEC-054):** la señal del público no se confirmó en la reserva. Ver
-> [Resultado en la reserva](#resultado-en-la-reserva-e815-2026-12-19).
+> [Resultado en la reserva](#resultado-en-la-reserva-e814-b-2026-12-19).
 
 ## Por qué BTC
 En Boom y Crash el spike sale con probabilidad fija (E1.9) y la esperanza antes de costes ronda 0 (E1.14):
@@ -421,7 +421,7 @@ Es decir, puede descartar una señal que sí funcione.
   Si no se cumplen, no abre y no gasta la reserva; decide Miguel.
 - **Al abrirla**, anotar el resultado en este documento en el mismo momento: la marca está fuera de Git.
 
-## Resultado en la reserva (E8.15, 2026-12-19)
+## Resultado en la reserva (E8.14-b, 2026-12-19)
 Miguel autorizó abrirla una sola vez. Se ejecutó `python -m nexa btc-reserva --abrir-reserva` con el código
 revisado en la 0.38.0 y el criterio sin cambios. Periodo: del 2025-07-01 al 2026-12-01.
 
@@ -438,3 +438,27 @@ revisado en la 0.38.0 y el criterio sin cambios. Periodo: del 2025-07-01 al 2026
 cuarta parte de la medida en los datos usados (+0,098R) y no se distingue lo suficiente de comprar al azar tras
 subidas. No se prueban más reglas ni se vuelve a mirar la reserva. La copia del resultado está en
 `datos/resultados/reserva_btc_usada.json` (fuera de Git).
+
+## Reglas de E8.15: el índice de miedo y codicia (escritas antes de mirar resultados, 2026-12-20)
+Una sola prueba, pedida por Miguel (DEC-055), para descartar o no. Sin variantes.
+- **Datos:** [Fear & Greed Index de alternative.me](https://alternative.me/crypto/fear-and-greed-index/), diario
+  desde 2018-02 (su uso pide citar la fuente), y las velas de 5m y el funding de BTCUSDT perpetuo que ya hay.
+- **Hora de publicación:** cada valor lleva la marca de las 00:00 UTC de su día y la API anuncia la siguiente
+  actualización a las 00:00. Se usa desde la **01:00** de ese día **(supuesto: una hora de margen)**. No se puede
+  comprobar que la fuente no haya recalculado valores antiguos.
+- **Regla:** a la 01:00, **comprar** si el valor es **20 o menos** y **vender** si es **80 o más**. Entra a la
+  apertura de la vela de 5m de la 01:00.
+- **Operación:** stop y objetivo a **1 ATR diario** (media del rango verdadero de los 14 días cerrados
+  anteriores) **(supuesto)**; como mucho **24 días** **(supuesto, las 24 velas de las pruebas anteriores)**; una
+  abierta a la vez. Si una vela toca stop y objetivo, cuenta el stop. Comisión, deslizamiento y funding de E8.12.
+- **Base:** por cada operación, una entrada a la 01:00 de un día al azar de la misma ventana de 3 meses, con el
+  mismo sentido y la misma dirección de las 24 h anteriores (el día anterior subió o no), con su propio ATR.
+  **1.000 series**, semilla 1.
+- **Descubrimiento:** 2020-01-15 a 2025-07-01. Las velas de futuros que hay empiezan en 2020-01, así que
+  **2018 y 2019 quedan fuera**.
+- **Confirmación:** 2025-07-01 a 2026-12-01, **una sola vez** y solo si el descubrimiento aprueba. **No es una
+  reserva virgen:** ya se abrió para la señal del público (E8.14-b).
+- **Criterio, todo a la vez y en los dos periodos:** superar al menos al **95 %** de las series, R neta media
+  mayor que 0, al menos **30 operaciones** y caída máxima de **20R** o menos.
+- **Si falla:** el sentimiento solo se usa como contexto en Zentora, no para entradas. **Si aprueba:** se propone
+  una prueba con sentimiento de noticias o X y se pregunta a Miguel antes de pagar ninguna fuente.

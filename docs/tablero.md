@@ -42,11 +42,12 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E8.15 · Índice de miedo y codicia | 2026-12-20 | Desarrollador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E8.15 · Apertura de la reserva de BTC (autorizada por Miguel) | Ejecutada una vez con el código de la 0.38.0: **no confirmada** (supera al 81,2 %, hacía falta 95 %). DEC-054 cierra BTC | Comparar [el resultado](12-btc-binance.md#resultado-en-la-reserva-e815-2026-12-19) con `datos/resultados/reserva_btc_usada.json`. **No volver a ejecutar nada sobre la reserva** |
+| E8.14-b · Apertura de la reserva de BTC (autorizada por Miguel) | Ejecutada una vez con el código de la 0.38.0: **no confirmada** (supera al 81,2 %, hacía falta 95 %). DEC-054 cierra BTC | Comparar [el resultado](12-btc-binance.md#resultado-en-la-reserva-e814-b-2026-12-19) con `datos/resultados/reserva_btc_usada.json`. **No volver a ejecutar nada sobre la reserva** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
