@@ -6,7 +6,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 ## Ahora
 - **Objetivo (DEC-057):** rentabilidad con seguimiento de tendencia en varios mercados reales, mostrados en Zentora.
   Los índices sintéticos se [archivaron](archivo/sinteticos/README.md). **No hay ventaja demostrada.**
-- **Etapa 10 (DEC-058):** reglas de E10.1 escritas en [Financiación](14-financiacion.md); código listo (`python -m nexa financiacion`).
+- **Etapa 10 (DEC-058), aprueba en el descubrimiento:** cobrar la financiación en BTC y ETH rinde un 7,26 % anual en
+  2020-2024 tras costes, con mucho menos en 2022 y 2023. Falta que Miguel autorice la confirmación (2025-2026), sin
+  mirar. Cifras y riesgos en [Financiación](14-financiacion.md). `python -m nexa financiacion`.
 - **Fase actual:** etapa 7, gráfico de Zentora y guía al trader. Sprints y tareas en el [Tablero](tablero.md); los
   agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
 - **Mercados en Zentora:** 12 (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en
@@ -69,7 +71,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 | 7 | Zentora: gráfico de velas propio con chat de IA | En curso |
 | 8 | Buscar ventaja en BTC (Binance) | Cerrada sin ventaja (DEC-054) |
 | 9 | Seguimiento de tendencia en varios mercados | Cerrada sin ventaja (DEC-056) |
-| 10 | Cobrar la financiación de futuros de cripto | En curso (DEC-058) |
+| 10 | Cobrar la financiación de futuros de cripto | Aprueba en descubrimiento; confirmación sin mirar |
 
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 

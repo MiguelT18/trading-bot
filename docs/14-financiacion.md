@@ -43,6 +43,46 @@
 - Si falla, **se cierra la etapa 10**. Si aprueba, se escribe el criterio de confirmación y **solo Miguel autoriza**
   mirarla; después, testnet y papel.
 
+## Resultado en el descubrimiento (E10.1, 2026-12-20)
+**Aprueba**, con 1 variante. Se ejecutó una vez, sin cambiar la regla ni los parámetros. Sin huecos en los datos
+(5.481 velas y cobros por mercado). Informe en `datos/resultados/financiacion.md`.
+
+| Criterio | Resultado | Exigido | ¿Cumple? |
+|---|---|---|---|
+| Rentabilidad anual | 7,26 % | 4 % o más | sí |
+| Sharpe | 8,70 | 1 o más | sí |
+| Peor caída | 0,86 % | 10 % o menos | sí |
+| Trimestres positivos | 18 de 20 | 14 o más | sí |
+
+| Año | 2020 | 2021 | 2022 | 2023 | 2024 |
+|---|---|---|---|---|---|
+| Rentabilidad | +10,55 % | +17,01 % | +0,23 % | +3,64 % | +5,69 % |
+
+| En los 5 años, sobre el capital de cada mercado | BTCUSDT | ETHUSDT |
+|---|---|---|
+| Anual | 6,64 % | 7,87 % |
+| Financiación | +42,56 % | +53,57 % |
+| Comisiones | −3,87 % | −5,94 % |
+| Deslizamiento | −0,52 % | −0,79 % |
+| Diferencia contado-futuros | −0,22 % | −0,76 % |
+| Reequilibrios | 1.013 | 1.388 |
+
+Cómo leerlo:
+- **La media se apoya en 2020 y 2021.** En 2022 y 2023 quedó por debajo del 4 % que se gana sin riesgo, y en 2024 lo
+  superó por poco.
+- **El Sharpe y la caída son engañosamente buenos:** miden las oscilaciones diarias, no la quiebra del exchange ni una
+  liquidación.
+- **Picos:** el 2020-03-13 el perpetuo de ETH llegó a operar un 202 % por encima de la apertura de la vela, pero su
+  precio de marca, el que usa Binance para liquidar, subió un 28 %. Con garantía igual al corto aguantaba; si se
+  liquidara por el último precio, no. La simulación no liquida.
+
+### Criterio de confirmación (escrito el 2026-12-20, sin mirar 2025-2026)
+- La misma regla, mercados y costes, del 2025-01-01 al último cierre de 2026-11, empezando de nuevo con el capital.
+- **Aprueba con los mismos cuatro criterios:** anual de 4 % o más, Sharpe de 1 o más, peor caída de 10 % o menos y
+  trimestres positivos en al menos 6 de 8 (el último, octubre y noviembre de 2026).
+- **Se mira una sola vez y solo con la autorización expresa de Miguel.** Hoy no hay comando que la abra ni se han
+  descargado sus datos para esta prueba.
+
 ## Riesgos que el backtest no simula
 - **Quiebra o bloqueo del exchange:** todo el capital está en Binance. Si quiebra, congela retiradas o cierra la
   cuenta, se puede perder todo, también la pata que «cubre».

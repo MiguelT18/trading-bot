@@ -125,13 +125,13 @@ def medidas(curva: list[tuple[int, float]]) -> dict:
 def veredicto(m: dict, criterio: dict) -> list[tuple[str, str, str, bool]]:
     """(criterio, resultado, exigido, cumple) de las cuatro condiciones."""
     return [
-        ("Rentabilidad anual", f"{m['anual']:.2%}", f"≥ {criterio['minimo_anual']:.0%}",
+        ("Rentabilidad anual", f"{m['anual']:.2%}", f"al menos {criterio['minimo_anual']:.0%}",
          m["anual"] >= criterio["minimo_anual"]),
-        ("Sharpe", f"{m['sharpe']:.2f}", f"≥ {criterio['minimo_sharpe']:.2f}",
+        ("Sharpe", f"{m['sharpe']:.2f}", f"al menos {criterio['minimo_sharpe']:.2f}",
          m["sharpe"] >= criterio["minimo_sharpe"]),
-        ("Peor caída", f"{m['caida']:.2%}", f"≤ {criterio['maxima_caida']:.0%}",
+        ("Peor caída", f"{m['caida']:.2%}", f"como mucho {criterio['maxima_caida']:.0%}",
          m["caida"] <= criterio["maxima_caida"]),
-        ("Trimestres positivos", f"{m['positivos']} de {m['numero']}", f"≥ {criterio['minimo_trimestres']:.0%}",
+        ("Trimestres positivos", f"{m['positivos']} de {m['numero']}", f"al menos {criterio['minimo_trimestres']:.0%}",
          m["trimestres"] >= criterio["minimo_trimestres"]),
     ]
 
