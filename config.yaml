@@ -84,6 +84,20 @@ binance:
   comision: 0.0005         # taker (orden a mercado), fracción del nominal por lado; maker 0,0002 (VIP 0, 2026-12-19)
   deslizamiento: 0.0001    # fracción del precio por lado (supuesto)
 
+# Cobrar la financiación (etapa 10, DEC-058). Reglas fijadas antes de simular: docs/14-financiacion.md.
+financiacion:
+  mercados: [BTCUSDT, ETHUSDT]   # la mitad del capital en cada uno
+  desde: "2020-01"               # descubrimiento; la confirmación (2025-2026) ni se descarga
+  hasta: "2024-12"
+  comision_contado: 0.001        # taker, sin descuentos
+  comision_futuros: 0.0005
+  deslizamiento: 0.0001          # por lado y por pata (supuesto)
+  desbalance: 0.05               # reequilibrar si las dos patas difieren más de esto
+  minimo_anual: 0.04
+  minimo_sharpe: 1.0
+  maxima_caida: 0.10
+  minimo_trimestres: 0.70
+
 # Tendencia en varios mercados (etapa 9, DEC-056). Reglas y origen de cada cifra: docs/13-tendencia-multiactivo.md.
 # Spread en precio. Con `punto`, los swaps son puntos por noche; sin él, % anual. No se ajusta nada tras ver resultados.
 multiactivo:

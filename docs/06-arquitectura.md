@@ -6,95 +6,99 @@ la descripción de cada módulo sale de la primera línea de su docstring.
 
 <!-- mapa:inicio -->
 ```
-nexa/                         Nexa, el agente de IA de Zentora: mercado, análisis, riesgo, laboratorio y API de la app.
-  __main__.py                 Punto de entrada: python -m nexa <orden>.
-  analisis/                   Análisis del precio: estructura, tendencia, liquidez y señales.
-    dibujos.py                Lo que Zentora dibuja sobre el gráfico: tendencia, zonas de liquidez y barridas, como datos (E7.3).
-    estructura.py             Puntos de giro, tendencia, rango típico.
-    filtros.py                Filtros de descarte de Miguel (E1.6): cada uno se puede activar o no.
-    liquidez.py               Zonas de liquidez y barridas (manipulación), en sentido de compra.
-    medidas.py                Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas.
-    senales.py                Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
-  laboratorio/                Laboratorio: backtest, calibración y medidas de ventaja.
-    azar.py                   Referencia al azar: las mismas operaciones, con la misma frecuencia, stop, objetivo y costes.
-    btc.py                    Medición base en BTC (E8.3): esperanza sin reglas y si la liquidez y la estructura cambian el movimiento.
-    btc_datos.py              Datos que no son precio en BTC (E8.10): ¿cambian el movimiento de 1H el funding, el interés abierto, los ratios y la macro?
-    btc_entradas.py           Las entradas de Miguel en BTC (E8.4-b): anticipada y pullback en 1H y 4H, contra el azar.
-    btc_ia.py                 LightGBM con precio, liquidez, datos de Binance y calendario macro en BTC (E8.11): walk-forward contra el azar.
-    btc_miedo.py              Miedo y codicia como señal de entrada en BTC (E8.15): una regla, contra el azar en días parecidos.
-    btc_publico.py            La señal del público en 4H (E8.12): comprar cuando la mayoría está muy corta, contra el azar.
-    btc_reglas.py             Reglas de liquidez en BTC en 1H y 4H (E8.4): walk-forward en R, contra el azar y con el criterio de DEC-039.
-    btc_reserva.py            Evaluación de la señal del público en la reserva de BTC (E8.14): una sola vez y con permiso de Miguel.
-    btc_tendencia.py          Control de tendencia de la señal del público (E8.13): frente a compras al azar tras subidas de 24 h.
-    costes_binance.py         Costes de una operación en futuros de Binance (E8.2): comisión, deslizamiento y funding, en R.
-    estadistica.py            Límite inferior de la media de R por bootstrap de días, para juzgar resultados de operaciones.
-    graficos.py               Página HTML con el gráfico de velas de cada operación de ejemplo.
-    informe.py                Compara las variantes, controla contra el azar y escribe el informe.
-    multiactivo.py            Seguimiento de tendencia en varios mercados (E9.1): regla publicada, con costes y contra signos al azar.
-    simulador.py              Simula las operaciones de una lista de señales y calcula sus métricas.
-    temporalidades.py         Compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m, un activo cada vez.
-    tramos.py                 Tramos de fechas del backtest: entrenamiento, validación y reserva final (DEC-026).
-  mercado/                    Datos de mercado: descargas (Deriv, Binance, cierres diarios, calendario) y velas.
-    binance.py                Datos públicos de futuros de Binance (data.binance.vision): velas y funding, sin cuenta ni claves.
-    binance_metricas.py       Métricas de 5m de futuros de Binance (E8.8): interés abierto, ratios de largos y cortos y volumen comprador.
-    deriv.py                  Descarga de velas por la API pública de Deriv (sin token, solo lectura).
-    diarios.py                Cierres diarios de varios mercados (E9.1): Binance, Yahoo Finance y Reserva Federal, sin cuenta ni claves.
-    macro.py                  Calendario macro de EE. UU. (E8.9): decisiones de la Fed, IPC y empleo, con su hora en UTC.
-    miedo.py                  Índice de miedo y codicia cripto de alternative.me (E8.15): un valor diario de 0 a 100.
-    velas.py                  Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
-  riesgo/                     Reglas de riesgo y control de cuenta demo.
-    ficha.py                  Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
-    reglas.py                 Límites de riesgo de docs/03: deciden si una señal se puede operar.
-  servidor/                   API local con la que la app Zentora habla con Nexa.
-    api.py                    API local de Nexa: entrega velas, dibujos y fichas de riesgo a la app (zentora/), solo en este equipo.
-    velas_vivo.py             Velas recientes de Deriv para el gráfico, con la vela en formación y una caché corta.
+nexa/                             Nexa, el agente de IA de Zentora: mercado, análisis, riesgo, laboratorio y API de la app.
+  __main__.py                     Punto de entrada: python -m nexa <orden>.
+  analisis/                       Análisis del precio: estructura, tendencia, liquidez y señales.
+    dibujos.py                    Lo que Zentora dibuja sobre el gráfico: tendencia, zonas de liquidez y barridas, como datos (E7.3).
+    estructura.py                 Puntos de giro, tendencia, rango típico.
+    filtros.py                    Filtros de descarte de Miguel (E1.6): cada uno se puede activar o no.
+    liquidez.py                   Zonas de liquidez y barridas (manipulación), en sentido de compra.
+    medidas.py                    Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas.
+    senales.py                    Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
+  laboratorio/                    Laboratorio: backtest, calibración y medidas de ventaja.
+    azar.py                       Referencia al azar: las mismas operaciones, con la misma frecuencia, stop, objetivo y costes.
+    btc.py                        Medición base en BTC (E8.3): esperanza sin reglas y si la liquidez y la estructura cambian el movimiento.
+    btc_datos.py                  Datos que no son precio en BTC (E8.10): ¿cambian el movimiento de 1H el funding, el interés abierto, los ratios y la macro?
+    btc_entradas.py               Las entradas de Miguel en BTC (E8.4-b): anticipada y pullback en 1H y 4H, contra el azar.
+    btc_ia.py                     LightGBM con precio, liquidez, datos de Binance y calendario macro en BTC (E8.11): walk-forward contra el azar.
+    btc_miedo.py                  Miedo y codicia como señal de entrada en BTC (E8.15): una regla, contra el azar en días parecidos.
+    btc_publico.py                La señal del público en 4H (E8.12): comprar cuando la mayoría está muy corta, contra el azar.
+    btc_reglas.py                 Reglas de liquidez en BTC en 1H y 4H (E8.4): walk-forward en R, contra el azar y con el criterio de DEC-039.
+    btc_reserva.py                Evaluación de la señal del público en la reserva de BTC (E8.14): una sola vez y con permiso de Miguel.
+    btc_tendencia.py              Control de tendencia de la señal del público (E8.13): frente a compras al azar tras subidas de 24 h.
+    costes_binance.py             Costes de una operación en futuros de Binance (E8.2): comisión, deslizamiento y funding, en R.
+    estadistica.py                Límite inferior de la media de R por bootstrap de días, para juzgar resultados de operaciones.
+    financiacion.py               Cobrar la financiación (E10.1): contado comprado y perpetuo vendido por la misma cantidad.
+    graficos.py                   Página HTML con el gráfico de velas de cada operación de ejemplo.
+    informe.py                    Compara las variantes, controla contra el azar y escribe el informe.
+    multiactivo.py                Seguimiento de tendencia en varios mercados (E9.1): regla publicada, con costes y contra signos al azar.
+    simulador.py                  Simula las operaciones de una lista de señales y calcula sus métricas.
+    temporalidades.py             Compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m, un activo cada vez.
+    tramos.py                     Tramos de fechas del backtest: entrenamiento, validación y reserva final (DEC-026).
+  mercado/                        Datos de mercado: descargas (Deriv, Binance, cierres diarios, calendario) y velas.
+    binance.py                    Datos públicos de futuros de Binance (data.binance.vision): velas y funding, sin cuenta ni claves.
+    binance_financiacion.py       Velas de 8 h de contado y perpetuo, y financiación de Binance, para E10.1: solo los meses pedidos.
+    binance_metricas.py           Métricas de 5m de futuros de Binance (E8.8): interés abierto, ratios de largos y cortos y volumen comprador.
+    deriv.py                      Descarga de velas por la API pública de Deriv (sin token, solo lectura).
+    diarios.py                    Cierres diarios de varios mercados (E9.1): Binance, Yahoo Finance y Reserva Federal, sin cuenta ni claves.
+    macro.py                      Calendario macro de EE. UU. (E8.9): decisiones de la Fed, IPC y empleo, con su hora en UTC.
+    miedo.py                      Índice de miedo y codicia cripto de alternative.me (E8.15): un valor diario de 0 a 100.
+    velas.py                      Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
+  riesgo/                         Reglas de riesgo y control de cuenta demo.
+    ficha.py                      Ficha de riesgo de una operación que propone el usuario: cuánto arriesga y cuánto le cuesta.
+    reglas.py                     Límites de riesgo de docs/03: deciden si una señal se puede operar.
+  servidor/                       API local con la que la app Zentora habla con Nexa.
+    api.py                        API local de Nexa: entrega velas, dibujos y fichas de riesgo a la app (zentora/), solo en este equipo.
+    velas_vivo.py                 Velas recientes de Deriv para el gráfico, con la vela en formación y una caché corta.
 scripts/
-  alta_usuario.py             Da de alta en Supabase a una persona aceptada en Zentora, con usuario y contraseña al azar.
-  contexto.py                 Mantiene al día el contexto del proyecto para los agentes de IA.
-  versiones.py                Valida los mensajes de commit (Conventional Commits) y calcula y etiqueta las versiones.
-tests/                        Pruebas del servicio de Python.
-  ayudas.py                   Utilidades comunes de las pruebas con velas inventadas.
-  analisis/                   Pruebas de analisis.
-    test_dibujos.py           Pruebas de los dibujos automáticos, con velas inventadas.
-    test_estructura.py        Pruebas de la tendencia y el reflejo de precios.
-    test_filtros.py           Pruebas de los filtros de descarte.
-    test_liquidez.py          Pruebas de las zonas de liquidez y las barridas.
-    test_medidas.py           Pruebas de las medidas de tendencia.
-    test_senales.py           Pruebas de las señales: no pueden usar información posterior.
-  laboratorio/                Pruebas de laboratorio.
-    test_azar.py              Pruebas de la referencia al azar.
-    test_btc.py               Pruebas de la medición base en BTC (E8.3), con velas de 5m inventadas.
-    test_btc_datos.py         Pruebas de los datos que no son precio en BTC (E8.10).
-    test_btc_entradas.py      Pruebas de las entradas anticipada y pullback en BTC (E8.4-b), con velas inventadas.
-    test_btc_ia.py            Pruebas del modelo LightGBM de BTC (E8.11).
-    test_btc_miedo.py         Pruebas de miedo y codicia en BTC (E8.15), con datos inventados.
-    test_btc_publico.py       Pruebas de la señal del público en 4H (E8.12), con datos inventados.
-    test_btc_reglas.py        Pruebas de las reglas de BTC en 1H y 4H (E8.4), con velas inventadas.
-    test_btc_reserva.py       Pruebas de la evaluación de la reserva de BTC (E8.14), con datos inventados: nunca se abre la real.
-    test_btc_tendencia.py     Pruebas del control de tendencia (E8.13), con datos inventados.
-    test_costes_binance.py    Pruebas de los costes de Binance (E8.2), con cuentas a mano.
+  alta_usuario.py                 Da de alta en Supabase a una persona aceptada en Zentora, con usuario y contraseña al azar.
+  contexto.py                     Mantiene al día el contexto del proyecto para los agentes de IA.
+  versiones.py                    Valida los mensajes de commit (Conventional Commits) y calcula y etiqueta las versiones.
+tests/                            Pruebas del servicio de Python.
+  ayudas.py                       Utilidades comunes de las pruebas con velas inventadas.
+  analisis/                       Pruebas de analisis.
+    test_dibujos.py               Pruebas de los dibujos automáticos, con velas inventadas.
+    test_estructura.py            Pruebas de la tendencia y el reflejo de precios.
+    test_filtros.py               Pruebas de los filtros de descarte.
+    test_liquidez.py              Pruebas de las zonas de liquidez y las barridas.
+    test_medidas.py               Pruebas de las medidas de tendencia.
+    test_senales.py               Pruebas de las señales: no pueden usar información posterior.
+  laboratorio/                    Pruebas de laboratorio.
+    test_azar.py                  Pruebas de la referencia al azar.
+    test_btc.py                   Pruebas de la medición base en BTC (E8.3), con velas de 5m inventadas.
+    test_btc_datos.py             Pruebas de los datos que no son precio en BTC (E8.10).
+    test_btc_entradas.py          Pruebas de las entradas anticipada y pullback en BTC (E8.4-b), con velas inventadas.
+    test_btc_ia.py                Pruebas del modelo LightGBM de BTC (E8.11).
+    test_btc_miedo.py             Pruebas de miedo y codicia en BTC (E8.15), con datos inventados.
+    test_btc_publico.py           Pruebas de la señal del público en 4H (E8.12), con datos inventados.
+    test_btc_reglas.py            Pruebas de las reglas de BTC en 1H y 4H (E8.4), con velas inventadas.
+    test_btc_reserva.py           Pruebas de la evaluación de la reserva de BTC (E8.14), con datos inventados: nunca se abre la real.
+    test_btc_tendencia.py         Pruebas del control de tendencia (E8.13), con datos inventados.
+    test_costes_binance.py        Pruebas de los costes de Binance (E8.2), con cuentas a mano.
     test_estadistica.py
-    test_graficos.py          Pruebas de la página de gráficos.
+    test_financiacion.py          Pruebas del cobro de la financiación (E10.1), con cuentas a mano.
+    test_graficos.py              Pruebas de la página de gráficos.
     test_multiactivo.py
-    test_simulador.py         Pruebas del simulador de operaciones.
-    test_temporalidades.py    Pruebas de la comparación de tendencia entre temporalidades.
+    test_simulador.py             Pruebas del simulador de operaciones.
+    test_temporalidades.py        Pruebas de la comparación de tendencia entre temporalidades.
     test_tramos.py
-  mercado/                    Pruebas de mercado.
-    test_binance.py           Pruebas de la descarga de velas y funding de Binance (sin red: un servidor inventado).
-    test_binance_metricas.py  Pruebas de la descarga de métricas de Binance (sin red: un servidor inventado).
-    test_datos.py             Pruebas de la descarga y el guardado de velas.
+  mercado/                        Pruebas de mercado.
+    test_binance.py               Pruebas de la descarga de velas y funding de Binance (sin red: un servidor inventado).
+    test_binance_financiacion.py  Pruebas de la descarga para E10.1, sin red.
+    test_binance_metricas.py      Pruebas de la descarga de métricas de Binance (sin red: un servidor inventado).
+    test_datos.py                 Pruebas de la descarga y el guardado de velas.
     test_diarios.py
-    test_macro.py             Pruebas del calendario macro de EE. UU. (E8.9).
-    test_miedo.py             Pruebas de la descarga del índice de miedo y codicia, sin red.
-  proyecto/                   Pruebas de proyecto.
-    test_alta_usuario.py      Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.
-    test_contexto.py          Pruebas del mecanismo de contexto (scripts/contexto.py).
-    test_versiones.py         Pruebas del versionado y de la validación de commits (scripts/versiones.py).
-  riesgo/                     Pruebas de riesgo.
-    test_ficha.py             Pruebas de la ficha de riesgo, con casos calculados a mano.
-    test_riesgo.py            Pruebas de los límites de riesgo.
-  servidor/                   Pruebas de servidor.
-    test_servidor.py          Pruebas del gráfico de Zentora: velas en vivo y servidor local.
+    test_macro.py                 Pruebas del calendario macro de EE. UU. (E8.9).
+    test_miedo.py                 Pruebas de la descarga del índice de miedo y codicia, sin red.
+  proyecto/                       Pruebas de proyecto.
+    test_alta_usuario.py          Pruebas del alta de usuarios de Zentora (scripts/alta_usuario.py), sin red.
+    test_contexto.py              Pruebas del mecanismo de contexto (scripts/contexto.py).
+    test_versiones.py             Pruebas del versionado y de la validación de commits (scripts/versiones.py).
+  riesgo/                         Pruebas de riesgo.
+    test_ficha.py                 Pruebas de la ficha de riesgo, con casos calculados a mano.
+    test_riesgo.py                Pruebas de los límites de riesgo.
+  servidor/                       Pruebas de servidor.
+    test_servidor.py              Pruebas del gráfico de Zentora: velas en vivo y servidor local.
 ```
 <!-- mapa:fin -->
 

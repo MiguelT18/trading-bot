@@ -19,11 +19,20 @@ from nexa.laboratorio import (
     btc_reglas,
     btc_reserva,
     btc_tendencia,
+    financiacion,
     informe,
     multiactivo,
     temporalidades,
 )
-from nexa.mercado import binance, binance_metricas, deriv, diarios, miedo, velas
+from nexa.mercado import (
+    binance,
+    binance_financiacion,
+    binance_metricas,
+    deriv,
+    diarios,
+    miedo,
+    velas,
+)
 from nexa.servidor import api as servidor
 
 RAIZ = Path(__file__).resolve().parents[1]  # config.yaml y datos/ están en la raíz.
@@ -150,6 +159,8 @@ def main() -> None:
     ordenes.add_parser("btc-miedo", help="miedo y codicia como señal en BTC, contra el azar")
     ordenes.add_parser("descargar-multiactivo", help="cierres diarios de la cesta de la etapa 9")
     ordenes.add_parser("multiactivo", help="seguimiento de tendencia en varios mercados (solo descubrimiento)")
+    ordenes.add_parser("descargar-financiacion", help="contado, perpetuo y financiación de la etapa 10")
+    ordenes.add_parser("financiacion", help="cobrar la financiación de futuros (solo descubrimiento)")
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -200,6 +211,15 @@ def main() -> None:
         return
     if argumentos.orden == "multiactivo":
         print(multiactivo.ejecutar(RAIZ, config))
+        return
+    if argumentos.orden == "descargar-financiacion":
+        datos = config["financiacion"]
+        fallos = binance_financiacion.descargar(RAIZ, datos["mercados"], datos["desde"], datos["hasta"])
+        if fallos:
+            raise SystemExit("No se pudo completar la descarga de:\n  " + "\n  ".join(fallos))
+        return
+    if argumentos.orden == "financiacion":
+        print(financiacion.ejecutar(RAIZ, config))
         return
     if argumentos.orden == "servir":
         servidor.servir(argumentos.puerto, config)

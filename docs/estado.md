@@ -6,7 +6,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 ## Ahora
 - **Objetivo (DEC-057):** rentabilidad con seguimiento de tendencia en varios mercados reales, mostrados en Zentora.
   Los índices sintéticos se [archivaron](archivo/sinteticos/README.md). **No hay ventaja demostrada.**
-- **Etapa 10 (DEC-058):** reglas de E10.1 escritas en [Financiación](14-financiacion.md); falta ejecutarla.
+- **Etapa 10 (DEC-058):** reglas de E10.1 escritas en [Financiación](14-financiacion.md); código listo (`python -m nexa financiacion`).
 - **Fase actual:** etapa 7, gráfico de Zentora y guía al trader. Sprints y tareas en el [Tablero](tablero.md); los
   agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
 - **Mercados en Zentora:** 12 (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en
