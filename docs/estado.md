@@ -61,7 +61,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).
-- **Límites en % del saldo (DEC-061, E4.10, en revisión):** la ficha y el backtest ya no tienen cifras en USD. Sin
+- **Límites en % del saldo (DEC-061, E4.10, revisado):** la ficha y el backtest ya no tienen cifras en USD. Sin
   saldo la ficha no muestra límites; el backtest pide `backtest.saldo_inicial`. El riesgo abierto entre varias
   operaciones no se calcula: nada lleva más de una abierta.
 

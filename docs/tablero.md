@@ -30,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E4.10-a · Detalles de la revisión de E4.10 | Ninguno bloquea. (1) El informe del backtest dice «una cuenta aparte por mercado», pero la sección conjunta usa una sola cuenta. (2) La pérdida diaria corta al **alcanzar** el 2 %: con 1,9 % perdido aún abre otra de 0,5 % y el día puede acabar en 2,4 %; que Miguel diga si prefiere que no quepa. (3) Sobreviven mutaciones: que el informe no pase el saldo configurado a la simulación (dos sitios), quitar la holgura del límite exacto (ficha, simulador y pérdida diaria) y el lote mínimo cuando el paso es menor |
 | DEC-060-a · Detalles de la revisión de DEC-060 | Ninguno bloquea. (1) **Resuelto** (DEC-061): los límites van en % del saldo actual; 2 % al día. (2) El [plan](08-plan-de-trabajo.md#tamaño-de-posición-y-capital-dec-060) dice que el programa usa costes de MT5 Deriv; los comandos de BTC y de financiación usan los de Binance. (3) [Modos](04-modos-de-funcionamiento.md) y [Personalización](09-personalizacion.md), en pausa, solo hablan de MT5 y del riesgo diario: ponerlos al día al retomar la etapa 4. (4) `estado.md` (preguntas pendientes), `config.yaml` y `ficha.py` aún citan DEC-059 |
 | E10.2-a · Detalles de la revisión de E10.2 | Ninguno bloquea. (1) En el código solo están fijas las fechas: mercados, costes, desbalance y umbrales se leen de `config.yaml` (hoy coinciden con los escritos). (2) La marca de «ya se miró» vive en `datos/` de la copia donde se ejecuta, fuera de Git: abrirla desde la carpeta principal y dejar el resultado en los documentos. (3) Un zip corrupto o una respuesta cortada muestran un error sin explicar (no gastan el intento). (4) Ninguna prueba cubre el límite de huecos de un día ni la consola cp1252 (comprobada a mano en el ensayo) |
 | E10.1-a · Cerrar los huecos de la revisión de E10.1 | Ninguno bloquea: el código es correcto (comprobado aparte). (1) **Antes de abrir la confirmación:** nada impide abrirla cambiando `financiacion.hasta` en `config.yaml`, ni anota que se miró; hace falta un comando que exija autorización, use el criterio escrito (6 de 8 trimestres) y solo se pueda usar una vez. (2) Sobreviven mutaciones: quitar el corte de fechas de cobros o de velas en `ejecutar` (ninguna prueba cubre `ejecutar`), medir el 5 % sobre la suma de las patas en vez de su media y anualizar el Sharpe con 252. (3) Al citar la confirmación, recordar que la financiación de BTC de 2025-2026 ya se usó en la etapa 8 (lo dicen las reglas, no el criterio de confirmación). (4) Los riesgos de [Financiación](14-financiacion.md#riesgos-que-el-backtest-no-simula) no mencionan impuestos ni los tamaños mínimos de orden, que con poco capital pueden impedir reequilibrar |
@@ -54,7 +55,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E4.10 · Límites en % del saldo (DEC-061) | Ficha (`feat(riesgo)`) y backtest (`feat(backtest)!`): fuera los 2 y 5 USD; riesgo 0,5 % del saldo actual, máximo 1 %, 2 % al día. El backtest pide `backtest.saldo_inicial` y compara contra el azar en R | `pytest`, `ruff`, contexto; en `zentora/`, `npm test`, `typecheck` y `build` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -63,6 +63,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E4.10 · Límites en % del saldo (DEC-061) | 2026-12-20 | Revisor (agente). `8caeb30` y `d86dbe1`. **Aprobada.** pytest 325, ruff, contexto y `npm test`, `typecheck` y `build` ok; 18 de 24 mutaciones detectadas. Detalles en E4.10-a. Versión 0.44.0 |
 | E10.1-b · Confirmación de E10.1 | 2026-12-20 | Autorizada por Miguel. **No confirmada** (1,29 % anual, se pedía 4 %; los otros tres criterios, sí). Etapa 10 cerrada |
 | E10.2 · Comando protegido de la confirmación | 2026-12-20 | Revisor (agente). **Aprobado; no se ha abierto ni se ha descargado 2025 o después.** pytest 317, ruff y contexto ok. Regla, costes y criterio son los del descubrimiento y los escritos (6 de 8 trimestres equivale al 70 %); fechas 2025-01-01 a 2026-11 completas; la marca se escribe antes de mostrar; el ensayo, con la consola en cp1252, reproduce E10.1; URL y sumas comprobadas con 2024-12. Huecos en E10.2-a |
 | DEC-061 · Límites de riesgo en % | 2026-12-20 | Revisor (agente). `96b660b` y `41c7865`, solo documentación. Aprobada en la segunda revisión; el código aún no lo aplica (E4.10). pytest 317, ruff y contexto ok. Sin versión |

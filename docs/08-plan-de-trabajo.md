@@ -65,7 +65,7 @@ costes que usa hoy el programa son los de MT5 Deriv, no los de IBKR.
 |---|---|---|
 | E4.8 | **Lote por riesgo en la ficha:** opción «riesgo % del saldo actual», sin cambiar lo que hace por defecto (hecha, 0.42.0) | `nexa/riesgo/ficha.py`, la app y pruebas |
 | E4.9 | **Registro de depósitos, resultados y regla de parada**, cuando haya una cuenta demo conectada | Depósitos aparte de ganancias y aviso de parada, con pruebas |
-| E4.10 | **Límites en % del saldo (DEC-061)** en la ficha, el backtest y `config.yaml`, quitando los 2 y 5 USD | Pruebas; el riesgo abierto, cuando haya una cuenta conectada |
+| E4.10 | **Límites en % del saldo (DEC-061)** en la ficha, el backtest y `config.yaml`, quitando los 2 y 5 USD (hecha, 0.44.0) | Pruebas; el riesgo abierto, cuando haya una cuenta conectada |
 
 ## Etapa 4 · Personalización y modos automático y manual
 Objetivo: que el usuario elija cómo opera el agente y que pueda pasar de automático a manual.
