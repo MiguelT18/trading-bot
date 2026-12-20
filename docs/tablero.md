@@ -30,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E11-a · Detalles de la segunda revisión de la etapa 11 | Ninguno bloquea. (1) Sin prueba: que `parar` no envíe si ya hay una orden en cola y que en IBKR no haya segunda vuelta de ventas (quitarlo no rompe nada). (2) `cuentas.abrir` solo anota `ErrorCuenta` y `Bloqueo` de IBKR: otro error al conectar impediría que `parar` cierre Binance (solo con IBKR activado). (3) En IBKR, si fallan a la vez la cancelación y la lectura de órdenes, `parar` envía aunque haya una en cola. (4) Si la orden de futuros queda en cola, se vende el contado y el corto que entre después se recompra en el ciclo siguiente. (5) La forma de las órdenes condicionales sigue sin comprobar contra la testnet |
 | E4.10-a · Detalles de la revisión de E4.10 | Ninguno bloquea. (1) El informe del backtest dice «una cuenta aparte por mercado», pero la sección conjunta usa una sola cuenta. (2) La pérdida diaria corta al **alcanzar** el 2 %: con 1,9 % perdido aún abre otra de 0,5 % y el día puede acabar en 2,4 %; que Miguel diga si prefiere que no quepa. (3) Sobreviven mutaciones: que el informe no pase el saldo configurado a la simulación (dos sitios), quitar la holgura del límite exacto (ficha, simulador y pérdida diaria) y el lote mínimo cuando el paso es menor |
 | DEC-060-a · Detalles de la revisión de DEC-060 | Ninguno bloquea. (1) **Resuelto** (DEC-061): los límites van en % del saldo actual; 2 % al día. (2) El [plan](08-plan-de-trabajo.md#tamaño-de-posición-y-capital-dec-060) dice que el programa usa costes de MT5 Deriv; los comandos de BTC y de financiación usan los de Binance. (3) [Modos](04-modos-de-funcionamiento.md) y [Personalización](09-personalizacion.md), en pausa, solo hablan de MT5 y del riesgo diario: ponerlos al día al retomar la etapa 4. (4) `estado.md` (preguntas pendientes), `config.yaml` y `ficha.py` aún citan DEC-059 |
 | E10.2-a · Detalles de la revisión de E10.2 | Ninguno bloquea. (1) En el código solo están fijas las fechas: mercados, costes, desbalance y umbrales se leen de `config.yaml` (hoy coinciden con los escritos). (2) La marca de «ya se miró» vive en `datos/` de la copia donde se ejecuta, fuera de Git: abrirla desde la carpeta principal y dejar el resultado en los documentos. (3) Un zip corrupto o una respuesta cortada muestran un error sin explicar (no gastan el intento). (4) Ninguna prueba cubre el límite de huecos de un día ni la consola cp1252 (comprobada a mano en el ensayo) |
@@ -55,7 +56,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E11.1 a E11.6 · Automático en cuentas de práctica (trading-bot-c9), segunda revisión | Corregidos los cuatro fallos y los dos detalles de la primera en `5356a60`: `parar` no repite órdenes sin ejecutar ni se detiene por un error o un bloqueo de IBKR, y el bucle deshace una pata sin la otra. Sigue **sin probar contra ninguna cuenta** | `python -m pytest tests/operar`; repetir los cuatro casos de la primera revisión |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -64,6 +64,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E11.1 a E11.6 · Automático en cuentas de práctica (DEC-062) | 2026-12-20 | Revisor (agente). Devuelta una vez (cuatro fallos) y **aprobada** con `5356a60`. pytest 379, ruff y contexto ok; sondas con cuentas simuladas; 6 de 8 mutaciones de los arreglos detectadas. **Sin probar contra ninguna cuenta.** Detalles en E11-a. Versión 0.45.0 |
 | E4.10 · Límites en % del saldo (DEC-061) | 2026-12-20 | Revisor (agente). `8caeb30` y `d86dbe1`. **Aprobada.** pytest 325, ruff, contexto y `npm test`, `typecheck` y `build` ok; 18 de 24 mutaciones detectadas. Detalles en E4.10-a. Versión 0.44.0 |
 | E10.1-b · Confirmación de E10.1 | 2026-12-20 | Autorizada por Miguel. **No confirmada** (1,29 % anual, se pedía 4 %; los otros tres criterios, sí). Etapa 10 cerrada |
 | E10.2 · Comando protegido de la confirmación | 2026-12-20 | Revisor (agente). **Aprobado; no se ha abierto ni se ha descargado 2025 o después.** pytest 317, ruff y contexto ok. Regla, costes y criterio son los del descubrimiento y los escritos (6 de 8 trimestres equivale al 70 %); fechas 2025-01-01 a 2026-11 completas; la marca se escribe antes de mostrar; el ensayo, con la consola en cp1252, reproduce E10.1; URL y sumas comprobadas con 2024-12. Huecos en E10.2-a |

@@ -3,6 +3,15 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.45.0] · 2026-12-20 · Nexa puede operar sola en cuentas de práctica
+
+### Añadido
+- Nexa puede enviar y cancelar órdenes por su cuenta **solo en cuentas de práctica** (testnet de Binance; la de papel de IBKR solo para saldo y parada por ahora). No hay forma de usar una cuenta real. **Todavía no se ha probado contra ninguna cuenta:** faltan tus claves de prueba.
+- Lo que opera es una candidata **que no está aprobada** (cobrar la financiación de cripto, que no se confirmó): sirve para medir costes y comparar con las pruebas, no para ganar dinero.
+- Antes de cada orden aplica tus límites sobre el saldo, y si una mitad de la cobertura falla, deshace la otra y te avisa.
+- Botón de parada (`python -m nexa parar`): cancela y cierra todo. Si algo no se puede cerrar, te dice qué revisar a mano.
+- Vigilante que la reinicia si se cae, avisos al celular, registro de cada operación e informe semanal.
+
 ## [0.44.0] · 2026-12-20 · Los límites de riesgo siguen a tu saldo
 
 ### Cambiado

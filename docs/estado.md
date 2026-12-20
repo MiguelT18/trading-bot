@@ -4,7 +4,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
-- **Etapa 11 en curso (DEC-062):** Nexa en automático **solo en cuentas de práctica** (testnet de Binance y papel de IBKR). [Reglas](15-automatico.md). Programado: conexión y lectura de saldo (`python -m nexa saldo`). Envío y cancelación de órdenes. Límites de DEC-061 y botón de parada (`parar`, `reanudar`). Bucle automático con la financiación (`operar`) y vigilante (`vigilar`). Registro e informe semanal (`informe-semanal`). Corregidos los cuatro fallos de la primera revisión; pendiente de la segunda. **Sin probar contra ninguna cuenta: faltan las claves.**
+- **Etapa 11 en curso (DEC-062):** Nexa en automático **solo en cuentas de práctica** (testnet de Binance y papel de IBKR). [Reglas](15-automatico.md). Programado: conexión y lectura de saldo (`python -m nexa saldo`). Envío y cancelación de órdenes. Límites de DEC-061 y botón de parada (`parar`, `reanudar`). Bucle automático con la financiación (`operar`) y vigilante (`vigilar`). Registro e informe semanal (`informe-semanal`). Revisado y publicado en la 0.45.0. **Sin probar contra ninguna cuenta: faltan las claves.**
 - **Objetivo (DEC-057):** rentabilidad con seguimiento de tendencia en varios mercados reales, mostrados en Zentora.
   Los índices sintéticos se [archivaron](archivo/sinteticos/README.md). **No hay ventaja demostrada.**
 - **Etapa 10 cerrada sin ventaja (DEC-058):** cobrar la financiación aprobó en 2020-2024 (7,26 % anual) y no se
@@ -34,7 +34,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   zonas se ajustaron con un índice sintético: en mercados reales son un **supuesto**.
 - **Datos locales:** los de Boom y Crash y las marcas de la revisión a ciegas están en `datos/archivo/sinteticos/`.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.44.0) en `nexa/__init__.py`. La etiqueta
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.45.0) en `nexa/__init__.py`. La etiqueta
   `v0.39.1` quedó en el commit anterior al de publicación (mismo código, sin el número nuevo) y no se mueve.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
@@ -57,7 +57,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Etapa 9 cerrada sin ventaja (DEC-056):** la tendencia de 12 meses en 13 mercados, sin optimizar, no aprueba
   (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
-- **Siguiente paso:** corregir lo que devolvió la revisión de E11.1 a E11.6 ([Tablero](tablero.md)); no usar el automático hasta entonces. Después, que Miguel ponga las claves de la testnet ([guía](07-guia-instalacion.md),
+- **Siguiente paso:** que Miguel ponga las claves de la testnet ([guía](07-guia-instalacion.md),
   paso 7) y confirme las candidatas. En Zentora quedan las
   líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
