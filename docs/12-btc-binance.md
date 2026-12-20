@@ -317,7 +317,28 @@ así que este resultado era en buena parte esperable. La reserva sigue sin abrir
 - Decidiendo con el dato de 1, 4, 12 y 24 h antes, la R neta es +0,112, +0,082, +0,013 y +0,030: el efecto se
   apaga con la antigüedad del dato, sin indicio de que mire el futuro.
 - Desplazando la señal en el tiempo (1.000 veces, conservando sus rachas), la original supera al 99,7 %.
-- Con bootstrap por meses y por trimestres, el límite al 90 % sigue en positivo (+0,044 y +0,033) y al 99 %
+- Con bootstrap por meses y por trimestres, el límite al 90 % sigue en positivo (+0,025 y +0,014; corregido en la revisión, antes decía +0,044 y +0,033, que eran el límite al 80 %) y al 99 %
   queda algo bajo cero (−0,003 y −0,027).
 - **Puntos débiles:** 23 de 56 meses no terminan en positivo; 2022 pierde y 2025 apenas gana; solo compra, en
   años en que BTC subió (el azar lo descuenta, pero no cubre una caída larga distinta de la de 2022).
+
+**Revisión de E8.12 (2026-12-19).** Aprobada. Un cálculo aparte desde los archivos, sin usar el código del
+laboratorio, da las mismas 484 operaciones, +47,52R y 13,84R de caída. No cambia la regla ni el veredicto.
+- **La marca de tiempo de las métricas no adelanta datos:** el cambio del ratio con marca T se mueve junto con
+  el precio de los 5 minutos anteriores a T (correlación de 0,25 a 0,46 según el año) y no con los posteriores
+  (alrededor de 0 o algo negativa). Con 5 minutos de retraso hay margen **(inferencia: no se encontró
+  documentación de Binance sobre los archivos)**.
+- **Azar:** con 20.000 series la supera al azar al 99,95 %; contando además las 21 comparaciones de E8.10 (84
+  miradas, Bonferroni p < 0,0006) pasa por muy poco. Ningún cálculo de estos corrige que la señal se eligiera
+  con los mismos datos.
+- **Se parece a seguir la tendencia (riesgo):** el 77 % de las horas con señal vienen de una subida de 24 h
+  (45 % sin señal) y el 86 % de una de 72 h (43 %). El azar de la misma ventana de 3 meses no descarta que lo
+  que funcione sea comprar tras subidas, y no el ratio en sí.
+- **Concentración:** quitando cualquier año sigue en positivo (de +0,076 a +0,137 R por operación), pero los 8
+  mejores meses de 56 suman más que el total.
+- **Costes:** con un deslizamiento del 0,05 % y una comisión del 0,07 % por lado queda en +0,046 R; con 0,10 % y
+  0,05 %, en +0,022 R.
+- **La reserva tiene poca fuerza para confirmarla (aproximación):** DEC-039 pide en ella solo resultado neto
+  positivo y 30 operaciones. Con unas 150 operaciones esperadas, una señal sin ventaja saldría en positivo
+  cerca de una vez de cada tres, según cómo se mueva BTC. Conviene que Miguel fije qué cuenta como confirmada
+  **antes** de abrirla.
