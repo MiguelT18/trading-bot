@@ -1,8 +1,29 @@
 """Registro de lo que hace Nexa en automático, un archivo por candidata (datos/operar/registro/)."""
 
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+
+MARCA = re.compile(r"<!-- ordenes: ([^>]*?) -->")  # Qué órdenes recogió un informe guardado.
+
+
+def en_usdt(comisiones: dict, simbolo: str, precio: float) -> float | None:
+    """None si alguna comisión va en una moneda que no se sabe convertir (BNB, por ejemplo)."""
+    total = 0.0
+    for moneda, importe in comisiones.items():
+        if moneda not in ("USDT", simbolo.removesuffix("USDT")):
+            return None
+        total += importe if moneda == "USDT" else importe * precio
+    return total
+
+
+def clave_de_orden(fila: dict) -> str:
+    return f"{fila.get('cuenta')}:{fila.get('id')}"
+
+
+def ordenes_en(texto: str) -> set[str]:
+    return {c for marca in MARCA.findall(texto) for c in marca.split(",") if c}
 
 
 def carpeta(raiz: Path) -> Path:
@@ -30,18 +51,28 @@ def leer(raiz: Path, candidata: str) -> list[dict]:
 
 
 def informe_semanal(almacen, config: dict, ahora: float) -> str:
-    """Los últimos 7 días de cada candidata frente a lo que supusieron sus pruebas. Lo guarda en el almacén."""
+    """Los últimos 7 días de cada candidata frente a lo que supusieron sus pruebas. Lo guarda en el almacén.
+
+    Añade las órdenes anteriores que ningún informe guardado haya recogido.
+    """
     fin = datetime.fromtimestamp(ahora, UTC)
     desde = fin - timedelta(days=7)
     lineas = [f"# Automático en cuentas de práctica: {desde:%Y-%m-%d} a {fin:%Y-%m-%d}", "",
               "Testnet: precios y liquidez propios. Estas cifras **no** demuestran lo que pasaría en real."]
     supuestos = config["financiacion"]
+    informadas, incluidas = almacen.informadas(), []
     for candidata in config["automatico"]["candidatas"]:
-        filas = almacen.leer(candidata, desde)
-        ordenes = [f for f in filas if f["tipo"] == "orden"]
+        todas = almacen.leer(candidata)
+        filas = [f for f in todas if datetime.fromisoformat(f["momento"]) >= desde]
+        antiguas = [f for f in todas if f["tipo"] == "orden" and datetime.fromisoformat(f["momento"]) < desde
+                    and clave_de_orden(f) not in informadas]
+        ordenes = antiguas + [f for f in filas if f["tipo"] == "orden"]
+        incluidas += [clave_de_orden(f) for f in ordenes]
         lineas += ["", f"## {candidata.capitalize()}", "",
                    (f"- Órdenes: {len(ordenes)}; rechazadas por límites: {sum(f['tipo'] == 'rechazo' for f in filas)}; "
                     f"fallidas: {sum(f['tipo'] == 'fallo' for f in filas)}.")]
+        if antiguas:
+            lineas.append(f"- De esas órdenes, {len(antiguas)} son anteriores a la semana y no se habían informado.")
         for cuenta, comision in (("contado", "comision_contado"), ("futuros", "comision_futuros")):
             propias = [f for f in ordenes if f["cuenta"] == cuenta]
             if not propias:
@@ -60,6 +91,6 @@ def informe_semanal(almacen, config: dict, ahora: float) -> str:
             lineas.append(f"- Saldo de Binance: {saldos[0]:,.2f} → {saldos[-1]:,.2f} USD "
                           f"({100 * (saldos[-1] / saldos[0] - 1):+.2f} %; incluye el vaivén de monedas sin cubrir).")
     lineas += ["", "Pruebas de la financiación: 7,26 % anual en 2020-2024 y 1,29 % en 2025-2026 (docs/14)."]
-    texto = "\n".join(lineas) + "\n"
+    texto = "\n".join([*lineas, "", f"<!-- ordenes: {','.join(incluidas)} -->"]) + "\n"
     almacen.informe(ahora, texto)
     return texto

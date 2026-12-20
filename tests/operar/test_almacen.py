@@ -11,7 +11,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 
-from nexa.operar import almacen, botones
+from nexa.operar import almacen, botones, registro
 from nexa.operar.seguridad import Bloqueo
 from tests.operar.test_bucle import CONFIG, Cuenta, bucle
 
@@ -43,8 +43,10 @@ class Base:
                 self.estado.pop(clave, None)
             else:
                 salida = [{"valor": self.estado[clave]}] if clave in self.estado else []
-        elif ruta == "operar_informes":
+        elif ruta == "operar_informes" and metodo == "POST":
             self.informes.append(cuerpo)
+        elif ruta == "operar_informes":
+            salida = [{"texto": i["texto"]} for i in self.informes]
         elif ruta == "rpc/operar_tomar_cerrojo":
             if self.turno in (None, cuerpo["p_dueno"]):
                 self.turno = cuerpo["p_dueno"]
@@ -139,7 +141,7 @@ def test_si_supabase_se_cae_no_abre_mas_deshace_y_no_pierde_el_registro(tmp_path
 def sin_esperas(monkeypatch):
     """El botón de parada espera unos segundos entre vueltas; aquí no hay nada que esperar."""
     cerrar = botones.parada.cerrar_todo
-    monkeypatch.setattr(botones.parada, "cerrar_todo", lambda abiertas: cerrar(abiertas, dormir=lambda s: None))
+    monkeypatch.setattr(botones.parada, "cerrar_todo", lambda abiertas, **k: cerrar(abiertas, dormir=lambda s: None, **k))
 
 
 def test_parar_avisa_si_no_puede_marcar_en_supabase(tmp_path, monkeypatch):
@@ -214,3 +216,34 @@ def test_parar_en_modo_archivo_avisa_de_que_no_detiene_al_de_la_nube(tmp_path, m
     monkeypatch.setattr(botones.cuentas, "abrir", lambda *a, **k: {})
     assert botones.parar(tmp_path, CONFIG) is None
     assert "solo vale en este equipo" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("donde", ["supabase", "archivo"])
+def test_el_informe_recoge_una_sola_vez_las_ordenes_antiguas(tmp_path, donde):
+    guardado = supabase(tmp_path, Base()) if donde == "supabase" else almacen.Archivo(tmp_path)
+    ahora = 1_800_000_000.0
+    orden = {"cuenta": "contado", "simbolo": "BTCUSDT", "cantidad": 1, "precio": 100.0, "deslizamiento_pb": None,
+             "comision_usdt": 0.1}
+    guardado.anotar("financiacion", ahora - 30 * 86400, "orden", id="vieja", **orden)
+    guardado.anotar("financiacion", ahora - 3600, "orden", id="nueva", **orden)
+    primero = registro.informe_semanal(guardado, CONFIG, ahora)
+    assert "Órdenes: 2" in primero and "1 son anteriores" in primero and "contado:vieja" in primero
+    segundo = registro.informe_semanal(guardado, CONFIG, ahora + 7200)
+    assert "Órdenes: 1" in segundo and "anteriores" not in segundo
+
+
+@pytest.mark.parametrize("caida", [False, True])
+def test_parar_anota_lo_que_cierra_y_cierra_aunque_no_pueda_anotar(tmp_path, monkeypatch, caida):
+    base = Base()
+    contado = Cuenta(5000, {"BTCUSDT": 2.0})
+    guardado = supabase(tmp_path, base)
+    monkeypatch.setattr(almacen, "abrir", lambda *a: guardado)
+    monkeypatch.setattr(botones.cuentas, "abrir", lambda *a, **k: {"contado": contado})
+    base.caida = caida
+    botones.parar(tmp_path, CONFIG)
+    assert contado.libro == {"BTCUSDT": 0}
+    if not caida:
+        fila = base.registro[-1]
+        assert (fila["candidata"], fila["tipo"], fila["datos"]["origen"]) == ("financiacion", "orden", "parar")
+        assert fila["datos"]["lado"] == "SELL" and fila["datos"]["comision_usdt"] == 0.01
+        assert fila["datos"]["deslizamiento_pb"] == pytest.approx(-10)

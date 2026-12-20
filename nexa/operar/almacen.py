@@ -69,10 +69,20 @@ class Archivo:
     def reanudar(self) -> None:
         parada.reanudar(self.raiz)
 
+    def _informadas(self) -> Path:
+        return self.raiz / "datos" / "operar" / "informadas.txt"
+
+    def informadas(self) -> set[str]:
+        archivo = self._informadas()
+        return registro.ordenes_en(archivo.read_text(encoding="utf-8")) if archivo.is_file() else set()
+
     def informe(self, momento: float, texto: str) -> None:
         salida = self.raiz / "datos" / "resultados" / "automatico_semanal.md"
         salida.parent.mkdir(parents=True, exist_ok=True)
         salida.write_text(texto, encoding="utf-8")
+        self._informadas().parent.mkdir(parents=True, exist_ok=True)
+        with self._informadas().open("a", encoding="utf-8") as archivo:  # El informe se sobrescribe; esto no.
+            archivo.write("".join(f"{m.group(0)}\n" for m in registro.MARCA.finditer(texto)))
 
     def tomar(self, dueno: str, segundos: int) -> bool:
         return True
@@ -158,8 +168,16 @@ class Supabase:
     def reanudar(self) -> None:
         self._pedir("DELETE", "operar_estado?clave=eq.parada")
 
+    def informadas(self) -> set[str]:
+        filas = self._pedir("GET", f"operar_informes?select=texto&order=momento.desc&limit={PAGINA}")
+        if not isinstance(filas, list):
+            raise ErrorAlmacen("Supabase operar_informes: respuesta inesperada")
+        return registro.ordenes_en("\n".join(f["texto"] for f in filas))
+
     def informe(self, momento: float, texto: str) -> None:
-        Archivo(self.raiz).informe(momento, texto)
+        salida = self.raiz / "datos" / "resultados" / "automatico_semanal.md"  # Copia; la que vale es la tabla.
+        salida.parent.mkdir(parents=True, exist_ok=True)
+        salida.write_text(texto, encoding="utf-8")
         try:
             self._pedir("POST", "operar_informes", {"momento": _iso(momento), "texto": texto}, "return=minimal")
         except ErrorAlmacen as error:

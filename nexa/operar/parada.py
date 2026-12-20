@@ -26,12 +26,13 @@ def reanudar(raiz: Path) -> None:
     marca(raiz).unlink(missing_ok=True)
 
 
-def cerrar_todo(cuentas: dict, dormir=time.sleep) -> list[str]:
+def cerrar_todo(cuentas: dict, dormir=time.sleep, hechas: list | None = None) -> list[str]:
     """Devuelve lo que no se pudo cancelar o cerrar. Ningún fallo detiene lo demás.
 
     Una segunda vuelta, unos segundos después, recoge lo que el bucle estuviera enviando. En IBKR solo se avisa:
-    allí una venta de más abriría un corto.
+    allí una venta de más abriría un corto. En `hechas` quedan las órdenes ejecutadas, para anotarlas después.
     """
+    hechas = [] if hechas is None else hechas
     fallos: list[str] = []
     fallidos: set = set()
     for nombre, cuenta in cuentas.items():
@@ -39,11 +40,11 @@ def cerrar_todo(cuentas: dict, dormir=time.sleep) -> list[str]:
             cuenta.cancelar_todo()
         except Exception as error:  # noqa: BLE001  # El botón de parada sigue pase lo que pase.
             fallos.append(f"{nombre}: no se pudieron cancelar las órdenes ({_texto(error)})")
-        _cerrar(nombre, cuenta, fallidos, fallos)
+        _cerrar(nombre, cuenta, fallidos, fallos, hechas)
     dormir(ESPERA)
     for nombre, cuenta in cuentas.items():
         if nombre != "ibkr":
-            _cerrar(nombre, cuenta, fallidos, fallos)
+            _cerrar(nombre, cuenta, fallidos, fallos, hechas)
         try:
             quedan = [s for s, q in _abiertas_por_cerrar(nombre, cuenta).items() if (nombre, s) not in fallidos]
         except Exception as error:  # noqa: BLE001
@@ -68,7 +69,14 @@ def _abiertas_por_cerrar(nombre: str, cuenta) -> dict[str, float]:
     return {s: q for s, q in cuenta.posiciones().items() if q and _cantidad(nombre, cuenta, s, abs(q))}
 
 
-def _cerrar(nombre: str, cuenta, fallidos: set, fallos: list[str]) -> None:
+def _precio(cuenta, simbolo: str) -> float | None:
+    try:
+        return cuenta.precio(simbolo)
+    except Exception:  # noqa: BLE001  Solo sirve para medir el deslizamiento: nunca impide cerrar.
+        return None
+
+
+def _cerrar(nombre: str, cuenta, fallidos: set, fallos: list[str], hechas: list) -> None:
     """Cierra una vez lo que se lee ahora. Nunca envía más de lo leído ni repite una orden sin ejecutar."""
     try:
         posiciones = _abiertas_por_cerrar(nombre, cuenta)
@@ -90,8 +98,12 @@ def _cerrar(nombre: str, cuenta, fallidos: set, fallos: list[str]) -> None:
                 cantidad = _cantidad(nombre, cuenta, simbolo, restante)
                 if not cantidad:
                     break
-                hecho = cuenta.enviar(simbolo, "SELL" if posicion > 0 else "BUY", cantidad,
-                                      f"nx-parar-{int(time.time())}-{numero}-{trozo}", reducir=True)
+                lado, esperado = "SELL" if posicion > 0 else "BUY", _precio(cuenta, simbolo)
+                hecho = cuenta.enviar(simbolo, lado, cantidad, f"nx-parar-{int(time.time())}-{numero}-{trozo}",
+                                      reducir=True)
+                if hecho.cantidad:
+                    hechas.append({"momento": time.time(), "cuenta": nombre, "simbolo": simbolo, "lado": lado,
+                                   "cantidad_pedida": cantidad, "precio_esperado": esperado, "hecho": hecho})
                 if hecho.cantidad < cantidad * 0.999:
                     raise ErrorCuenta(f"se ejecutaron {hecho.cantidad} de {cantidad}; la orden puede seguir en cola")
                 restante -= hecho.cantidad

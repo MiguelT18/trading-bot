@@ -177,7 +177,7 @@ class Bucle:
         desliz = signo * (hecho.precio / precio - 1) * 10_000 if hecho.precio else None
         self._anotar("orden", id=hecho.id, cantidad=hecho.cantidad, precio_esperado=precio, precio=hecho.precio,
                      deslizamiento_pb=desliz, comisiones=hecho.comisiones,
-                     comision_usdt=_en_usdt(hecho.comisiones, objetivo.simbolo, hecho.precio), **pedida)
+                     comision_usdt=registro.en_usdt(hecho.comisiones, objetivo.simbolo, hecho.precio), **pedida)
         posiciones[clave] = antes + signo * hecho.cantidad
         return hecho.cantidad >= cantidad * 0.999
 
@@ -190,13 +190,3 @@ class Bucle:
             self._anotar("financiacion", simbolo=cobro["simbolo"], importe=cobro["importe"])
         estado["cobros_desde"] = max([desde, *(c["momento"] + 1 for c in nuevos)])
         self.almacen.guardar_estado(estado)
-
-
-def _en_usdt(comisiones: dict, simbolo: str, precio: float) -> float | None:
-    """None si alguna comisión va en una moneda que no se sabe convertir (BNB, por ejemplo)."""
-    total = 0.0
-    for moneda, importe in comisiones.items():
-        if moneda not in ("USDT", simbolo.removesuffix("USDT")):
-            return None
-        total += importe if moneda == "USDT" else importe * precio
-    return total

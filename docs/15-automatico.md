@@ -95,3 +95,7 @@ ninguno de los dos vio al entrenar, y todo a la vez:
 
 Cada propuesta, aprobada o no, queda registrada. Hoy **no hay ningún modelo que reentrenar**: ninguna candidata usa uno
 y el LightGBM de E8.11 no aprobó.
+
+## Registro e informe
+`parar` anota las órdenes con las que cierra (`origen: parar`), después de cerrarlas. El informe semanal cubre 7 días y
+añade las órdenes anteriores que ningún informe guardado haya recogido; cada informe deja anotado cuáles recogió.
