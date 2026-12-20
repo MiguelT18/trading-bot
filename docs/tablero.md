@@ -57,6 +57,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E11-c · Caída al leer las órdenes de futuros de Demo (trading-bot-c9) | `04bd9a8`: Demo responde `FILLED` sin `avgPrice`; ahora se consulta la orden y lo ilegible es `ErrorCuenta`, y las caídas quedan en `datos/operar/errores.log`. Probado en Demo: abrir, `parar`, `reanudar` y reabrir sin caídas. **Pendiente, sin tarea:** `parar` no anota sus órdenes en el registro | `python -m pytest tests/operar`; hay un `vigilar` corriendo en Demo: no ejecutar `operar`, `vigilar` ni `parar` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
