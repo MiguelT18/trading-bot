@@ -59,6 +59,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E11.9-a · Detalles de E11.9 (trading-bot-c9) | `72bbdf0`: `parar` no pide precios antes de cerrar (deslizamiento contra el precio posterior) y la marca de informada lleva el símbolo. Un resto rechazado por pequeño no cuenta como fallo | `python -m pytest tests/operar`. Render opera en Demo y el `.env` apunta a Supabase: no ejecutar `operar`, `vigilar`, `parar`, `reanudar` ni `informe-semanal` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
