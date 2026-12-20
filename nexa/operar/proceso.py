@@ -4,6 +4,7 @@ import socket
 import subprocess
 import sys
 import time
+import traceback
 import urllib.request
 from pathlib import Path
 
@@ -32,6 +33,14 @@ def avisador(raiz: Path, abrir=urllib.request.urlopen):
                 print("No se pudo enviar el aviso al celular.", flush=True)
 
     return avisar
+
+
+def anotar_caida(raiz: Path) -> None:
+    """Añade el error que está saltando a datos/operar/errores.log."""
+    archivo = raiz / "datos" / "operar" / "errores.log"
+    archivo.parent.mkdir(parents=True, exist_ok=True)
+    with archivo.open("a", encoding="utf-8") as salida:
+        salida.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}\n{traceback.format_exc()}\n")
 
 
 def operar(raiz: Path, config: dict) -> int:
@@ -64,6 +73,9 @@ def operar(raiz: Path, config: dict) -> int:
             time.sleep(config["automatico"]["intervalo_s"])
     except KeyboardInterrupt:
         return 0
+    except Exception:
+        anotar_caida(raiz)  # La consola del proceso se pierde al reiniciar.
+        raise
     finally:
         cerrojo.close()
 

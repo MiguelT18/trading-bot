@@ -172,3 +172,11 @@ def test_el_aviso_va_a_ntfy_con_el_tema_del_env(tmp_path, monkeypatch):
     enviados = []
     proceso.avisador(tmp_path, abrir=lambda p, timeout: enviados.append(p))("hola")
     assert enviados[0].full_url == "https://ntfy.sh/tema-largo" and enviados[0].data == b"hola"
+
+
+def test_una_caida_queda_escrita(tmp_path):
+    try:
+        raise KeyError("avgPrice")
+    except KeyError:
+        proceso.anotar_caida(tmp_path)
+    assert "avgPrice" in (tmp_path / "datos" / "operar" / "errores.log").read_text(encoding="utf-8")

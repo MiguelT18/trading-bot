@@ -12,6 +12,8 @@ import urllib.request
 from nexa.operar.ordenes import Abierta, Ejecucion, ErrorCuenta
 from nexa.operar.seguridad import exigir_binance
 
+INTENTOS = 5  # Consultas a una orden recién enviada.
+
 
 class _SinRedireccion(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):  # Una redirección podría sacar la petición de la testnet.
@@ -27,6 +29,7 @@ class Binance:
     """Lo común a contado y futuros: firma, reloj y reglas de cada símbolo."""
 
     tipo = ""
+    _dormir = staticmethod(time.sleep)
 
     def __init__(self, url: str, clave: str, secreto: str, simbolos: list[str], enviar=_enviar_http, reloj=time.time):
         self.url = exigir_binance(self.tipo, url)
@@ -166,14 +169,31 @@ class Futuros(Binance):
         if reducir:
             parametros["reduceOnly"] = "true"
         datos = self._pedir("POST", "/fapi/v1/order", parametros)
+        if not _terminada(datos):  # Demo no siempre devuelve el resultado junto con la orden.
+            datos = self._consultar(simbolo, id_cliente)
         comisiones: dict[str, float] = {}
         try:  # La orden ya está hecha: si no se leen las comisiones, no es un fallo de la orden.
             for parte in self._pedir("GET", "/fapi/v1/userTrades", {"symbol": simbolo, "orderId": datos["orderId"]}):
                 moneda = parte["commissionAsset"]
                 comisiones[moneda] = comisiones.get(moneda, 0.0) + float(parte["commission"])
-        except ErrorCuenta:
+        except (ErrorCuenta, KeyError, TypeError, ValueError):
             comisiones = {}
         return Ejecucion(str(datos["orderId"]), float(datos["executedQty"]), float(datos["avgPrice"]), comisiones)
+
+    def _consultar(self, simbolo: str, id_cliente: str) -> dict:
+        """La orden recién enviada, esperando unos segundos a que termine."""
+        datos, fallo = None, None
+        for _ in range(INTENTOS):
+            try:
+                datos = self._pedir("GET", "/fapi/v1/order", {"symbol": simbolo, "origClientOrderId": id_cliente})
+            except ErrorCuenta as error:  # Recién creada puede no aparecer todavía.
+                fallo = error
+            if _terminada(datos):
+                return datos
+            self._dormir(1)
+        if isinstance(datos, dict) and {"orderId", "executedQty", "avgPrice"} <= datos.keys():
+            return datos  # Sigue sin terminar: se devuelve lo ejecutado hasta ahora.
+        raise fallo or ErrorCuenta(f"Binance futuros: orden {id_cliente} enviada, pero sin resultado legible.")
 
     def cobros(self, desde_ms: int) -> list[dict]:
         """Financiación cobrada (positiva) o pagada desde `desde_ms`."""
@@ -213,6 +233,11 @@ class Futuros(Binance):
         for leer in (self._normales, self._stops):  # Si fallan las condicionales, las normales ya están canceladas.
             for orden in leer():
                 self.cancelar(orden)
+
+
+def _terminada(datos) -> bool:
+    return (isinstance(datos, dict) and {"orderId", "executedQty", "avgPrice"} <= datos.keys()
+            and datos.get("status") in ("FILLED", "CANCELED", "EXPIRED", "REJECTED"))
 
 
 def _ordenes(datos, convertir) -> list[Abierta]:

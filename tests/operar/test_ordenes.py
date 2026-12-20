@@ -35,7 +35,7 @@ def test_redondea_hacia_abajo_y_respeta_el_minimo():
 
 
 def test_futuros_reduce_sin_abrir_y_pone_el_stop_como_condicional():
-    web = Web({("POST", "/fapi/v1/order"): {"orderId": 8, "executedQty": "1", "avgPrice": "10"},
+    web = Web({("POST", "/fapi/v1/order"): {"orderId": 8, "executedQty": "1", "avgPrice": "10", "status": "FILLED"},
                ("GET", "/fapi/v1/userTrades"): [{"commission": "0.5", "commissionAsset": "USDT"}],
                ("GET", "/fapi/v1/exchangeInfo"): {"symbols": [{"symbol": "BTCUSDT", "filters": filtros()}]},
                ("POST", "/fapi/v1/algoOrder"): {"algoId": 9}})
@@ -51,7 +51,7 @@ def test_si_no_se_leen_las_comisiones_la_orden_sigue_hecha():
     def caida(_):
         raise OSError
 
-    web = Web({("POST", "/fapi/v1/order"): {"orderId": 8, "executedQty": "1", "avgPrice": "10"},
+    web = Web({("POST", "/fapi/v1/order"): {"orderId": 8, "executedQty": "1", "avgPrice": "10", "status": "FILLED"},
                ("GET", "/fapi/v1/userTrades"): caida})
     assert Futuros(FUT, "k", "s", ["BTCUSDT"], enviar=web).enviar("BTCUSDT", "SELL", 1, "nx").cantidad == 1
 
@@ -71,6 +71,30 @@ def test_contado_solo_cancela_donde_hay_ordenes():
                ("DELETE", "/api/v3/openOrders"): []})
     Contado(SPOT, "k", "s", ["BTCUSDT", "ETHUSDT"], enviar=web).cancelar_todo()
     assert [campos(p)["symbol"] for p in web.pedidas if p.get_method() == "DELETE"] == ["BTCUSDT"]
+
+
+def test_si_la_respuesta_no_trae_el_resultado_se_consulta_la_orden():
+    consultas = iter([{"orderId": 8, "executedQty": "0", "avgPrice": "0", "status": "NEW"},
+                      {"orderId": 8, "executedQty": "1", "avgPrice": "10", "status": "FILLED"}])
+    web = Web({("POST", "/fapi/v1/order"): {"orderId": 8, "status": "NEW"},
+               ("GET", "/fapi/v1/order"): lambda p: next(consultas), ("GET", "/fapi/v1/userTrades"): []})
+    cuenta = Futuros(FUT, "k", "s", ["BTCUSDT"], enviar=web)
+    cuenta._dormir = lambda s: None
+    hecho = cuenta.enviar("BTCUSDT", "SELL", 1, "nx-4")
+    assert (hecho.cantidad, hecho.precio) == (1, 10)
+    assert campos(web.pedidas[1])["origClientOrderId"] == "nx-4"
+
+
+def test_una_respuesta_ilegible_es_un_error_de_cuenta_y_no_una_caida():
+    web = Web({("POST", "/fapi/v1/order"): {}, ("GET", "/fapi/v1/order"): {}})
+    cuenta = Futuros(FUT, "k", "s", ["BTCUSDT"], enviar=web)
+    cuenta._dormir = lambda s: None
+    try:
+        cuenta.enviar("BTCUSDT", "SELL", 1, "nx-5")
+    except ErrorCuenta as error:
+        assert "nx-5" in str(error)
+    else:
+        raise AssertionError("sin resultado no hay ejecución")
 
 
 class Gateway(IB):
