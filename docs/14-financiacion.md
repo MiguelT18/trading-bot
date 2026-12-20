@@ -80,8 +80,12 @@ Cómo leerlo:
 - La misma regla, mercados y costes, del 2025-01-01 al último cierre de 2026-11, empezando de nuevo con el capital.
 - **Aprueba con los mismos cuatro criterios:** anual de 4 % o más, Sharpe de 1 o más, peor caída de 10 % o menos y
   trimestres positivos en al menos 6 de 8 (el último, octubre y noviembre de 2026).
-- **Se mira una sola vez y solo con la autorización expresa de Miguel.** Hoy no hay comando que la abra ni se han
-  descargado sus datos para esta prueba.
+- **Se mira una sola vez y solo con la autorización expresa de Miguel.** Sus datos no se han
+  descargado para esta prueba.
+- Comando: `python -m nexa financiacion-confirmacion` ensaya con el descubrimiento; con `--abrir-confirmacion`
+  descarga 2025-01 a 2026-11, comprueba que no falte más de un día seguido, aplica el criterio y anota que se miró en
+  `datos/resultados/confirmacion_financiacion_usada.json`. Si la descarga falla o faltan datos, no se gasta.
+- La financiación de BTC de esos años ya se usó en la etapa 8 para predecir el precio; la de ETH, no.
 
 ## Riesgos que el backtest no simula
 - **Quiebra o bloqueo del exchange:** todo el capital está en Binance. Si quiebra, congela retiradas o cierra la

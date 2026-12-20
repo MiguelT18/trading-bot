@@ -9,6 +9,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Etapa 10 (DEC-058), aprueba en el descubrimiento:** cobrar la financiación en BTC y ETH rinde un 7,26 % anual en
   2020-2024 tras costes, con mucho menos en 2022 y 2023. Falta que Miguel autorice la confirmación (2025-2026), sin
   mirar. Cifras y riesgos en [Financiación](14-financiacion.md). `python -m nexa financiacion`.
+  El comando de la confirmación (`financiacion-confirmacion`) está listo y en revisión; no se ha abierto.
 - **Fase actual:** etapa 7, gráfico de Zentora y guía al trader. Sprints y tareas en el [Tablero](tablero.md); los
   agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
 - **Mercados en Zentora:** 12 (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en

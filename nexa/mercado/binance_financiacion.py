@@ -19,8 +19,8 @@ def url(tipo: str, simbolo: str, anio: int, mes: int) -> str:
     return f"{base}/{simbolo}/8h/{simbolo}-8h-{anio}-{mes:02d}.zip"
 
 
-def ruta(raiz: Path, simbolo: str, tipo: str) -> Path:
-    return raiz / "datos" / "historico" / f"financiacion_{simbolo}_{tipo}.csv"
+def ruta(raiz: Path, simbolo: str, tipo: str, prefijo: str = "financiacion") -> Path:
+    return raiz / "datos" / "historico" / f"{prefijo}_{simbolo}_{tipo}.csv"
 
 
 def periodo(desde: str, hasta: str) -> list[tuple[int, int]]:
@@ -51,6 +51,7 @@ def descargar(
     obtener: Obtener = obtener_http,
     avisar: Callable[[str], None] = print,
     hilos: int = 6,
+    prefijo: str = "financiacion",
 ) -> list[str]:
     """Baja y guarda cada serie completa; si falta un mes, esa serie no se guarda. Devuelve los fallos."""
     fallos: list[str] = []
@@ -64,7 +65,7 @@ def descargar(
                 except (binance.ErrorBinance, OSError, ValueError) as error:
                     fallos.append(f"{simbolo} {tipo}: {error}")
                     continue
-                archivo = ruta(raiz, simbolo, tipo)
+                archivo = ruta(raiz, simbolo, tipo, prefijo)
                 if tipo == "cobros":
                     cobros = [c for t in textos for c in binance.leer_funding(t)]
                     binance.guardar_funding(archivo, sorted(cobros))

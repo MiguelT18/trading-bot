@@ -161,6 +161,12 @@ def main() -> None:
     ordenes.add_parser("multiactivo", help="seguimiento de tendencia en varios mercados (solo descubrimiento)")
     ordenes.add_parser("descargar-financiacion", help="contado, perpetuo y financiación de la etapa 10")
     ordenes.add_parser("financiacion", help="cobrar la financiación de futuros (solo descubrimiento)")
+    confirmacion = ordenes.add_parser(  # Sin abreviaturas: `--a` no puede abrirla.
+        "financiacion-confirmacion", allow_abbrev=False, help="ensaya la confirmación de la etapa 10"
+    )
+    confirmacion.add_argument(
+        "--abrir-confirmacion", action="store_true", help="la mira de verdad, una sola vez y con permiso de Miguel"
+    )
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -214,12 +220,16 @@ def main() -> None:
         return
     if argumentos.orden == "descargar-financiacion":
         datos = config["financiacion"]
+        financiacion.exigir_descubrimiento(datos)
         fallos = binance_financiacion.descargar(RAIZ, datos["mercados"], datos["desde"], datos["hasta"])
         if fallos:
             raise SystemExit("No se pudo completar la descarga de:\n  " + "\n  ".join(fallos))
         return
     if argumentos.orden == "financiacion":
         print(financiacion.ejecutar(RAIZ, config))
+        return
+    if argumentos.orden == "financiacion-confirmacion":
+        print(financiacion.confirmar(RAIZ, config, argumentos.abrir_confirmacion))
         return
     if argumentos.orden == "servir":
         servidor.servir(argumentos.puerto, config)

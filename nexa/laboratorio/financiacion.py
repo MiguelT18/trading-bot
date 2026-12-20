@@ -1,8 +1,11 @@
 """Cobrar la financiación (E10.1): contado comprado y perpetuo vendido por la misma cantidad."""
 
+import json
 import math
 import statistics
+from collections.abc import Callable
 from datetime import UTC, datetime
+from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
@@ -13,6 +16,12 @@ from nexa.mercado.binance import Funding
 from nexa.mercado.velas import Vela
 
 VELA = 8 * 3600
+# Fijos en el código: cambiar `config.yaml` no basta para mirar la confirmación.
+FIN_DESCUBRIMIENTO = "2024-12"
+CONFIRMACION = ("2025-01", "2026-11")
+MARCA = "confirmacion_financiacion_usada.json"
+PREFIJO_CONFIRMACION = "confirmacion_financiacion"
+HUECO_MAXIMO = 24 * 3600  # En el descubrimiento no hay ninguno.
 
 
 class Costes(NamedTuple):
@@ -136,14 +145,22 @@ def veredicto(m: dict, criterio: dict) -> list[tuple[str, str, str, bool]]:
     ]
 
 
-def informe(resultados: dict[str, Resultado], config: dict) -> str:
+def informe(
+    resultados: dict[str, Resultado],
+    config: dict,
+    titulo: str = "E10.1 · Financiación de futuros de cripto (descubrimiento)",
+    meses: tuple[str, str] | None = None,
+    frase: str | None = None,
+) -> str:
     cartera = medidas(combinar([r.curva for r in resultados.values()]))
     filas = veredicto(cartera, config)
     aprueba = all(f[3] for f in filas)
+    desde, hasta = meses or (config["desde"], config["hasta"])
+    frase = frase or f"**{'APRUEBA' if aprueba else 'NO APRUEBA'}.**"
     lineas = [
-        "# E10.1 · Financiación de futuros de cripto (descubrimiento)",
+        f"# {titulo}",
         "",
-        f"Del {config['desde']} al {config['hasta']}. Variantes: 1. **{'APRUEBA' if aprueba else 'NO APRUEBA'}.**",
+        f"Del {desde} al {hasta}. Variantes: 1. {frase}",
         "",
         "| Criterio | Resultado | Exigido | ¿Cumple? |",
         "|---|---|---|---|",
@@ -164,26 +181,101 @@ def informe(resultados: dict[str, Resultado], config: dict) -> str:
     return "\n".join(lineas) + "\n"
 
 
+def _limites(desde: str, hasta: str) -> tuple[int, int]:
+    """Del primer instante del mes `desde` al primero posterior al mes `hasta`."""
+    inicio = datos_binance.periodo(desde, desde)[0]
+    anio, mes = datos_binance.periodo(hasta, hasta)[0]
+    return (
+        int(datetime(*inicio, 1, tzinfo=UTC).timestamp()),
+        int(datetime(anio + mes // 12, mes % 12 + 1, 1, tzinfo=UTC).timestamp()),
+    )
+
+
+def exigir_descubrimiento(datos: dict) -> None:
+    if datos["hasta"] > FIN_DESCUBRIMIENTO:
+        raise SystemExit(
+            f"`financiacion.hasta` pasa de {FIN_DESCUBRIMIENTO}: eso es la confirmación, que solo se abre con "
+            "`python -m nexa financiacion-confirmacion --abrir-confirmacion` y el permiso de Miguel."
+        )
+
+
+def _series(raiz: Path, simbolo: str, desde: int, hasta: int, prefijo: str) -> tuple[list, list, list]:
+    """Contado, perpetuo y cobros entre `desde` y `hasta`; lo demás no entra aunque el archivo lo tenga."""
+    archivos = {t: datos_binance.ruta(raiz, simbolo, t, prefijo) for t in datos_binance.TIPOS}
+    if not all(a.exists() for a in archivos.values()):
+        raise SystemExit("Faltan datos: ejecuta `python -m nexa descargar-financiacion`.")
+    contado, perpetuo = (
+        [v for v in velas.cargar(archivos[t]) if desde <= v.epoch < hasta] for t in ("contado", "perpetuo")
+    )
+    cobros = [c for c in binance.cargar_funding(archivos["cobros"]) if desde <= c.epoch < hasta]
+    return contado, perpetuo, cobros
+
+
+def _simular_todo(series: dict, datos: dict) -> dict[str, Resultado]:
+    costes = Costes(datos["comision_contado"], datos["comision_futuros"], datos["deslizamiento"])
+    return {s: simular(*v, costes, datos["desbalance"]) for s, v in series.items()}
+
+
 def ejecutar(raiz: Path, config: dict) -> str:
     datos = config["financiacion"]
-    inicio = datos_binance.periodo(datos["desde"], datos["desde"])[0]
-    anio, mes = datos_binance.periodo(datos["hasta"], datos["hasta"])[0]
-    desde = int(datetime(*inicio, 1, tzinfo=UTC).timestamp())
-    hasta = int(datetime(anio + mes // 12, mes % 12 + 1, 1, tzinfo=UTC).timestamp())
-    costes = Costes(datos["comision_contado"], datos["comision_futuros"], datos["deslizamiento"])
-    resultados = {}
-    for simbolo in datos["mercados"]:
-        archivos = {t: datos_binance.ruta(raiz, simbolo, t) for t in datos_binance.TIPOS}
-        if not all(a.exists() for a in archivos.values()):
-            raise SystemExit("Faltan datos: ejecuta `python -m nexa descargar-financiacion`.")
-        series = [
-            [v for v in velas.cargar(archivos[t]) if desde <= v.epoch < hasta] for t in ("contado", "perpetuo")
-        ]
-        # Nada de la confirmación entra, aunque el archivo lo tuviera.
-        cobros = [c for c in binance.cargar_funding(archivos["cobros"]) if desde <= c.epoch < hasta]
-        resultados[simbolo] = simular(*series, cobros, costes, datos["desbalance"])
-    texto = informe(resultados, datos)
+    exigir_descubrimiento(datos)
+    desde, hasta = _limites(datos["desde"], datos["hasta"])
+    series = {s: _series(raiz, s, desde, hasta, "financiacion") for s in datos["mercados"]}
+    texto = informe(_simular_todo(series, datos), datos)
     salida = raiz / "datos" / "resultados" / "financiacion.md"
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(texto, encoding="utf-8")
+    return texto
+
+
+def faltan_datos(series: dict, desde: int, hasta: int) -> list[str]:
+    """Series con huecos de más de un día entre `desde` y `hasta`; solo mira sus fechas."""
+    faltan = []
+    for simbolo, partes in series.items():
+        for nombre, lista in zip(datos_binance.TIPOS, partes, strict=True):
+            puntos = [desde, *(x.epoch for x in lista), hasta]
+            if any(b - a > HUECO_MAXIMO for a, b in pairwise(puntos)):
+                faltan.append(f"{simbolo} {nombre}")
+    return faltan
+
+
+def confirmar(
+    raiz: Path, config: dict, abrir: bool = False, descargar: Callable = datos_binance.descargar
+) -> str:
+    """Aplica el criterio de confirmación. Sin `abrir`, lo ensaya con el descubrimiento."""
+    datos = config["financiacion"]
+    resultados = raiz / "datos" / "resultados"
+    marca = resultados / MARCA
+    if not abrir:
+        exigir_descubrimiento(datos)
+        meses, prefijo = (datos["desde"], datos["hasta"]), "financiacion"
+    else:
+        if marca.exists():
+            raise SystemExit(f"La confirmación ya se miró y no se repite. Resultado guardado en {marca}.")
+        meses, prefijo = CONFIRMACION, PREFIJO_CONFIRMACION
+        fallos = descargar(raiz, datos["mercados"], *meses, prefijo=prefijo)
+        if fallos:
+            raise SystemExit("No se abre la confirmación; falló la descarga de:\n  " + "\n  ".join(fallos))
+    desde, hasta = _limites(*meses)
+    series = {s: _series(raiz, s, desde, hasta, prefijo) for s in datos["mercados"]}
+    if abrir and (faltan := faltan_datos(series, desde, hasta)):
+        raise SystemExit(f"No se abre la confirmación: faltan datos en {', '.join(faltan)}.")
+    simulados = _simular_todo(series, datos)
+    if abrir:
+        aprueba = all(f[3] for f in veredicto(medidas(combinar([r.curva for r in simulados.values()])), datos))
+        frase = (
+            "**CONFIRMADA.** Siguiente paso: testnet y papel, no dinero real."
+            if aprueba else "**NO confirmada.** Se cierra la etapa 10."
+        )
+        titulo = "Confirmación de E10.1"
+    else:
+        frase = "**Ensayo: no decide nada. La confirmación no se ha tocado.**"
+        titulo = "Ensayo de la confirmación de E10.1 (datos ya usados)"
+    texto = informe(simulados, datos, titulo, meses, frase)
+    resultados.mkdir(parents=True, exist_ok=True)
+    if abrir:  # La marca se escribe antes de enseñar nada.
+        with marca.open("x", encoding="utf-8") as salida:
+            json.dump({"mirada": datetime.now(UTC).isoformat(), "informe": texto}, salida, ensure_ascii=False, indent=2)
+    nombre = "financiacion_confirmacion.md" if abrir else "financiacion_ensayo.md"
+    (resultados / nombre).write_text(texto, encoding="utf-8")
     return texto

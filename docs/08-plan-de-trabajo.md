@@ -158,6 +158,10 @@ Reglas, costes, criterio y riesgos en [Financiación](14-financiacion.md).
 **Criterio de paso:** el de [E10.1](14-financiacion.md#periodos-y-criterio), todo a la vez. **Si falla,** se cierra la
 etapa 10. **Si aprueba,** se escribe el criterio de confirmación y Miguel decide si se mira; después, testnet y papel.
 
+| Tarea | Qué hacer |
+|---|---|
+| E10.2 | Comando que abre la confirmación una sola vez, con permiso de Miguel |
+
 **E10.1 aprueba en el descubrimiento (2026-12-20):** 7,26 % anual. Pendiente de la autorización de Miguel para la
 [confirmación](14-financiacion.md#criterio-de-confirmación-escrito-el-2026-12-20-sin-mirar-2025-2026).
 

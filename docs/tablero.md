@@ -52,6 +52,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E10.2 · Comando protegido de la confirmación | Cierra el punto 1 de E10.1-a: una sola vez, con aviso de uso y topes en el código. No se ha abierto | `python -m nexa financiacion-confirmacion` (ensayo); pytest, ruff, contexto. **Sin `--abrir-confirmacion`** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

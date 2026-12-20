@@ -1,10 +1,13 @@
 """Pruebas del cobro de la financiación (E10.1), con cuentas a mano."""
 
+import json
 from datetime import UTC, datetime
 
 import pytest
 
 from nexa.laboratorio import financiacion as f
+from nexa.mercado import binance, velas
+from nexa.mercado import binance_financiacion as datos_binance
 from nexa.mercado.binance import Funding
 from nexa.mercado.velas import Vela
 
@@ -86,3 +89,79 @@ def test_aprueba_solo_si_cumple_todo():
     assert all(fila[3] for fila in f.veredicto(justo, criterio))
     for clave, mal in (("anual", 0.039), ("sharpe", 0.99), ("caida", 0.101), ("trimestres", 0.65)):
         assert sum(not fila[3] for fila in f.veredicto(justo | {clave: mal}, criterio)) == 1
+
+
+CONFIG = {
+    "financiacion": {
+        "mercados": ["BTCUSDT"], "desde": "2024-12", "hasta": "2024-12", "comision_contado": 0.001,
+        "comision_futuros": 0.0005, "deslizamiento": 0.0001, "desbalance": 0.05, "minimo_anual": 0.04,
+        "minimo_sharpe": 1.0, "maxima_caida": 0.1, "minimo_trimestres": 0.7,
+    }
+}
+
+
+def guardar(raiz, desde, hasta, prefijo, saltar=0):
+    """Series planas de 8 h con un cobro positivo en cada vela."""
+    inicio, fin = f._limites(desde, hasta)
+    momentos = list(range(inicio, fin, H8))[saltar:]
+    for tipo in ("contado", "perpetuo"):
+        velas.guardar(
+            datos_binance.ruta(raiz, "BTCUSDT", tipo, prefijo), [Vela(t, 100, 100, 100, 100) for t in momentos]
+        )
+    binance.guardar_funding(
+        datos_binance.ruta(raiz, "BTCUSDT", "cobros", prefijo), [Funding(t, 0.0003) for t in momentos]
+    )
+
+
+def descarga_falsa(pedidas, saltar=0, fallos=()):
+    def descargar(raiz, mercados, desde, hasta, prefijo):
+        pedidas.append((desde, hasta))
+        if not fallos:
+            guardar(raiz, desde, hasta, prefijo, saltar)
+        return list(fallos)
+
+    return descargar
+
+
+def marca(raiz):
+    return raiz / "datos" / "resultados" / f.MARCA
+
+
+def test_el_ensayo_no_descarga_ni_gasta_la_confirmacion(tmp_path):
+    guardar(tmp_path, "2024-12", "2024-12", "financiacion")
+    pedidas = []
+    texto = f.confirmar(tmp_path, CONFIG, descargar=descarga_falsa(pedidas))
+    assert "no decide nada" in texto and pedidas == [] and not marca(tmp_path).exists()
+
+
+def test_la_confirmacion_se_abre_una_sola_vez(tmp_path):
+    pedidas = []
+    texto = f.confirmar(tmp_path, CONFIG, True, descarga_falsa(pedidas))
+    assert pedidas == [("2025-01", "2026-11")]
+    assert "Del 2025-01 al 2026-11" in texto and "CONFIRMADA" in texto
+    assert json.loads(marca(tmp_path).read_text(encoding="utf-8"))["informe"] == texto
+    with pytest.raises(SystemExit, match="ya se miró"):
+        f.confirmar(tmp_path, CONFIG, True, descarga_falsa(pedidas))
+    assert len(pedidas) == 1
+
+
+def test_sin_datos_completos_no_se_gasta(tmp_path):
+    for mala in (descarga_falsa([], saltar=10), descarga_falsa([], fallos=["BTCUSDT contado: lento"])):
+        with pytest.raises(SystemExit, match="No se abre"):
+            f.confirmar(tmp_path, CONFIG, True, mala)
+        assert not marca(tmp_path).exists()
+
+
+def test_cambiar_la_configuracion_no_abre_la_confirmacion(tmp_path):
+    largo = {"financiacion": CONFIG["financiacion"] | {"hasta": "2025-01"}}
+    guardar(tmp_path, "2024-12", "2025-01", "financiacion")
+    for orden in (f.ejecutar, f.confirmar):
+        with pytest.raises(SystemExit, match="confirmación"):
+            orden(tmp_path, largo)
+
+
+def test_ejecutar_no_mira_lo_posterior_a_su_periodo(tmp_path):
+    guardar(tmp_path, "2024-12", "2024-12", "financiacion")
+    antes = f.ejecutar(tmp_path, CONFIG)
+    guardar(tmp_path, "2024-12", "2025-01", "financiacion")  # El archivo trae un mes de más.
+    assert f.ejecutar(tmp_path, CONFIG) == antes
