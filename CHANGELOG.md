@@ -3,6 +3,16 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.39.0] · 2026-12-20 · BTC se cierra; el miedo y codicia no sirve para entrar
+
+### Añadido
+- `python -m nexa descargar-miedo` baja el histórico del índice de miedo y codicia cripto (fuente: alternative.me), y `python -m nexa btc-miedo` prueba una sola regla: **comprar con miedo extremo (20 o menos) y vender con codicia extrema (80 o más)**.
+- Resultado: **no aprueba**. De 2020 a junio de 2025 hizo 132 operaciones y perdió de media, ya con costes (unas 13,5 veces lo arriesgado en una operación en total), con una caída mayor que la permitida. Perdió menos que entrar al azar en días parecidos, pero perder menos no es ganar.
+- El sentimiento queda **solo como contexto** en Zentora, no para decidir entradas.
+
+### Cambiado
+- **BTC se cierra como vía de ganar dinero.** La prueba final de la regla de la versión anterior se ejecutó una sola vez, con tu autorización: ganó muy poco (126 operaciones) y quedó por encima del 81 % de las compras al azar, cuando hacía falta el 95 %. No se ha operado nunca.
+
 ## [0.38.0] · 2026-12-19 · BTC: la prueba final está preparada, sin ejecutar
 
 ### Añadido
