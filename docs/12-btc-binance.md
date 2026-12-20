@@ -373,6 +373,22 @@ laboratorio, da las mismas 484 operaciones, +47,52R y 13,84R de caída. No cambi
 solo seguir esa subida. Sigue siendo con los datos en los que se descubrió, y no se probó con otras definiciones
 de tendencia (por ejemplo 72 h): no demuestra rentabilidad.
 
+**Revisión de E8.13 (2026-12-19).** Aprobada. Un cálculo aparte desde los archivos, sin usar el código del
+laboratorio, da las mismas 484 operaciones, +0,0982 R y una base de −0,061 R (calculada sin azar: −0,0614 R).
+Comprobaciones posteriores, que no cambian la regla ni el criterio:
+- **El solapamiento de la base no la favorece:** con compras al azar también de una en una, la base da −0,062 R y
+  su 95 % baja a −0,017 R; la prueba escrita es la más exigente de las dos.
+- **No depende de las operaciones sin subida:** las 412 que sí vienen de una subida dan +0,081 R y superan al
+  99,7 % de la base; las 72 restantes, +0,197 R. Los cierres con subida y sin señal dan −0,093 R.
+- **Fuerza de la prueba de la reserva:** con 150 operaciones aprueba cerca del 68 % si el efecto es el medido,
+  28 % si es la mitad y 5 % si no existe **(aproximación por remuestreo)**. Lo medido suele ser optimista, y si BTC
+  cae en ese periodo, exigir R neta mayor que 0 es más difícil.
+- **Antes de autorizar la reserva:** todavía no hay comando que la evalúe; hay que escribirlo y revisarlo antes de
+  mirarla. Conviene dejar fijado que repite E8.13 (semilla 1, ventanas de 3 meses desde 2025-07-01), que empieza
+  sin operación abierta, que el percentil usa los 30 días anteriores aunque sean de validación, que solo entran
+  operaciones que caben enteras antes del 2026-12-01 y que su registro de «ya mirada» es propio de BTC (el
+  `reserva_usada.json` actual es el de Boom).
+
 ## Criterio de confirmación en la reserva de BTC (propuesto, escrito antes de abrirla)
 **La reserva no se abre sin la autorización expresa de Miguel**, que puede cambiar este criterio antes de darla;
 después, no. Se mira **una sola vez**, del 2025-07-01 al 2026-12-01, con la regla de E8.12 sin cambios. La señal

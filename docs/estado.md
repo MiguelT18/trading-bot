@@ -126,9 +126,11 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   netas), pero la señal se descubrió en esos datos: no demuestra rentabilidad. Revisada y publicada en la 0.36.0;
   detalles menores en E8.12-a. Riesgos: se parece a comprar tras subidas, y la reserva sola confirma poco.
 - **Control de tendencia (E8.13, DEC-053):** `python -m nexa btc-tendencia`. La señal del público supera al 100 % de
-  las compras al azar tras subidas de 24 h (+0,098R frente a −0,061R). Pendiente de revisión.
-- **Siguiente paso:** revisar E8.13; después, Miguel decide si autoriza abrir la reserva de BTC con el criterio
-  escrito en [BTC en Binance](12-btc-binance.md#criterio-de-confirmación-en-la-reserva-de-btc-propuesto-escrito-antes-de-abrirla). Noticias y posts de X, después (IDEA-017). En
+  las compras al azar tras subidas de 24 h (+0,098R frente a −0,061R). Sigue sin demostrar rentabilidad. Revisado y
+  publicado en la 0.37.0; pruebas que faltan en E8.13-a.
+- **Siguiente paso:** Miguel decide si autoriza abrir la reserva de BTC con el criterio
+  propuesto en [BTC en Binance](12-btc-binance.md#criterio-de-confirmación-en-la-reserva-de-btc-propuesto-escrito-antes-de-abrirla);
+  si la autoriza, antes se escribe y revisa el código que la evalúa. Noticias y posts de X, después (IDEA-017). En
   Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha de los otros 5 índices
   faltan sus datos de MT5. La reserva final sigue sin abrir.
 
