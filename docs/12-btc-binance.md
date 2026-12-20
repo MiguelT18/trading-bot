@@ -4,6 +4,9 @@
 > Crash siguen cerrados (DEC-041). Tareas en el [Plan de trabajo](08-plan-de-trabajo.md#etapa-8--btc-en-binance);
 > estado en el [Tablero](tablero.md).
 
+> **Cerrada el 2026-12-19 (DEC-054):** la señal del público no se confirmó en la reserva. Ver
+> [Resultado en la reserva](#resultado-en-la-reserva-e815-2026-12-19).
+
 ## Por qué BTC
 En Boom y Crash el spike sale con probabilidad fija (E1.9) y la esperanza antes de costes ronda 0 (E1.14):
 ninguna regla de velas puede tener ventaja ahí. BTC es un mercado real, con participantes que dejan liquidez
@@ -417,3 +420,21 @@ Es decir, puede descartar una señal que sí funcione.
   límites salen de los datos ya usados (fuera de dos anomalías de 2021, los mayores fueron 5 min, 10,5 h y 8 h).
   Si no se cumplen, no abre y no gasta la reserva; decide Miguel.
 - **Al abrirla**, anotar el resultado en este documento en el mismo momento: la marca está fuera de Git.
+
+## Resultado en la reserva (E8.15, 2026-12-19)
+Miguel autorizó abrirla una sola vez. Se ejecutó `python -m nexa btc-reserva --abrir-reserva` con el código
+revisado en la 0.38.0 y el criterio sin cambios. Periodo: del 2025-07-01 al 2026-12-01.
+
+| Operaciones | R neta media | R neta total | Caída | Base (tras subidas) | Series superadas |
+|---|---|---|---|---|---|
+| 126 | +0,0234 | +2,9 | 10,1R | −0,0498 | 81,2 % de 1.000 |
+
+- Cumple: al menos 30 operaciones (126).
+- Cumple: R neta media mayor que 0 (+0,023).
+- **No cumple:** superar al menos al 95 % de las series (81,2 %).
+- Cumple: caída máxima de 20R o menos (10,1R).
+
+**Veredicto: NO confirmada. Se cierra BTC como vía de ganar dinero.** La media quedó en positivo, pero es la
+cuarta parte de la medida en los datos usados (+0,098R) y no se distingue lo suficiente de comprar al azar tras
+subidas. No se prueban más reglas ni se vuelve a mirar la reserva. La copia del resultado está en
+`datos/resultados/reserva_btc_usada.json` (fuera de Git).

@@ -4,10 +4,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
-- **Fase actual:** dos frentes. Etapa 7, gráfico de Zentora y guía al trader (DEC-041), y **etapa 8, BTC en
-  Binance** (DEC-049): la predicción de entradas se reabre solo en BTCUSDT perpetuo, con las mismas reglas de
-  medición ([BTC en Binance](12-btc-binance.md)). En Boom y Crash sigue cerrada. Sprints y tareas en el
-  [Tablero](tablero.md); los agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
+- **Fase actual:** etapa 7, gráfico de Zentora y guía al trader (DEC-041). La predicción de entradas está cerrada
+  en Boom y Crash (DEC-041) y en BTC (DEC-054). Sprints y tareas en el [Tablero](tablero.md); los agentes siguen el
+  [Proceso de trabajo](10-proceso-de-trabajo.md).
 - **Gráfico (E7.2, DEC-045):** dos servicios: la API de velas en Python (`python -m nexa servir`, `nexa/servidor/`) y la interfaz Next.js de `zentora/` (`npm run dev`, puerto 3000), con los 6 índices de 1m a 1D. Probado en Chrome; revisado.
 - **Carpetas (DEC-048):** `nexa/` (el agente, en Python), `zentora/` (la app, Next.js) y `tests/`; los
   comandos son `python -m nexa ...` desde la raíz.
@@ -77,64 +76,13 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Filtros de descarte (E1.6):** `nexa/analisis/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
 - **Test de ventaja (E1.9):** `python -m nexa ventaja` mide si la probabilidad de spike cambia cerca de zonas, tras barridas o con el tiempo. Resultado en BOOM500: **no cambia** (tasa 8,28 %, ningún tramo significativo), revisado y publicado en la 0.27.0. Ver [Estrategia](02-estrategia.md#test-de-ventaja-del-proceso-e19-2026-12-19).
 - **Economía del activo (E1.14):** `nexa/laboratorio/economia.py` compra cada 30 minutos sin mirar velas, con 6 stops y 4 tiempos máximos, y mide la media de R tras spread y swap (bootstrap por días, corrección por las 24 variantes). Resultado en los 6 índices (entrenamiento + validación): **ninguna de las 24 variantes tiene esperanza positiva tras costes**. Ver [Estrategia](02-estrategia.md#economía-del-activo-e114-2026-12-19). Los datos de velas de 1m de los 6 índices ya están completos en `datos/historico/`. Revisado y publicado en la 0.28.0.
-- **BTC en Binance (sprint 4):** E8.1 a E8.3 hechas, revisadas y publicadas en la 0.32.0; detalles menores en E8.3-a. `python -m nexa descargar-binance` baja de
-  data.binance.vision (sin cuenta ni claves) los meses completos que falten de velas de 5m y funding de
-  BTCUSDT perpetuo desde 2020-01 (`nexa/mercado/binance.py`), comprueba la suma SHA-256 de cada zip y los
-  guarda en `datos/historico/BTCUSDT_300.csv` y `BTCUSDT_funding.csv`. Tramos propios en `config.yaml`
-  (`binance`); `tramos.limites` acepta la sección. Descargado: 726.523 velas (2020-01-01 a 2026-11-30) y
-  7.578 cobros de funding, con un solo hueco (2021-10-28, unas 80 h sin velas en los archivos de Binance).
-  `nexa/laboratorio/costes_binance.py` (E8.2) da la R bruta y neta de una operación con comisión,
-  deslizamiento y funding (con tasa positiva paga el comprador), y suma los cobros de funding dentro de una operación.
-  `python -m nexa btc` (`nexa/laboratorio/btc.py`, E8.3) hace la medición base y escribe `datos/resultados/btc.md`.
-  **Resultado:** sin reglas, solo la compra gana antes de costes, por la subida de BTC en esos años; tras
-  costes, una variante de 40 apenas pasa. La liquidez sí cambia la probabilidad del movimiento (zonas de
-  máximos, barridas de mínimos), pero de 2 a 6 puntos, por debajo del 59,3 % que piden los costes en 15m, y
-  en sentido de continuación, no de giro. Detalle en [BTC en Binance](12-btc-binance.md#resultados).
-- **Reglas de BTC (E8.4):** `python -m nexa btc-reglas` (`nexa/laboratorio/btc_reglas.py`) prueba 12 variantes
-  de liquidez en 1H y 4H (giro, continuación y ruptura, con 2 stops) y una selección walk-forward de 18 ventanas
-  sobre 2021-01 a 2025-07, contra el azar y con el criterio de DEC-039. **Resultado: no cumple** (selección
-  −14,5R en 314 operaciones; la mejor variante fija, +19,7R, no se distingue del azar). Detalle en
-  [BTC en Binance](12-btc-binance.md#reglas-en-1h-y-4h-e84-2026-12-19). Revisado y publicado en la 0.33.0; detalles
-  menores en E8.4-a.
-- **Entradas de Miguel en BTC (E8.4-b):** `python -m nexa btc-entradas` prueba la anticipada y el pullback en
-  1H y 4H (8 variantes, umbral del 99 %). **Resultado: no cumple** (selección
-  −41,2R en 86 operaciones; las 8 variantes pierden antes y después de costes). Detalle en
-  [BTC en Binance](12-btc-binance.md#las-entradas-de-miguel-anticipada-y-pullback-e84-b-2026-12-19). Revisado y
-  publicado en la 0.34.0; pruebas que faltan en E8.4-c. `btc-reglas` usa ya también el 99 %.
-- **Datos que no son precio (E8.8):** `python -m nexa descargar-binance` también baja las métricas
-  diarias de BTCUSDT (interés abierto y ratios de cuentas, posiciones y taker, cada 5 minutos desde 2020-09) a
-  `datos/historico/BTCUSDT_metricas.csv`, con 8 descargas a la vez (`nexa/mercado/binance_metricas.py`). No hay
-  historial público de liquidaciones. Descargado: 660.000 medidas, de 2020-09-01 a 2026-12-18. Binance deja
-  vacíos los ratios de cuentas grandes de 2021-12-31 a 2022-12-13 (y el taker hasta 2022-09-14): esas medidas
-  quedan vacías y la fila se conserva.
-- **Calendario macro (E8.9):** `nexa/mercado/calendario_macro.csv` tiene las fechas de FOMC, IPC y empleo de
-  EE. UU. de 2020 a 2026 (Fed y BLS) y `nexa/mercado/macro.py` da las horas hasta y desde el dato más cercano,
-  en UTC (el horario de verano de Nueva York se calcula a mano, sin tzdata).
-- **¿Cambian el movimiento? (E8.10):** `python -m nexa btc-datos` (`nexa/laboratorio/btc_datos.py`) compara, en
-  cada cierre de 1H, si el precio llega antes a +2 o a −2 rangos según funding, interés abierto, ratios y calendario
-  macro. **Resultado:** solo el ratio largos/cortos de todas las cuentas cambia la probabilidad, y a la contra
-  (público muy corto: sube el 57,5 % de las veces; muy largo: el 46,8 %), por encima del 54,5 % que piden los
-  costes. Es descriptivo, no una regla probada fuera de muestra. Ver
-  [BTC en Binance](12-btc-binance.md#datos-de-binance-y-calendario-macro-e810-2026-12-19).
-- **LightGBM (E8.11):** `python -m nexa btc-ia` (`nexa/laboratorio/btc_ia.py`) entrena el modelo con todo lo
-  anterior en 14 ventanas walk-forward (2022-01 a 2025-07) y opera con umbral 0,55 o 0,60. **Resultado: no cumple**:
-  gana algo antes de costes (+0,05R por operación, mejor que el 96 a 98 % del azar, por debajo del 99 %), pero
-  pierde tras costes (−273R y −167R). Ver [BTC en Binance](12-btc-binance.md#lightgbm-con-todos-los-datos-e811-2026-12-19).
-  E8.8 a E8.11, revisadas y publicadas en la 0.35.0; detalles menores en E8.11-a.
-- **La señal del público en 4H (E8.12, DEC-052):** `python -m nexa btc-publico` compra cuando el ratio de todas las
-  cuentas está muy corto. Cumple el criterio de DEC-039 en entrenamiento y validación (484 operaciones, +0,098R
-  netas), pero la señal se descubrió en esos datos: no demuestra rentabilidad. Revisada y publicada en la 0.36.0;
-  detalles menores en E8.12-a. Riesgos: se parece a comprar tras subidas, y la reserva sola confirma poco.
-- **Control de tendencia (E8.13, DEC-053):** `python -m nexa btc-tendencia`. La señal del público supera al 100 % de
-  las compras al azar tras subidas de 24 h (+0,098R frente a −0,061R). Sigue sin demostrar rentabilidad. Revisado y
-  publicado en la 0.37.0; pruebas que faltan en E8.13-a.
-- **Comando de la reserva (E8.14):** `python -m nexa btc-reserva` ensaya con los datos ya usados y reproduce E8.13;
-  solo `--abrir-reserva` (sin abreviaturas) mira la reserva, una vez, y si no hay huecos. **No se ha abierto.**
-  Revisado y publicado en la 0.38.0; detalles menores en E8.14-a.
-- **Siguiente paso:** Miguel decide si autoriza abrir la reserva de BTC con el criterio
-  escrito en [BTC en Binance](12-btc-binance.md#criterio-de-confirmación-en-la-reserva-de-btc-propuesto-escrito-antes-de-abrirla). Noticias y posts de X, después (IDEA-017). En
-  Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha de los otros 5 índices
-  faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
+- **BTC en Binance (etapa 8), cerrada (DEC-054):** se midieron reglas de liquidez, las entradas de Miguel, datos que no
+  son precio, calendario macro y LightGBM. Solo la señal del público (ratio de cuentas muy corto, 4H) pasó en
+  entrenamiento y validación; en la reserva, abierta una vez, **no se confirmó** (126 operaciones, +0,023R netas,
+  supera al 81 % del azar y hacía falta el 95 %). Cifras en [BTC en Binance](12-btc-binance.md). El código y los
+  comandos `btc*` y `descargar-binance` quedan como registro. Nunca se operó.
+- **Siguiente paso:** en Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas y barridas (E7.3). Para la ficha
+  de los otros 5 índices faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
 
 ## Etapas
 
@@ -148,6 +96,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 | 5 | Estilo largo plazo (holdear varios días) | En pausa |
 | 6 | Dinero real con importes pequeños (solo si Miguel lo decide) | En pausa |
 | 7 | Zentora: gráfico de velas propio con chat de IA | En curso |
+| 8 | Buscar ventaja en BTC (Binance) | Cerrada sin ventaja (DEC-054) |
 
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 

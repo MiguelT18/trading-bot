@@ -38,6 +38,9 @@ documento se conserva como registro; lo que las tareas E7 toman de la etapa 4 (c
 Binance), con las mismas reglas de medición. Boom y Crash siguen cerrados; Zentora sigue como guía de riesgo.
 El modo automático vuelve como meta, condicionada a que haya ventaja demostrada (E8.6).
 
+**Etapa 8 cerrada (DEC-054, 2026-12-19):** la señal del público no se confirmó en la reserva. E8.5 a E8.7 se
+cancelan.
+
 ## Etapa 1 · Estrategia de spikes que gane en el backtest
 Objetivo: una estrategia de cazar spikes (entrada `anticipada`, DEC-018) que gane, después de
 costes, en los datos que nunca vio.

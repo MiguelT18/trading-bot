@@ -1,7 +1,8 @@
 # Instrucciones para agentes de IA
 
 Bot en Python (3.11+) de seguimiento de tendencia. Empezó con los índices Boom y Crash de Deriv (cerrados sin
-ventaja, DEC-041); ahora busca ventaja en BTC en Binance (etapa 8, DEC-049).
+ventaja, DEC-041); BTC en Binance (etapa 8) también se cerró sin ventaja (DEC-054).
+Ahora el trabajo es Zentora, la app y la guía al trader (etapa 7).
 El propietario es Miguel. La documentación y los mensajes se escriben en español.
 
 ## Antes de empezar

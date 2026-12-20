@@ -25,6 +25,8 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
   criterio de DEC-039 fuera de muestra, con la reserva cerrada. Tareas: E8.8 a E8.11 (hechas: LightGBM
   no cumple) y E8.11-a (mejoras de la revisión).
 
+- **Etapa 8 cerrada (DEC-054):** las mejoras pendientes E8.x-a y E8.4-c quedan sin prioridad salvo que Miguel pida reabrirlas.
+
 ## Por hacer
 | Tarea | Notas |
 |---|---|
@@ -44,6 +46,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E8.15 · Apertura de la reserva de BTC (autorizada por Miguel) | Ejecutada una vez con el código de la 0.38.0: **no confirmada** (supera al 81,2 %, hacía falta 95 %). DEC-054 cierra BTC | Comparar [el resultado](12-btc-binance.md#resultado-en-la-reserva-e815-2026-12-19) con `datos/resultados/reserva_btc_usada.json`. **No volver a ejecutar nada sobre la reserva** |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
