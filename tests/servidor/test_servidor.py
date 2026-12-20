@@ -144,7 +144,10 @@ def test_la_ficha_de_riesgo_por_la_api():
         assert estado == 200 and datos["direccion"] == "compra" and datos["perdida"] > 1
         estado, cuerpo = leer(url + "XAUUSD&entrada=2000&stop=1999&lote=0.02&saldo=100")
         datos = json.loads(cuerpo)
-        assert (datos["lote"], datos["limite"]) == (0.02, 1.0)
+        assert (datos["lote"], datos["limite"]) == (0.02, 1.0) and datos["lote_por_riesgo"] is None
+        datos = json.loads(leer(url + "XAUUSD&entrada=2000&stop=1999&saldo=400&riesgo=0.5")[1])
+        assert datos["riesgo_usd"] == 2.0 and datos["lote_por_riesgo"] == 0.01
+        assert leer(url + "XAUUSD&entrada=2000&stop=1999&saldo=400&riesgo=2")[0] == 400
         # En yenes: el cambio sale del último cierre de USDJPY (2, en la vela de prueba).
         yenes = json.loads(leer(url + "Japan%20225&entrada=100&stop=99")[1])
         assert yenes["perdida"] == round((1 + 7.61) * 10 / 2, 2)

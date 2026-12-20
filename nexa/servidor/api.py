@@ -88,6 +88,7 @@ def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTT
                     config, mercado, entrada, stop,
                     numero("objetivo"), numero("lote"), numero("saldo"),
                     self._cambio(mercado, moneda, entrada),
+                    numero("riesgo"),
                 )
             except ValueError as error:
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})

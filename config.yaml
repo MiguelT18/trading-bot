@@ -49,6 +49,7 @@ estrategia:
   objetivo_r: 2            # take profit "2R"
 
 riesgo:                    # docs/03-gestion-de-riesgo.md
+  riesgo_por_operacion_pct: 0.5 # % del saldo actual, de 0,5 a 1 (DEC-059)
   perdida_maxima_stop: 2   # USD hasta el stop, con el spread (DEC-037; antes 0,5)
   perdida_diaria: 5
   operaciones_dia: 15

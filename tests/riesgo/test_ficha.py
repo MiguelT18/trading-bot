@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from nexa.riesgo.ficha import calcular
+from nexa.riesgo.ficha import calcular, lote_por_riesgo
 
 ORO = {"contrato": 100, "lote_minimo": 0.01, "lote_maximo": 30, "moneda": "USD", "spread": 0.5,
        "punto": 0.01, "swap_largo": -45.0, "swap_corto": 20.0}
@@ -91,3 +91,48 @@ def test_la_configuracion_real_calcula_en_todos_sus_mercados():
     assert len(config["mercados"]) == 12
     for nombre in config["mercados"]:
         assert calcular(config, nombre, 100.0, 99.0)["perdida"] >= 0
+
+
+CON_RIESGO = {"riesgo": {"perdida_maxima_stop": 2, "perdida_diaria": 5, "riesgo_por_operacion_pct": 0.5},
+              "mercados": {"ORO": ORO, "INDICE": INDICE}}
+
+
+def por_riesgo(saldo, pct=0.5, **cambios):
+    # INDICE: pérdida por lote = (9,5 + 0,5) x 1 = 10 USD; lote mínimo y paso 0,1.
+    datos = {"entrada": 1000.0, "stop": 990.5, "objetivo": None, "lote": 0.1} | cambios
+    return calcular(CON_RIESGO, "INDICE", saldo=saldo, riesgo_pct=pct, **datos)
+
+
+def test_el_lote_crece_y_baja_con_el_saldo_actual():
+    assert [(por_riesgo(s)["lote_por_riesgo"], por_riesgo(s)["riesgo_usd"]) for s in (200, 400, 600)] == [
+        (0.1, 1.0), (0.2, 2.0), (0.3, 3.0)
+    ]
+    assert por_riesgo(400, pct=1.0)["lote_por_riesgo"] == 0.4
+    assert por_riesgo(399)["lote_por_riesgo"] == 0.1  # Hacia abajo.
+    assert por_riesgo(100)["lote_por_riesgo"] is None  # Ni el mínimo cabe: no se sube.
+
+
+def test_la_perdida_diaria_no_crece_con_el_saldo():
+    f = por_riesgo(1_000_000)
+    assert (f["riesgo_usd"], f["lote_por_riesgo"]) == (5.0, 0.5)
+    assert any("Con ese riesgo pasas" in a for a in f["avisos"])
+
+
+def test_sin_riesgo_la_ficha_no_cambia():
+    normal = calcular(CON_RIESGO, "INDICE", 1000.0, 990.5, saldo=1000)
+    con = por_riesgo(1000)
+    assert normal["lote_por_riesgo"] is None and normal["riesgo_usd"] is None
+    for clave in ("lote", "lote_maximo_permitido", "perdida", "limite"):
+        assert normal[clave] == con[clave]
+
+
+@pytest.mark.parametrize("saldo, pct", [(None, 0.5), (400, 0.4), (400, 1.1), (400, float("nan"))])
+def test_riesgo_no_valido(saldo, pct):
+    with pytest.raises(ValueError):
+        por_riesgo(saldo, pct)
+
+
+def test_por_defecto_usa_el_porcentaje_de_la_configuracion():
+    assert lote_por_riesgo(CON_RIESGO, INDICE, 10.0, 400) == (0.2, 2.0)
+    real = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))
+    assert real["riesgo"]["riesgo_por_operacion_pct"] == 0.5
