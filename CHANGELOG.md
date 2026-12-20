@@ -3,6 +3,14 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.37.0] · 2026-12-19 · BTC: la regla pasa un segundo control, sigue sin confirmar
+
+### Añadido
+- `python -m nexa btc-tendencia` comprueba si la regla de BTC (comprar cuando la mayoría de las cuentas está muy vendida) es solo una forma de **comprar después de una subida**. La compara con 1.000 series de compras al azar hechas únicamente cuando BTC había subido en las 24 horas anteriores, con los mismos costes. La condición para aprobar se escribió antes de calcular.
+- Resultado: **aprueba**. Comprar al azar tras una subida perdió de media; con la señal se ganó, y quedó por encima de las 1.000 series.
+- **Sigue sin significar que vaya a ganar dinero:** se ha medido con los mismos datos de los que salió la idea. Los datos guardados para la prueba final siguen sin tocar, y solo se miran si tú lo autorizas.
+- Queda propuesto qué resultado contaría como confirmado en esa prueba final. Aun así, puede fallar aunque la regla sirva: se estima que la aprobaría como mucho unas 7 de cada 10 veces.
+
 ## [0.36.0] · 2026-12-19 · BTC: la primera regla que pasa el examen, aún sin confirmar
 
 ### Añadido
