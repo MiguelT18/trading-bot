@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.48.0] · 2026-12-20 · Saber qué versión corre en el servidor
+
+### Añadido
+- La dirección `/salud` del servidor de práctica dice ahora la versión y el commit que está ejecutando, sin saldos ni otros datos.
+- `python -m nexa.nube comprobar` compara tu equipo y el servidor con la última versión publicada y avisa si alguno se quedó atrás.
+- Para verlo en Render hay que publicar allí a mano («Manual Deploy»).
+
 ## [0.47.1] · 2026-12-20 · El botón de parada cierra sin esperar al precio
 
 ### Corregido

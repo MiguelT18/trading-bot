@@ -30,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| E11.10-a · Detalles de la revisión de E11.10 | Ninguno bloquea. (1) `comprobar` se rompe si la dirección responde un JSON que no sea un objeto o una respuesta cortada. (2) La cabecera `Server` de `/salud` dice la versión de Python (ya pasaba antes) |
 | E11.9-b · Detalles de la revisión de E11.9-a | Ninguno bloquea. (1) Las órdenes de `parar` en IBKR van a «tendencia», que no entra en el informe. (2) Con un resto en contado, la comprobación final pide su precio antes de la segunda vuelta de futuros. (3) Si un informe guardado antes de la 0.47.1 marcó órdenes sin símbolo, volverían a salir una vez como antiguas |
 | E11-c-a · Detalles de la revisión de E11-c | Ninguno bloquea. (1) Si la orden entra pero la consulta falla, se anota como fallo y no como orden: falta en el registro y en el informe de costes (las posiciones sí se releen). (2) Las órdenes de `parar` tampoco se anotan en el registro. (3) Sin prueba: consulta que falla siempre y orden que sigue `NEW` |
 | E11-b-a · Detalles de la revisión de E11-b | Ninguno bloquea. (1) Un `IBKR_HOST` o `IBKR_PORT` de `.env` que no sea el de papel en este equipo (incluso `localhost`) impide arrancar aunque IBKR esté desactivado. (2) [Reglas](15-automatico.md#bloqueo-de-cuentas-reales) no dice que en contado se admite el «/api» final, y el informe semanal y otros textos aún dicen «testnet» |
@@ -59,7 +60,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E11.10 · Versión y commit en `/salud` (trading-bot-c9) | `55957f2`: `/salud` añade `version` y `commit`; `comprobar` los compara, los de aquí y los de Render, con la última etiqueta publicada | `python -m pytest tests/operar`; que `/salud` no exponga nada más. Render opera: no ejecutar `operar`, `vigilar`, `parar`, `reanudar` ni `informe-semanal` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
@@ -68,6 +68,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E11.10 · Versión y commit en `/salud` | 2026-12-20 | Revisor (agente). `55957f2`. **Aprobada.** pytest 432, ruff y contexto ok; `/salud` solo devuelve estado, último ciclo, versión y commit. `comprobar` no se ha ejecutado (Render opera). Detalles en E11.10-a. Versión 0.48.0 |
 | E11.9-a · `parar` sin precios previos y marca con símbolo | 2026-12-20 | Revisor (agente). `72bbdf0`. **Aprobada.** pytest 426, ruff y contexto ok; un envío rechazado solo se da por bueno si lo que queda no llega al mínimo en USDT. Detalles en E11.9-b. Versión 0.47.1 |
 | E11.9 · `parar` anota sus órdenes y el informe recoge las antiguas | 2026-12-20 | Revisor (agente). `876d3f2`. **Aprobada.** pytest 423, ruff y contexto ok; el registro se escribe después de cerrar y no puede impedirlo. Detalles en E11.9-a. La copia de 12 órdenes a Supabase no se ha comprobado. Versión 0.47.0 |
 | E11.8 · Despliegue de práctica en Render con Supabase (DEC-063) | 2026-12-20 | Revisor (agente). Devuelta una vez (tres fallos) y **aprobada** con `6ec18ff`. pytest 419, ruff y contexto ok; sondas con respuestas simuladas. **Sin probar contra Supabase ni Render**; el SQL no se ha ejecutado. Versión 0.46.0 |
