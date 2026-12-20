@@ -101,7 +101,8 @@ mercado; comprar siempre con los mismos tamaños; y qué pasa si el swap del pet
 
 ## Resultado en el descubrimiento (E9.1, 2026-12-20)
 
-**No aprueba: la etapa 9 se cierra** (DEC-056). La reserva no se ha descargado ni mirado. Del 1928-12 al 2024-12
+**No aprueba: la etapa 9 se cierra** (DEC-056). La reserva no se ha guardado ni mirado (las páginas de la Reserva Federal traen datos
+recientes, que se recortan antes de guardar). Del 1928-12 al 2024-12
 (1.152 meses), con una sola variante. Se repite con `python -m nexa descargar-multiactivo` y `python -m nexa multiactivo`.
 
 | Criterio | Pedido | Resultado | Cumple |
@@ -123,7 +124,10 @@ Para informar, sin efecto en el veredicto:
 
 - **Los costes se llevan casi 6 puntos al año**, sobre todo el swap. Los swaps de 2026 se aplican a toda la
   historia, así que el coste de las décadas antiguas es solo una aproximación **(supuesto)**.
-- **No es cosa de los primeros años:** desde 2013 pierde, y sin ningún coste la caída sigue siendo del 50 %.
+- **Ningún supuesto sobre los costes cambia el veredicto:** sin spread ni swap la caída sigue siendo del 50 %.
+- **Esa caída sin costes es antigua** (de 1956 a 1975, con pocos mercados). Desde 2013, sin costes la regla habría
+  tenido un Sharpe de 0,62 y una caída del 22 %; son el swap y el spread los que la dejan en pérdida (cifras de la
+  revisión).
 - El apalancamiento medio fue de 1,62 y se llegó al máximo de 4 en 59 meses.
 - Antes de ver ningún resultado se corrigieron dos errores de lectura de datos: las páginas de la Reserva Federal
   perdían su primera fila y los futuros de Yahoo salían fechados un día antes en verano. Después no se cambió nada.
