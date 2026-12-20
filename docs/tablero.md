@@ -45,6 +45,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E4.8 · Lote por riesgo en la ficha (DEC-059) | 2026-12-20 | Implementador (agente) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

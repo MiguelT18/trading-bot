@@ -28,6 +28,23 @@ El proyecto deja los índices sintéticos y trabaja con mercados reales. Las eta
 [archivo](archivo/sinteticos/08-plan-etapas-sinteticos.md). La 4 y la 6 siguen en pausa; la 7 (Zentora) sigue; la 8
 (BTC) y la 9 (tendencia) se cerraron sin ventaja.
 
+## Tamaño de posición (DEC-059)
+Vale para los modos **manual y automático**.
+- **Riesgo por operación:** un porcentaje fijo del **saldo actual** de la cuenta, no del inicial: si la cuenta crece, el
+  lote crece; si baja, baja. Entre **0,5 % y 1 %**, por defecto 0,5 % (`riesgo.riesgo_por_operacion_pct`). La pérdida
+  se cuenta hasta el stop, con el spread. El lote se redondea hacia abajo; si ni el mínimo cabe, no se opera.
+- **Sin stop** (como la financiación, E10.1): se reinvierte lo cobrado.
+- **Límites que no cambian con el saldo:** pérdida diaria máxima (`riesgo.perdida_diaria`), riesgo abierto total y
+  lote mínimo, máximo y paso de cada símbolo. El riesgo abierto total **aún no tiene cifra** ni se calcula.
+- **Aviso:** el interés compuesto multiplica la esperanza, no la crea. Con esperanza negativa vacía la cuenta más
+  rápido.
+- **Uso:** es la regla que usa Nexa al afinarse en cuenta **demo** (MT5 demo o testnet de Binance). En cuenta **real
+  no se activa** sin una estrategia aprobada y la autorización expresa de Miguel.
+
+| Tarea | Qué hacer | Entrega |
+|---|---|---|
+| E4.8 | **Lote por riesgo en la ficha:** opción «riesgo % del saldo actual», sin cambiar lo que hace por defecto | `nexa/riesgo/ficha.py`, la app y pruebas |
+
 ## Etapa 4 · Personalización y modos automático y manual
 Objetivo: que el usuario elija cómo opera el agente y que pueda pasar de automático a manual.
 Especificación en [Personalización](09-personalizacion.md) y [Modos](04-modos-de-funcionamiento.md).

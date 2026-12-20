@@ -27,6 +27,15 @@ La pérdida calculada es la distancia al stop más el spread, tanto en compras c
 estimación prudente **(supuesto)**: no está comprobado a qué precio salta el stop en MT5, así que se cuenta el
 spread aunque pudiera estar ya incluido en la distancia.
 
+### Lote por riesgo (opcional)
+Con el saldo y un porcentaje de riesgo, la ficha calcula además el lote según la regla de
+[tamaño de posición](08-plan-de-trabajo.md#tamaño-de-posición-dec-059); sin porcentaje, todo funciona como antes. El
+riesgo de ese lote nunca pasa de la pérdida diaria máxima (5 USD), así que con 0,5 % deja de crecer a partir de
+1.000 USD de saldo.
+
+**Por decidir:** el máximo de 2 USD por operación (DEC-037) no está entre los límites fijos de DEC-059, pero sigue
+vigente. Con 0,5 % se supera a partir de 400 USD; la ficha lo avisa y no recorta el lote.
+
 ## Regla de Miguel (DEC-019, pendiente de programar)
 Arriesgar como mucho el **1 % del capital al día**, repartido en 3, 4 o las operaciones necesarias.
 El capital es **dinámico**: cambia según lo que recargue (por ejemplo 20 o 50 USD), así que el
