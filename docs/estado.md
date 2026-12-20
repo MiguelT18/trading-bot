@@ -93,6 +93,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   publicado en la 0.39.0.
 - **Etapa 9, en curso (DEC-056):** seguimiento de tendencia en 13 mercados con la regla publicada, sin optimizar.
   [Reglas y criterio](13-tendencia-multiactivo.md) escritos antes de simular. La reserva (2025-01 a 2026-11) no se mira.
+  Programado en `nexa/mercado/diarios.py` y `nexa/laboratorio/multiactivo.py`.
 - **Siguiente paso:** en Zentora, las líneas y textos que pida el chat (E7.3-d) y el chat (E7.4). Para la ficha
   de los otros 5 índices faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
 

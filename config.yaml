@@ -99,3 +99,26 @@ binance:
     reserva: [2025-07-01, 2026-12-01]
   comision: 0.0005         # taker (orden a mercado), fracción del nominal por lado; maker 0,0002 (VIP 0, 2026-12-19)
   deslizamiento: 0.0001    # fracción del precio por lado (supuesto)
+
+# Tendencia en varios mercados (etapa 9, DEC-056). Reglas y origen de cada cifra: docs/13-tendencia-multiactivo.md.
+# Spread en precio. Con `punto`, los swaps son puntos por noche; sin él, % anual. No se ajusta nada tras ver resultados.
+multiactivo:
+  fin_descubrimiento: 2024-12-31   # la reserva (2025-01 a 2026-11) no se descarga ni se lee
+  volatilidad_objetivo: 0.10
+  apalancamiento_maximo: 4        # (supuesto)
+  sharpe_minimo: 0.3
+  caida_maxima: 0.25
+  mercados:
+    BTCUSD: {fuente: binance, codigo: "BTCUSDT", spread: 18.424, swap_largo: -17.59, swap_corto: -17.59}
+    ETHUSD: {fuente: binance, codigo: "ETHUSDT", spread: 1.58, swap_largo: -17.28, swap_corto: -17.28}
+    XAUUSD: {fuente: yahoo, codigo: "GC=F", spread: 0.16, punto: 0.01, swap_largo: -45.0, swap_corto: 20.0}
+    XAGUSD: {fuente: yahoo, codigo: "SI=F", spread: 0.03, punto: 0.001, swap_largo: -7.65, swap_corto: 1.97}
+    US Oil: {fuente: yahoo, codigo: "CL=F", spread: 0.019, punto: 0.001, swap_largo: -54.99, swap_corto: -86.71}
+    EURUSD: {fuente: fed, codigo: "eu", spread: 0.00007, punto: 0.00001, swap_largo: -11.44, swap_corto: -2.64}
+    USDJPY: {fuente: fed, codigo: "ja", spread: 0.009, punto: 0.001, swap_largo: 5.0, swap_corto: -20.19}
+    GBPUSD: {fuente: fed, codigo: "uk", spread: 0.00007, punto: 0.00001, swap_largo: -8.77, swap_corto: -8.77}
+    AUDUSD: {fuente: fed, codigo: "al", spread: 0.00007, punto: 0.00001, swap_largo: -1.22, swap_corto: -4.3}
+    US SP 500: {fuente: yahoo, codigo: "^GSPC", spread: 0.36, swap_largo: -6.38, swap_corto: 2.07}
+    US Tech 100: {fuente: yahoo, codigo: "^NDX", spread: 0.9, swap_largo: -6.38, swap_corto: 2.07}
+    Germany 40: {fuente: yahoo, codigo: "^GDAXI", spread: 1.7, swap_largo: -4.66, swap_corto: 0.67}
+    Japan 225: {fuente: yahoo, codigo: "^N225", spread: 7.61, swap_largo: -3.23, swap_corto: -0.62}

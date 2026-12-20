@@ -43,6 +43,8 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Control de tendencia de la señal del público: `python -m nexa btc-tendencia` (escribe `datos/resultados/btc_tendencia.md`)
 - Reserva de BTC: `python -m nexa btc-reserva` ensaya con datos ya usados; **`--abrir-reserva` solo si Miguel lo pide expresamente** (una vez)
 - Índice de miedo y codicia: `python -m nexa descargar-miedo` y `python -m nexa btc-miedo` (E8.15)
+- Tendencia en varios mercados (E9.1): `python -m nexa descargar-multiactivo` baja los cierres diarios hasta el fin
+  del descubrimiento y `python -m nexa multiactivo` aplica la regla (escribe `datos/resultados/multiactivo.md`)
 - Zentora son dos servicios, cada uno en su terminal: la API `python -m nexa servir` (`--puerto`, 8765) y la
   interfaz `cd zentora && npm install && npm run dev` (http://127.0.0.1:3000; `NEXA_API` si la API está en
   otra dirección). Antes de confirmar cambios en `zentora/`: `npm test`, `npm run typecheck` y `npm run build`

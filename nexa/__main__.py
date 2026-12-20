@@ -20,11 +20,12 @@ from nexa.laboratorio import (
     btc_reserva,
     btc_tendencia,
     informe,
+    multiactivo,
     revision,
     temporalidades,
     ventaja,
 )
-from nexa.mercado import binance, binance_metricas, deriv, miedo, velas
+from nexa.mercado import binance, binance_metricas, deriv, diarios, miedo, velas
 from nexa.servidor import api as servidor
 
 RAIZ = Path(__file__).resolve().parents[1]  # config.yaml y datos/ están en la raíz.
@@ -160,6 +161,8 @@ def main() -> None:
     )
     ordenes.add_parser("descargar-miedo", help="baja el índice de miedo y codicia de alternative.me")
     ordenes.add_parser("btc-miedo", help="miedo y codicia como señal en BTC, contra el azar")
+    ordenes.add_parser("descargar-multiactivo", help="cierres diarios de la cesta de la etapa 9")
+    ordenes.add_parser("multiactivo", help="seguimiento de tendencia en varios mercados (solo descubrimiento)")
     web = ordenes.add_parser("servir", help="arranca la API que usa la interfaz de zentora/")
     web.add_argument("--puerto", type=int, default=8765)
     argumentos = parser.parse_args()
@@ -201,6 +204,15 @@ def main() -> None:
         return
     if argumentos.orden == "btc-miedo":
         print(btc_miedo.ejecutar(RAIZ, config))
+        return
+    if argumentos.orden == "descargar-multiactivo":
+        datos = config["multiactivo"]
+        fallos = diarios.descargar(RAIZ, datos["mercados"], datos["fin_descubrimiento"])
+        if fallos:
+            raise SystemExit("No se pudo completar la descarga de:\n  " + "\n  ".join(fallos))
+        return
+    if argumentos.orden == "multiactivo":
+        print(multiactivo.ejecutar(RAIZ, config))
         return
     if argumentos.orden == "servir":
         servidor.servir(argumentos.puerto, config)

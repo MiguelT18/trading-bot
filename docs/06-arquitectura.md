@@ -31,6 +31,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     economia.py               Economía del activo (E1.14): ¿tiene esperanza positiva comprar a intervalos fijos, sin reglas de velas?
     graficos.py               Página HTML con el gráfico de velas de cada operación de ejemplo.
     informe.py                Compara las variantes, controla contra el azar y escribe el informe.
+    multiactivo.py            Seguimiento de tendencia en varios mercados (E9.1): regla publicada, con costes y contra signos al azar.
     revision.py               Revisión a ciegas: Miguel marca la tendencia de momentos al azar de un activo, sin ver el futuro.
     simulador.py              Simula las operaciones de una lista de señales y calcula sus métricas.
     temporalidades.py         Compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m, un activo cada vez.
@@ -40,6 +41,7 @@ nexa/                         Nexa, el agente de IA de Zentora: mercado, anális
     binance.py                Datos públicos de futuros de Binance (data.binance.vision): velas y funding, sin cuenta ni claves.
     binance_metricas.py       Métricas de 5m de futuros de Binance (E8.8): interés abierto, ratios de largos y cortos y volumen comprador.
     deriv.py                  Descarga de velas por la API pública de Deriv (sin token, solo lectura).
+    diarios.py                Cierres diarios de varios mercados (E9.1): Binance, Yahoo Finance y Reserva Federal, sin cuenta ni claves.
     macro.py                  Calendario macro de EE. UU. (E8.9): decisiones de la Fed, IPC y empleo, con su hora en UTC.
     miedo.py                  Índice de miedo y codicia cripto de alternative.me (E8.15): un valor diario de 0 a 100.
     velas.py                  Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
@@ -77,6 +79,7 @@ tests/                        Pruebas del servicio de Python.
     test_costes_binance.py    Pruebas de los costes de Binance (E8.2), con cuentas a mano.
     test_economia.py          Pruebas de la economía del activo (E1.14).
     test_graficos.py          Pruebas de la página de gráficos.
+    test_multiactivo.py
     test_revision.py          Pruebas de la revisión a ciegas.
     test_simulador.py         Pruebas del simulador de operaciones.
     test_temporalidades.py    Pruebas de la comparación de tendencia entre temporalidades.
@@ -86,6 +89,7 @@ tests/                        Pruebas del servicio de Python.
     test_binance.py           Pruebas de la descarga de velas y funding de Binance (sin red: un servidor inventado).
     test_binance_metricas.py  Pruebas de la descarga de métricas de Binance (sin red: un servidor inventado).
     test_datos.py             Pruebas de la descarga y el guardado de velas.
+    test_diarios.py
     test_macro.py             Pruebas del calendario macro de EE. UU. (E8.9).
     test_miedo.py             Pruebas de la descarga del índice de miedo y codicia, sin red.
   proyecto/                   Pruebas de proyecto.
