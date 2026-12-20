@@ -13,7 +13,7 @@ const CAMPOS = [
 ] as const;
 
 type Props = {
-  indice: string;
+  mercado: string;
   operacion: Operacion | undefined;
   alCambiar: (operacion: Operacion | undefined) => void;
   alColocar: () => void;
@@ -21,7 +21,7 @@ type Props = {
 
 const usd = (valor: number) => `${valor.toFixed(2)} USD`;
 
-export default function FichaRiesgo({ indice, operacion, alCambiar, alColocar }: Props) {
+export default function FichaRiesgo({ mercado, operacion, alCambiar, alColocar }: Props) {
   const [ficha, setFicha] = useState<Ficha>();
   const [error, setError] = useState("");
 
@@ -32,7 +32,7 @@ export default function FichaRiesgo({ indice, operacion, alCambiar, alColocar }:
     const control = new AbortController();
     // Pequeña espera: al arrastrar una línea no se pide un cálculo por cada píxel.
     const espera = setTimeout(async () => {
-      const consulta = new URLSearchParams({ indice, ...operacion });
+      const consulta = new URLSearchParams({ mercado, ...operacion });
       try {
         setFicha(await pedir<Ficha>(`/api/ficha?${consulta}`, control.signal));
       } catch (fallo) {
@@ -43,7 +43,7 @@ export default function FichaRiesgo({ indice, operacion, alCambiar, alColocar }:
       control.abort();
       clearTimeout(espera);
     };
-  }, [indice, operacion]);
+  }, [mercado, operacion]);
 
   if (!operacion) {
     return (
@@ -98,10 +98,10 @@ export default function FichaRiesgo({ indice, operacion, alCambiar, alColocar }:
                   </dd>
                 </>
               )}
-              <dt>Spread (ya incluido)</dt>
+              <dt>Spread mínimo (ya incluido)</dt>
               <dd>{usd(ficha.spread)}</dd>
               <dt>Swap por cada noche</dt>
-              <dd>{usd(ficha.swap_noche)}</dd>
+              <dd>{ficha.swap_noche < 0 ? `cobras ${usd(-ficha.swap_noche)}` : `pagas ${usd(ficha.swap_noche)}`}</dd>
               <dt>Lote máximo sin pasar de {usd(ficha.limite)}</dt>
               <dd>{ficha.lote_maximo_permitido ?? `ni el mínimo (${ficha.lote_minimo}) cabe`}</dd>
             </dl>

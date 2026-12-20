@@ -10,7 +10,6 @@ import websockets
 
 from nexa.mercado.deriv import URL_PUBLICA, ErrorDeriv
 
-INDICES = ("BOOM300N", "BOOM500", "BOOM1000", "CRASH300N", "CRASH500", "CRASH1000")
 TEMPORALIDADES = {
     "1m": 60,
     "5m": 300,
@@ -37,23 +36,28 @@ def consultar(mensaje: dict) -> dict:
 
 
 class Velas:
-    """Entrega las últimas velas de un índice en el formato que usa el gráfico."""
+    """Entrega las últimas velas de un mercado en el formato que usa el gráfico.
+
+    `simbolos`: nombre del mercado → código en la API pública de Deriv.
+    """
 
     def __init__(
         self,
+        simbolos: dict[str, str],
         pedir: Callable[[dict], dict] = consultar,
         reloj: Callable[[], float] = time.monotonic,
         dormir: Callable[[float], None] = time.sleep,
     ):
+        self.simbolos = simbolos
         self._pedir, self._reloj, self._dormir = pedir, reloj, dormir
         self._cache: dict[tuple[str, str], tuple[float, list[dict]]] = {}
         self._ultima = float("-inf")
         self._turno = threading.Lock()
 
-    def ultimas(self, indice: str, temporalidad: str) -> list[dict]:
-        if indice not in INDICES or temporalidad not in TEMPORALIDADES:
-            raise ValueError("Índice o temporalidad desconocidos.")
-        clave = (indice, temporalidad)
+    def ultimas(self, mercado: str, temporalidad: str) -> list[dict]:
+        if mercado not in self.simbolos or temporalidad not in TEMPORALIDADES:
+            raise ValueError("Mercado o temporalidad desconocidos.")
+        clave = (mercado, temporalidad)
         with self._turno:  # De una en una: así se respeta el ritmo.
             guardada = self._cache.get(clave)
             if guardada and self._reloj() - guardada[0] < CADUCIDAD:
@@ -62,7 +66,7 @@ class Velas:
             self._ultima = self._reloj()
             respuesta = self._pedir(
                 {
-                    "ticks_history": indice,
+                    "ticks_history": self.simbolos[mercado],
                     "style": "candles",
                     "granularity": TEMPORALIDADES[temporalidad],
                     "end": "latest",
@@ -70,7 +74,7 @@ class Velas:
                 }
             )
             if "error" in respuesta:
-                raise ErrorDeriv(f"{indice}: {respuesta['error'].get('message')}")
+                raise ErrorDeriv(f"{mercado}: {respuesta['error'].get('message')}")
             velas = [
                 {"time": int(v["epoch"]), **{c: float(v[c]) for c in ("open", "high", "low", "close")}}
                 for v in respuesta.get("candles", [])

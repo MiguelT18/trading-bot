@@ -11,7 +11,9 @@ from nexa.analisis import dibujos
 from nexa.mercado.deriv import ErrorDeriv
 from nexa.mercado.velas import Vela
 from nexa.riesgo import ficha
-from nexa.servidor.velas_vivo import INDICES, TEMPORALIDADES, Velas
+from nexa.servidor.velas_vivo import TEMPORALIDADES, Velas
+
+ERRORES_DERIV = (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException)
 
 
 def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTTPServer:
@@ -23,36 +25,39 @@ def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTT
                 return self._json(HTTPStatus.FORBIDDEN, {"error": "Anfitrión no permitido."})
             url = urlsplit(self.path)
             if url.path == "/api/opciones":
-                return self._json(
-                    HTTPStatus.OK,
-                    {"indices": INDICES, "temporalidades": list(TEMPORALIDADES)},
-                )
+                return self._json(HTTPStatus.OK, {
+                    "mercados": [
+                        {"nombre": n, **{k: d[k] for k in ("decimales", "lote_minimo")}}
+                        for n, d in (config or {}).get("mercados", {}).items()
+                    ],
+                    "temporalidades": list(TEMPORALIDADES),
+                })
             if url.path in ("/api/velas", "/api/dibujos"):
                 parametros = parse_qs(url.query)
-                indice = parametros.get("indice", [""])[0]
+                mercado = parametros.get("mercado", [""])[0]
                 temporalidad = parametros.get("temporalidad", [""])[0]
                 try:
                     if url.path == "/api/velas":
-                        cuerpo = {"velas": velas.ultimas(indice, temporalidad)}
+                        cuerpo = {"velas": velas.ultimas(mercado, temporalidad)}
                     else:
-                        cuerpo = self._dibujos(indice, temporalidad)
+                        cuerpo = self._dibujos(mercado, temporalidad)
                 except ValueError as error:
                     return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
-                except (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException):
+                except ERRORES_DERIV:
                     return self._json(HTTPStatus.BAD_GATEWAY, {"error": "Deriv no responde."})
                 return self._json(HTTPStatus.OK, cuerpo)
             if url.path == "/api/ficha":
                 return self._ficha(parse_qs(url.query))
             return self._json(HTTPStatus.NOT_FOUND, {"error": "No existe."})
 
-        def _dibujos(self, indice: str, temporalidad: str) -> dict:
+        def _dibujos(self, mercado: str, temporalidad: str) -> dict:
             if config is None:
                 raise ValueError("Falta la configuración.")
 
             def cerradas(marco: str) -> list[Vela]:
                 lista = [
                     Vela(v["time"], v["open"], v["high"], v["low"], v["close"])
-                    for v in velas.ultimas(indice, marco)
+                    for v in velas.ultimas(mercado, marco)
                 ]
                 return dibujos.cerradas(lista)
 
@@ -77,13 +82,31 @@ def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTT
                 entrada, stop = numero("entrada"), numero("stop")
                 if config is None or entrada is None or stop is None:
                     raise ValueError("Faltan la entrada o el stop.")
+                mercado = parametros.get("mercado", [""])[0]
+                moneda = ficha.datos_de(config, mercado)["moneda"]
                 datos = ficha.calcular(
-                    config, parametros.get("indice", [""])[0], entrada, stop,
+                    config, mercado, entrada, stop,
                     numero("objetivo"), numero("lote"), numero("saldo"),
+                    self._cambio(mercado, moneda, entrada),
                 )
             except ValueError as error:
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            except ERRORES_DERIV:
+                return self._json(HTTPStatus.BAD_GATEWAY, {"error": "Deriv no responde."})
             self._json(HTTPStatus.OK, datos)
+
+        def _cambio(self, mercado: str, moneda: str, entrada: float) -> float:
+            """USD por unidad de `moneda`, con el último precio diario."""
+            if moneda == "USD":
+                return 1.0
+            if mercado == "USDJPY":
+                return 1 / entrada if entrada > 0 else 1.0  # La ficha rechaza las entradas no válidas.
+            par = {"JPY": "USDJPY", "EUR": "EURUSD"}[moneda]
+            lista = velas.ultimas(par, "1D")
+            if not lista:
+                raise ErrorDeriv(f"{par}: sin precio")
+            precio = lista[-1]["close"]
+            return 1 / precio if moneda == "JPY" else precio
 
         def _json(self, estado: HTTPStatus, cuerpo: dict) -> None:
             self._enviar(estado, "application/json; charset=utf-8", json.dumps(cuerpo).encode())
@@ -104,7 +127,8 @@ def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTT
 
 
 def servir(puerto: int, config: dict) -> None:
-    servidor = crear(Velas(), puerto, config)
+    simbolos = {nombre: datos["deriv"] for nombre, datos in config["mercados"].items()}
+    servidor = crear(Velas(simbolos), puerto, config)
     print(
         f"API de Nexa en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",
         flush=True,

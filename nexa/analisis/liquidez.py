@@ -6,7 +6,6 @@ from typing import NamedTuple
 from nexa.analisis.estructura import (
     es_maximo_giro,
     es_minimo_giro,
-    es_spike,
     rango_tipico,
 )
 from nexa.mercado.velas import Vela
@@ -19,7 +18,6 @@ class Barrida(NamedTuple):
     extremo: float  # Punto más bajo de la mecha.
     rango: float  # Rango típico en ese momento.
     objetivos: tuple[float, ...]  # Máximos de giro todavía sin tomar.
-    tras_spike: bool
 
 
 class Estado(NamedTuple):
@@ -31,7 +29,6 @@ class Estado(NamedTuple):
     minimos: list[float]  # Mínimos de giro todavía sin perder.
     maximos: tuple[float, ...]  # Máximos de giro todavía sin tomar.
     rango: float | None
-    tras_spike: bool
 
 
 def recorrer(velas: list[Vela], granularidad: int, parametros: dict) -> Iterator[Estado]:
@@ -41,13 +38,10 @@ def recorrer(velas: list[Vela], granularidad: int, parametros: dict) -> Iterator
     zonas: list[list] = []
     maximos: list[float] = []
     minimos: list[float] = []
-    spikes: list[bool] = []
     creadas = 0
 
     for i, vela in enumerate(velas):
         rango = rango_tipico(velas, i, ventana)
-        spikes.append(rango is not None and es_spike(vela, rango, parametros["spike_veces"]))
-        tras_spike = any(spikes[-parametros["spike_espera"] :])
         maximos = [m for m in maximos if vela.high < m]
         minimos = [m for m in minimos if vela.low > m]
 
@@ -74,7 +68,6 @@ def recorrer(velas: list[Vela], granularidad: int, parametros: dict) -> Iterator
                 extremo=vela.low,
                 rango=rango,
                 objetivos=tuple(maximos),
-                tras_spike=tras_spike,
             )
 
         # Los giros se confirman n velas después.
@@ -103,7 +96,6 @@ def recorrer(velas: list[Vela], granularidad: int, parametros: dict) -> Iterator
             list(minimos),
             tuple(maximos),
             rango,
-            tras_spike,
         )
 
 

@@ -27,6 +27,8 @@ export default function Grafico() {
   const [estado, setEstado] = useState("Cargando…");
   const [operacion, setOperacion] = useState<Operacion>();
   const lineas = useRef<ReturnType<typeof crearLineas>>(null);
+  const mercado = opciones?.mercados.find((m) => m.nombre === seleccion?.mercado);
+  const decimales = useRef(2); // Para las líneas, que se crean una sola vez.
 
   useEffect(() => {
     const grafico = createChart(contenedor.current!, {
@@ -34,11 +36,9 @@ export default function Grafico() {
       timeScale: { timeVisible: true, secondsVisible: false },
       ...colores(),
     });
-    serie.current = grafico.addSeries(CandlestickSeries, {
-      priceFormat: { type: "price", precision: 3, minMove: 0.001 },
-    });
+    serie.current = grafico.addSeries(CandlestickSeries);
     lineas.current = crearLineas(grafico, serie.current, contenedor.current!, (campo, precio) =>
-      setOperacion((antes) => antes && { ...antes, [campo]: String(precio) }),
+      setOperacion((antes) => antes && { ...antes, [campo]: precio.toFixed(decimales.current) }),
     );
     const oscuro = matchMedia("(prefers-color-scheme: dark)");
     const repintar = () => grafico.applyOptions(colores());
@@ -60,9 +60,10 @@ export default function Grafico() {
       try {
         const nuevas = await pedir<Opciones>("/api/opciones", control.signal);
         const [antes, marco] = JSON.parse(localStorage.getItem("zentora") ?? "[]");
+        const nombres = nuevas.mercados.map((m) => m.nombre);
         setOpciones(nuevas);
         setSeleccion({
-          indice: nuevas.indices.includes(antes) ? antes : "BOOM500",
+          mercado: nombres.includes(antes) ? antes : nombres[0],
           temporalidad: nuevas.temporalidades.includes(marco) ? marco : "15m",
         });
       } catch (error) {
@@ -85,7 +86,7 @@ export default function Grafico() {
     const control = new AbortController(); // Al cambiar de selección se descarta lo anterior.
     serie.current?.setData([]);
     setEstado("Cargando…");
-    localStorage.setItem("zentora", JSON.stringify([seleccion.indice, seleccion.temporalidad]));
+    localStorage.setItem("zentora", JSON.stringify([seleccion.mercado, seleccion.temporalidad]));
 
     const actualizar = async () => {
       try {
@@ -117,6 +118,14 @@ export default function Grafico() {
   }, [seleccion]);
 
   useEffect(() => {
+    if (!mercado) return;
+    decimales.current = mercado.decimales;
+    serie.current?.applyOptions({
+      priceFormat: { type: "price", precision: mercado.decimales, minMove: 10 ** -mercado.decimales },
+    });
+  }, [mercado]);
+
+  useEffect(() => {
     lineas.current?.pintar(
       operacion && {
         entrada: Number(operacion.entrada),
@@ -126,22 +135,22 @@ export default function Grafico() {
     );
   }, [operacion]);
 
-  // Los precios de un índice no sirven en otro.
-  useEffect(() => setOperacion(undefined), [seleccion?.indice]);
+  // Los precios de un mercado no sirven en otro.
+  useEffect(() => setOperacion(undefined), [seleccion?.mercado]);
 
   // Punto de partida: compra al último precio, con el stop a dos velas típicas y el objetivo al doble.
   function colocar() {
     const velas = ((serie.current?.data() ?? []) as Vela[]).slice(-50);
     const ultima = velas.at(-1);
-    if (!ultima) return;
+    if (!ultima || !mercado) return;
     const rangos = velas.map((v) => v.high - v.low).sort((a, b) => a - b);
     const distancia = 2 * rangos[Math.floor(rangos.length / 2)];
-    const precio = (valor: number) => valor.toFixed(3);
+    const precio = (valor: number) => valor.toFixed(mercado.decimales);
     setOperacion({
       entrada: precio(ultima.close),
       stop: precio(ultima.close - distancia),
       objetivo: precio(ultima.close + 2 * distancia),
-      lote: "0.2",
+      lote: String(mercado.lote_minimo),
       saldo: "",
     });
   }
@@ -164,7 +173,7 @@ export default function Grafico() {
     <div className="pantalla">
       <header>
         <h1>Zentora</h1>
-        {selector("Índice", "indice", opciones?.indices)}
+        {selector("Mercado", "mercado", opciones?.mercados.map((m) => m.nombre))}
         {selector("Temporalidad", "temporalidad", opciones?.temporalidades)}
         <p role="status">{estado}</p>
       </header>
@@ -172,7 +181,7 @@ export default function Grafico() {
       <div className="zona">
         <main ref={contenedor} aria-label="Gráfico de velas. Horas en UTC." />
         <FichaRiesgo
-          indice={seleccion?.indice ?? ""}
+          mercado={seleccion?.mercado ?? ""}
           operacion={operacion}
           alCambiar={setOperacion}
           alColocar={colocar}

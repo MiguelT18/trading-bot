@@ -4,7 +4,7 @@ from nexa.analisis import dibujos
 from nexa.mercado.velas import Vela
 
 PARAMETROS = {
-    "giro_bajas": 1, "velas_rango": 3, "spike_veces": 4, "spike_espera": 3, "vida_zona": 100,
+    "giro_bajas": 1, "velas_rango": 3, "vida_zona": 100,
     "tolerancia_iguales": 0.25, "tendencia": {"1H": {"n": 4, "umbral": 0.5}},
 }
 

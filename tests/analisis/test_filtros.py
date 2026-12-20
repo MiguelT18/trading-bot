@@ -14,7 +14,7 @@ def senal(**cambios):
     datos = {
         "momento": 0, "indice": 0, "entrada": 1000.0, "stop": 998.0, "objetivo": 1004.0,
         "intravela": False, "tendencia_1h": "a_favor", "tendencia_15m": "a_favor",
-        "barrida": Barrida(0, 999, 1, 998.5, 1, (), False), "cambio": None,
+        "barrida": Barrida(0, 999, 1, 998.5, 1, ()), "cambio": None,
     }
     return Senal(**{**datos, **cambios})
 
@@ -67,7 +67,7 @@ def test_el_backtest_aplica_los_filtros_activos():
     from tests.ayudas import PARAMETROS, REGLAS
 
     mercado = Mercado(mercado_aleatorio(6000), {**PARAMETROS, "velas_rango": 20})
-    costes = {"BOOM500": Costes(1, 0.5, 0.0, 0.0, (1,) * 7, 0.2, 0.01, 190)}
+    costes = {"XAUUSD": Costes(1, 0.5, 0.0, 0.0, (1,) * 7, 0.2, 0.01, 190)}
     tramos = {
         "entrenamiento": ["1970-01-01", "1970-01-03"],
         "validacion": ["1970-01-03", "1970-01-04"],
@@ -80,7 +80,7 @@ def test_el_backtest_aplica_los_filtros_activos():
             "backtest": {"tramos": tramos},
             "riesgo": REGLAS,
         }
-        filas, _ = evaluar({"BOOM500": mercado}, costes, config, ("entrenamiento", "validacion"))
+        filas, _ = evaluar({"XAUUSD": mercado}, costes, config, ("entrenamiento", "validacion"))
         return sum(f["senales"] for f in filas)
 
     assert senales([]) > 0

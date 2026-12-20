@@ -26,7 +26,7 @@ export default function Analisis({
   const dibujos = useRef<ReturnType<typeof crearDibujos>>(null);
 
   useEffect(() => {
-    setDatos(undefined); // Nunca se dejan los dibujos de otro índice o temporalidad.
+    setDatos(undefined); // Nunca se dejan los dibujos de otro mercado o temporalidad.
     if (!seleccion) return;
     let espera: ReturnType<typeof setTimeout>;
     const control = new AbortController();
@@ -72,9 +72,7 @@ export default function Analisis({
       {casilla("barridas", "Barridas")}
       <span>Tendencia: {datos ? datos.tendencia.map(resumen).join(" · ") : "…"}</span>
       <small>
-        Describe lo ocurrido, no predice. Medido solo en BOOM500: la probabilidad de spike no cambió cerca de zonas
-        bajo el precio ni tras barridas de 15m bajo mínimos; lo demás, también en los CRASH, no se ha medido. Ajustes
-        hechos con BOOM500.
+        Describe lo ocurrido, no predice. Los ajustes de tendencia y de zonas no se han comprobado en estos mercados.
       </small>
     </div>
   );

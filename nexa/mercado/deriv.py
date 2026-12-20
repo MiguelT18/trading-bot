@@ -50,7 +50,7 @@ async def descargar_velas(
             break
         for v in pagina:
             vela = Vela(int(v["epoch"]), *(float(v[campo]) for campo in Vela._fields[1:]))
-            # La vela en formación nunca se usa (ver docs/02-estrategia.md).
+            # La vela en formación nunca se usa (mira el futuro).
             if vela.epoch >= desde and vela.epoch + granularidad <= hasta:
                 velas[vela.epoch] = vela
         if al_avanzar:

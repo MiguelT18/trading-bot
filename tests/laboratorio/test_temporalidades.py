@@ -33,6 +33,6 @@ def test_sin_datos_suficientes_no_hay_muestras():
 
 
 def test_el_texto_nombra_el_activo_y_las_seis_temporalidades():
-    texto = "\n".join(mostrar(analizar("BOOM500", _datos(0.5), n=3, paso_horas=3)))
-    assert "BOOM500" in texto
+    texto = "\n".join(mostrar(analizar("XAUUSD", _datos(0.5), n=3, paso_horas=3)))
+    assert "XAUUSD" in texto
     assert all(nombre in texto for nombre, _ in TEMPORALIDADES)

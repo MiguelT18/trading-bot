@@ -26,7 +26,7 @@ def senal(**cambios):
     datos = {
         "momento": 0, "indice": 0, "entrada": 1000.0, "stop": 998.0, "objetivo": 1004.0, "intravela": False,
         "tendencia_1h": "a_favor", "tendencia_15m": "a_favor",
-        "barrida": Barrida(0, 999, 1, 998.5, 1, (), False), "cambio": None,
+        "barrida": Barrida(0, 999, 1, 998.5, 1, ()), "cambio": None,
     }
     return Senal(**{**datos, **cambios})
 
@@ -55,7 +55,7 @@ def test_resultado_por_lotes_con_spread():
     assert gastos == pytest.approx(0.108)
     # Sin tope de pérdida del stake: con lotes se pierde lo que marque el precio.
     assert resultado_usd(1000, 900, 0.2, COSTES)[0] == pytest.approx(-20)
-    # En Crash los precios van reflejados: si el precio real baja, la venta gana.
+    # En una venta simulada los precios van reflejados: si el precio real baja, la venta gana.
     assert resultado_usd(-1000, -996, 0.2, COSTES)[0] == pytest.approx(0.8)
 
 
@@ -80,23 +80,36 @@ def test_el_lote_debe_respetar_minimo_maximo_y_paso():
 
 
 def test_los_costes_se_leen_de_config_y_falta_un_simbolo():
-    simbolo = {
-        "contrato": 1, "digitos": 3, "lote_minimo": 0.2, "lote_paso": 0.01, "lote_maximo": 190,
-        "spread_visto": 0.54, "niveles_stop_puntos": 1173, "swap_largo": -23,
-        "swap_dias": [1] * 7,
-    }
-    leidos = costes_de_mt5({"mt5": {"simbolos": {"BOOM500": simbolo}}}, ["BOOM500"])["BOOM500"]
-    assert leidos.distancia_minima == pytest.approx(1.173)
-    assert leidos.swap_anual == pytest.approx(0.23)
-    with pytest.raises(SystemExit):
-        costes_de_mt5({"mt5": {"simbolos": {}}}, ["CRASH500"])
+    oro = {"contrato": 100, "lote_minimo": 0.01, "lote_maximo": 30, "moneda": "USD", "spread": 0.16,
+           "punto": 0.01, "swap_largo": -45.0, "swap_corto": 20.0}
+    indice = oro | {"contrato": 1, "swap_largo": -36.0, "swap_corto": 18.0}
+    del indice["punto"]
+    config = {"mercados": {"ORO": oro, "INDICE": indice, "YEN": oro | {"moneda": "JPY"}}}
+    leidos = costes_de_mt5(config, ["ORO", "INDICE"])
+    # En puntos: 0,45 de precio por noche. En porcentaje: 36 % de 360 días.
+    assert swap_usd(2000, 0, 86400, 0.01, leidos["ORO"]) == pytest.approx(0.45)
+    assert swap_usd(1000, 0, 86400, 1.0, leidos["INDICE"]) == pytest.approx(1.0)
+    venta = costes_de_mt5(config, ["ORO"], ventas=["ORO"])["ORO"]
+    assert swap_usd(-2000, 0, 86400, 0.01, venta) == pytest.approx(-0.2)  # Se cobra.
+    for mal in ("YEN", "OTRO"):
+        with pytest.raises(SystemExit):
+            costes_de_mt5(config, [mal])
+
+
+def test_sin_lote_en_las_reglas_usa_el_minimo_del_mercado():
+    velas = serie((1000, 1005, 999, 1001), (1001, 1002, 1000, 1001))
+    reglas = {k: v for k, v in REGLAS.items() if k != "lote"}
+    costes = COSTES._replace(lote_minimo=0.1)
+    (operacion,), _ = simular([("A", senal())], {"A": velas}, {"A": costes}, reglas)
+    (doble,), _ = simular([("A", senal())], {"A": velas}, {"A": costes}, reglas | {"lote": 0.2})
+    assert doble.resultado == pytest.approx(2 * operacion.resultado)
 
 
 def test_simular_cuenta_los_descartes():
     velas = serie((1000, 1005, 999, 1001), (1001, 1002, 1000, 1001))
     lejos = senal(stop=900.0)
     operaciones, descartes = simular(
-        [("BOOM500", senal()), ("BOOM500", lejos)], {"BOOM500": velas}, {"BOOM500": COSTES}, REGLAS
+        [("XAUUSD", senal()), ("XAUUSD", lejos)], {"XAUUSD": velas}, {"XAUUSD": COSTES}, REGLAS
     )
     assert len(operaciones) == 1
     assert descartes["stop_demasiado_lejos"] == 1
@@ -107,7 +120,7 @@ def test_mt5_rechaza_stop_o_take_profit_demasiado_cerca():
     velas = serie((1000, 1005, 999, 1001))
     cerca = senal(stop=999.5)  # A 0,5 del precio: menos que el mínimo.
     operaciones, descartes = simular(
-        [("BOOM500", cerca)], {"BOOM500": velas}, {"BOOM500": costes}, REGLAS
+        [("XAUUSD", cerca)], {"XAUUSD": velas}, {"XAUUSD": costes}, REGLAS
     )
     assert operaciones == []
     assert descartes["stop_demasiado_cerca"] == 1

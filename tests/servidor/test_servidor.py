@@ -16,6 +16,9 @@ from nexa.servidor.velas_vivo import CADUCIDAD, ESPACIADO, Velas
 VELA = {"epoch": "60", "open": "1", "high": "3", "low": "0.5", "close": "2"}
 
 
+SIMBOLOS = {"EURUSD": "frxEURUSD", "XAUUSD": "frxXAUUSD", "USDJPY": "frxUSDJPY", "Japan 225": "OTC_N225"}
+
+
 class Reloj:
     def __init__(self):
         self.ahora, self.esperas = 100.0, []
@@ -35,44 +38,45 @@ def crear_velas(respuesta=None):
         pedidos.append(mensaje)
         return respuesta or {"candles": [VELA]}
 
-    return Velas(pedir, reloj, reloj.dormir), reloj, pedidos
+    return Velas(SIMBOLOS, pedir, reloj, reloj.dormir), reloj, pedidos
 
 
 def test_convierte_las_velas_y_pide_la_temporalidad_correcta():
     velas, _, pedidos = crear_velas()
-    assert velas.ultimas("BOOM500", "15m") == [
+    assert velas.ultimas("EURUSD", "15m") == [
         {"time": 60, "open": 1.0, "high": 3.0, "low": 0.5, "close": 2.0}
     ]
+    assert pedidos[0]["ticks_history"] == "frxEURUSD"
     assert pedidos[0]["granularity"] == 900 and pedidos[0]["end"] == "latest"
 
 
 def test_la_cache_caduca_y_se_respeta_el_ritmo():
     velas, reloj, pedidos = crear_velas()
-    velas.ultimas("BOOM500", "1m")
-    velas.ultimas("BOOM500", "1m")
+    velas.ultimas("EURUSD", "1m")
+    velas.ultimas("EURUSD", "1m")
     assert len(pedidos) == 1
-    velas.ultimas("CRASH500", "1m")  # Otra petición seguida: espera su turno.
+    velas.ultimas("XAUUSD", "1m")  # Otra petición seguida: espera su turno.
     assert reloj.esperas[-1] == pytest.approx(ESPACIADO)
     reloj.ahora += CADUCIDAD
-    velas.ultimas("BOOM500", "1m")
+    velas.ultimas("EURUSD", "1m")
     assert len(pedidos) == 3
 
 
 def test_rechaza_lo_desconocido_y_los_errores_de_deriv():
     velas, _, pedidos = crear_velas()
-    for mal in (("OTRO", "1m"), ("BOOM500", "2m")):
+    for mal in (("OTRO", "1m"), ("EURUSD", "2m")):
         with pytest.raises(ValueError):
             velas.ultimas(*mal)
     assert not pedidos
     con_error, _, _ = crear_velas({"error": {"message": "no"}})
     with pytest.raises(ErrorDeriv):
-        con_error.ultimas("BOOM500", "1m")
+        con_error.ultimas("EURUSD", "1m")
 
 
 @pytest.fixture
 def direccion():
     velas, _, _ = crear_velas()
-    web = servidor.crear(velas, 0)
+    web = servidor.crear(velas, 0, {"mercados": {"EURUSD": {"decimales": 5, "lote_minimo": 0.01}}})
     threading.Thread(target=web.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{web.server_address[1]}"
     web.shutdown()
@@ -89,15 +93,17 @@ def leer(url, anfitrion=None):
 
 
 def test_entrega_las_opciones_y_las_velas(direccion):
-    assert "BOOM500" in json.loads(leer(direccion + "/api/opciones")[1])["indices"]
-    estado, cuerpo = leer(direccion + "/api/velas?indice=BOOM500&temporalidad=1m")
+    assert json.loads(leer(direccion + "/api/opciones")[1])["mercados"] == [
+        {"nombre": "EURUSD", "decimales": 5, "lote_minimo": 0.01}
+    ]
+    estado, cuerpo = leer(direccion + "/api/velas?mercado=EURUSD&temporalidad=1m")
     assert estado == 200 and json.loads(cuerpo)["velas"][0]["time"] == 60
 
 
 def test_solo_es_una_api_y_no_atiende_a_otro_anfitrion(direccion):
     for ruta in ("/", "/../servidor.py"):
         assert leer(direccion + ruta)[0] == 404
-    assert leer(direccion + "/api/velas?indice=X&temporalidad=1m")[0] == 400
+    assert leer(direccion + "/api/velas?mercado=X&temporalidad=1m")[0] == 400
     assert leer(direccion + "/api/opciones", "malo.example")[0] == 403
 
 
@@ -106,7 +112,7 @@ def test_si_deriv_falla_responde_502():
     web = servidor.crear(velas, 0)
     threading.Thread(target=web.serve_forever, daemon=True).start()
     try:
-        url = f"http://127.0.0.1:{web.server_address[1]}/api/velas?indice=BOOM500&temporalidad=1m"
+        url = f"http://127.0.0.1:{web.server_address[1]}/api/velas?mercado=EURUSD&temporalidad=1m"
         assert leer(url)[0] == 502
     finally:
         web.shutdown()
@@ -132,14 +138,18 @@ def test_la_ficha_de_riesgo_por_la_api():
     web = servidor.crear(velas, 0, config)
     threading.Thread(target=web.serve_forever, daemon=True).start()
     try:
-        url = f"http://127.0.0.1:{web.server_address[1]}/api/ficha?indice="
-        estado, cuerpo = leer(url + "BOOM500&entrada=6000&stop=5995&objetivo=6010&lote=0.2")
+        url = f"http://127.0.0.1:{web.server_address[1]}/api/ficha?mercado="
+        estado, cuerpo = leer(url + "XAUUSD&entrada=2000&stop=1999&objetivo=2003&lote=0.01")
         datos = json.loads(cuerpo)
         assert estado == 200 and datos["direccion"] == "compra" and datos["perdida"] > 1
-        estado, cuerpo = leer(url + "BOOM500&entrada=6000&stop=5995&objetivo=6010&lote=0.3&saldo=100")
+        estado, cuerpo = leer(url + "XAUUSD&entrada=2000&stop=1999&lote=0.02&saldo=100")
         datos = json.loads(cuerpo)
-        assert (datos["lote"], datos["limite"]) == (0.3, 1.0) and datos["ganancia"] > 0
-        for mala in ("BOOM500&entrada=1e308&stop=1&lote=190", "BOOM500&entrada=6000", "BOOM500&entrada=x&stop=1", "CRASH500&entrada=1&stop=2"):
+        assert (datos["lote"], datos["limite"]) == (0.02, 1.0)
+        # En yenes: el cambio sale del último cierre de USDJPY (2, en la vela de prueba).
+        yenes = json.loads(leer(url + "Japan%20225&entrada=100&stop=99")[1])
+        assert yenes["perdida"] == round((1 + 7.61) * 10 / 2, 2)
+        for mala in ("XAUUSD&entrada=1e308&stop=1&lote=30", "XAUUSD&entrada=2000", "XAUUSD&entrada=x&stop=1",
+                     "OTRO&entrada=1&stop=2", "USDJPY&entrada=0&stop=2"):
             estado, cuerpo = leer(url + mala)
             assert estado == 400 and json.loads(cuerpo)["error"]
     finally:
@@ -153,7 +163,7 @@ def test_los_dibujos_por_la_api():
     web = servidor.crear(velas, 0, config)
     threading.Thread(target=web.serve_forever, daemon=True).start()
     try:
-        url = f"http://127.0.0.1:{web.server_address[1]}/api/dibujos?indice=BOOM500&temporalidad="
+        url = f"http://127.0.0.1:{web.server_address[1]}/api/dibujos?mercado=EURUSD&temporalidad="
         estado, cuerpo = leer(url + "5m")
         datos = json.loads(cuerpo)
         assert estado == 200 and datos["dibujos"] == []
@@ -175,7 +185,7 @@ def test_la_api_no_usa_la_vela_en_formacion():
     web = servidor.crear(velas, 0, {"estrategia": estrategia})
     threading.Thread(target=web.serve_forever, daemon=True).start()
     try:
-        url = f"http://127.0.0.1:{web.server_address[1]}/api/dibujos?indice=BOOM500&temporalidad=1m"
+        url = f"http://127.0.0.1:{web.server_address[1]}/api/dibujos?mercado=EURUSD&temporalidad=1m"
         hora, quince = json.loads(leer(url)[1])["tendencia"]
         assert (hora["direccion"], hora["fuerza"]) == ("lateral", 0.0)  # Solo las cuatro planas.
         assert quince["direccion"] is None  # Faltaría una vela para las cinco.

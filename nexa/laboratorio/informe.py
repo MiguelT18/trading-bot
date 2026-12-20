@@ -34,35 +34,34 @@ class Combinacion(NamedTuple):
     entrada: str
     objetivo: str
     tendencia: str  # Filtro de tendencia: clave de FILTROS.
-    esperar_spike: bool
 
     def texto(self) -> str:
         return (
             f"liquidez {self.liquidez}, entrada {self.entrada}, take profit {self.objetivo}, "
-            f"{FILTROS[self.tendencia]}, "
-            f"{'esperando tras spike' if self.esperar_spike else 'sin esperar tras spike'}"
+            f"{FILTROS[self.tendencia]}"
         )
 
 
 COMBINACIONES = [
     Combinacion(*c)
-    for c in product(TEMPORALIDADES, ENTRADAS, OBJETIVOS, FILTROS, (False, True))
+    for c in product(TEMPORALIDADES, ENTRADAS, OBJETIVOS, FILTROS)
 ]
 
 
-def es_venta(simbolo: str) -> bool:
-    return simbolo.startswith("CRASH")
+def es_venta(config: dict, simbolo: str) -> bool:
+    """Los mercados de `backtest.ventas` se miden vendiendo, con los precios reflejados."""
+    return simbolo in config["backtest"].get("ventas", ())
 
 
 def cargar_mercados(raiz: Path, config: dict) -> tuple[dict[str, Mercado], list[str]]:
     mercados, sin_datos = {}, []
-    for simbolo in config["indices"]:
+    for simbolo in config["mercados"]:
         minutos = velas.ruta_historico(raiz, simbolo, 60)
         if not minutos.exists():
             sin_datos.append(simbolo)
             continue
         datos = velas.cargar(minutos)
-        if es_venta(simbolo):
+        if es_venta(config, simbolo):
             datos = invertir(datos)
         mercados[simbolo] = Mercado(datos, config["estrategia"])
     return mercados, sin_datos
@@ -77,16 +76,11 @@ def a_favor(senal: Senal, filtro: str) -> bool:
 
 
 def filtrar(senales: list[Senal], combinacion: Combinacion) -> list[Senal]:
-    return [
-        s
-        for s in senales
-        if a_favor(s, combinacion.tendencia)
-        and not (combinacion.esperar_spike and s.barrida.tras_spike)
-    ]
+    return [s for s in senales if a_favor(s, combinacion.tendencia)]
 
 
 def indices_del_tramo(mercados: dict[str, Mercado], fechas: dict, periodo: str) -> dict:
-    """Primera y última (+1) vela de cada índice dentro del tramo."""
+    """Primera y última (+1) vela de cada mercado dentro del tramo."""
     tramos = {}
     for simbolo, mercado in mercados.items():
         indices = [j for j, e in enumerate(mercado.epochs) if contiene(fechas[periodo], e)]
@@ -95,7 +89,7 @@ def indices_del_tramo(mercados: dict[str, Mercado], fechas: dict, periodo: str) 
 
 
 def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: tuple[str, str]):
-    """Resultados de cada combinación por índice y periodo (tramos de `config.yaml`)."""
+    """Resultados de cada combinación por mercado y periodo (tramos de `config.yaml`)."""
     fechas = limites(config)
     activos = config["estrategia"].get("filtros_activos", [])
     minutos = {s: m.minutos for s, m in mercados.items()}
@@ -126,7 +120,7 @@ def evaluar(mercados: dict[str, Mercado], costes: dict, config: dict, periodos: 
                 detalle[(combinacion, simbolo, periodo)] = (del_periodo, operaciones)
                 filas.append(
                     {
-                        "indice": simbolo,
+                        "mercado": simbolo,
                         "periodo": periodo,
                         **combinacion._asdict(),
                         "senales": len(del_periodo),
@@ -159,9 +153,8 @@ def fecha(epoch: int) -> str:
     return time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(epoch))
 
 
-def narrar(op: Operacion, combinacion: Combinacion) -> str:
+def narrar(op: Operacion, combinacion: Combinacion, venta: bool) -> str:
     """Una operación de principio a fin, para revisarla en el gráfico."""
-    venta = es_venta(op.simbolo)
     s, b = op.senal, op.senal.barrida
 
     def precio(valor):
@@ -229,6 +222,8 @@ def ejecutar(
     tramo: str = "validacion",
     filtros: tuple[str, ...] = (),
 ) -> None:
+    if "tramos" not in config["backtest"]:
+        raise SystemExit("Faltan los tramos: define backtest.tramos en config.yaml antes de medir.")
     fechas = limites(config)
     if filtros:  # Los de la línea de órdenes sustituyen a los de config.yaml.
         config = {**config, "estrategia": {**config["estrategia"], "filtros_activos": list(filtros)}}
@@ -242,9 +237,10 @@ def ejecutar(
     mercados, sin_datos = cargar_mercados(raiz, config)
     if not mercados:
         raise SystemExit("No hay datos. Ejecuta antes: python -m nexa descargar")
-    costes = costes_de_mt5(config, list(mercados))
-    for coste in costes.values():
-        validar_lote(config["riesgo"]["lote"], coste)
+    costes = costes_de_mt5(config, list(mercados), [s for s in mercados if es_venta(config, s)])
+    if lote := config["riesgo"].get("lote"):
+        for coste in costes.values():
+            validar_lote(lote, coste)
     minutos = {s: m.minutos for s, m in mercados.items()}
     ajustes = config["backtest"]
     filas, detalle = evaluar(mercados, costes, config, periodos)
@@ -295,10 +291,10 @@ def ejecutar(
 
     secciones = [
         "# Informe de backtest",
-        f"Índices: {', '.join(mercados)}. Sin datos: {', '.join(sin_datos) or 'ninguno'}.",
+        f"Mercados: {', '.join(mercados)}. Sin datos: {', '.join(sin_datos) or 'ninguno'}.",
         (f"Entrenamiento: {fecha(fechas['entrenamiento'][0])} a {fecha(fechas['entrenamiento'][1])}. "
         f"{tramo.capitalize()}: {fecha(fechas[tramo][0])} a {fecha(fechas[tramo][1])}. Cifras en USD, "
-        f"con lote de {config['riesgo']['lote']} y una operación a la vez por índice."),
+        f"con lote de {config['riesgo'].get('lote') or 'mínimo'} y una operación a la vez por mercado."),
         f"Filtros de descarte activos: {', '.join(activos) or 'ninguno'}.",
         "## Mejores combinaciones según el entrenamiento (con la referencia al azar)",
         tabla(ranking),
@@ -324,12 +320,12 @@ def ejecutar(
         f"(con ellos, {sum(f['neto'] for f in de_la_mejor):.2f} USD)."
     )
 
-    secciones.append(f"## Mejor combinación por índice ({tramo})")
+    secciones.append(f"## Mejor combinación por mercado ({tramo})")
     secciones.append(mejor.texto())
     secciones.append(
         tabla(
             [
-                {"índice": s, **metricas(detalle[(mejor, s, tramo)][1])}
+                {"mercado": s, **metricas(detalle[(mejor, s, tramo)][1])}
                 for s in mercados
             ]
         )
@@ -351,7 +347,7 @@ def ejecutar(
                 f"de {referencia.series} series al azar."
             )
     secciones += [
-        "## Todos los índices a la vez, con una sola operación abierta",
+        "## Todos los mercados a la vez, con una sola operación abierta",
         tabla(conjunta),
         "## Control contra el azar",
         "\n".join(azar) or "Sin operaciones que comparar.",
@@ -371,7 +367,7 @@ def ejecutar(
         resultados / "operaciones_backtest.csv",
         [
             {
-                "indice": o.simbolo,
+                "mercado": o.simbolo,
                 "entrada_utc": fecha(o.senal.momento),
                 "entrada": abs(o.senal.entrada),
                 "stop": abs(o.senal.stop),
@@ -387,16 +383,16 @@ def ejecutar(
 
     print(texto)
     if ejemplo:
-        # Una ganadora y una perdedora por índice, las más recientes.
+        # Una ganadora y una perdedora por mercado, las más recientes.
         secciones_graficas = []
         for simbolo, mercado in mercados.items():
-            reales = invertir(mercado.minutos) if es_venta(simbolo) else mercado.minutos
+            reales = invertir(mercado.minutos) if es_venta(config, simbolo) else mercado.minutos
             for ganadora in (True, False):
                 casos = [
                     o for o in elegidas if o.simbolo == simbolo and (o.resultado > 0) == ganadora
                 ]
                 if casos:
-                    relato = narrar(casos[-1], mejor)
+                    relato = narrar(casos[-1], mejor, es_venta(config, simbolo))
                     print(f"{relato}\n")
                     dibujo = graficos.graficos_operacion(
                         reales, casos[-1], TEMPORALIDADES[mejor.liquidez]

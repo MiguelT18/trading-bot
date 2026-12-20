@@ -41,7 +41,7 @@ export function crearLineas(
       return;
     }
     const precio = serie.coordinateToPrice(altura(evento));
-    if (precio !== null && precio > 0) alArrastrar(cogida, Math.round(precio * 1000) / 1000);
+    if (precio !== null && precio > 0) alArrastrar(cogida, precio);
   };
   const soltar = () => {
     if (!cogida) return;

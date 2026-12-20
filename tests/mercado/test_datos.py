@@ -20,7 +20,7 @@ def servidor(total, por_pagina=3):
 
 
 def descargar(pedir, desde, hasta, **opciones):
-    return asyncio.run(deriv.descargar_velas(pedir, "BOOM500", 60, desde, hasta, **opciones))
+    return asyncio.run(deriv.descargar_velas(pedir, "EURUSD", 60, desde, hasta, **opciones))
 
 
 def vela(epoch):
@@ -52,7 +52,7 @@ def test_guarda_el_avance_por_paginas():
 
 def test_guardar_y_cargar(tmp_path):
     originales = [velas.Vela(60, 1.5, 2.0, 1.0, 1.75)]
-    archivo = velas.ruta_historico(tmp_path, "BOOM500", 60)
+    archivo = velas.ruta_historico(tmp_path, "EURUSD", 60)
     velas.guardar(archivo, originales)
     assert velas.cargar(archivo) == originales
 
@@ -103,9 +103,9 @@ def test_se_detiene_tras_dos_fallos_seguidos(tmp_path, monkeypatch):
     async def conectar(trabajo):
         await trabajo(pedir)
 
-    config = {"indices": ["BOOM500", "BOOM1000"], "historico": {"dias_1m": 1, "dias_1d": 1}}
+    config = {"mercados": {"EURUSD": {"deriv": "frxEURUSD"}, "XAUUSD": {"deriv": "frxXAUUSD"}}, "historico": {"dias_1m": 1, "dias_1d": 1}}
     fallos = asyncio.run(programa.descargar(config, conectar=conectar))
-    assert len(pedidos) == 2
+    assert len(pedidos) == 2 and pedidos[0]["ticks_history"].startswith("frx")
     assert "Detenido" in fallos[-1]
 
 

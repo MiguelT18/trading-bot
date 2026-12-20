@@ -41,7 +41,7 @@ def test_las_senales_no_miran_el_futuro():
     ).en(limite)
 
 
-def test_la_vela_pequena_ignora_los_spikes():
+def test_la_vela_pequena_ignora_las_velas_a_favor():
     minutos = serie((100, 101, 99, 99.8), (99.8, 110, 99, 109), (109, 109, 108, 108.6))
     assert round(vela_pequena(minutos, 3, 200), 3) == 0.3
 

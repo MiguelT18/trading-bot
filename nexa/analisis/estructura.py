@@ -1,4 +1,4 @@
-"""Puntos de giro, tendencia, rango típico y spikes."""
+"""Puntos de giro, tendencia, rango típico."""
 
 from bisect import bisect_right
 from statistics import median
@@ -7,7 +7,7 @@ from nexa.mercado.velas import Vela
 
 
 def invertir(velas: list[Vela]) -> list[Vela]:
-    """Refleja los precios, para tratar una venta en Crash como una compra.
+    """Refleja los precios, para tratar una venta como una compra.
 
     Toda la estrategia está escrita en sentido de compra. Aplicar la función dos veces
     devuelve las velas originales.
@@ -72,8 +72,3 @@ def rango_tipico(velas: list[Vela], i: int, ventana: int) -> float | None:
     if i < ventana:
         return None
     return median(v.high - v.low for v in velas[i - ventana : i])
-
-
-def es_spike(vela: Vela, rango: float, veces: float) -> bool:
-    """Spike a favor de la operación: vela alcista mucho mayor de lo normal."""
-    return vela.close > vela.open and vela.high - vela.low > veces * rango

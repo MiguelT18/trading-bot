@@ -49,6 +49,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| Paso a mercados reales (DEC-057) | Sin estudios de sintéticos, sin spikes; Zentora y la ficha con 12 mercados; documentos de sintéticos archivados. Tres commits: retirada, archivo y mercados reales | `python -m pytest`, `ruff check .`; en `zentora/`: `npm test`, `npm run typecheck`, `npm run build`; arrancar los dos servicios y recorrer los mercados y la ficha |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

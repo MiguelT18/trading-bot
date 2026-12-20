@@ -24,8 +24,8 @@ def plana(n, precio=1000.0, inicio=0):
 
 
 def estado(momento, rango=10.0, barrida=False, zonas=()):
-    hecho = Barrida(momento, 0.0, 2, 0.0, rango, (), False) if barrida else None
-    return Estado(momento, hecho, [list(z) for z in zonas], [], (), rango, False)
+    hecho = Barrida(momento, 0.0, 2, 0.0, rango, ()) if barrida else None
+    return Estado(momento, hecho, [list(z) for z in zonas], [], (), rango)
 
 
 def tabla_de(datos, estados, desde=0, hasta=10**9, velas_maximas=2, stops=(1,), funding=NADA, costes=SIN):

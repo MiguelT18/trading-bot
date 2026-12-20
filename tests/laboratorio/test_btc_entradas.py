@@ -25,7 +25,7 @@ def velas(*ohlc):
 
 
 def estado(momento, zonas=(), minimos=(), maximos=(), rango=10.0, barrida=None):
-    return Estado(momento, barrida, [list(z) for z in zonas], list(minimos), tuple(maximos), rango, False)
+    return Estado(momento, barrida, [list(z) for z in zonas], list(minimos), tuple(maximos), rango)
 
 
 def test_anticipada_entra_tres_velas_pequenas_antes_de_la_zona_y_una_sola_vez():
@@ -43,7 +43,7 @@ def test_anticipada_entra_tres_velas_pequenas_antes_de_la_zona_y_una_sola_vez():
 
 
 def test_pullback_espera_cambio_de_caracter_y_retroceso():
-    barrida = Barrida(TF, 100.0, 1, 98.0, 10.0, (140.0,), False)
+    barrida = Barrida(TF, 100.0, 1, 98.0, 10.0, (140.0,))
     datos = velas(*[(100, 101, 99, 100)] * 12, (100, 106, 100, 105), (105, 110, 104, 108), (108, 108, 103, 104))
     epochs = [v.epoch for v in datos]
     menores = ([0], [103.0])  # Máximo menor conocido en 103.

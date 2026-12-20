@@ -1,8 +1,8 @@
 # Instrucciones para agentes de IA
 
-Bot en Python (3.11+) de seguimiento de tendencia. Empezó con los índices Boom y Crash de Deriv (cerrados sin
-ventaja, DEC-041); BTC en Binance (etapa 8) también se cerró sin ventaja (DEC-054).
-Ahora el trabajo es Zentora, la app y la guía al trader (etapa 7).
+Proyecto en Python (3.11+) y Next.js. Objetivo (DEC-057): rentabilidad con seguimiento de tendencia en varios
+mercados reales, mostrados en Zentora, la app (etapa 7). Los índices sintéticos se archivaron (DEC-041, DEC-057) y
+todavía no hay ventaja demostrada (BTC, DEC-054; 13 mercados, E9.1).
 El propietario es Miguel. La documentación y los mensajes se escriben en español.
 
 ## Antes de empezar
@@ -33,8 +33,9 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Reglas de liquidez en BTC en 1H y 4H, walk-forward contra el azar: `python -m nexa btc-reglas` (escribe `datos/resultados/btc_reglas.md`)
 - Datos de Binance y calendario macro en BTC (¿cambian el movimiento en 1H?): `python -m nexa btc-datos` (escribe `datos/resultados/btc_datos.md`)
 - LightGBM en BTC con todos los datos, walk-forward contra el azar: `python -m nexa btc-ia` (escribe `datos/resultados/btc_ia.md`)
-- Backtest: `python -m nexa backtest` (con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se
-  centra en un tipo de entrada; `--tramo reserva` mira la reserva final, **solo una vez**; `--filtro <nombre>` activa un filtro de descarte)
+- Backtest: `python -m nexa backtest` (antes hay que definir `backtest.tramos` en `config.yaml`; solo mercados en
+  USD; con `--ejemplo` narra operaciones y crea sus gráficos; `--entrada anticipada` se centra en un tipo de entrada;
+  `--tramo reserva` mira la reserva final, **solo una vez**; `--filtro <nombre>` activa un filtro de descarte)
 - Entradas anticipada y pullback en BTC: `python -m nexa btc-entradas` (escribe `datos/resultados/btc_entradas.md`)
 - La señal del público en 4H, último intento en BTC: `python -m nexa btc-publico` (escribe `datos/resultados/btc_publico.md`)
 - Control de tendencia de la señal del público: `python -m nexa btc-tendencia` (escribe `datos/resultados/btc_tendencia.md`)
@@ -45,8 +46,8 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Zentora son dos servicios, cada uno en su terminal: la API `python -m nexa servir` (`--puerto`, 8765) y la
   interfaz `cd zentora && npm install && npm run dev` (http://127.0.0.1:3000; `NEXA_API` si la API está en
   otra dirección). Antes de confirmar cambios en `zentora/`: `npm test`, `npm run typecheck` y `npm run build`
-- Tendencia por temporalidades: `python -m nexa temporalidades --indice BOOM500` (sin `--indice`, cada
-  activo por separado; `--n` fija las velas medidas)
+- Tendencia por temporalidades: `python -m nexa temporalidades --mercado EURUSD` (sin `--mercado`, cada
+  mercado por separado; `--n` fija las velas medidas)
 - Alta de un usuario aceptado en Zentora: `python scripts/alta_usuario.py <correo> "<nombre>"`
 - Pruebas: `python -m pytest`
 - Estilo: `ruff check .`
@@ -57,22 +58,18 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Activar los hooks de Git (`pre-commit` y `commit-msg`, una vez por copia): `git config core.hooksPath .githooks`
 
 ## Cómo medir (para agentes, DEC-039 y DEC-040)
-- **Criterio vigente:** el de DEC-039 ([Estrategia](docs/02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039)).
-  DEC-038 está sustituida. Los umbrales están en `config.yaml` (`backtest`).
-- **Mide en R** (1R = pérdida hasta el stop con spread), no solo en USD.
-- **Walk-forward + reserva intacta:** se ajusta y se elige solo con entrenamiento + validación, en varias
-  ventanas. La reserva se mira una vez, al final (E1.7).
-- **Cuenta cada variante probada** (filtros, parámetros, combinaciones) y anótala junto al resultado. Con
-  más de 20 en total, el umbral contra el azar sube del 95 % al 99 %.
+- **Criterio:** se escribe y se confirma **antes** de simular, con sus reglas. El de DEC-039 vale para reglas de
+  entrada (umbrales en `config.yaml`, `backtest`); el de la etapa 9, en
+  [Tendencia en varios mercados](docs/13-tendencia-multiactivo.md).
+- **Descubrimiento y reserva intacta:** la reserva se mira una vez, al final, y solo si Miguel lo autoriza.
+- **Cuenta cada variante probada** y anótala junto al resultado. Con más de 20, el umbral contra el azar sube del
+  95 % al 99 %.
 - **No añadas variantes que no cambien resultados:** si dos dan cifras idénticas, fusiónalas.
-- **Costes reales:** spread de MT5 y swap por noche en Boom y Crash; en BTC, comisión de Binance por lado,
-  deslizamiento y funding real cada 8 h ([BTC en Binance](docs/12-btc-binance.md)).
-- **Valida con los 6 índices** aunque la estrategia se diseñe con BOOM500 (DEC-040). En BTC, con varias
-  ventanas de fecha.
+- **Costes reales:** spread y swap por noche en MT5 Deriv; en Binance, comisión por lado, deslizamiento y funding.
+- **Contra el azar** con el mismo tamaño y los mismos costes, y en varios periodos y mercados.
 - **En BTC, el modo automático (testnet) solo llega con el criterio cumplido** (E8.6, DEC-049). No crees
   cuentas ni pongas claves de Binance.
-- **No empieces la IA (etapa 2) sin ventaja demostrada** en E1.9 o E1.10. Si E1.9 no encuentra
-  cambio en la probabilidad de spike, para y avisa a Miguel.
+- **No empieces IA ni automatices** sin ventaja demostrada.
 
 ## Trabajar por commits (obligatorio, DEC-017 y DEC-031)
 Miguel quiere ver el avance paso a paso en GitHub. Nunca hagas todos los cambios de una vez.

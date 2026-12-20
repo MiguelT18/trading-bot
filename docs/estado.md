@@ -4,47 +4,31 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
-- **Fase actual:** etapa 7, gráfico de Zentora y guía al trader (DEC-041). La predicción de entradas está cerrada
-  en Boom y Crash (DEC-041) y en BTC (DEC-054). Sprints y tareas en el [Tablero](tablero.md); los agentes siguen el
-  [Proceso de trabajo](10-proceso-de-trabajo.md).
-- **Gráfico (E7.2, DEC-045):** dos servicios: la API de velas en Python (`python -m nexa servir`, `nexa/servidor/`) y la interfaz Next.js de `zentora/` (`npm run dev`, puerto 3000), con los 6 índices de 1m a 1D. Probado en Chrome; revisado.
+- **Objetivo (DEC-057):** rentabilidad con seguimiento de tendencia en varios mercados reales, mostrados en Zentora.
+  Los índices sintéticos se [archivaron](archivo/sinteticos/README.md). **No hay ventaja demostrada.**
+- **Fase actual:** etapa 7, gráfico de Zentora y guía al trader. Sprints y tareas en el [Tablero](tablero.md); los
+  agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
+- **Mercados en Zentora:** 12 (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en
+  vivo de la API pública de Deriv, de 1m a 1D (`python -m nexa servir` y `npm run dev` en `zentora/`). El petróleo no
+  está: esa API no lo da. Contrato, lote, spread y swap de cada uno en `config.yaml` (`mercados`), leídos de la web
+  de Deriv el 2026-12-20; el spread es el mínimo publicado.
 - **Carpetas (DEC-048):** `nexa/` (el agente, en Python), `zentora/` (la app, Next.js) y `tests/`; los
   comandos son `python -m nexa ...` desde la raíz.
 - **E7.2-a:** la app rechaza peticiones con otro nombre de equipo (`zentora/src/proxy.ts`), hay pruebas de
   que la API solo escucha aquí y respeta el ritmo de Deriv, y la guía explica cómo arrancarla. Revisado.
-- **Ficha de riesgo (E7.3-a):** en la app, «Colocar operación» pone entrada, stop y objetivo como líneas que se
-  arrastran; `nexa/riesgo/ficha.py` calcula pérdida, ganancia, spread, swap, lote máximo y avisos. Solo
-  BOOM500, el único con datos de MT5. Probado en Chrome; revisado y publicado en la 0.31.0. Detalles menores en
-  E7.3-b.
+- **Ficha de riesgo (E7.3-a, DEC-057):** pérdida, ganancia, spread, swap (se paga o se cobra), lote máximo y avisos
+  en los 12 mercados. Los importes en yenes y euros se pasan a USD con el último cierre diario.
 - **E7.3-b:** la ficha ya no avisa de más en el límite exacto de 2 USD y rechaza números descomunales (400).
   Revisado y publicado en la 0.39.1. Queda un caso extremo en E7.3-c.
 - **Dibujos automáticos (E7.3):** el gráfico muestra las zonas de liquidez más cercanas (3 por lado), las últimas
   barridas (10 por lado) y la tendencia de 1H y 15m, sin la vela en formación (`nexa/analisis/dibujos.py`, ruta
   `/api/dibujos`). Se pueden ocultar. Aprobado en la segunda revisión y publicado en la 0.40.0; detalles menores en E7.3-e.
-- **Hecho:** `python -m nexa descargar` baja las velas por la API pública, sin token, a unas
-  20 peticiones por minuto, y se detiene si fallan dos archivos seguidos.
-- **Entradas:** `directa`, `pullback` y `anticipada` (la de Miguel, DEC-018).
-- **Backtest:** con la tendencia por fuerza en 1H y 15m (DEC-024), 8 de 108 combinaciones ganan en los dos periodos,
-  pero N y umbral se ajustaron con los mismos días: hay que comprobarlo con datos nuevos. Cifras en
-  [Estrategia](02-estrategia.md).
-- **Tramos por fecha (DEC-026):** el backtest parte el año de BOOM500 en entrenamiento (hasta 2026-07-25),
-  validación (hasta 2026-10-06) y reserva (hasta 2026-12-19), con fechas fijas en `config.yaml`. Por defecto
-  compara entrenamiento con validación; `--tramo reserva` mira la reserva una sola vez y lo anota en
-  `datos/resultados/reserva_usada.json`. Con ellos, 4 de 108 combinaciones ganan en los dos tramos y en
-  validación ninguna se distingue del azar (44 %).
-- **Alcance (DEC-036, matizado por DEC-040):** la estrategia se diseña con BOOM500 y `config.yaml` solo lista ese índice; la validación usará los 6 índices cuando haya datos (E1.11).
-- **Datos locales:** BOOM500 tiene 365 días de velas de 1 minuto (525.570, del 2025-12-18 al 2026-12-18);
-  los otros 5 índices también tienen un año. Un año de diarias de los 6.
-- **Liquidez:** el recorrido de velas entrega las zonas vigentes en cada momento.
-- **Medidas de tendencia:** fuerza, eficiencia y R² en `nexa/analisis/medidas.py` (DEC-020).
-- **Temporalidades:** `nexa/laboratorio/temporalidades.py` compara la tendencia de un activo en 1D, 4H,
-  1H, 30m, 15m y 1m (un activo cada vez, sin mezclar). Se usa con `python -m nexa temporalidades --indice BOOM500`.
-  Resultado en [Estrategia](02-estrategia.md): 1H, 30m y 15m se parecen; 1D y 1m casi no.
-- **Gráficos:** `python -m nexa backtest --ejemplo` crea `datos/resultados/graficos.html`.
-  El alto y el margen derecho de cada gráfico se pueden ajustar.
-- **Tendencia de la estrategia (DEC-024):** fuerza F en 1H y 15m, N y umbral en `config.yaml`, ajustados
-  a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
-  36 %, descartada). Los datos diarios ya no se usan en el backtest.
+- **Descarga:** `python -m nexa descargar` baja las velas de los mercados de `config.yaml`, sin token, y se detiene
+  si fallan dos archivos seguidos.
+- **Laboratorio que se conserva:** backtest (hay que definir `backtest.tramos`; solo mercados en USD), referencia al
+  azar, filtros de descarte, temporalidades, BTC y tendencia multiactivo. La tendencia por fuerza (DEC-024) y las
+  zonas se ajustaron con un índice sintético: en mercados reales son un **supuesto**.
+- **Datos locales:** los de Boom y Crash y las marcas de la revisión a ciegas están en `datos/archivo/sinteticos/`.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
   Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.41.0) en `nexa/__init__.py`. La etiqueta
   `v0.39.1` quedó en el commit anterior al de publicación (mismo código, sin el número nuevo) y no se mueve.
@@ -56,18 +40,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   inserta). Falta que Miguel ponga `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en su `.env`. `python scripts/alta_usuario.py <correo> "<nombre>"`
   crea la cuenta de una persona aceptada con usuario y contraseña al azar (lee `SUPABASE_URL` y
   `SUPABASE_SERVICE_ROLE_KEY` del `.env`).
-- **MT5 (DEC-025, E1.3):** el simulador trabaja por lotes con la especificación de BOOM500 de `config.yaml`
-  (`mt5.simbolos`, leída de la terminal demo el 2026-12-18): spread al abrir, swap por noche y distancia
-  mínima al stop. La pérdida máxima por operación es 2 USD (DEC-037; con 0,50 USD casi todas las señales se
-  descartaban por stop lejos, ver [Riesgo](03-gestion-de-riesgo.md)).
-- **Referencia al azar (E1.4):** el informe del backtest compara cada combinación con entradas al azar
-  (`nexa/laboratorio/azar.py`). Con el tope de 2 USD, 16 de 108 combinaciones ganan en entrenamiento y
-  validación; la mejor con muestra suficiente supera al azar al 90 % y al 81 %, aún por debajo del 95 %.
-- **Criterio de éxito (DEC-039, sustituye a DEC-038):** aprobado por Miguel el 2026-12-19; en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039). Mide en R, fuera de muestra (walk-forward) y en la reserva: 100 operaciones fuera y 30 en la reserva, caída de 20R como mucho, factor de recuperación ≥ 1 y ventaja sobre el azar al 95 % (99 % con más de 20 variantes) con bootstrap. Los umbrales ya están en `config.yaml` (`backtest`), pero el código aún no los lee (E1.13).
-- **Revisión del 2026-12-19:** aún no se ve ventaja. La mejor combinación supera al azar con pocas operaciones y un 26 % de aciertos; muchas de las 108 combinaciones son idénticas; el spread se come cerca de la mitad de la ganancia y el swap cuesta unos 0,82 USD por noche. Detalle y motivos del criterio nuevo en [Estrategia](02-estrategia.md#criterio-de-éxito-de-la-etapa-1-dec-039).
-- **Filtros de descarte (E1.6):** `nexa/analisis/filtros.py` tiene los cuatro criterios de Miguel (fuerza débil, lateral, pullback perfecto, 4H en contra), apagados por defecto y con umbrales supuestos. Se activan con `estrategia.filtros_activos` o `--filtro`. Primera mirada en [Estrategia](02-estrategia.md): ninguno es una mejora clara.
-- **Sintéticos, en retirada:** la revisión a ciegas, la calibración, el test de ventaja (E1.9) y la economía del
-  activo (E1.14) se eliminaron del código; sus resultados quedan en [Estrategia](02-estrategia.md).
+- **Riesgo:** la pérdida máxima por operación es 2 USD (DEC-037), ver [Riesgo](03-gestion-de-riesgo.md).
 - **BTC en Binance (etapa 8), cerrada (DEC-054):** se midieron reglas de liquidez, las entradas de Miguel, datos que no
   son precio, calendario macro y LightGBM. Solo la señal del público (ratio de cuentas muy corto, 4H) pasó en
   entrenamiento y validación; en la reserva, abierta una vez, **no se confirmó** (126 operaciones, +0,023R netas,
@@ -80,19 +53,17 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Etapa 9 cerrada sin ventaja (DEC-056):** la tendencia de 12 meses en 13 mercados, sin optimizar, no aprueba
   (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
-- **Siguiente paso:** en Zentora, las líneas y textos que pida el chat (E7.3-d) y el chat (E7.4). Para la ficha
-  de los otros 5 índices faltan sus datos de MT5. La reserva de Boom sigue sin abrir.
+- **Siguiente paso:** Miguel decide cómo seguir buscando ventaja, ya que la etapa 9 no aprobó. En Zentora quedan las
+  líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 
 ## Etapas
 
 | Etapa | Descripción | Estado |
 |---|---|---|
 | 0 | Diseño, estructura y documentación | Hecha |
-| 1 | Estrategia de spikes que gane en el backtest (con costes de MT5) | Cerrada sin ventaja (DEC-041) |
-| 2 | Filtro de IA (LightGBM) con reentrenamiento periódico | Cancelada (DEC-041) |
-| 3 | Aprendizaje por refuerzo (experimento) | Cancelada (DEC-041) |
+| 1-3 | Sintéticos: estrategia de spikes, filtro de IA y refuerzo ([archivo](archivo/sinteticos/README.md)) | Cerradas sin ventaja (DEC-041) |
 | 4 | Personalización, modos automático y manual, MT5 y prueba en demo | En pausa |
-| 5 | Estilo largo plazo (holdear varios días) | En pausa |
+| 5 | Estilo largo plazo (holdear varios días) | Sustituida por la 9 (DEC-057) |
 | 6 | Dinero real con importes pequeños (solo si Miguel lo decide) | En pausa |
 | 7 | Zentora: gráfico de velas propio con chat de IA | En curso |
 | 8 | Buscar ventaja en BTC (Binance) | Cerrada sin ventaja (DEC-054) |
@@ -104,9 +75,6 @@ Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-t
 - Ninguna urgente. Antes del chat (E7.4) habrá que elegir el modelo de lenguaje y aceptar su coste.
 
 ## Por comprobar
-- **Reserva y calibración de la tendencia:** los 40 casos de la revisión a ciegas salen de los últimos
-  60 días, que caen dentro de la reserva (desde 2026-10-06). N y umbral de DEC-024 ya la «vieron».
-  Antes de mirar la reserva (E1.7) hay que recalibrar la tendencia con casos de entrenamiento.
 - **Control de cuenta demo:** la regla antigua (token que empieza por `VRTC`) no aparece en la
   documentación actual de Deriv. La API nueva separa los WebSocket `demo` y `real`. Diseñar la
   comprobación sobre eso **antes** del modo automático.

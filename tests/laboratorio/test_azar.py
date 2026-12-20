@@ -22,9 +22,9 @@ def mercado_plano(n=2000):
 def operacion(minutos, j=10):
     senal = Senal(
         minutos[j].epoch, j, 1000.0, 990.0, 1020.0, False, "a_favor", "a_favor",
-        Barrida(0, 999, 1, 998.5, 1, (), False), None,
+        Barrida(0, 999, 1, 998.5, 1, ()), None,
     )
-    operaciones, _ = simular([("BOOM500", senal)], {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR)
+    operaciones, _ = simular([("XAUUSD", senal)], {"XAUUSD": minutos}, {"XAUUSD": COSTES}, REGLAS_AZAR)
     return operaciones
 
 
@@ -37,7 +37,7 @@ def test_en_un_mercado_plano_el_azar_solo_paga_el_spread():
     reales = operacion(minutos)
     assert len(reales) == 1
     azar = referencia_azar(
-        reales, {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR, {"BOOM500": (0, 1900)}, 20, 1
+        reales, {"XAUUSD": minutos}, {"XAUUSD": COSTES}, REGLAS_AZAR, {"XAUUSD": (0, 1900)}, 20, 1
     )
     # Spread 0,5 con 1 USD por punto y lote 0,2: 0,1 USD por operación, igual que la estrategia.
     assert azar.media_azar == pytest.approx(-0.1)
@@ -52,24 +52,24 @@ def test_una_estrategia_con_ventaja_supera_al_azar():
     ganadora = operacion(minutos)
     assert ganadora[0].resultado > 0
     azar = referencia_azar(
-        ganadora, {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR, {"BOOM500": (0, 1900)}, 20, 1
+        ganadora, {"XAUUSD": minutos}, {"XAUUSD": COSTES}, REGLAS_AZAR, {"XAUUSD": (0, 1900)}, 20, 1
     )
     # En un mercado que sube siempre, todo gana igual: el azar iguala a la estrategia, no la supera.
     assert azar.supera_pct == 0.0
     perdedora = [Operacion(*ganadora[0][:5], -5.0, 0.0)]
     assert referencia_azar(
-        perdedora, {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR, {"BOOM500": (0, 1900)}, 20, 1
+        perdedora, {"XAUUSD": minutos}, {"XAUUSD": COSTES}, REGLAS_AZAR, {"XAUUSD": (0, 1900)}, 20, 1
     ).supera_pct == 0.0
     mejor_que_todo = [Operacion(*ganadora[0][:5], 5000.0, 0.0)]
     assert referencia_azar(
-        mejor_que_todo, {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR, {"BOOM500": (0, 1900)}, 20, 1
+        mejor_que_todo, {"XAUUSD": minutos}, {"XAUUSD": COSTES}, REGLAS_AZAR, {"XAUUSD": (0, 1900)}, 20, 1
     ).supera_pct == 100.0
 
 
 def test_misma_semilla_mismo_resultado():
     minutos = mercado_plano()
     reales = operacion(minutos)
-    args = (reales, {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR, {"BOOM500": (0, 1900)}, 10)
+    args = (reales, {"XAUUSD": minutos}, {"XAUUSD": COSTES}, REGLAS_AZAR, {"XAUUSD": (0, 1900)}, 10)
     assert referencia_azar(*args, 3) == referencia_azar(*args, 3)
 
 
@@ -77,15 +77,15 @@ def real(resultado=0.0):
     """Operación inventada: entrada 1000, stop 990 (10 de distancia), objetivo 1020."""
     senal = Senal(
         0, 0, 1000.0, 990.0, 1020.0, False, "a_favor", "a_favor",
-        Barrida(0, 999, 1, 998.5, 1, (), False), None,
+        Barrida(0, 999, 1, 998.5, 1, ()), None,
     )
-    return Operacion("BOOM500", senal, 60, 1000.0, "stop", resultado)
+    return Operacion("XAUUSD", senal, 60, 1000.0, "stop", resultado)
 
 
 def llamar(minutos, tramo, operaciones=None, repeticiones=20):
     return referencia_azar(
-        operaciones or [real()], {"BOOM500": minutos}, {"BOOM500": COSTES}, REGLAS_AZAR,
-        {"BOOM500": tramo}, repeticiones, 1,
+        operaciones or [real()], {"XAUUSD": minutos}, {"XAUUSD": COSTES}, REGLAS_AZAR,
+        {"XAUUSD": tramo}, repeticiones, 1,
     )
 
 
@@ -124,7 +124,7 @@ def test_las_series_sin_operaciones_se_omiten():
     assert azar.series == 10
     # Operaciones que el riesgo siempre rechaza: ninguna serie tiene operaciones, no hay referencia.
     sin_cabida = referencia_azar(
-        [real()], {"BOOM500": minutos}, {"BOOM500": COSTES._replace(distancia_minima=1000)},
-        REGLAS_AZAR, {"BOOM500": (0, 100)}, 10, 1,
+        [real()], {"XAUUSD": minutos}, {"XAUUSD": COSTES._replace(distancia_minima=1000)},
+        REGLAS_AZAR, {"XAUUSD": (0, 100)}, 10, 1,
     )
     assert sin_cabida is None

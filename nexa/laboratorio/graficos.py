@@ -34,7 +34,7 @@ AYUDA = """<p>Cada operación tiene dos gráficos: el de arriba muestra dónde e
 liquidez y el de abajo, la entrada y la salida de cerca. Vela <b>hueca</b>: sube. Vela
 <b>rellena</b>: baja. Las horas están en <b>UTC</b>. Pasa el ratón sobre una vela para ver sus
 precios.</p>
-<ul><li><b>Zona</b>: el mínimo (Boom) o máximo (Crash) anterior donde se acumula liquidez.</li>
+<ul><li><b>Zona</b>: el mínimo (compra) o máximo (venta) anterior donde se acumula liquidez.</li>
 <li><b>Barrida</b>: la vela que perfora la zona con la mecha y cierra de vuelta.</li>
 <li><b>Orden llena</b> y <b>giro anterior</b> (entrada anticipada): cuándo se activa la orden
 pendiente y el punto tras el que va el stop.</li>

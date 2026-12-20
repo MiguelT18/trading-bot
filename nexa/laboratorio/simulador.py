@@ -9,7 +9,7 @@ from nexa.riesgo.reglas import DIA, Limites, motivo_distancias
 
 
 class Costes(NamedTuple):
-    """Especificación de un símbolo en MT5 (`mt5.simbolos` de config.yaml)."""
+    """Especificación de un símbolo en MT5 (`mercados` de config.yaml)."""
 
     contrato: float  # USD por unidad de precio y lote.
     spread: float  # En unidades de precio. Se paga al entrar: se compra al ask.
@@ -19,6 +19,7 @@ class Costes(NamedTuple):
     lote_minimo: float
     lote_paso: float
     lote_maximo: float
+    swap_precio: float = 0.0  # Coste por noche en unidades de precio (swap en puntos).
 
 
 class Operacion(NamedTuple):
@@ -51,7 +52,8 @@ def swap_usd(entrada: float, momento: int, salida: int, lote: float, costes: Cos
     noches = range(momento // DIA + 1, salida // DIA + 1)
     # Se cobra el día que termina; el 1970-01-01 fue jueves (domingo = 0).
     peso = sum(costes.swap_dias[(dia - 1 + 4) % 7] for dia in noches)
-    return peso * costes.swap_anual / 365 * abs(entrada) * costes.contrato * lote
+    por_noche = costes.swap_anual / 365 * abs(entrada) + costes.swap_precio
+    return peso * por_noche * costes.contrato * lote
 
 
 def resultado_usd(
@@ -73,23 +75,27 @@ def validar_lote(lote: float, costes: Costes) -> None:
         )
 
 
-def costes_de_mt5(config: dict, simbolos: list[str]) -> dict[str, Costes]:
-    """Lee la especificación de cada símbolo; falla si falta alguno."""
+def costes_de_mt5(config: dict, simbolos: list[str], ventas: list[str] = ()) -> dict[str, Costes]:
+    """Lee la especificación de cada mercado; falla si falta alguno o no cotiza en USD."""
     leidos = {}
     for simbolo in simbolos:
-        datos = config["mt5"]["simbolos"].get(simbolo)
+        datos = config["mercados"].get(simbolo)
         if datos is None:
-            raise SystemExit(f"Faltan los datos de MT5 de {simbolo} en config.yaml (mt5.simbolos).")
-        unidad = 10 ** -datos["digitos"]
+            raise SystemExit(f"Faltan los datos de MT5 de {simbolo} en config.yaml (mercados).")
+        if datos["moneda"] != "USD":
+            raise SystemExit(f"El backtest aún no convierte {datos['moneda']} a USD: quita {simbolo}.")
+        swap = datos["swap_corto" if simbolo in ventas else "swap_largo"]
+        punto = datos.get("punto")
         leidos[simbolo] = Costes(
             contrato=datos["contrato"],
-            spread=datos["spread_visto"],
-            distancia_minima=datos["niveles_stop_puntos"] * unidad,
-            swap_anual=-datos["swap_largo"] / 100,
-            swap_dias=tuple(datos["swap_dias"]),
+            spread=datos["spread"],
+            distancia_minima=0.0,  # MT5 puede exigir una: Deriv no la publica.
+            swap_anual=0.0 if punto else -swap / 100 * 365 / 360,
+            swap_dias=(1,) * 7,  # Todas las noches, sin noche triple (supuesto).
             lote_minimo=datos["lote_minimo"],
-            lote_paso=datos["lote_paso"],
+            lote_paso=datos["lote_minimo"],  # Supuesto: múltiplos del mínimo.
             lote_maximo=datos["lote_maximo"],
+            swap_precio=-swap * punto if punto else 0.0,
         )
     return leidos
 
@@ -107,8 +113,8 @@ def simular(
     descartes: Counter = Counter()
     salidas = {} if salidas is None else salidas
     for simbolo, senal in sorted(candidatas, key=lambda c: c[1].momento):
-        lote = reglas["lote"]
         coste = costes[simbolo]
+        lote = reglas.get("lote") or coste.lote_minimo
         perdida = -resultado_usd(senal.entrada, senal.stop, lote, coste)[0]
         motivo = motivo_distancias(
             senal.entrada - senal.stop, senal.objetivo - senal.entrada, coste.distancia_minima

@@ -94,7 +94,7 @@ def mostrar(resumen: Resumen) -> list[str]:
     for (a, b), valor in sorted(resumen.pares.items(), key=lambda par: -par[1]):
         lineas.append(f"    {a:>3} - {b:<3}  {valor:.1%}")
     lineas.append(
-        "  Aviso: el 1m sale inflado (el rango típico es minúsculo y mandan los spikes) y las "
+        "  Aviso: el 1m sale inflado (el rango típico es minúsculo y mandan los saltos) y las "
         "muestras del 1D se solapan mucho."
     )
     return lineas

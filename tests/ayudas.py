@@ -15,8 +15,6 @@ PARAMETROS = {
     "plazo_pullback_min": 60,
     "margen_stop": 0.1,
     "objetivo_r": 2,
-    "spike_veces": 4,
-    "spike_espera": 3,
 }
 REGLAS = {
     "lote": 0.2,

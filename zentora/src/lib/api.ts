@@ -2,8 +2,9 @@
 import type { UTCTimestamp } from "lightweight-charts";
 
 export type Vela = { time: UTCTimestamp; open: number; high: number; low: number; close: number };
-export type Opciones = { indices: string[]; temporalidades: string[] };
-export type Seleccion = { indice: string; temporalidad: string };
+export type Mercado = { nombre: string; decimales: number; lote_minimo: number };
+export type Opciones = { mercados: Mercado[]; temporalidades: string[] };
+export type Seleccion = { mercado: string; temporalidad: string };
 
 export async function pedir<T>(url: string, signal?: AbortSignal): Promise<T> {
   const respuesta = await fetch(url, { signal, cache: "no-store" });
@@ -26,7 +27,7 @@ export type Ficha = {
   ganancia: number | null;
   relacion: number | null;
   spread: number;
-  swap_noche: number;
+  swap_noche: number; // Negativo: se cobra.
   limite: number;
   avisos: string[];
 };

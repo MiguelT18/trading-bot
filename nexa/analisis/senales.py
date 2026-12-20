@@ -126,7 +126,7 @@ class Mercado:
 
 
 def vela_pequena(minutos: list[Vela], j: int, ventana: int) -> float | None:
-    """Tamaño normal de las velas contrarias al spike antes de `j`: el "pip" de Miguel."""
+    """Tamaño normal de las velas contrarias antes de `j`: el "pip" de Miguel."""
     cuerpos = [v.open - v.close for v in minutos[max(0, j - ventana) : j] if v.close < v.open]
     return median(cuerpos) if cuerpos else None
 
@@ -164,7 +164,6 @@ def entradas_anticipadas(mercado: Mercado, granularidad: int) -> list[tuple[Barr
                         extremo=max(anteriores),
                         rango=estado.rango,
                         objetivos=estado.maximos,
-                        tras_spike=estado.tras_spike,
                     )
                     halladas.append((zona, Entrada(j, precio, True, alto, None)))
                     usadas.add(numero)

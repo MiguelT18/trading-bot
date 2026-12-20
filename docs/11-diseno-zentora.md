@@ -3,22 +3,20 @@
 > Aprobado para empezar por Miguel el 2026-12-19, en el navegador (DEC-044). Lo marcado **(supuesto)** no está confirmado.
 
 ## Qué es
-**Zentora** es la app: un gráfico de velas de los índices Boom y Crash con un chat al lado, donde responde
+**Zentora** es la app: un gráfico de velas de mercados reales con un chat al lado, donde responde
 **Nexa**, el agente de IA (DEC-047). **Guía, no predice**
 (DEC-042): explica lo que se ve y, antes de una operación que propone el usuario, muestra cuánto
 arriesga y cuánto cuesta. **No abre, cambia ni cierra operaciones** (DEC-043).
 
 ## Qué no hace
-- No propone entradas, no puntúa probabilidades y no avisa de spikes: no hay ventaja demostrada
-  (E1.9 y E1.14, en [Estrategia](02-estrategia.md)).
-- No usa la contraseña de MT5 ni el token de Deriv en la primera versión: las velas en vivo salen de
-  la API pública **(supuesto: también en vivo, no solo el historial)**.
+- No propone entradas ni puntúa probabilidades: no hay ventaja demostrada.
+- No usa la contraseña de MT5 ni el token de Deriv: las velas en vivo salen de la API pública.
 
 ## Pantallas
 | Pantalla | Contenido |
 |---|---|
 | Iniciar sesión | Usuario y contraseña (DEC-034, E7.8) |
-| Gráfico | Índice, temporalidad (1m, 5m, 15m, 30m, 1H, 4H, 1D), velas en vivo, zoom y desplazamiento. A la derecha, el chat |
+| Gráfico | Mercado (12: sin petróleo, que la API pública no da), temporalidad (1m, 5m, 15m, 30m, 1H, 4H, 1D), velas en vivo, zoom y desplazamiento. A la derecha, el chat |
 | Mi operación | Sobre el gráfico: líneas de entrada, stop y objetivo que el usuario arrastra, y la ficha de riesgo |
 | Novedades | Notas de cada versión (E7.7) |
 
@@ -27,19 +25,17 @@ Al colocar entrada, stop, objetivo y lote muestra, calculado por el programa (nu
 - pérdida en USD si salta el stop, con spread, y si pasa de los límites (2 USD por operación, DEC-037;
   1 % del saldo al día, DEC-019, con el saldo que escriba el usuario);
 - coste del spread y swap por cada noche abierta;
-- lote mínimo del índice y el lote máximo que respeta el límite;
+- lote mínimo del mercado y el lote máximo que respeta el límite;
 - ganancia si llega al objetivo y relación con la pérdida;
-- aviso: un spike o un hueco puede saltarse el stop y perder más de lo calculado.
+- aviso: un hueco o un movimiento brusco puede saltarse el stop y perder más de lo calculado.
 
-Hacen falta el spread, el contrato, el lote y el swap de los 6 índices; hoy `config.yaml` solo tiene
-los de BOOM500. Mientras falten, la ficha de los otros índices dice que no puede calcular.
+Los datos de cada mercado están en `config.yaml` (`mercados`). En los que cotizan en yenes o euros, los importes se
+pasan a USD con el último cierre diario.
 
 ## Nexa, la guía en el chat
-- **Explica** lo visible: tendencia medida en 1H y 15m, zonas de liquidez, barridas y spikes pasados,
+- **Explica** lo visible: tendencia medida en 1H y 15m, zonas de liquidez y barridas,
   y lo dibuja mientras lo cuenta (E7.3 y E7.4).
 - **Responde** preguntas sobre el gráfico y sobre la ficha (E7.5).
-- **Recuerda** lo medido cuando venga al caso: la probabilidad de spike por vela no cambió con las
-  zonas, las barridas ni el tiempo desde el último spike.
 - **Reglas:** nunca dice que comprar o vender tenga ventaja; los números salen del programa, no del
   modelo de lenguaje; si no tiene el dato, lo dice.
 
@@ -48,7 +44,7 @@ los de BOOM500. Mientras falten, la ficha de los otros índices dice que no pued
 - **Zonas:** las 3 de liquidez más cercanas bajo los mínimos y sobre los máximos, en la temporalidad del gráfico.
 - **Barridas:** las 10 últimas de cada lado, como flechas.
 - **Tendencia:** la fuerza de 1H y 15m (DEC-024).
-- Solo cuentan las velas cerradas: la última de Deriv, en formación, se descarta siempre. Los parámetros se ajustaron con BOOM500; en los otros índices son un
+- Solo cuentan las velas cerradas: la última de Deriv, en formación, se descarta siempre. Los parámetros se ajustaron con un índice sintético: en mercados reales son un
   **supuesto**, y la pantalla lo avisa.
 
 ## Cómo está hecho

@@ -32,7 +32,9 @@ ERRORES = (deriv.ErrorDeriv, OSError, TimeoutError, websockets.WebSocketExceptio
 MAXIMO_FALLOS_SEGUIDOS = 2
 
 
-async def descargar_archivo(pedir: deriv.Pedir, simbolo: str, granularidad: int, dias: int) -> None:
+async def descargar_archivo(
+    pedir: deriv.Pedir, simbolo: str, granularidad: int, dias: int, codigo: str | None = None
+) -> None:
     ahora = int(time.time())
     desde = ahora - dias * DIA
     archivo = velas.ruta_historico(RAIZ, simbolo, granularidad)
@@ -46,7 +48,7 @@ async def descargar_archivo(pedir: deriv.Pedir, simbolo: str, granularidad: int,
 
         nuevas = await deriv.descargar_velas(
             pedir,
-            simbolo,
+            codigo or simbolo,
             granularidad,
             inicio,
             min(fin, ahora),
@@ -66,7 +68,7 @@ async def descargar_archivo(pedir: deriv.Pedir, simbolo: str, granularidad: int,
 async def descargar(config: dict, conectar=deriv.con_conexion) -> list[str]:
     """Descarga el histórico. Se detiene si fallan varios archivos seguidos."""
     periodos = ((DIA, config["historico"]["dias_1d"]), (60, config["historico"]["dias_1m"]))
-    tareas = [(s, g, d) for s in config["indices"] for g, d in periodos]
+    tareas = [(s, g, d) for s in config["mercados"] for g, d in periodos]
     # Primero lo que falta del todo, por si Deriv deja de responder a mitad.
     tareas.sort(key=lambda t: velas.ruta_historico(RAIZ, t[0], t[1]).exists())
     fallos: list[str] = []
@@ -75,7 +77,9 @@ async def descargar(config: dict, conectar=deriv.con_conexion) -> list[str]:
         seguidos = 0
         for simbolo, granularidad, dias in tareas:
             try:
-                await descargar_archivo(pedir, simbolo, granularidad, dias)
+                await descargar_archivo(
+                    pedir, simbolo, granularidad, dias, config["mercados"][simbolo]["deriv"]
+                )
                 seguidos = 0
             except ERRORES as error:
                 fallos.append(f"{simbolo} {granularidad}s: {error}")
@@ -119,7 +123,7 @@ def main() -> None:
     tendencia = ordenes.add_parser(
         "temporalidades", help="compara la tendencia de un activo en 1D, 4H, 1H, 30m, 15m y 1m"
     )
-    tendencia.add_argument("--indice", help="un solo activo; sin él, cada uno por separado")
+    tendencia.add_argument("--mercado", help="un solo mercado; sin él, cada uno por separado")
     tendencia.add_argument("--n", type=int, default=20, help="velas medidas en cada temporalidad")
     ordenes.add_parser(
         "btc", help="medición base en BTC: esperanza sin reglas y efecto de la liquidez y la estructura"
@@ -202,7 +206,7 @@ def main() -> None:
         return
 
     if argumentos.orden == "temporalidades":
-        activos = [argumentos.indice] if argumentos.indice else config["indices"]
+        activos = [argumentos.mercado] if argumentos.mercado else list(config["mercados"])
         for activo in activos:
             datos = temporalidades.series(RAIZ, activo)
             resumen = temporalidades.analizar(activo, datos, argumentos.n)
