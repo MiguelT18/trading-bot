@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.47.1] · 2026-12-20 · El botón de parada cierra sin esperar al precio
+
+### Corregido
+- `parar` ya no pide el precio antes de cerrar, así que una consulta lenta no lo retrasa. El deslizamiento de esas órdenes se mide después y es aproximado; el informe lo dice.
+- El informe semanal ya no puede confundir dos órdenes de monedas distintas con el mismo número.
+- Para que Render lo use hay que publicar allí a mano («Manual Deploy»).
+
 ## [0.47.0] · 2026-12-20 · El botón de parada queda en el registro
 
 ### Añadido
