@@ -56,7 +56,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   a los 40 casos de BOOM500 que marcó Miguel (coincidencia en casos no usados: 1H 58 %, 15m 67 %; 5m
   36 %, descartada). Los datos diarios ya no se usan en el backtest.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.35.0) en `nexa/__init__.py`.
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.36.0) en `nexa/__init__.py`.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
 - **Acceso a Zentora (DEC-034):** el proyecto `zentora` de Supabase existe (organización Personal
@@ -123,9 +123,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   E8.8 a E8.11, revisadas y publicadas en la 0.35.0; detalles menores en E8.11-a.
 - **La señal del público en 4H (E8.12, DEC-052):** `python -m nexa btc-publico` compra cuando el ratio de todas las
   cuentas está muy corto. Cumple el criterio de DEC-039 en entrenamiento y validación (484 operaciones, +0,098R
-  netas), pero la señal se descubrió en esos datos: no demuestra rentabilidad. Pendiente de revisión.
-- **Siguiente paso:** revisar E8.12 y que Miguel decida cómo confirmarla (reserva de BTC, una vez, o seguimiento
-  en papel). Noticias y posts de X, después (IDEA-017). En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas
+  netas), pero la señal se descubrió en esos datos: no demuestra rentabilidad. Revisada y publicada en la 0.36.0;
+  detalles menores en E8.12-a. Riesgos: se parece a comprar tras subidas, y la reserva sola confirma poco.
+- **Siguiente paso:** que Miguel decida cómo confirmar E8.12 (reserva de BTC, una vez, o seguimiento en papel)
+  y que fije antes qué resultado cuenta como confirmado. Noticias y posts de X, después (IDEA-017). En Zentora, cerrar E7.3-b y los dibujos de tendencia, zonas
   y barridas (E7.3). Para la ficha de los otros 5 índices faltan sus datos de MT5. La reserva final sigue sin abrir.
 
 ## Etapas

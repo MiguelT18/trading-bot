@@ -3,6 +3,14 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.36.0] · 2026-12-19 · BTC: la primera regla que pasa el examen, aún sin confirmar
+
+### Añadido
+- `python -m nexa btc-publico` prueba una sola regla en BTC: **comprar cuando la mayoría de las cuentas está muy vendida** (comparado con los 30 días anteriores), mirando cada 4 horas. Las reglas se escribieron antes de calcular el resultado.
+- Resultado: es la primera prueba que **cumple el criterio** fijado. De octubre de 2020 a junio de 2025 hizo 484 operaciones y ganó unas 47 veces lo arriesgado en una operación, ya con comisiones y funding, mejor que comprar en momentos al azar.
+- **Esto no significa que vaya a ganar dinero.** La idea salió de mirar esos mismos datos, así que en parte era de esperar. Además, suele comprar después de que BTC ya ha subido, 2022 terminó en pérdida y casi la mitad de los meses no ganan. Falta confirmarlo con datos nuevos; los guardados para la prueba final siguen sin tocar.
+- Nexa todavía no propone entradas ni opera en BTC.
+
 ## [0.35.0] · 2026-12-19 · Más datos de BTC y un primer modelo de IA: aún sin ventaja
 
 ### Añadido
