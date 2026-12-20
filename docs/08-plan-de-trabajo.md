@@ -185,6 +185,7 @@ Objetivo: que Nexa opere sola en la testnet de Binance y en papel de IBKR (DEC-0
 | E11.5 | Bucle automático en un proceso vigilado | `python -m nexa vigilar`, con pruebas |
 | E11.6 | Registro por candidata e informe semanal | `python -m nexa informe-semanal`, con pruebas |
 | E11.7 | Campeón y aspirante, cuando haya un modelo | Reentrenamiento mensual con el criterio escrito |
+| E11.8 | Despliegue de práctica en Render con Supabase (DEC-063) | [Despliegue](16-despliegue-practica.md) |
 
 **Criterio de paso:** semanas funcionando sin órdenes duplicadas ni límites superados. Ni así se pasa a real.
 

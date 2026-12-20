@@ -54,6 +54,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E11.8 · Despliegue de práctica en Render con Supabase (DEC-063) | 2026-12-20 | trading-bot-c9 |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

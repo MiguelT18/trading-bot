@@ -22,6 +22,7 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 13. [Tendencia en varios mercados](13-tendencia-multiactivo.md): etapa 9, reglas y resultados
 14. [Financiación de futuros](14-financiacion.md): etapa 10, reglas, riesgos y resultados
 15. [Automático en cuentas de práctica](15-automatico.md): etapa 11, reglas, límites y parada
+16. [Despliegue de práctica](16-despliegue-practica.md): Render y Supabase, límites y puesta en marcha
 - [Tablero](tablero.md): estado de cada tarea (Kanban)
 - [Ideas y propuestas](ideas-y-propuestas.md): lista viva de ideas
 - [Registro de decisiones](decisiones.md): lo aprobado y por qué
