@@ -54,11 +54,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E11.8 · Despliegue de práctica en Render con Supabase (DEC-063) | 2026-12-20 | trading-bot-c9 |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E11.8 · Despliegue de práctica en Render con Supabase (trading-bot-c9) | `cca3d8b` almacén (archivo o Supabase), migración `0002` y botones; `9eb53a6` turno, `python -m nexa.nube`, `render.yaml` y aviso desde GitHub Actions. **Sin probar contra Supabase ni Render**: la migración no está aplicada | `python -m pytest tests/operar`; [Despliegue](16-despliegue-practica.md). Buscar: órdenes duplicadas entre dos instancias o tras reiniciar, fugas de claves, SQL con RLS abierto, `parar` que no detenga al de la nube. Hay un `vigilar` corriendo: no ejecutar `operar`, `vigilar` ni `parar` |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
