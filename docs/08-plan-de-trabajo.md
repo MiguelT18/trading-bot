@@ -169,8 +169,8 @@ etapa 10. **Si aprueba,** se escribe el criterio de confirmación y Miguel decid
 |---|---|
 | E10.2 | Comando que abre la confirmación una sola vez, con permiso de Miguel |
 
-**E10.1 aprueba en el descubrimiento (2026-12-20):** 7,26 % anual. Pendiente de la autorización de Miguel para la
-[confirmación](14-financiacion.md#criterio-de-confirmación-escrito-el-2026-12-20-sin-mirar-2025-2026).
+**Cerrada (2026-12-20):** E10.1 aprobó en el descubrimiento (7,26 % anual) y **no se confirmó** en 2025-2026 (1,29 %,
+se pedía 4 %). Cifras en [Financiación](14-financiacion.md#resultado-en-la-confirmación-2025-01-a-2026-11-2026-12-20).
 
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).

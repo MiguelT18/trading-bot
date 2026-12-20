@@ -62,6 +62,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E10.1-b · Confirmación de E10.1 | 2026-12-20 | Autorizada por Miguel. **No confirmada** (1,29 % anual, se pedía 4 %; los otros tres criterios, sí). Etapa 10 cerrada |
 | E10.2 · Comando protegido de la confirmación | 2026-12-20 | Revisor (agente). **Aprobado; no se ha abierto ni se ha descargado 2025 o después.** pytest 317, ruff y contexto ok. Regla, costes y criterio son los del descubrimiento y los escritos (6 de 8 trimestres equivale al 70 %); fechas 2025-01-01 a 2026-11 completas; la marca se escribe antes de mostrar; el ensayo, con la consola en cp1252, reproduce E10.1; URL y sumas comprobadas con 2024-12. Huecos en E10.2-a |
 | DEC-061 · Límites de riesgo en % | 2026-12-20 | Revisor (agente). `96b660b` y `41c7865`, solo documentación. Aprobada en la segunda revisión; el código aún no lo aplica (E4.10). pytest 317, ruff y contexto ok. Sin versión |
 | DEC-060 · Reglas de tamaño y de capital | 2026-12-20 | Revisor (agente). `025164b`, solo documentación. Fiel a la petición, sin cifras ni reglas añadidas; lo no definido queda «por concretar». pytest 312 ok (incluye la opción de riesgo % de la ficha, E4.8), ruff y contexto ok; enlaces a DEC-060 ok. Sin versión. Detalles en DEC-060-a |

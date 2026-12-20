@@ -87,6 +87,32 @@ Cómo leerlo:
   `datos/resultados/confirmacion_financiacion_usada.json`. Si la descarga falla o faltan datos, no se gasta.
 - La financiación de BTC de esos años ya se usó en la etapa 8 para predecir el precio; la de ETH, no.
 
+## Resultado en la confirmación (2025-01 a 2026-11, 2026-12-20)
+**No confirmada: se cierra la etapa 10.** Se abrió una sola vez, con la autorización de Miguel y el criterio tal cual,
+después de aprobar las revisiones de E10.1 y E10.2. Sin huecos (2.097 velas y cobros por mercado). El resultado y la
+marca están en `datos/resultados/` (`financiacion_confirmacion.md` y `confirmacion_financiacion_usada.json`).
+
+| Criterio | Resultado | Exigido | ¿Cumple? |
+|---|---|---|---|
+| Rentabilidad anual | 1,29 % | 4 % o más | **no** |
+| Sharpe | 7,28 | 1 o más | sí |
+| Peor caída | 0,45 % | 10 % o menos | sí |
+| Trimestres positivos | 6 de 8 | 6 o más | sí |
+
+2025 dio un 1,75 % y 2026 (hasta noviembre) un 0,71 %.
+
+| En los 23 meses, sobre el capital de cada mercado | BTCUSDT | ETHUSDT |
+|---|---|---|
+| Anual | 1,64 % | 0,93 % |
+| Financiación | +4,18 % | +3,53 % |
+| Comisiones | −0,88 % | −1,48 % |
+| Deslizamiento | −0,12 % | −0,20 % |
+| Diferencia contado-futuros | 0,00 % | −0,06 % |
+| Reequilibrios | 276 | 443 |
+
+La cobertura funcionó (casi sin caídas), pero la financiación cobrada fue demasiado baja: rinde menos que tener dólares
+sin riesgo, y con el riesgo de perderlo todo si falla el exchange. No se pasa a testnet ni a papel.
+
 ## Riesgos que el backtest no simula
 - **Quiebra o bloqueo del exchange:** todo el capital está en Binance. Si quiebra, congela retiradas o cierra la
   cuenta, se puede perder todo, también la pata que «cubre».

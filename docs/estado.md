@@ -6,10 +6,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 ## Ahora
 - **Objetivo (DEC-057):** rentabilidad con seguimiento de tendencia en varios mercados reales, mostrados en Zentora.
   Los índices sintéticos se [archivaron](archivo/sinteticos/README.md). **No hay ventaja demostrada.**
-- **Etapa 10 (DEC-058), aprueba en el descubrimiento:** cobrar la financiación en BTC y ETH rinde un 7,26 % anual en
-  2020-2024 tras costes, con mucho menos en 2022 y 2023. Falta que Miguel autorice la confirmación (2025-2026), sin
-  mirar. Cifras y riesgos en [Financiación](14-financiacion.md). `python -m nexa financiacion`.
-  El comando de la confirmación (`financiacion-confirmacion`) está listo y en revisión; no se ha abierto.
+- **Etapa 10 cerrada sin ventaja (DEC-058):** cobrar la financiación aprobó en 2020-2024 (7,26 % anual) y no se
+  confirmó en 2025-2026 (1,29 %, se pedía 4 %). La confirmación ya se miró y no se repite. Cifras en
+  [Financiación](14-financiacion.md).
 - **Fase actual:** etapa 7, gráfico de Zentora y guía al trader. Sprints y tareas en el [Tablero](tablero.md); los
   agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
 - **Mercados en Zentora:** 12 (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en
@@ -57,7 +56,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Etapa 9 cerrada sin ventaja (DEC-056):** la tendencia de 12 meses en 13 mercados, sin optimizar, no aprueba
   (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
-- **Siguiente paso:** Miguel decide cómo seguir buscando ventaja, ya que la etapa 9 no aprobó. En Zentora quedan las
+- **Siguiente paso:** Miguel decide cómo seguir buscando ventaja, ya que las etapas 9 y 10 no dieron ventaja. En Zentora quedan las
   líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). La ficha tiene la opción
   «Riesgo % del saldo», apagada si no se escribe; lo demás no cambia. Está en la app. Revisado y publicado en la 0.42.0.
@@ -77,7 +76,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 | 7 | Zentora: gráfico de velas propio con chat de IA | En curso |
 | 8 | Buscar ventaja en BTC (Binance) | Cerrada sin ventaja (DEC-054) |
 | 9 | Seguimiento de tendencia en varios mercados | Cerrada sin ventaja (DEC-056) |
-| 10 | Cobrar la financiación de futuros de cripto | Aprueba en descubrimiento; confirmación sin mirar |
+| 10 | Cobrar la financiación de futuros de cripto | Cerrada: no se confirmó (DEC-058) |
 
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 
