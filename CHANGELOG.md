@@ -3,6 +3,13 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.41.0] · 2026-12-20 · Seguir la tendencia en 13 mercados no pasa la prueba
+
+### Añadido
+- `python -m nexa descargar-multiactivo` baja los cierres diarios de 13 mercados (criptomonedas, oro, plata, petróleo, divisas e índices) hasta 2024, y `python -m nexa multiactivo` prueba una regla publicada: **comprar lo que subió en los últimos 12 meses y vender lo que bajó**, sin ajustar nada.
+- Resultado: **no aprueba**. Tras costes rindió un 1,3 % anual, con un Sharpe de 0,17 (hacía falta 0,3) y una caída máxima del 60 % (se permitía un 25 %). Lo que se paga por mantener posiciones de un día a otro (swap) se lleva casi toda la ganancia.
+- Esta vía queda cerrada. Los datos de 2025 en adelante siguen sin mirarse y no se ha operado nunca.
+
 ## [0.40.0] · 2026-12-20 · El gráfico marca zonas, barridas y tendencia
 
 ### Añadido
