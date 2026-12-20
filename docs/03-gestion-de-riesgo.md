@@ -29,11 +29,11 @@ spread aunque pudiera estar ya incluido en la distancia.
 
 ### Lote por riesgo (opcional)
 Con el saldo y un porcentaje de riesgo, la ficha calcula además el lote según la regla de
-[tamaño de posición](08-plan-de-trabajo.md#tamaño-de-posición-dec-059); sin porcentaje, todo funciona como antes. El
+[tamaño de posición y capital](08-plan-de-trabajo.md#tamaño-de-posición-y-capital-dec-060); sin porcentaje, todo funciona como antes. El
 riesgo de ese lote nunca pasa de la pérdida diaria máxima (5 USD), así que con 0,5 % deja de crecer a partir de
 1.000 USD de saldo.
 
-**Por decidir:** el máximo de 2 USD por operación (DEC-037) no está entre los límites fijos de DEC-059, pero sigue
+**Por decidir:** el máximo de 2 USD por operación (DEC-037) no está entre los límites fijos de DEC-060, pero sigue
 vigente. Con 0,5 % se supera a partir de 400 USD; la ficha lo avisa y no recorta el lote.
 
 ## Regla de Miguel (DEC-019, pendiente de programar)
