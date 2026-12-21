@@ -96,7 +96,9 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.3-a | **Líneas de la operación y ficha de riesgo:** el usuario coloca entrada, stop y objetivo y ve pérdida, costes, lote máximo y avisos | Panel en `zentora/` y `nexa/riesgo/ficha.py`, con pruebas |
 | E7.3 | **Dibujos automáticos:** zonas, barridas y tendencia sobre el gráfico | `nexa/analisis/dibujos.py` y la app, con pruebas |
 | E7.3-d | **Dibujos que pide el chat** (líneas, flechas y textos), junto con E7.4, a partir de la explicación de E4.2 | Dibujos sobre el gráfico, con pruebas |
+| E7.4-a | **Conexión con el modelo (DEC-066):** OpenRouter, con principal y reservas en `config.yaml` y la clave en `.env`; si fallan todos o se acaba el cupo, un aviso claro | Módulo en `nexa/` con pruebas simuladas |
 | E7.4 | **Chat al lado del gráfico:** un modelo de lenguaje explica la señal paso a paso y cada paso se dibuja a la vez | Chat sincronizado con los dibujos |
+| E7.4-b | **Selector de modelo** en los ajustes, como opción avanzada; por defecto, automático | Ajuste con pruebas |
 | E7.5 | **Guía del trader:** el usuario pregunta sobre lo que ve en el gráfico y la IA responde marcando en él | Preguntas y respuestas con dibujos |
 | E7.6 | **Prueba con Miguel** en demo, en modo manual | Ajustes y resultados en [Estado](estado.md) |
 | E7.7 | **Notas de versión en la interfaz:** panel «Novedades» que muestra las secciones del CHANGELOG; al abrir la app tras una actualización aparece solo con lo nuevo, y un punto marca las notas sin leer (DEC-033) | Panel con pruebas |
