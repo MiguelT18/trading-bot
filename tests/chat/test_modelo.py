@@ -139,6 +139,16 @@ def test_cada_fallo_tiene_su_mensaje(tmp_path, estado, codigo):
     assert error.value.codigo == codigo and "detalle del servidor" not in str(error.value)
 
 
+SATURADOS = json.dumps({"error": {"code": 429, "metadata": {"limit_source": "upstream_provider_shared_pool"}}}).encode()
+
+
+@pytest.mark.parametrize("respuesta", [(429, SATURADOS), (200, SATURADOS)])
+def test_un_429_de_los_proveedores_gratuitos_no_es_tu_cupo(tmp_path, respuesta):
+    with pytest.raises(ErrorChat) as error:
+        preguntar(crear(tmp_path, Servidor(respuesta)))
+    assert error.value.codigo == "caidos" and "saturados" in str(error.value)
+
+
 def test_los_mensajes_son_distintos_y_la_clave_nunca_sale(tmp_path):
     assert len(set(modelo.MENSAJES.values())) == len(modelo.MENSAJES)
     for fallo in (OSError(CLAVE), (401, CLAVE.encode()), (500, CLAVE.encode())):

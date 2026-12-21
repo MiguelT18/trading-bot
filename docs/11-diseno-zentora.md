@@ -108,7 +108,8 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
   exige reiniciar) y no sale de Python. Nexa guarda qué modelo contestó (`model` de la respuesta) y las peticiones del
   minuto y del día en `datos/chat/cupo.json`, así un reinicio no las olvida; el día cambia a las 00:00 UTC **(supuesto)**.
   Cada fallo tiene su mensaje: falta la clave, cupo agotado (el propio o el de OpenRouter), modelos caídos, sin conexión,
-  clave rechazada y modelo de pago.
+  clave rechazada y modelo de pago. Un 429 con «upstream» (el 2026-12-20 pasó con Gemma y GLM a la vez) no es el cupo de
+  la cuenta, sino proveedores gratuitos saturados: se cuenta como «modelos caídos».
 - **Más adelante:** con el registro (E12.1) se puede ver cuál explica mejor y dejarlo de principal.
 - **Privacidad (supuesto):** se envían el mercado, las medidas y la pregunta; nunca claves ni datos de la cuenta. Un
   proveedor gratuito puede guardar lo que recibe.

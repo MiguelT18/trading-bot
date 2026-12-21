@@ -22,7 +22,7 @@ MENSAJES = {
     "cupo_minuto": "Demasiadas preguntas seguidas: espera un minuto y vuelve a intentarlo.",
     "cupo_dia": "Se acabó el cupo gratuito de preguntas de hoy. Se renueva a las 00:00 UTC.",
     "cupo_remoto": "OpenRouter dice que el cupo gratuito se agotó. Prueba más tarde.",
-    "caidos": "Los modelos gratuitos no responden ahora. Prueba en unos minutos.",
+    "caidos": "Los modelos gratuitos no responden ahora (puede que estén saturados). Prueba en unos minutos.",
     "sin_conexion": "No hay conexión con OpenRouter. Comprueba tu internet.",
     "clave_rechazada": "OpenRouter no acepta la clave. Revisa OPENROUTER_API_KEY en el archivo .env.",
     "pago": "OpenRouter pide crédito para ese modelo. Nexa solo usa modelos gratuitos: revisa «chat» en config.yaml.",
@@ -182,6 +182,13 @@ class Chat:
         self.cupo.anotar_modelo(respuesta.modelo)
         return respuesta
 
+    @staticmethod
+    def _saturados(datos) -> bool:
+        error = datos.get("error") if isinstance(datos, dict) else None
+        metadatos = error.get("metadata") if isinstance(error, dict) else None
+        fuente = metadatos.get("limit_source") if isinstance(metadatos, dict) else None
+        return isinstance(fuente, str) and fuente.startswith("upstream")
+
     def _leer(self, estado: int, crudo: bytes) -> Respuesta:
         try:
             datos = json.loads(crudo)
@@ -194,8 +201,8 @@ class Chat:
             raise ErrorChat("clave_rechazada")
         if estado == 402:
             raise ErrorChat("pago")
-        if estado == 429:
-            raise ErrorChat("cupo_remoto")
+        if estado == 429:  # Con «upstream», no es tu cupo: los proveedores gratuitos están saturados.
+            raise ErrorChat("caidos" if self._saturados(datos) else "cupo_remoto")
         if estado != 200 or not isinstance(datos, dict):
             raise ErrorChat("caidos")
         try:

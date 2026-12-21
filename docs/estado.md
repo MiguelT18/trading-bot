@@ -68,6 +68,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   barridas y la ficha de la operación colocada (nunca el saldo ni datos de la cuenta); la respuesta son pasos con texto y
   dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Chat con Nexa» a la derecha del
   gráfico (en pantallas estrechas, debajo), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
+- **Prueba real del chat (2026-12-20):** de 5 peticiones permitidas se gastaron 3 y OpenRouter rechazó las tres con un 429 de
+  proveedor saturado (Gemma y GLM gratuitos a la vez; la clave y el cupo de la cuenta estaban bien). **Aún no hay una
+  respuesta real del modelo.**
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).
