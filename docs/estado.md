@@ -61,7 +61,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
 - **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora quedan las
-  líneas y textos que pida el chat (E7.3-d) y el chat (E7.4), que empieza por la conexión con OpenRouter (E7.4-a, DEC-066).
+  líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
+- **Chat de Nexa (E7.4-a, DEC-066):** `nexa/chat/modelo.py` conecta con OpenRouter, solo con modelos `:free` (`chat` en
+  `config.yaml`; la clave, `OPENROUTER_API_KEY` en `.env`), con cupo propio de 20 por minuto y 50 al día. Probado solo con
+  respuestas simuladas; falta la ruta `/api/chat` y el panel (E7.4).
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).

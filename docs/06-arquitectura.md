@@ -16,6 +16,8 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     liquidez.py                   Zonas de liquidez y barridas (manipulación), en sentido de compra.
     medidas.py                    Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas.
     senales.py                    Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
+  chat/                           El chat de Nexa: conexión con el modelo de lenguaje, contexto que se le envía y respuesta validada (E7.4).
+    modelo.py                     Conexión con el modelo de lenguaje del chat: OpenRouter, solo modelos gratuitos y con cupo propio (E7.4-a, DEC-066).
   laboratorio/                    Laboratorio: backtest, calibración y medidas de ventaja.
     azar.py                       Referencia al azar: las mismas operaciones, con la misma frecuencia, stop, objetivo y costes.
     btc.py                        Medición base en BTC (E8.3): esperanza sin reglas y si la liquidez y la estructura cambian el movimiento.
@@ -78,6 +80,8 @@ tests/                            Pruebas del servicio de Python.
     test_liquidez.py              Pruebas de las zonas de liquidez y las barridas.
     test_medidas.py               Pruebas de las medidas de tendencia.
     test_senales.py               Pruebas de las señales: no pueden usar información posterior.
+  chat/
+    test_modelo.py                Pruebas de la conexión con OpenRouter: todo simulado, sin gastar cupo ni red.
   laboratorio/                    Pruebas de laboratorio.
     test_azar.py                  Pruebas de la referencia al azar.
     test_btc.py                   Pruebas de la medición base en BTC (E8.3), con velas de 5m inventadas.

@@ -84,6 +84,12 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
 - **Elegir modelo:** solo en los ajustes, como opción avanzada (E7.4-b), entre los de `config.yaml`.
 - **Configurable:** principal y reservas en `config.yaml`. Los modelos gratuitos cambian a menudo: comprobar los nombres al
   programar E7.4-a.
+- **Cómo está hecho (E7.4-a):** `nexa/chat/modelo.py`. Una sola petición por pregunta a `chat/completions`, con la lista
+  `models` (principal y reservas); no se reintenta nunca. La clave se lee de `.env` en cada pregunta (poner la clave no
+  exige reiniciar) y no sale de Python. Nexa guarda qué modelo contestó (`model` de la respuesta) y las peticiones del
+  minuto y del día en `datos/chat/cupo.json`, así un reinicio no las olvida; el día cambia a las 00:00 UTC **(supuesto)**.
+  Cada fallo tiene su mensaje: falta la clave, cupo agotado (el propio o el de OpenRouter), modelos caídos, sin conexión,
+  clave rechazada y modelo de pago.
 - **Más adelante:** con el registro (E12.1) se puede ver cuál explica mejor y dejarlo de principal.
 - **Privacidad (supuesto):** se envían el mercado, las medidas y la pregunta; nunca claves ni datos de la cuenta. Un
   proveedor gratuito puede guardar lo que recibe.

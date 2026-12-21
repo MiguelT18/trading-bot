@@ -16,7 +16,7 @@ El propietario es Miguel. La documentación y los mensajes se escriben en españ
 
 ## Dónde va cada cosa
 - **Nombres (DEC-047):** Zentora es la app y Nexa el agente de IA.
-- `nexa/`: el agente, en Python (`mercado`, `analisis`, `riesgo`, `laboratorio` y `servidor`); se importa como
+- `nexa/`: el agente, en Python (`mercado`, `analisis`, `riesgo`, `laboratorio`, `servidor` y `chat`); se importa como
   `from nexa.<paquete> import ...`. Mapa en [docs/06-arquitectura.md](docs/06-arquitectura.md).
 - `zentora/`: la app (Next.js y TypeScript): `src/app`, `src/componentes` y `src/lib`. Solo habla con la API
   de `nexa/servidor/`.
