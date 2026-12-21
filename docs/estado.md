@@ -90,8 +90,7 @@ Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-t
 ## Preguntas pendientes para Miguel
 - Qué otros sintéticos, además de Boom, Crash y Step 100, y qué mercados de IBKR entran en la cesta (DEC-065).
 - Qué mercados cuentan como correlacionados además de BTC y ETH (DEC-061). No urge mientras no se opere.
-- Chat (DEC-066): ni DeepSeek V4 ni Qwen son gratis hoy en OpenRouter. ¿Pagar céntimos por uso o empezar con otro modelo
-  gratuito? [Precios](11-diseno-zentora.md#modelo-de-lenguaje-dec-066). Después, crear la clave y ponerla en `.env`.
+- Chat (DEC-066, Gemma y GLM gratuitos): crear la clave de OpenRouter y ponerla en `.env` como `OPENROUTER_API_KEY`.
 
 ## Por comprobar
 - **Control de cuenta demo:** la regla antigua (token que empieza por `VRTC`) no aparece en la

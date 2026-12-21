@@ -76,32 +76,36 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
 ## Modelo de lenguaje (DEC-066)
 - **Proveedor:** OpenRouter, una sola clave para todos los modelos (`OPENROUTER_API_KEY` en `.env` **(supuesto)**; la crea
   y la pone Miguel).
-- **Automático por defecto:** DeepSeek V4 y, si falla, Qwen. OpenRouter lo hace solo con la
-  [lista `models`](https://openrouter.ai/docs/guides/routing/model-fallbacks) de la petición.
-- **Elegir modelo:** solo en los ajustes, como opción avanzada (E7.4-b).
-- **Configurable:** principal y reservas en `config.yaml`. Los nombres exactos caducan: comprobarlos al programar E7.4-a.
+- **Automático por defecto:** Gemma y, si falla, GLM. OpenRouter lo hace solo con la
+  [lista `models`](https://openrouter.ai/docs/guides/routing/model-fallbacks) de la petición y dice en la respuesta cuál
+  contestó.
+- **Solo gratuitos:** Nexa rechaza al arrancar un modelo que no acabe en `:free`. Si se colara uno de pago en la lista,
+  OpenRouter lo cobraría.
+- **Elegir modelo:** solo en los ajustes, como opción avanzada (E7.4-b), entre los de `config.yaml`.
+- **Configurable:** principal y reservas en `config.yaml`. Los modelos gratuitos cambian a menudo: comprobar los nombres al
+  programar E7.4-a.
 - **Más adelante:** con el registro (E12.1) se puede ver cuál explica mejor y dejarlo de principal.
-- **Privacidad (supuesto):** se envían el mercado, las medidas y la pregunta; nunca claves ni datos de la cuenta.
+- **Privacidad (supuesto):** se envían el mercado, las medidas y la pregunta; nunca claves ni datos de la cuenta. Un
+  proveedor gratuito puede guardar lo que recibe.
 
-**Coste, comprobado el 2026-12-20** en la [lista de modelos](https://openrouter.ai/api/v1/models), en USD por millón de
-tokens (entrada / salida):
+**Comprobado el 2026-12-20** en la [lista de modelos](https://openrouter.ai/api/v1/models) (respuesta en el último día):
 
-| Modelo | Precio |
-|---|---|
-| `deepseek/deepseek-v4-flash` | 0,09 / 0,18 |
-| `deepseek/deepseek-v4-pro` | 0,88 / 1,51 |
-| `qwen/qwen3.7-flash` | 0,03 / 0,13 |
-| Gratuitos (`:free`) | Ninguno de DeepSeek ni de Qwen; sí de otros, como `google/gemma-4-31b-it:free` o `z-ai/glm-5.3:free` |
+| Orden | Modelo | Respondía |
+|---|---|---|
+| Principal | `google/gemma-4-31b-it:free` | 100 % |
+| Reserva | `z-ai/glm-5.3:free` | 81 % |
 
-- Con V4 Flash, 1.000 preguntas de unos 4.000 tokens de entrada y 800 de salida **(supuesto)** cuestan unos 0,50 USD.
-- Los gratuitos tienen [un cupo](https://openrouter.ai/pricing) de 20 peticiones por minuto y 50 al día (1.000 al día
-  si se han comprado al menos 10 USD de crédito). El cupo es de la cuenta, no del modelo: pasar a otro gratuito **no**
-  lo esquiva.
+**Límites** ([OpenRouter](https://openrouter.ai/pricing)):
+- 20 peticiones por minuto y **50 al día** (1.000 al día si se han comprado al menos 10 USD de crédito).
+- El cupo es de la cuenta, no del modelo: la reserva cubre una caída de Gemma, pero **no** da más preguntas. Las
+  peticiones fallidas también cuentan.
+- Al agotarse, el chat lo dice y el resto de Zentora sigue funcionando.
+- Si se queda corto, de pago mínimo: DeepSeek V4 Flash cuesta unos 0,50 USD por 1.000 preguntas **(supuesto)**. Exige
+  cambiar DEC-066.
 
 ## Decisiones que faltan
 | Pregunta | Opciones | Recomendación |
 |---|---|---|
-| ¿Chat de pago mínimo o gratuito? | DeepSeek V4 Flash con Qwen de reserva (céntimos), o un modelo `:free` (50 peticiones al día) | DeepSeek V4 Flash con Qwen, con poco saldo prepagado en OpenRouter |
 | ¿Dónde se ejecuta? | En el equipo de Miguel, o en un servidor para otros usuarios | En tu equipo primero; el acceso con Supabase (E7.8) antes de abrirlo a otros |
 
 ## Orden propuesto

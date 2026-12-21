@@ -30,7 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E7.4-a · Conexión con el modelo de lenguaje | DEC-066. Se programa con respuestas simuladas; para probarla de verdad hace falta la clave de OpenRouter de Miguel y que elija entre pago mínimo o gratuito |
+| E7.4-a · Conexión con el modelo de lenguaje | DEC-066. Se programa con respuestas simuladas; para probarla de verdad hace falta la clave de OpenRouter de Miguel |
 | E7.4 · Chat al lado del gráfico | Después de E7.4-a, junto con E7.3-d |
 | E7.4-b · Selector de modelo en los ajustes | DEC-066. Después de E7.4 |
 | E7.11 · Sintéticos en Zentora | DEC-065. Boom, Crash y Step 100 primero; leer sus condiciones de Deriv, no reutilizar las archivadas sin comprobarlas |
