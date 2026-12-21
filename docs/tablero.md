@@ -30,8 +30,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
-| E7.4 · Chat al lado del gráfico | Después de E7.4-a, junto con E7.3-d |
-| E7.4-b · Selector de modelo en los ajustes | DEC-066. Después de E7.4 |
 | E7.11 · Sintéticos en Zentora | DEC-065. Boom, Crash y Step 100 primero; leer sus condiciones de Deriv, no reutilizar las archivadas sin comprobarlas |
 | E7.12 · Más cripto, con datos de Binance | DEC-065. Después de E7.11 |
 | E7.13 · Mercados de IBKR | DEC-065. Antes de programar: coste de los datos y lista de mercados aprobada por Miguel |
@@ -65,6 +63,9 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.4 y E7.3-d · Chat al lado del gráfico y dibujos que pide (trading-bot-c9) | `d0ac494` (servidor: `POST /api/chat`, contexto sin saldo, respuesta validada, dibujos que citan niveles calculados) y `d10e6cc` (pestaña «Chat con Nexa», pasos que dibujan al mostrarse, borrar dibujos, texto nunca como HTML). **Sin prueba real con respuesta:** las 5 peticiones se gastaron con 429 de proveedores saturados | `python -m pytest tests/chat`; `npm test`, `npm run typecheck` y `npm run build` en `zentora/`. A mano: `python -m nexa servir`, `npm run dev`, pestaña «Chat». Con la clave en `.env` y un momento en que Gemma o GLM respondan, una sola pregunta |
+| E7.4-b · Selector de modelo (trading-bot-c9) | `39fd429`: pestaña «Ajustes» (avanzado), «Automático» por defecto; `/api/opciones` lista solo los de `config.yaml` y el servidor rechaza otros con 400 | `python -m pytest tests/chat` y la pestaña «Ajustes» |
+| E7.4-c · Modelos saturados (trading-bot-c9) | `bdd3c32`: un 429 con `limit_source` «upstream» se cuenta como modelos caídos, no como cupo agotado | `python -m pytest tests/chat/test_modelo.py` |
 | E7.4-a · Conexión con el modelo de lenguaje (trading-bot-c9) | `0294536`: `nexa/chat/modelo.py` llama a OpenRouter con la lista de modelos `:free` de `config.yaml`, con cupo propio (20/min y 50/día, las fallidas cuentan), sin reintentos y con un mensaje distinto por fallo | `python -m pytest tests/chat` (todo simulado). La prueba real con la clave se hace al final de E7.4 |
 
 ## Bloqueado
