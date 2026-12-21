@@ -3,6 +3,16 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.49.0] · 2026-12-21 · Chat con Nexa
+
+### Añadido
+- Pestaña «Chat con Nexa» a la derecha del gráfico: preguntas lo que ves y Nexa lo explica paso a paso, dibujando en el gráfico las líneas, flechas y notas que cita (solo sobre zonas, barridas y precios que ya calculó). No predice ni recomienda comprar o vender.
+- Los dibujos del chat se pueden borrar con un botón.
+- Pestaña «Ajustes» con el modelo del chat como opción avanzada: «Automático» por defecto o uno de los modelos gratuitos de la lista.
+- Necesita la clave `OPENROUTER_API_KEY` en `.env`; sin ella el chat avisa y el resto de Zentora sigue igual. Solo usa modelos gratuitos, con un tope de 20 preguntas por minuto y 50 al día (las fallidas también cuentan) y sin reintentos.
+- Nexa nunca envía tu saldo ni datos de la cuenta al modelo; si has colocado una operación, solo ve sus precios.
+- Si los modelos gratuitos están saturados, el chat lo dice con un mensaje distinto al de cupo agotado.
+
 ## [0.48.0] · 2026-12-20 · Saber qué versión corre en el servidor
 
 ### Añadido
