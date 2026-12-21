@@ -4,6 +4,7 @@ import { CandlestickSeries, createChart, type ISeriesApi } from "lightweight-cha
 import { useEffect, useRef, useState } from "react";
 
 import Analisis from "@/componentes/Analisis";
+import Chat from "@/componentes/Chat";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import { crearLineas } from "@/componentes/lineas";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
@@ -26,6 +27,7 @@ export default function Grafico() {
   const [seleccion, setSeleccion] = useState<Seleccion>();
   const [estado, setEstado] = useState("Cargando…");
   const [operacion, setOperacion] = useState<Operacion>();
+  const [pestana, setPestana] = useState<"chat" | "ficha">("ficha");
   const lineas = useRef<ReturnType<typeof crearLineas>>(null);
   const mercado = opciones?.mercados.find((m) => m.nombre === seleccion?.mercado);
   const decimales = useRef(2); // Para las líneas, que se crean una sola vez.
@@ -181,12 +183,35 @@ export default function Grafico() {
       <Analisis seleccion={seleccion} serie={serie} />
       <div className="zona">
         <main ref={contenedor} aria-label="Gráfico de velas. Horas en UTC." />
-        <FichaRiesgo
-          mercado={seleccion?.mercado ?? ""}
-          operacion={operacion}
-          alCambiar={setOperacion}
-          alColocar={colocar}
-        />
+        <div className="lateral">
+          <div role="tablist" aria-label="Panel lateral" className="pestanas">
+            {(["ficha", "chat"] as const).map((clave) => (
+              <button
+                key={clave}
+                type="button"
+                role="tab"
+                id={`pestana-${clave}`}
+                aria-selected={pestana === clave}
+                aria-controls={`panel-${clave}`}
+                onClick={() => setPestana(clave)}
+              >
+                {clave === "chat" ? "Chat con Nexa" : "Mi operación"}
+              </button>
+            ))}
+          </div>
+          {/* Los dos paneles siguen montados: al cambiar de pestaña no se pierde la conversación ni la operación. */}
+          <div role="tabpanel" id="panel-ficha" aria-labelledby="pestana-ficha" hidden={pestana !== "ficha"}>
+            <FichaRiesgo
+              mercado={seleccion?.mercado ?? ""}
+              operacion={operacion}
+              alCambiar={setOperacion}
+              alColocar={colocar}
+            />
+          </div>
+          <div role="tabpanel" id="panel-chat" aria-labelledby="pestana-chat" hidden={pestana !== "chat"}>
+            <Chat seleccion={seleccion} operacion={operacion} serie={serie} />
+          </div>
+        </div>
       </div>
       <footer>Horas en UTC. Nexa no predice entradas. Zentora no opera.</footer>
     </div>

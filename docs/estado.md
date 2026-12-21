@@ -60,13 +60,14 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Etapa 9 cerrada sin ventaja (DEC-056):** la tendencia de 12 meses en 13 mercados, sin optimizar, no aprueba
   (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
-- **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora quedan las
-  líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
+- **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora queda el selector
+  de modelo del chat (E7.4-b).
 - **Chat de Nexa (E7.4-a, DEC-066):** `nexa/chat/modelo.py` conecta con OpenRouter, solo con modelos `:free` (`chat` en
   `config.yaml`; la clave, `OPENROUTER_API_KEY` en `.env`), con cupo propio de 20 por minuto y 50 al día. Probado solo con
   respuestas simuladas. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
   barridas y la ficha de la operación colocada (nunca el saldo ni datos de la cuenta); la respuesta son pasos con texto y
-  dibujos que solo pueden citar niveles que Nexa calculó. Falta el panel de la app.
+  dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Chat con Nexa» a la derecha del
+  gráfico (en pantallas estrechas, debajo), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).

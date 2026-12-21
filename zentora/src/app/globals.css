@@ -85,10 +85,42 @@ main {
   touch-action: none;
 }
 
-aside {
-  overflow-y: auto;
-  padding: 0.75rem 1rem;
+.lateral {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
   border-inline-start: 1px solid var(--linea);
+}
+
+.lateral > [role="tabpanel"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.pestanas {
+  display: flex;
+  border-bottom: 1px solid var(--linea);
+}
+
+.pestanas button {
+  flex: 1;
+  padding: 0.5rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.pestanas button[aria-selected="true"] {
+  border-bottom-color: var(--texto);
+  color: var(--texto);
+}
+
+aside {
+  padding: 0.75rem 1rem;
 }
 
 @media (max-width: 48rem) {
@@ -97,10 +129,47 @@ aside {
     grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
   }
 
-  aside {
+  .lateral {
     border-inline-start: 0;
     border-block-start: 1px solid var(--linea);
   }
+}
+
+.suave,
+.nexa small {
+  color: var(--suave);
+  font-size: 0.8125rem;
+}
+
+.turno {
+  display: grid;
+  gap: 0.375rem;
+  margin-block-end: 0.75rem;
+}
+
+.turno p,
+.conversacion p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tuyo {
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--linea);
+}
+
+.sugerencias {
+  display: grid;
+  gap: 0.375rem;
+  margin-block-end: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+textarea {
+  font: inherit;
+  resize: vertical;
 }
 
 aside h2,

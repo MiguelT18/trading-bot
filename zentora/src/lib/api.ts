@@ -45,3 +45,20 @@ export type Tendencia = {
 };
 export type Analisis = { dibujos: Dibujo[]; tendencia: Tendencia[] };
 export type Capas = { zonas: boolean; barridas: boolean };
+
+// Chat (E7.4): cada dibujo cita un nivel que Nexa calculó; la interfaz nunca inventa precios.
+export type DibujoChat = {
+  tipo: "linea" | "flecha" | "texto";
+  nivel: string;
+  precio: number;
+  hora: number;
+  lado: Lado;
+  etiqueta: string;
+};
+export type PasoChat = { texto: string; dibujos: DibujoChat[] };
+export type RespuestaChat = {
+  formato: "json" | "texto";
+  pasos: PasoChat[];
+  modelo: string;
+  de_reserva: boolean;
+};

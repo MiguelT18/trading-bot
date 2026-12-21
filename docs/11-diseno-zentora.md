@@ -72,7 +72,10 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
 - **Qué contesta** (`nexa/chat/respuesta.py`): un JSON con pasos (`texto` y `dibujos` opcionales: `linea`, `flecha` o
   `texto`). Un dibujo cita un nivel por su id (o por un precio que coincide con uno); si no existe, se descarta. Si el JSON
   no vale, se muestra solo el texto. Hasta 5 pasos y 6 dibujos por paso.
-- **La app** pinta la respuesta como texto, nunca como HTML.
+- **La app** (`zentora/src/componentes/Chat.tsx`) pinta la respuesta como texto, nunca como HTML. El panel es una pestaña
+  junto a «Mi operación», con estados de carga y de error. Cada paso se muestra con «Siguiente paso» y dibuja a la vez sus
+  líneas, flechas y notas (`dibujosChat.ts`), que se pueden borrar. De la operación solo envía precios y lote: nunca el
+  saldo ni el riesgo.
 
 ## Cómo está hecho
 ```
