@@ -60,6 +60,20 @@ pasan a USD con el último cierre diario.
 - Solo cuentan las velas cerradas: la última de Deriv, en formación, se descarta siempre. Los parámetros se ajustaron con un índice sintético: en mercados reales son un
   **supuesto**, y la pantalla lo avisa.
 
+## Chat (E7.4 y E7.3-d)
+Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de entrada). `POST /api/chat` en `nexa/servidor/api.py`:
+- **Quién puede llamar:** solo este equipo (`Host`), con `Origin` local y `Content-Type: application/json`. La petición
+  no pasa de 32 KB; la pregunta, de 500 caracteres; el historial, de 8 mensajes y 6.000 caracteres. Cualquier campo que no
+  esté en la lista (por ejemplo el saldo) se rechaza con un 400.
+- **Qué recibe el modelo** (`nexa/chat/contexto.py`): reglas fijas (español sencillo, explica y no predice, no recomienda
+  comprar ni vender, usa solo los números recibidos) y un bloque DATOS calculado por el programa: mercado,
+  temporalidad, último precio, tendencia de 1H y 15m, zonas, barridas y, si hay operación colocada, su ficha de riesgo
+  **sin saldo**. Cada nivel lleva un id (`zona_abajo_1`, `barrida_arriba_2`, `entrada`…).
+- **Qué contesta** (`nexa/chat/respuesta.py`): un JSON con pasos (`texto` y `dibujos` opcionales: `linea`, `flecha` o
+  `texto`). Un dibujo cita un nivel por su id (o por un precio que coincide con uno); si no existe, se descarta. Si el JSON
+  no vale, se muestra solo el texto. Hasta 5 pasos y 6 dibujos por paso.
+- **La app** pinta la respuesta como texto, nunca como HTML.
+
 ## Cómo está hecho
 ```
 Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (Next.js, :3000) <─ Navegador

@@ -64,7 +64,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   líneas y textos que pida el chat (E7.3-d) y el chat (E7.4).
 - **Chat de Nexa (E7.4-a, DEC-066):** `nexa/chat/modelo.py` conecta con OpenRouter, solo con modelos `:free` (`chat` en
   `config.yaml`; la clave, `OPENROUTER_API_KEY` en `.env`), con cupo propio de 20 por minuto y 50 al día. Probado solo con
-  respuestas simuladas; falta la ruta `/api/chat` y el panel (E7.4).
+  respuestas simuladas. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
+  barridas y la ficha de la operación colocada (nunca el saldo ni datos de la cuenta); la respuesta son pasos con texto y
+  dibujos que solo pueden citar niveles que Nexa calculó. Falta el panel de la app.
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).

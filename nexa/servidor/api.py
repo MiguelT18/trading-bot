@@ -1,27 +1,59 @@
-"""API local de Nexa: entrega velas, dibujos y fichas de riesgo a la app (zentora/), solo en este equipo."""
+"""API local de Nexa: entrega velas, dibujos, fichas de riesgo y respuestas del chat a la app (zentora/), solo aquí."""
 
 import json
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import websockets
 
 from nexa.analisis import dibujos
+from nexa.chat import contexto, peticion, respuesta
+from nexa.chat.modelo import CLAVE, Ajustes, Chat, Cupo, ErrorChat
 from nexa.mercado.deriv import ErrorDeriv
 from nexa.mercado.velas import Vela
+from nexa.operar.seguridad import leer_env
 from nexa.riesgo import ficha
 from nexa.servidor.velas_vivo import TEMPORALIDADES, Velas
 
 ERRORES_DERIV = (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException)
+LOCALES = ("127.0.0.1", "localhost")
+ESTADO_CHAT = {
+    "sin_clave": HTTPStatus.SERVICE_UNAVAILABLE, "clave_rechazada": HTTPStatus.SERVICE_UNAVAILABLE,
+    "pago": HTTPStatus.SERVICE_UNAVAILABLE, "cupo_minuto": HTTPStatus.TOO_MANY_REQUESTS,
+    "cupo_dia": HTTPStatus.TOO_MANY_REQUESTS, "cupo_remoto": HTTPStatus.TOO_MANY_REQUESTS,
+    "caidos": HTTPStatus.BAD_GATEWAY, "sin_conexion": HTTPStatus.BAD_GATEWAY,
+}
 
 
-def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTTPServer:
+def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | None = None) -> ThreadingHTTPServer:
     class Peticion(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
+        def _anfitrion_valido(self) -> bool:
             # Evita que otra web llegue al servidor con un nombre que apunte a este equipo.
-            anfitrion = self.headers.get("Host", "").rsplit(":", 1)[0]
-            if anfitrion not in ("127.0.0.1", "localhost"):
+            return self.headers.get("Host", "").rsplit(":", 1)[0] in LOCALES
+
+        def do_POST(self) -> None:
+            self.close_connection = True  # Si se rechaza sin leer el cuerpo, la conexión no se reutiliza.
+            if not self._anfitrion_valido():
+                return self._json(HTTPStatus.FORBIDDEN, {"error": "Anfitrión no permitido."})
+            origen = urlsplit(self.headers.get("Origin", ""))  # Los navegadores lo mandan siempre en un POST.
+            if origen.scheme != "http" or origen.hostname not in LOCALES:
+                return self._json(HTTPStatus.FORBIDDEN, {"error": "Origen no permitido."})
+            if urlsplit(self.path).path != "/api/chat":
+                return self._json(HTTPStatus.NOT_FOUND, {"error": "No existe."})
+            if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
+                return self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Debe ser application/json."})
+            try:
+                longitud = int(self.headers.get("Content-Length", ""))
+            except ValueError:
+                return self._json(HTTPStatus.LENGTH_REQUIRED, {"error": "Falta el tamaño de la petición."})
+            if not 0 < longitud <= peticion.CUERPO_MAXIMO:
+                return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "La petición es demasiado grande."})
+            self._chat(self.rfile.read(longitud))
+
+        def do_GET(self) -> None:
+            if not self._anfitrion_valido():
                 return self._json(HTTPStatus.FORBIDDEN, {"error": "Anfitrión no permitido."})
             url = urlsplit(self.path)
             if url.path == "/api/opciones":
@@ -69,6 +101,47 @@ def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTT
                     for marco in dibujos.TEMPORALIDADES_TENDENCIA
                 ],
             }
+
+        def _chat(self, cuerpo: bytes) -> None:
+            if config is None:
+                return self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Falta la configuración."})
+            try:
+                pregunta = peticion.leer(cuerpo, config["mercados"], TEMPORALIDADES)
+            except ValueError as error:
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            if chat is None:
+                return self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "El chat no está disponible."})
+            datos = ficha.datos_de(config, pregunta.mercado)
+            try:
+                recientes = velas.ultimas(pregunta.mercado, pregunta.temporalidad)
+                if not recientes:
+                    raise ErrorDeriv(f"{pregunta.mercado}: sin velas")
+                analisis = self._dibujos(pregunta.mercado, pregunta.temporalidad)
+                calculada = None
+                if (o := pregunta.operacion) is not None:  # Sin saldo: la ficha del chat no sabe nada de la cuenta.
+                    calculada = ficha.calcular(
+                        config, pregunta.mercado, o["entrada"], o["stop"], o.get("objetivo"), o.get("lote"),
+                        None, self._cambio(pregunta.mercado, datos["moneda"], o["entrada"]), None,
+                    )
+            except ValueError as error:
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            except ERRORES_DERIV:
+                return self._json(HTTPStatus.BAD_GATEWAY, {"error": "Deriv no responde."})
+            texto, citables = contexto.datos(
+                pregunta.mercado, pregunta.temporalidad, datos["decimales"], recientes[-1], analisis,
+                pregunta.operacion, calculada,
+            )
+            try:
+                contestada = chat.preguntar(contexto.mensajes(pregunta.pregunta, pregunta.historial, texto))
+            except ErrorChat as error:
+                return self._json(
+                    ESTADO_CHAT.get(error.codigo, HTTPStatus.BAD_GATEWAY), {"error": str(error), "codigo": error.codigo}
+                )
+            self._json(HTTPStatus.OK, {
+                **respuesta.interpretar(contestada.texto, citables, datos["decimales"]),
+                "modelo": contestada.modelo,
+                "de_reserva": contestada.de_reserva,
+            })
 
         def _ficha(self, parametros: dict[str, list[str]]) -> None:
             def numero(nombre: str) -> float | None:
@@ -129,7 +202,16 @@ def crear(velas: Velas, puerto: int, config: dict | None = None) -> ThreadingHTT
 
 def servir(puerto: int, config: dict) -> None:
     simbolos = {nombre: datos["deriv"] for nombre, datos in config["mercados"].items()}
-    servidor = crear(Velas(simbolos), puerto, config)
+    try:
+        ajustes = Ajustes.de(config)  # Un modelo de pago o un ajuste mal escrito impide arrancar.
+    except ValueError as error:
+        raise SystemExit(f"config.yaml: {error}") from None
+    chat = Chat(
+        ajustes,
+        lambda: leer_env(Path(".env"), (CLAVE,)).get(CLAVE),  # Se lee en cada pregunta: poner la clave no exige reiniciar.
+        Cupo(Path("datos") / "chat" / "cupo.json", ajustes.limite_minuto, ajustes.limite_dia),
+    )
+    servidor = crear(Velas(simbolos), puerto, config, chat)
     print(
         f"API de Nexa en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",
         flush=True,
