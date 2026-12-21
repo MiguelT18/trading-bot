@@ -23,6 +23,7 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 | IDEA-016 | 2026-12-18 | Acceso privado a Zentora con Supabase y solicitud de acceso | Miguel | Aprobada (E7.8 a E7.10) | DEC-034, ver detalle |
 | IDEA-017 | 2026-12-19 | Noticias y posts de X (Twitter) como señal para BTC | Miguel | Propuesta (fase de noticias, tras E8.11) | Ver detalle, [BTC en Binance](12-btc-binance.md) |
 | IDEA-018 | 2026-12-19 | Análisis fundamental general para cualquier activo en Nexa | Miguel | Aprobada (después de BTC) | DEC-051, ver detalle |
+| IDEA-019 | 2026-12-20 | Nexa guía al trader y, a la larga, propone operaciones con una probabilidad y opera sola | Miguel | Aprobada (etapas 7 y 12) | DEC-064, [Plan](08-plan-de-trabajo.md#etapa-12--de-la-guía-al-automático) |
 
 ## Detalle
 

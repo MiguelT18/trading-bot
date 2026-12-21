@@ -7,7 +7,11 @@ esos mercados. Si funciona, se abre a los traders que Miguel acepte.
 ## Visión: Zentora
 Un **gráfico de velas con un chat al lado**, donde **Nexa**, el agente de IA, guía al trader (DEC-047). **No predice
 entradas**: explica lo que se ve, lo dibuja y, antes de una operación que propone el usuario, muestra cuánto
-arriesga y cuánto cuesta. No opera solo (DEC-043). Diseño en [Diseño de Zentora](11-diseno-zentora.md).
+arriesga y cuánto cuesta. No opera solo (DEC-043).
+
+**A la larga** (DEC-064): guía, registro de lo que hace el trader, propuestas con probabilidad y riesgo, y automático
+solo si las propuestas ganan en datos que no vieron. Pasos en el
+[Plan](08-plan-de-trabajo.md#etapa-12--de-la-guía-al-automático). Diseño en [Diseño de Zentora](11-diseno-zentora.md).
 
 ## Qué se ha medido
 Ninguna prueba ha dado ventaja: los índices sintéticos ([archivo](archivo/sinteticos/README.md)),

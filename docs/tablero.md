@@ -122,7 +122,9 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
   2. Confirmar los umbrales de los filtros de descarte (E1.6), que son supuestos.
   3. Varias lecturas del spread en su terminal demo a distintas horas (E1.11).
 - Si E1.9 no encuentra cambio en la probabilidad de spike, se para y decide Miguel antes de seguir.
-- Las etapas 2 a 6 se convierten en sprints al llegar a ellas.
+- **Etapa 12 (DEC-064), después del chat:** E12.1 (registro del trader), E12.2 (criterio, lo aprueba Miguel), E12.3
+  (propuestas) y E12.4 (automático en práctica, solo si E12.3 cumple).
+- Las etapas 4 y 6 se convierten en sprints al llegar a ellas.
 
 ## Resúmenes de sprints cerrados
 ### Sprint 1 · Prueba justa (cerrado el 2026-12-18)

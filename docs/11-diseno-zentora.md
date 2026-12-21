@@ -9,7 +9,8 @@
 arriesga y cuánto cuesta. **No abre, cambia ni cierra operaciones** (DEC-043).
 
 ## Qué no hace
-- No propone entradas ni puntúa probabilidades: no hay ventaja demostrada.
+- Todavía no propone entradas ni puntúa probabilidades: no hay ventaja demostrada. Llegará en la
+  [etapa 12](08-plan-de-trabajo.md#etapa-12--de-la-guía-al-automático), si lo demuestra (DEC-064).
 - No usa la contraseña de MT5 ni el token de Deriv: las velas en vivo salen de la API pública.
 
 ## Pantallas

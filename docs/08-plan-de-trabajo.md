@@ -7,8 +7,8 @@
 Rentabilidad con **seguimiento de tendencia en varios mercados reales** (DEC-057). **Zentora** muestra esos mercados y
 ayuda a calcular el riesgo; si la estrategia funciona, se abre a los traders que Miguel acepte.
 
-El primer intento (etapa 9, E9.1) **no aprobó**, así que hoy no hay ventaja demostrada y el siguiente paso lo decide
-Miguel.
+El primer intento (etapa 9, E9.1) **no aprobó**, así que hoy no hay ventaja demostrada. El camino es ir de la guía al
+automático en 4 pasos (DEC-064, [etapa 12](#etapa-12--de-la-guía-al-automático)).
 
 ## Cómo se usa
 - Este documento es el **qué**: etapas, tareas (`E1.1`, `E1.2`...) y criterios de paso.
@@ -188,6 +188,27 @@ Objetivo: que Nexa opere sola en la testnet de Binance y en papel de IBKR (DEC-0
 | E11.8 | Despliegue de práctica en Render con Supabase (DEC-063) | [Despliegue](16-despliegue-practica.md) |
 
 **Criterio de paso:** semanas funcionando sin órdenes duplicadas ni límites superados. Ni así se pasa a real.
+
+## Etapa 12 · De la guía al automático
+Objetivo: que Nexa pase de guiar al trader a proponer operaciones y, solo si lo demuestra, a operar sola (DEC-064).
+El paso 1 es la etapa 7; esta etapa empieza cuando el chat (E7.4) funcione.
+
+| Paso | Qué hace Nexa | Quién decide | Para pasar al siguiente |
+|---|---|---|---|
+| 1. Guía (etapa 7) | Explica el gráfico y el contexto: técnico y, en mercados reales, noticias y datos fundamentales (DEC-051) | El trader | El criterio de la etapa 7 |
+| 2. Registro | Guarda cada análisis y operación: qué vio el trader, por qué entró y cómo salió | El trader | Datos suficientes; cuántos se escribe en E12.2 |
+| 3. Propuesta | Propone entradas con una probabilidad y un riesgo | El trader acepta o rechaza | Gana en datos que no vio y acierta más que el trader solo |
+| 4. Automático | Opera sola en cuentas de práctica, con los límites de DEC-061 | Nexa, con botón de parada | Dinero real: otro DEC y la autorización expresa de Miguel |
+
+| Tarea | Qué hacer | Entrega |
+|---|---|---|
+| E12.1 | **Registro del trader:** mercado, temporalidad, lo que se veía, motivo, entrada, stop, objetivo, riesgo, salida y resultado en R; también los análisis que no acaban en operación | Registro con pruebas y una pantalla para verlo |
+| E12.2 | **Criterio escrito antes de entrenar:** datos mínimos, tramos por fecha, costes, comparación con el azar y con el trader solo, y si las probabilidades se cumplen (de las de 60 %, aciertan unas 60 de cada 100) | Documento aprobado por Miguel |
+| E12.3 | **Propuestas** con probabilidad y riesgo, marcadas como experimento; se guarda si el trader acepta o rechaza y qué pasó en los dos casos | Propuestas en la app, con pruebas |
+| E12.4 | **Automático en práctica**, solo si E12.3 cumple el criterio, con [campeón y aspirante](15-automatico.md#aprendizaje-campeón-y-aspirante-criterio-escrito-antes-sin-programar-e117) (E11.7) | Resultados frente a E12.3 |
+
+**Si E12.3 no cumple el criterio,** Nexa se queda en guía y registro. Sin ventaja, los límites de riesgo solo hacen que
+se pierda más despacio.
 
 ## Etapa 6 · Dinero real
 Solo si Miguel lo decide, con importes pequeños y las reglas de [riesgo](03-gestion-de-riesgo.md).
