@@ -9,7 +9,7 @@ PREGUNTA_MAXIMA = 500  # Caracteres.
 HISTORIAL_MENSAJES = 8
 HISTORIAL_TEXTO = 1500  # Por mensaje.
 HISTORIAL_TOTAL = 6000
-CAMPOS = {"mercado", "temporalidad", "pregunta", "historial", "operacion"}
+CAMPOS = {"mercado", "temporalidad", "pregunta", "historial", "operacion", "modelo"}
 CAMPOS_OPERACION = {"entrada", "stop", "objetivo", "lote"}  # Nunca el saldo ni nada de la cuenta.
 ROLES = ("usuario", "nexa")
 
@@ -21,6 +21,7 @@ class Pregunta:
     pregunta: str
     historial: list[dict]
     operacion: dict | None
+    modelo: str | None = None  # None: automático. El servidor comprueba que sea uno de config.yaml.
 
 
 def _texto(valor, nombre: str, maximo: int, vacio: bool = False) -> str:
@@ -76,4 +77,7 @@ def leer(cuerpo: bytes, mercados, temporalidades) -> Pregunta:
         if "entrada" not in operacion or "stop" not in operacion:
             raise ValueError("La operación necesita «entrada» y «stop».")
         operacion = {k: _numero(v, k) for k, v in operacion.items() if v is not None}
-    return Pregunta(mercado, temporalidad, pregunta, historial, operacion)
+    modelo = datos.get("modelo")
+    if modelo is not None:
+        modelo = _texto(modelo, "modelo", 100)
+    return Pregunta(mercado, temporalidad, pregunta, historial, operacion, modelo)

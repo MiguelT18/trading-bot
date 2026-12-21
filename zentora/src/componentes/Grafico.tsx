@@ -3,6 +3,7 @@
 import { CandlestickSeries, createChart, type ISeriesApi } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 
+import Ajustes, { AUTOMATICO } from "@/componentes/Ajustes";
 import Analisis from "@/componentes/Analisis";
 import Chat from "@/componentes/Chat";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
@@ -27,7 +28,8 @@ export default function Grafico() {
   const [seleccion, setSeleccion] = useState<Seleccion>();
   const [estado, setEstado] = useState("Cargando…");
   const [operacion, setOperacion] = useState<Operacion>();
-  const [pestana, setPestana] = useState<"chat" | "ficha">("ficha");
+  const [pestana, setPestana] = useState<"chat" | "ficha" | "ajustes">("ficha");
+  const [modelo, setModelo] = useState(AUTOMATICO);
   const lineas = useRef<ReturnType<typeof crearLineas>>(null);
   const mercado = opciones?.mercados.find((m) => m.nombre === seleccion?.mercado);
   const decimales = useRef(2); // Para las líneas, que se crean una sola vez.
@@ -64,6 +66,8 @@ export default function Grafico() {
         const [antes, marco] = JSON.parse(localStorage.getItem("zentora") ?? "[]");
         const nombres = nuevas.mercados.map((m) => m.nombre);
         setOpciones(nuevas);
+        const guardado = localStorage.getItem("zentora-modelo") ?? AUTOMATICO;
+        setModelo(nuevas.modelos_chat?.includes(guardado) ? guardado : AUTOMATICO); // Solo los de config.yaml.
         setSeleccion({
           mercado: nombres.includes(antes) ? antes : nombres[0],
           temporalidad: nuevas.temporalidades.includes(marco) ? marco : "15m",
@@ -185,7 +189,7 @@ export default function Grafico() {
         <main ref={contenedor} aria-label="Gráfico de velas. Horas en UTC." />
         <div className="lateral">
           <div role="tablist" aria-label="Panel lateral" className="pestanas">
-            {(["ficha", "chat"] as const).map((clave) => (
+            {(["ficha", "chat", "ajustes"] as const).map((clave) => (
               <button
                 key={clave}
                 type="button"
@@ -195,7 +199,7 @@ export default function Grafico() {
                 aria-controls={`panel-${clave}`}
                 onClick={() => setPestana(clave)}
               >
-                {clave === "chat" ? "Chat con Nexa" : "Mi operación"}
+                {{ chat: "Chat con Nexa", ficha: "Mi operación", ajustes: "Ajustes" }[clave]}
               </button>
             ))}
           </div>
@@ -209,7 +213,17 @@ export default function Grafico() {
             />
           </div>
           <div role="tabpanel" id="panel-chat" aria-labelledby="pestana-chat" hidden={pestana !== "chat"}>
-            <Chat seleccion={seleccion} operacion={operacion} serie={serie} />
+            <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} serie={serie} />
+          </div>
+          <div role="tabpanel" id="panel-ajustes" aria-labelledby="pestana-ajustes" hidden={pestana !== "ajustes"}>
+            <Ajustes
+              modelos={opciones?.modelos_chat ?? []}
+              modelo={modelo}
+              alElegir={(nuevo) => {
+                setModelo(nuevo);
+                localStorage.setItem("zentora-modelo", nuevo);
+              }}
+            />
           </div>
         </div>
       </div>

@@ -15,6 +15,12 @@ test("de la operación solo van los precios y el lote, nunca el saldo ni el ries
   assert.ok(!JSON.stringify(cuerpo).includes("saldo") && !JSON.stringify(cuerpo).includes("riesgo"));
 });
 
+test("el modelo solo va si se ha elegido uno", () => {
+  assert.ok(!("modelo" in armarPeticion(seleccion, "hola", [], undefined)));
+  assert.ok(!("modelo" in armarPeticion(seleccion, "hola", [], undefined, "")));
+  assert.equal(armarPeticion(seleccion, "hola", [], undefined, "z-ai/glm-5.3:free").modelo, "z-ai/glm-5.3:free");
+});
+
 test("sin operación colocada, o con precios que no valen, no se envía operación", () => {
   for (const mala of [undefined, { ...operacion, entrada: "" }, { ...operacion, stop: "abc" }, { ...operacion, stop: "-1" }]) {
     assert.ok(!("operacion" in armarPeticion(seleccion, "hola", [], mala)));

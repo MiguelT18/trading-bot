@@ -63,6 +63,7 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
                         for n, d in (config or {}).get("mercados", {}).items()
                     ],
                     "temporalidades": list(TEMPORALIDADES),
+                    "modelos_chat": list(chat.ajustes.modelos) if chat else [],
                 })
             if url.path in ("/api/velas", "/api/dibujos"):
                 parametros = parse_qs(url.query)
@@ -111,6 +112,8 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
             if chat is None:
                 return self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "El chat no está disponible."})
+            if pregunta.modelo is not None and pregunta.modelo not in chat.ajustes.modelos:
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": "Ese modelo no está entre los permitidos."})
             datos = ficha.datos_de(config, pregunta.mercado)
             try:
                 recientes = velas.ultimas(pregunta.mercado, pregunta.temporalidad)
@@ -132,7 +135,9 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
                 pregunta.operacion, calculada,
             )
             try:
-                contestada = chat.preguntar(contexto.mensajes(pregunta.pregunta, pregunta.historial, texto))
+                contestada = chat.preguntar(
+                    contexto.mensajes(pregunta.pregunta, pregunta.historial, texto), pregunta.modelo
+                )
             except ErrorChat as error:
                 return self._json(
                     ESTADO_CHAT.get(error.codigo, HTTPStatus.BAD_GATEWAY), {"error": str(error), "codigo": error.codigo}

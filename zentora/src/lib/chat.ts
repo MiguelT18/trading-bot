@@ -31,6 +31,7 @@ export function armarPeticion(
   pregunta: string,
   historial: Mensaje[],
   operacion?: Operacion,
+  modelo?: string,
 ) {
   const entrada = positivo(operacion?.entrada);
   const stop = positivo(operacion?.stop);
@@ -41,6 +42,7 @@ export function armarPeticion(
     temporalidad: seleccion.temporalidad,
     pregunta: pregunta.trim(),
     historial: recortarHistorial(historial),
+    ...(modelo ? { modelo } : {}), // Sin modelo, Nexa usa el automático.
     ...(entrada && stop
       ? { operacion: { entrada, stop, ...(objetivo ? { objetivo } : {}), ...(lote ? { lote } : {}) } }
       : {}),

@@ -45,6 +45,10 @@ def preguntar(chat):
     return chat.preguntar([{"role": "user", "content": "¿Qué ves?"}])
 
 
+def preguntar_con(chat, elegido):
+    return chat.preguntar([{"role": "user", "content": "hola"}], elegido)
+
+
 def test_envia_una_peticion_con_la_lista_de_modelos_y_la_clave(tmp_path):
     servidor = Servidor((200, cuerpo("Todo en calma.")))
     respuesta = preguntar(crear(tmp_path, servidor))
@@ -63,6 +67,17 @@ def test_guarda_que_modelo_contesto_y_lo_marca_si_fue_la_reserva(tmp_path):
     assert chat.cupo.ultimo_modelo() == RESERVA
     # Con o sin «:free» al final, el principal sigue siendo el principal.
     assert not preguntar(crear(tmp_path, Servidor((200, cuerpo(nombre=PRINCIPAL.removesuffix(":free")))))).de_reserva
+
+
+def test_un_modelo_elegido_va_primero_y_uno_ajeno_se_rechaza_sin_gastar_cupo(tmp_path):
+    servidor = Servidor((200, cuerpo(nombre=RESERVA)))
+    chat = crear(tmp_path, servidor)
+    assert chat.lista() == [PRINCIPAL, RESERVA] and chat.lista(RESERVA) == [RESERVA, PRINCIPAL]
+    assert preguntar_con(chat, RESERVA).modelo == RESERVA and servidor.recibido[0][2]["models"] == [RESERVA, PRINCIPAL]
+    for ajeno in ("openai/gpt-5", "meta/otro:free", ""):
+        with pytest.raises(ValueError, match="permitidos"):
+            preguntar_con(chat, ajeno)
+    assert len(servidor.recibido) == 1 and json.loads((tmp_path / "chat" / "cupo.json").read_text())["n"] == 1
 
 
 def test_sin_clave_no_envia_ni_gasta_cupo(tmp_path):

@@ -43,10 +43,12 @@ async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<Res
 export default function Chat({
   seleccion,
   operacion,
+  modelo,
   serie,
 }: {
   seleccion: Seleccion | undefined;
   operacion: Operacion | undefined;
+  modelo: string;
   serie: RefObject<ISeriesApi<"Candlestick"> | null>;
 }) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
@@ -109,7 +111,7 @@ export default function Chat({
     setCargando(true);
     setError("");
     try {
-      const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion), actual.signal);
+      const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion, modelo), actual.signal);
       if (actual.signal.aborted) return;
       setTurnos((antes) => [
         ...antes,

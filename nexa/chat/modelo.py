@@ -150,17 +150,26 @@ class Chat:
     ):
         self.ajustes, self._clave, self.cupo, self._enviar, self._url = ajustes, clave, cupo, enviar_a, url
 
-    def preguntar(self, mensajes: list[dict]) -> Respuesta:
+    def lista(self, elegido: str | None = None) -> list[str]:
+        """El orden de los modelos: el automático, o el elegido primero y los demás de reserva."""
+        if elegido is None:
+            return list(self.ajustes.modelos)
+        if elegido not in self.ajustes.modelos:
+            raise ValueError("Ese modelo no está entre los permitidos.")
+        return [elegido, *(m for m in self.ajustes.modelos if m != elegido)]
+
+    def preguntar(self, mensajes: list[dict], elegido: str | None = None) -> Respuesta:
         """Una sola petición, con la lista de modelos: OpenRouter pasa a la reserva si falla el principal.
 
         No se reintenta nunca: cada intento, también el fallido, gasta cupo.
         """
+        modelos = self.lista(elegido)  # Antes que nada: un modelo no permitido no gasta cupo.
         clave = self._clave()
         if not clave:
             raise ErrorChat("sin_clave")
         self.cupo.reservar()
         cuerpo = json.dumps({
-            "models": list(self.ajustes.modelos),
+            "models": modelos,
             "messages": mensajes,
             "max_tokens": self.ajustes.max_tokens,
         }).encode()

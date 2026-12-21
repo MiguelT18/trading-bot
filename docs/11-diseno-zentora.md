@@ -98,7 +98,9 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
   contestó.
 - **Solo gratuitos:** Nexa rechaza al arrancar un modelo que no acabe en `:free`. Si se colara uno de pago en la lista,
   OpenRouter lo cobraría.
-- **Elegir modelo:** solo en los ajustes, como opción avanzada (E7.4-b), entre los de `config.yaml`.
+- **Elegir modelo (E7.4-b):** solo en la pestaña «Ajustes», como opción avanzada, entre los de `config.yaml` (`/api/opciones`
+  los lista). La petición lleva `modelo`; el servidor rechaza con un 400 cualquier otro. El elegido va primero y los demás
+  quedan de reserva; «Automático» (el valor por defecto) no envía nada.
 - **Configurable:** principal y reservas en `config.yaml`. Los modelos gratuitos cambian a menudo: comprobar los nombres al
   programar E7.4-a.
 - **Cómo está hecho (E7.4-a):** `nexa/chat/modelo.py`. Una sola petición por pregunta a `chat/completions`, con la lista

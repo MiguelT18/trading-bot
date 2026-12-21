@@ -3,7 +3,7 @@ import type { UTCTimestamp } from "lightweight-charts";
 
 export type Vela = { time: UTCTimestamp; open: number; high: number; low: number; close: number };
 export type Mercado = { nombre: string; decimales: number; lote_minimo: number };
-export type Opciones = { mercados: Mercado[]; temporalidades: string[] };
+export type Opciones = { mercados: Mercado[]; temporalidades: string[]; modelos_chat?: string[] };
 export type Seleccion = { mercado: string; temporalidad: string };
 
 export async function pedir<T>(url: string, signal?: AbortSignal): Promise<T> {
