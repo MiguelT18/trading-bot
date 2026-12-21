@@ -23,8 +23,9 @@ automático en 4 pasos (DEC-064, [etapa 12](#etapa-12--de-la-guía-al-automátic
 - **Pocas variantes**, y se apunta cuántas se probaron.
 - **Solo demo** hasta que Miguel decida lo contrario (DEC-003).
 
-## Rumbo actual (DEC-057, 2026-12-20)
-El proyecto deja los índices sintéticos y trabaja con mercados reales. Las etapas 1 a 3 y 5 están en el
+## Rumbo actual (DEC-057 y DEC-065, 2026-12-20)
+La búsqueda de ventaja trabaja con mercados reales. Los índices sintéticos vuelven solo a la guía de Zentora (DEC-065); para
+proponer u operar con ellos hay que repetir la prueba de costes. Las etapas 1 a 3 y 5 están en el
 [archivo](archivo/sinteticos/08-plan-etapas-sinteticos.md). La 4 y la 6 siguen en pausa; la 7 (Zentora) sigue; la 8
 (BTC) y la 9 (tendencia) se cerraron sin ventaja.
 
@@ -102,6 +103,9 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.8 | **Acceso con Supabase:** una sola pantalla de «Iniciar sesión» con usuario y contraseña; el registro público está desactivado en Supabase. Como Supabase inicia sesión con correo, cada usuario tiene un correo interno derivado de su usuario (por ejemplo `e136928@usuarios.zentora`) **(supuesto)** y la app lo traduce (DEC-034) | Inicio de sesión con pruebas |
 | E7.9 | **Solicitud de acceso:** formulario con nombre completo y correo que se guarda en una tabla `solicitudes` (RLS: el público solo puede insertar), con límite de envíos y captcha **(supuesto)**. Miguel revisa cada solicitud y la acepta o la rechaza. Tabla y reglas ya preparadas en [`supabase/migrations/0001_acceso.sql`](../supabase/migrations/0001_acceso.sql) | Formulario y tabla con pruebas |
 | E7.10 | **Alta de un usuario aceptado:** un script de administración (con la clave de servicio, nunca dentro de la app) genera el usuario `e` + 6 dígitos (como `e136928`) y la contraseña `LLLL-DDD` (4 letras mayúsculas o minúsculas, guion y 3 dígitos, como `UdDX-633`) con un generador criptográfico (`secrets`), crea la cuenta y se la entrega a la persona. Ya hecho en [`scripts/alta_usuario.py`](../scripts/alta_usuario.py) | Script con pruebas |
+| E7.11 | **Sintéticos en Zentora (DEC-065):** Boom, Crash, Step 100 y otros de Deriv, con velas en vivo y su ficha de riesgo (contrato, lote, spread y swap leídos de Deriv). Qué otros entran lo dice Miguel | Mercados en `config.yaml` y la app, con pruebas |
+| E7.12 | **Más cripto, con datos de Binance:** hoy BTC y ETH salen de Deriv | Fuente de velas de Binance, con pruebas |
+| E7.13 | **Mercados de IBKR:** velas y ficha. Necesita IB Gateway abierto en el equipo y puede pedir suscripciones de datos de pago **(supuesto)**; comprobar el coste antes de programar | Lista de mercados aprobada por Miguel; velas con pruebas |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de

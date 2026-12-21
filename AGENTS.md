@@ -2,6 +2,7 @@
 
 Proyecto en Python (3.11+) y Next.js. Objetivo (DEC-057): rentabilidad con seguimiento de tendencia en varios
 mercados reales, mostrados en Zentora, la app (etapa 7). Los índices sintéticos se archivaron (DEC-041, DEC-057) y
+vuelven solo a la guía de Zentora (DEC-065);
 todavía no hay ventaja demostrada (BTC, DEC-054; 13 mercados, E9.1).
 El propietario es Miguel. La documentación y los mensajes se escriben en español.
 

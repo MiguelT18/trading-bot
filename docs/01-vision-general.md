@@ -2,7 +2,7 @@
 
 ## Objetivo
 Rentabilidad con **seguimiento de tendencia en varios mercados reales** (DEC-057), y una app, Zentora, que muestre
-esos mercados. Si funciona, se abre a los traders que Miguel acepte.
+esos mercados y, solo como guía, los índices sintéticos (DEC-065). Si funciona, se abre a los traders que Miguel acepte.
 
 ## Visión: Zentora
 Un **gráfico de velas con un chat al lado**, donde **Nexa**, el agente de IA, guía al trader (DEC-047). **No predice

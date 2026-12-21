@@ -21,6 +21,17 @@ arriesga y cuánto cuesta. **No abre, cambia ni cierra operaciones** (DEC-043).
 | Mi operación | Sobre el gráfico: líneas de entrada, stop y objetivo que el usuario arrastra, y la ficha de riesgo |
 | Novedades | Notas de cada versión (E7.7) |
 
+## Cesta de mercados (DEC-065)
+| Grupo | Fuente | Estado |
+|---|---|---|
+| Divisas, metales, índices bursátiles, BTC y ETH (12) | API pública de Deriv | En la app |
+| Sintéticos: Boom, Crash, Step 100 y otros | API pública de Deriv | E7.11 |
+| Más cripto | Binance | E7.12 |
+| Mercados de Interactive Brokers | IBKR, con IB Gateway abierto | E7.13 |
+
+En los sintéticos la guía es solo técnica: su precio lo genera Deriv, así que no hay noticias que lo muevan. La app debe
+avisar de que en Boom y Crash no apareció ventaja tras costes (DEC-041).
+
 ## Ficha de riesgo
 Al colocar entrada, stop, objetivo y lote muestra, calculado por el programa (nunca por el chat):
 - pérdida en USD si salta el stop, con spread; con el saldo que escriba el usuario, si pasa de los límites de
