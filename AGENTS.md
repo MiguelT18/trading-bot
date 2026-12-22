@@ -140,9 +140,10 @@ etiqueta `vX.Y.Z` en Git.
 - Solo cuentas de práctica. Pasar a real exige un DEC nuevo y la autorización expresa de Miguel.
 - No leas, muestres ni subas `.env`. No pidas el token en el chat.
 - No ejecutes nada que abra operaciones sin que Miguel lo pida.
-- **Impeccable (skill de diseño, DEC-068):** no inicies sesión ni subas `DESIGN.md` o capturas. Avisa a Miguel antes de
-  usar cualquier función que envíe datos a su servidor (incluidas la comprobación de versión de `context` y las
-  propuestas de diseño de `concept-seed`). No reactives sus hooks ni su telemetría.
+- **Impeccable (skill de diseño, DEC-068):** no inicies sesión ni subas `DESIGN.md` o capturas. Se puede usar
+  `/impeccable` sin avisar con `IMPECCABLE_NO_UPDATE_CHECK=1` (en `env` de `.claude/settings.local.json`; si la sesión
+  no la tiene, ponla en el comando). Avisa a Miguel antes de usar una función que envíe otros datos a su servidor, como
+  las propuestas de diseño de `concept-seed`. No reactives sus hooks ni su telemetría.
 
 ## Mantener el contexto al día (obligatorio)
 Hazlo en la misma tarea que el cambio, antes de darla por terminada.
