@@ -1,6 +1,7 @@
 # 17. Rediseño de Zentora (E7.14)
 
-> **Propuesta, pendiente de que Miguel la apruebe.** No se ha cambiado la app. No toca la lógica de Nexa, la API ni la
+> **Aprobado por Miguel el 2026-12-22 (DEC-070).** Fase 2 en curso: colores, selector y pantalla principal; el resto de
+> pantallas espera su visto bueno. No toca la lógica de Nexa, la API ni la
 > [capa del gráfico](11-diseno-zentora.md#gráfico-dec-069) (E7.15).
 
 ## Objetivo
@@ -51,22 +52,25 @@ Medidos en 390×844, 768×1024, 1440×900 y 844×390 (2026-12-22).
 | Autocompletado | Sin declarar en los campos numéricos y el chat | `autocomplete="off"` y `name` en cada uno |
 | Arrastre y cursor | Líneas de la operación, `ns-resize` (`lineas.ts`) | Se mantiene; los campos son la alternativa de teclado |
 
-## Sistema común a las dos direcciones
-- **Tema:** solo oscuro **(por aprobar)**. Hoy sigue al sistema y tiene también claro.
-- **Tipografía:** una sola familia, servida desde la propia app, con cifras tabulares. Tamaños 12, 14, 16, 20 y 26 px;
-  pesos 500, 600 y 700.
-- **Espacios:** múltiplos de 4: 4, 8, 12, 16, 24 y 32.
-- **Zonas táctiles:** 44 px como mínimo.
-- **Movimiento:** 120 ms (puntero y pulsación), 200 ms (menús y pestañas) y 280 ms (paneles), solo con `transform` y
-  `opacity`. Con `prefers-reduced-motion`, sin desplazamientos.
-- **Ganancia y pérdida:** signo, ▲▼ y palabras además del color; velas alcistas huecas y bajistas rellenas; stop,
-  entrada y objetivo con trazos distintos.
-- **Cifras:** formato español en toda la app, también en el eje del gráfico.
+## Diseño aprobado
+La disposición de la dirección A («Paneles») desde 1024 px de ancho y la de la B («Lienzo») por debajo. Es **una sola
+app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la colocación.
 
-## Dirección A: «Paneles»
-Superficies redondeadas separadas 8 px: barra arriba, gráfico en su panel y panel lateral ajustable. Figtree; radios de
-10 px (paneles) y 8 px (controles). En móvil, gráfico y debajo un panel con las pestañas y las dos cifras.
+### Condiciones
+1. Un único acento, el azul lavanda. Solo tema oscuro, con los colores en variables para añadir el claro después.
+2. B por debajo de 1024 px y A desde 1024 px; un móvil en horizontal usa siempre B (con menos de 500 px de alto).
+3. No hay pantallas duplicadas: un gráfico y los mismos paneles. Al girar o cambiar el tamaño no se pierden el mercado,
+   el zoom, los dibujos, la operación ni el chat.
+4. En A, el panel lateral se pliega y se ajusta de ancho. En B, los paneles van en un panel inferior deslizable.
+5. En B, los controles nunca tapan la última vela, la escala de precios ni las líneas de entrada, stop y objetivo, y se
+   ocultan mientras se arrastra el gráfico.
+6. Al arrastrar el stop o el objetivo, la pérdida o ganancia se ve junto al cursor o al dedo.
+7. Las barridas son solo flechas; al tocar, pasar el ratón o enfocar una se ve qué es y su precio. Hay una leyenda.
+8. Un solo formato de precio, según los decimales de cada mercado.
+9. Estados diseñados: barridas, carga, vacío, error, sin conexión y cupo del chat agotado.
+10. Las tipografías van incluidas en la app: no se piden a Google.
 
+### Sistema
 | Nombre | Color |
 |---|---|
 | Fondo, superficie 1, 2 y 3 | `#0b0c10`, `#15171d`, `#1f222b`, `#2b2f3a` |
@@ -74,37 +78,16 @@ Superficies redondeadas separadas 8 px: barra arriba, gráfico en su panel y pan
 | Acento (azul lavanda) | `#9db1ff` |
 | Sube, baja y zona | `#3fbf9f`, `#ff7a72`, `#c9a86a` |
 
-## Dirección B: «Lienzo»
-El gráfico llega a los bordes; mercado, temporalidad y capas flotan sobre él. A la derecha, el panel y una columna con
-Operación, Nexa y Ajustes. Albert Sans; radios de 18 px y controles en forma de píldora. En móvil, gráfico a pantalla
-completa, una tarjeta flotante con las dos cifras y barra inferior.
+Todo el texto cumple AA (mínimo medido 5,6:1).
 
-| Nombre | Color |
-|---|---|
-| Fondo, superficie 1, 2 y 3 | `#101113`, `#18191c`, `#232428`, `#313237` |
-| Texto y texto suave | `#f1f0ee`, `#aaa9a6` |
-| Acento (lila orquídea) | `#e0a8f0` |
-| Sube, baja y zona | `#46c3b0`, `#f57a6c`, `#8f8e8a` |
+- **Tipografía:** Figtree, incluida en la app, con cifras tabulares. Tamaños 12, 14, 16, 20 y 26 px.
+- **Espacios:** múltiplos de 4. **Radios:** 10 px en paneles y 8 px en controles.
+- **Zonas táctiles:** 44 px como mínimo.
+- **Movimiento:** 120, 200 y 280 ms, solo con `transform` y `opacity`; con `prefers-reduced-motion`, sin desplazamientos.
+- **Ganancia y pérdida:** signo, icono y palabras además del color; velas alcistas huecas y bajistas rellenas.
+- **Iconos:** [Lucide](https://lucide.dev) (ISC).
 
-El acento orquídea se confunde con el violeta de las barridas y el magenta de los dibujos del chat: con B, las barridas
-pasan a gris y los dibujos de Nexa usan el acento.
-
-**Contraste:** en las dos, todo el texto cumple AA (mínimo medido 5,4:1). Los bordes entre superficies (1,3:1 a 1,4:1)
-son solo decorativos: los controles se distinguirán por relleno, texto y foco.
-
-**Recomendación:** B, porque cumple mejor «el gráfico es el protagonista». Su coste: los controles flotantes pueden
-tapar velas y hay que reservarles margen.
-
-Las maquetas son estáticas, con velas reales de BTCUSD 15m. No dibujan las barridas ni todos los estados.
-
-## Base de componentes (para la fase 2)
-**[React Aria Components](https://react-spectrum.adobe.com/react-aria/)** (Adobe, Apache 2.0, versión 1.23.0 de
-2026-12-02, compatible con React 19). Frente a Radix (MIT), trae además selector con búsqueda y campo numérico que
-entiende la coma decimal, que Zentora necesita. El panel inferior deslizable no lo da ninguna de las dos: se construye
-encima. Los avisos flotantes pueden seguir marcados como inestables **(supuesto)**; se comprueba antes de usarlos.
-
-## Preguntas para Miguel
-1. ¿Dirección A o B?
-2. ¿Solo oscuro, o se conserva también el claro?
-3. ¿Se quita el texto «Barrida» de las flechas y queda solo la flecha, con su explicación en «Capas»? Es un cambio de
-   presentación en `dibujos.ts`.
+## Base de componentes
+**[React Aria Components](https://react-spectrum.adobe.com/react-aria/)** (Adobe, Apache 2.0, versión 1.23.0,
+compatible con React 19). Frente a Radix (MIT), trae además selector con búsqueda y campo numérico que entiende la
+coma decimal, que Zentora necesita. El panel inferior deslizable no lo da ninguna de las dos: se construye encima.
