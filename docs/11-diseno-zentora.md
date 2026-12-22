@@ -77,6 +77,39 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   líneas, flechas y notas (`dibujosChat.ts`), que se pueden borrar. De la operación solo envía precios y lote: nunca el
   saldo ni el riesgo. Bajo la pregunta avisa de no escribir datos personales.
 
+## Gráfico (DEC-069)
+No hay motor gráfico propio: la librería pone velas, zoom y escalas, y Zentora pone encima su propia capa. Se revisa solo
+con un límite concreto y comprobado que la librería no resuelva.
+
+### Librería y atribución
+[Lightweight Charts](https://github.com/tradingview/lightweight-charts) 5.4.0, de TradingView, con licencia Apache 2.0.
+Pide mostrar al usuario el texto de su [`NOTICE`](https://github.com/tradingview/lightweight-charts/blob/v5.4.0/NOTICE) y un
+enlace a <https://www.tradingview.com/>. Comprobado el 2026-12-22 leyendo el código, sin abrir el navegador:
+- **Enlace: se cumple.** La app no desactiva `attributionLogo`, activo por defecto, que pone el enlace sobre el gráfico.
+- **Texto del `NOTICE`: falta.** No aparece en la app ni en el repositorio (el paquete de npm no lo trae). Tarea E7.2-b.
+
+El texto es: «TradingView Lightweight Charts™ Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/».
+
+### Orden
+Antes va el rediseño de la interfaz (E7.14): hasta que Miguel lo apruebe, las cinco siguientes están bloqueadas.
+
+1. **Capa propia (E7.15):** la app habla con una interfaz de Zentora y solo esa capa importa la librería. No cambia nada
+   de lo que ve el usuario.
+2. **Dibujo (E7.16):** línea horizontal, línea de tendencia y zona. Seleccionar, mover, editar, borrar, deshacer y
+   guardar por mercado, con ratón y con el dedo.
+3. **Indicadores (E7.17):** primero medias y RSI; después MACD y Bollinger. Solo para ver y explicar: **nunca son señal de
+   entrada** (DEC-042).
+4. **Dibujos con Nexa (E7.18):** Nexa lee los dibujos del trader y los comenta en el chat, y el trader puede mover los de
+   Nexa.
+5. **Otras herramientas (E7.19):** Fibonacci y las demás, solo si hacen falta.
+
+### Por decidir
+- Dónde se guardan los dibujos: en el navegador o en Nexa. Se propone en E7.14.
+- Cómo se distingue un dibujo de Nexa que el trader ha movido: su precio ya no es el que calculó el programa **(supuesto)**:
+  pasa a ser del trader y Nexa lo comenta como tal.
+- E7.18 envía los dibujos al proveedor del chat: hay que ampliar la lista de campos que acepta `/api/chat` y el aviso de
+  [privacidad](#privacidad).
+
 ## Cómo está hecho
 ```
 Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (Next.js, :3000) <─ Navegador

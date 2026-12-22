@@ -62,6 +62,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
 - **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora, el modelo del chat se
   elige en la pestaña «Ajustes», como opción avanzada (E7.4-b): «Automático» por defecto y solo los de `config.yaml`.
+- **Gráfico (DEC-069):** sin motor propio; capa de Zentora sobre Lightweight Charts. Primero el rediseño de la
+  interfaz (E7.14, que aprueba Miguel); el dibujo, los indicadores y lo demás (E7.15 a E7.19) están bloqueados
+  hasta entonces. Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).
 - **Chat de Nexa (E7.4-e, DEC-067):** `nexa/chat/modelo.py` prueba Gemini, OpenRouter y Groq, en ese orden y solo en sus
   niveles gratuitos (`chat` en `config.yaml`; claves solo de `.env`), con cupo propio por proveedor (`nexa/chat/cupo.py`), pausa
   tras un 429 y 60 s como máximo por pregunta ([detalle](11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067)). Las

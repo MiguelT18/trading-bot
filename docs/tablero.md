@@ -31,6 +31,8 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | Tarea | Notas |
 |---|---|
 | DEC-032-a · El hook Stop no debe rendirse si bloqueó otro hook | `scripts/contexto.py` no comprueba nada cuando `stop_hook_active` es verdadero, aunque el turno lo haya continuado otro hook: pueden quedar cambios sin confirmar ni subir. Que solo se lo salte si fue él quien bloqueó antes (por sesión), sin entrar en bucle, con su prueba. Deducido del código y la documentación de Claude Code; no reproducido |
+| E7.14 · Rediseño de la interfaz | DEC-069. Solo diseño; lo aprueba Miguel. Desbloquea E7.15 a E7.19 |
+| E7.2-b · Atribución de la librería del gráfico | Falta mostrar el texto del `NOTICE` de Lightweight Charts ([detalle](11-diseno-zentora.md#librería-y-atribución)). No depende del rediseño |
 | E7.11 · Sintéticos en Zentora | DEC-065. Boom, Crash y Step 100 primero; leer sus condiciones de Deriv, no reutilizar las archivadas sin comprobarlas |
 | E7.12 · Más cripto, con datos de Binance | DEC-065. Después de E7.11 |
 | E7.13 · Mercados de IBKR | DEC-065. Antes de programar: coste de los datos y lista de mercados aprobada por Miguel |
@@ -71,6 +73,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
 |---|---|---|
+| E7.15 · Capa propia sobre la librería del gráfico | Orden fijado por Miguel (a) | E7.14 aprobada |
+| E7.16 · Dibujo del trader | Orden fijado por Miguel (b) | E7.14 aprobada y E7.15 |
+| E7.17 · Indicadores (medias y RSI; después MACD y Bollinger) | Orden fijado por Miguel (c) | E7.14 aprobada y E7.16 |
+| E7.18 · Nexa y los dibujos del trader | Orden fijado por Miguel (d) | E7.14 aprobada y E7.17 |
+| E7.19 · Fibonacci y otras herramientas | Orden fijado por Miguel (e); solo si hacen falta | E7.14 aprobada, E7.18 y que Miguel las pida |
 
 ## Hecho
 | Tarea | Fecha | Revisada por |

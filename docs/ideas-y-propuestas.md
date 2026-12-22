@@ -136,7 +136,7 @@ Lista viva de ideas. Cada idea avanza por estos estados:
 - **Qué:** una interfaz con un gráfico de velas, solo con los activos que opera el agente, y un
   chat al lado. La IA explica el porqué de cada entrada y lo marca con herramientas de dibujo a
   medida que lo explica, y guía al trader cuando pregunta.
-- **Cambio (DEC-044):** se hace en el navegador con Lightweight Charts en vez del motor propio en C++.
+- **Cambio (DEC-044):** se hace en el navegador con Lightweight Charts en vez del motor propio en C++. DEC-069 lo confirma: no habrá motor propio, sino una capa de Zentora sobre la librería.
 - **Motor de velas propio en C++ (descartado):** elección de Miguel. Da control total y rendimiento; a cambio,
   es mucho más trabajo que usar una librería de gráficos existente. El diseño (E7.1) define cómo
   se muestra (escritorio o navegador con WebAssembly).

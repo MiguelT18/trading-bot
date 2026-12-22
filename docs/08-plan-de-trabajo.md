@@ -109,6 +109,13 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.11 | **Sintéticos en Zentora (DEC-065):** Boom, Crash, Step 100 y otros de Deriv, con velas en vivo y su ficha de riesgo (contrato, lote, spread y swap leídos de Deriv). Qué otros entran lo dice Miguel | Mercados en `config.yaml` y la app, con pruebas |
 | E7.12 | **Más cripto, con datos de Binance:** hoy BTC y ETH salen de Deriv | Fuente de velas de Binance, con pruebas |
 | E7.13 | **Mercados de IBKR:** velas y ficha. Necesita IB Gateway abierto en el equipo y puede pedir suscripciones de datos de pago **(supuesto)**; comprobar el coste antes de programar | Lista de mercados aprobada por Miguel; velas con pruebas |
+| E7.2-b | **Atribución de la librería del gráfico:** mostrar en la app el texto de su `NOTICE`, con el enlace ([detalle](11-diseno-zentora.md#librería-y-atribución)) | Texto visible, con prueba |
+| E7.14 | **Rediseño de la interfaz:** cómo conviven gráfico, herramientas de dibujo, indicadores, ficha de riesgo y chat, con ratón y con el dedo. Parte de [PRODUCT.md](../PRODUCT.md). Solo diseño | Documento de diseño aprobado por Miguel |
+| E7.15 | **Capa propia sobre la librería** ([Gráfico](11-diseno-zentora.md#gráfico-dec-069), DEC-069): solo ella importa la librería | La app se ve igual, y una prueba falla si otro módulo la importa |
+| E7.16 | **Dibujo del trader:** línea horizontal, línea de tendencia y zona; seleccionar, mover, editar, borrar, deshacer y guardar por mercado; con ratón y con el dedo | La app, con pruebas y una comprobación en pantalla táctil |
+| E7.17 | **Indicadores:** medias y RSI; después MACD y Bollinger. Solo para ver y explicar, nunca como señal de entrada | Indicadores que se pueden ocultar, con pruebas de sus cálculos |
+| E7.18 | **Nexa y los dibujos:** lee los del trader y los comenta en el chat; el trader puede mover los de Nexa | Chat y app, con pruebas simuladas y el aviso de privacidad al día |
+| E7.19 | **Fibonacci y otras herramientas,** solo si hacen falta | Las que Miguel pida |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de
