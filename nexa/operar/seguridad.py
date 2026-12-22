@@ -37,13 +37,13 @@ def exigir_cuentas_papel(cuentas: list[str]) -> None:
         raise Bloqueo("IBKR: la sesión abierta no es (solo) de papel. Entra en IB Gateway con el usuario de papel.")
 
 
-def leer_env(archivo: Path, claves: tuple[str, ...]) -> dict[str, str]:
-    """Las variables pedidas, del .env o del entorno. Nunca se muestran."""
+def leer_env(archivo: Path, claves: tuple[str, ...], entorno: bool = True) -> dict[str, str]:
+    """Las variables pedidas, del .env y, salvo con `entorno=False`, del entorno (que manda). Nunca se muestran."""
     valores = {}
     if archivo.is_file():
         for linea in archivo.read_text(encoding="utf-8-sig").splitlines():
             clave, separador, valor = linea.strip().partition("=")
             if separador and clave.strip() in claves:
                 valores[clave.strip()] = valor.strip().strip('"').strip("'")
-    valores.update({c: os.environ[c] for c in claves if os.environ.get(c)})
+    valores.update({c: os.environ[c] for c in claves if entorno and os.environ.get(c)})
     return {c: v for c, v in valores.items() if v}

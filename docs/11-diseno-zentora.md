@@ -132,7 +132,7 @@ tiene nivel gratuito: Nexa usa ese directamente. También se permite `gemini-3.8
 
 ### Privacidad
 - Se envían el mercado, las medidas, la pregunta y el historial del chat; nunca claves, saldo ni datos de la cuenta.
-- Las claves solo se leen de `.env`, en cada pregunta; no salen de Python ni se registran.
+- Las claves solo se leen de `.env` (una variable del sistema no vale), en cada pregunta; no salen de Python ni se registran.
 - **Gemini gratuito** [usa lo que recibe para mejorar sus productos](https://ai.google.dev/gemini-api/terms) y puede leerlo
   una persona; un proveedor de OpenRouter gratuito puede guardarlo. Groq dice no conservarlo ni entrenar con ello. El chat
   avisa: «No escribas datos personales: el proveedor gratuito puede usar lo que escribas».

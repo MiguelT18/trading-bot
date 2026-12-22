@@ -219,6 +219,11 @@ def archivo_cupo() -> Path:
     return Path(os.environ.get("NEXA_CUPO") or Path("datos") / "chat" / "cupo.json")
 
 
+def clave_de_env(nombre: str) -> str | None:
+    """Las claves del chat salen solo de .env: una del sistema, quizá de pago, no se usa sin querer."""
+    return leer_env(Path(".env"), (nombre,), entorno=False).get(nombre)
+
+
 def servir(puerto: int, config: dict) -> None:
     simbolos = {nombre: datos["deriv"] for nombre, datos in config["mercados"].items()}
     try:
@@ -227,8 +232,7 @@ def servir(puerto: int, config: dict) -> None:
         raise SystemExit(f"config.yaml: {error}") from None
     chat = Chat(
         ajustes,
-        # Se lee en cada pregunta: poner una clave no exige reiniciar.
-        lambda nombre: leer_env(Path(".env"), (nombre,)).get(nombre),
+        clave_de_env,  # Se lee en cada pregunta: poner una clave no exige reiniciar.
         Cupo(archivo_cupo()),
     )
     servidor = crear(Velas(simbolos), puerto, config, chat)

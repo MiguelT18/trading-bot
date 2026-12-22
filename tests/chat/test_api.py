@@ -268,3 +268,11 @@ def test_nexa_cupo_desvia_el_contador_del_chat(monkeypatch, cupo_temporal):
     assert servidor.archivo_cupo() == cupo_temporal
     monkeypatch.delenv("NEXA_CUPO")
     assert servidor.archivo_cupo() == Path("datos") / "chat" / "cupo.json"
+
+
+def test_las_claves_del_chat_salen_solo_de_env(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GEMINI_API_KEY", "del-sistema")
+    assert servidor.clave_de_env("GEMINI_API_KEY") is None
+    (tmp_path / ".env").write_text("GEMINI_API_KEY=de-env\n", encoding="utf-8")
+    assert servidor.clave_de_env("GEMINI_API_KEY") == "de-env"

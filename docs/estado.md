@@ -63,7 +63,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora, el modelo del chat se
   elige en la pestaña «Ajustes», como opción avanzada (E7.4-b): «Automático» por defecto y solo los de `config.yaml`.
 - **Chat de Nexa (E7.4-e, DEC-067):** `nexa/chat/modelo.py` prueba Gemini, OpenRouter y Groq, en ese orden y solo en sus
-  niveles gratuitos (`chat` en `config.yaml`; claves en `.env`), con cupo propio por proveedor (`nexa/chat/cupo.py`), pausa
+  niveles gratuitos (`chat` en `config.yaml`; claves solo de `.env`), con cupo propio por proveedor (`nexa/chat/cupo.py`), pausa
   tras un 429 y 60 s como máximo por pregunta ([detalle](11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067)). Las
   pruebas usan un contador temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`: falla la que intente escribirlo. La app muestra quién contestó y el aviso
   de privacidad. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
@@ -71,7 +71,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Chat con Nexa» a la derecha del
   gráfico (en pantallas estrechas, debajo), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
 - **Prueba real del chat (2026-12-22):** una pregunta por `POST /api/chat` la contestó Gemini (`gemini-3.6-flash`), con JSON
-  y dibujos válidos, y una llamada directa validó la clave de Groq. E7.4-e volvió de revisión y se está corrigiendo.
+  y dibujos válidos, y una llamada directa validó la clave de Groq. E7.4-e volvió de revisión, está corregida y espera la segunda.
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).
