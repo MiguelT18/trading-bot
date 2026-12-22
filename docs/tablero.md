@@ -30,6 +30,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Por hacer
 | Tarea | Notas |
 |---|---|
+| DEC-032-a · El hook Stop no debe rendirse si bloqueó otro hook | `scripts/contexto.py` no comprueba nada cuando `stop_hook_active` es verdadero, aunque el turno lo haya continuado otro hook: pueden quedar cambios sin confirmar ni subir. Que solo se lo salte si fue él quien bloqueó antes (por sesión), sin entrar en bucle, con su prueba. Deducido del código y la documentación de Claude Code; no reproducido |
 | E7.11 · Sintéticos en Zentora | DEC-065. Boom, Crash y Step 100 primero; leer sus condiciones de Deriv, no reutilizar las archivadas sin comprobarlas |
 | E7.12 · Más cripto, con datos de Binance | DEC-065. Después de E7.11 |
 | E7.13 · Mercados de IBKR | DEC-065. Antes de programar: coste de los datos y lista de mercados aprobada por Miguel |
