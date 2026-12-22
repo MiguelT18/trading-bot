@@ -31,7 +31,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | Tarea | Notas |
 |---|---|
 | DEC-032-a · El hook Stop no debe rendirse si bloqueó otro hook | `scripts/contexto.py` no comprueba nada cuando `stop_hook_active` es verdadero, aunque el turno lo haya continuado otro hook: pueden quedar cambios sin confirmar ni subir. Que solo se lo salte si fue él quien bloqueó antes (por sesión), sin entrar en bucle, con su prueba. Deducido del código y la documentación de Claude Code; no reproducido |
-| E7.14 · Rediseño de la interfaz | DEC-069. Solo diseño; lo aprueba Miguel. Desbloquea E7.15 a E7.19 |
 | E7.2-b · Atribución de la librería del gráfico | Falta mostrar el texto del `NOTICE` de Lightweight Charts ([detalle](11-diseno-zentora.md#librería-y-atribución)). No depende del rediseño |
 | E7.11 · Sintéticos en Zentora | DEC-065. Boom, Crash y Step 100 primero; leer sus condiciones de Deriv, no reutilizar las archivadas sin comprobarlas |
 | E7.12 · Más cripto, con datos de Binance | DEC-065. Después de E7.11 |
@@ -64,6 +63,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E7.14 · Rediseño de la interfaz ([propuesta](17-rediseno-zentora.md): fase 1 hecha, espera a Miguel) | 2026-12-22 | Claude |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

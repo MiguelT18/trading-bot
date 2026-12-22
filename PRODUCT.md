@@ -8,8 +8,8 @@ web
 
 ## Users
 
-Miguel, propietario del proyecto, y más adelante los traders que él acepte, **con y sin experiencia**. Usan Zentora en
-un ordenador, como **pantalla principal de análisis**, para mirar el mercado y, antes de operar en su propia
+Miguel, propietario del proyecto, y más adelante los traders que él acepte, **con y sin experiencia**. Usan Zentora como
+**pantalla principal de análisis**, en ordenador, tableta y móvil, para mirar el mercado y, antes de operar en su propia
 plataforma, saber cuánto arriesgan y cuánto les cuesta.
 
 ## Product Purpose
