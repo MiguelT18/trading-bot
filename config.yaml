@@ -127,16 +127,37 @@ multiactivo:
     Germany 40: {fuente: yahoo, codigo: "^GDAXI", spread: 1.7, swap_largo: -4.66, swap_corto: 0.67}
     Japan 225: {fuente: yahoo, codigo: "^N225", spread: 7.61, swap_largo: -3.23, swap_corto: -0.62}
 
-# Chat de Nexa (E7.4, DEC-066; docs/11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067). La clave va en .env, no aquí.
-# Solo modelos gratuitos de OpenRouter (acaban en «:free»): Nexa se niega a arrancar con otro. El cupo gratuito es de
-# la cuenta: 20 peticiones por minuto y 50 al día, y las fallidas también cuentan.
+# Chat de Nexa (E7.4, DEC-066 y DEC-067; docs/11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067). Las claves
+# van en .env, no aquí. Solo niveles gratuitos, con la facturación desactivada en Google y en Groq. Los proveedores se
+# prueban en este orden y cada uno admite solo los modelos de la lista cerrada de nexa/chat/modelo.py.
+# Los cupos van por debajo del gratuito y cuentan las peticiones fallidas.
 chat:
-  modelo: google/gemma-4-31b-it:free
-  reservas: [z-ai/glm-5.3:free]
-  espera_s: 60              # tiempo máximo de una petición
-  max_tokens: 1200          # tope de la respuesta
-  limite_minuto: 20
-  limite_dia: 50
+  tiempo_total_s: 60        # tiempo máximo por pregunta, sumando todos los intentos
+  pausa_429_s: 300          # pausa de un proveedor tras un 429 que no diga cuánto esperar (Retry-After)
+  proveedores:
+    - nombre: gemini
+      modelos: [gemini-3.6-flash]
+      espera_s: 30
+      max_tokens: 2500      # incluye lo que el modelo «piensa»
+      razonamiento: low
+      limite_minuto: 5      # Google no publica sus límites gratuitos: valores prudentes (supuesto)
+      limite_dia: 20
+      reinicio: America/Los_Angeles   # medianoche del Pacífico
+    - nombre: openrouter
+      modelos: [google/gemma-4-31b-it:free, z-ai/glm-5.3:free]   # principal y reserva, en una sola petición
+      espera_s: 30
+      max_tokens: 1200
+      limite_minuto: 18     # su límite: 20 por minuto y 50 al día
+      limite_dia: 45
+      reinicio: UTC
+    - nombre: groq
+      modelos: [openai/gpt-oss-120b]
+      espera_s: 20
+      max_tokens: 1500
+      razonamiento: low
+      limite_minuto: 2      # su límite que más aprieta: 8.000 tokens por minuto (unos 4.000 por pregunta)
+      limite_dia: 50        # y 200.000 tokens al día
+      reinicio: 24h         # no dice cuándo reinicia: se cuentan las últimas 24 horas
 
 # Automático en cuentas de práctica (etapa 11, DEC-062; docs/15-automatico.md). Aquí no van claves: van en .env.
 # Nexa se niega a arrancar si una dirección o un puerto no es de práctica.

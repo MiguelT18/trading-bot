@@ -62,13 +62,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
 - **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora, el modelo del chat se
   elige en la pestaña «Ajustes», como opción avanzada (E7.4-b): «Automático» por defecto y solo los de `config.yaml`.
-- **E7.4-e en curso (DEC-067):** el chat pasará a tener tres proveedores gratuitos (Gemini, OpenRouter y Groq). Las pruebas
-  usan un contador de cupo temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`.
-  `nexa/chat/cupo.py` lleva ya el cupo de cada proveedor; falta usarlo.
-  Corregido el corte de conexión al rechazar una petición del chat (E7.4-d, punto 9).
-- **Chat de Nexa (E7.4-a, DEC-066):** `nexa/chat/modelo.py` conecta con OpenRouter, solo con modelos `:free` (`chat` en
-  `config.yaml`; la clave, `OPENROUTER_API_KEY` en `.env`), con cupo propio de 20 por minuto y 50 al día. Probado solo con
-  respuestas simuladas. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
+- **Chat de Nexa (E7.4-e, DEC-067):** `nexa/chat/modelo.py` prueba Gemini, OpenRouter y Groq, en ese orden y solo en sus
+  niveles gratuitos (`chat` en `config.yaml`; claves en `.env`), con cupo propio por proveedor (`nexa/chat/cupo.py`), pausa
+  tras un 429 y 60 s como máximo por pregunta ([detalle](11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067)). Las
+  pruebas usan un contador temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
   barridas y la ficha de la operación colocada (nunca el saldo ni datos de la cuenta); la respuesta son pasos con texto y
   dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Chat con Nexa» a la derecha del
   gráfico (en pantallas estrechas, debajo), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
@@ -103,7 +100,8 @@ Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-t
 ## Preguntas pendientes para Miguel
 - Qué otros sintéticos, además de Boom, Crash y Step 100, y qué mercados de IBKR entran en la cesta (DEC-065).
 - Qué mercados cuentan como correlacionados además de BTC y ETH (DEC-061). No urge mientras no se opere.
-- Chat (DEC-066, Gemma y GLM gratuitos): crear la clave de OpenRouter y ponerla en `.env` como `OPENROUTER_API_KEY`.
+- Chat (DEC-067): claves `GEMINI_API_KEY`, `OPENROUTER_API_KEY` y `GROQ_API_KEY` en `.env`, y la facturación desactivada en
+  Google y en Groq. Revisar en AI Studio los límites gratuitos de Gemini.
 
 ## Por comprobar
 - **Control de cuenta demo:** la regla antigua (token que empieza por `VRTC`) no aparece en la

@@ -1,4 +1,4 @@
-"""Pruebas de la conexión con OpenRouter: todo simulado, sin gastar cupo ni red."""
+"""Pruebas del chat con sus tres proveedores: todo simulado, sin gastar cupo ni red."""
 
 import json
 import threading
@@ -9,182 +9,256 @@ import pytest
 import yaml
 
 from nexa.chat import modelo
-from nexa.chat.modelo import Ajustes, Chat, Cupo, ErrorChat
+from nexa.chat.cupo import Cupo
+from nexa.chat.modelo import Ajustes, Chat, ErrorChat
 
-CLAVE = "sk-or-secreta-0123456789"
 CONFIG = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
-PRINCIPAL, RESERVA = CONFIG["chat"]["modelo"], CONFIG["chat"]["reservas"][0]
+GEMINI, OPENROUTER, GROQ = (p["modelos"] for p in CONFIG["chat"]["proveedores"])
+CLAVES = {"GEMINI_API_KEY": "secreta-gemini", "OPENROUTER_API_KEY": "secreta-or", "GROQ_API_KEY": "secreta-groq"}
 DIA = 1_800_000_000.0
 
 
-def cuerpo(texto="Hola", nombre=PRINCIPAL):
-    return json.dumps({"model": nombre, "choices": [{"message": {"content": texto}}]}).encode()
+def bien(modelo_, texto="Hola", cabeceras=None):
+    return 200, json.dumps({"model": modelo_, "choices": [{"message": {"content": texto}}]}).encode(), cabeceras or {}
 
 
-class Servidor:
-    """Un OpenRouter de mentira: apunta lo que recibe y contesta lo que se le diga."""
+def mal(estado, cuerpo=b"{}", cabeceras=None):
+    return estado, cuerpo, cabeceras or {}
 
-    def __init__(self, *respuestas):
-        self.respuestas, self.recibido = list(respuestas), []
+
+class Red:
+    """Los tres proveedores de mentira: cada uno contesta lo suyo y se apunta lo que recibe."""
+
+    def __init__(self, gemini=None, openrouter=None, groq=None):
+        self.respuestas = {
+            "generativelanguage": gemini or bien(GEMINI[0]),
+            "openrouter": openrouter or bien(OPENROUTER[0]),
+            "groq": groq or bien(GROQ[0]),
+        }
+        self.recibido = []
 
     def __call__(self, url, cabeceras, datos, espera):
-        self.recibido.append((url, cabeceras, json.loads(datos), espera))
-        respuesta = self.respuestas.pop(0) if len(self.respuestas) > 1 else self.respuestas[0]
+        nombre = next(n for n in self.respuestas if n in url)
+        self.recibido.append((nombre, url, cabeceras, json.loads(datos), espera))
+        respuesta = self.respuestas[nombre]
         if isinstance(respuesta, Exception):
             raise respuesta
         return respuesta
 
-
-def crear(tmp_path, servidor, clave=CLAVE, reloj=lambda: DIA, **cambios):
-    ajustes = Ajustes.de({"chat": {**CONFIG["chat"], **cambios}})
-    cupo = Cupo(tmp_path / "chat" / "cupo.json", ajustes.limite_minuto, ajustes.limite_dia, reloj)
-    return Chat(ajustes, lambda: clave, cupo, servidor)
+    @property
+    def llamados(self):
+        return [r[0] for r in self.recibido]
 
 
-def preguntar(chat):
-    return chat.preguntar([{"role": "user", "content": "¿Qué ves?"}])
+@pytest.fixture
+def ahora():
+    return [DIA]
 
 
-def preguntar_con(chat, elegido):
-    return chat.preguntar([{"role": "user", "content": "hola"}], elegido)
+@pytest.fixture
+def crear(tmp_path, ahora):
+    def crear(red, claves=CLAVES, ajustes=None, **extra):
+        cupo = Cupo(tmp_path / "cupo.json", lambda: ahora[0])
+        return Chat(ajustes or Ajustes.de(CONFIG), claves.get, cupo, red, **extra)
+
+    return crear
 
 
-def test_envia_una_peticion_con_la_lista_de_modelos_y_la_clave(tmp_path):
-    servidor = Servidor((200, cuerpo("Todo en calma.")))
-    respuesta = preguntar(crear(tmp_path, servidor))
-    (url, cabeceras, datos, espera), = servidor.recibido
-    assert url == "https://openrouter.ai/api/v1/chat/completions"
-    assert cabeceras["Authorization"] == f"Bearer {CLAVE}"
-    assert datos["models"] == [PRINCIPAL, RESERVA] and datos["max_tokens"] == CONFIG["chat"]["max_tokens"]
-    assert datos["messages"] == [{"role": "user", "content": "¿Qué ves?"}] and espera == CONFIG["chat"]["espera_s"]
-    assert (respuesta.texto, respuesta.modelo, respuesta.de_reserva) == ("Todo en calma.", PRINCIPAL, False)
+def preguntar(chat, elegido=None):
+    return chat.preguntar([{"role": "user", "content": "¿Qué ves?"}], elegido)
 
 
-def test_guarda_que_modelo_contesto_y_lo_marca_si_fue_la_reserva(tmp_path):
-    chat = crear(tmp_path, Servidor((200, cuerpo(nombre=RESERVA))))
-    respuesta = preguntar(chat)
-    assert (respuesta.modelo, respuesta.de_reserva) == (RESERVA, True)
-    assert chat.cupo.ultimo_modelo() == RESERVA
-    # Con o sin «:free» al final, el principal sigue siendo el principal.
-    assert not preguntar(crear(tmp_path, Servidor((200, cuerpo(nombre=PRINCIPAL.removesuffix(":free")))))).de_reserva
+def test_responde_gemini_y_no_se_llama_a_nadie_mas(crear):
+    red = Red()
+    chat = crear(red)
+    r = preguntar(chat)
+    assert (r.proveedor, r.modelo, r.de_reserva, r.texto) == ("Gemini", GEMINI[0], False, "Hola")
+    (_, url, cabeceras, datos, espera), = red.recibido
+    assert url == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    assert cabeceras["Authorization"] == "Bearer secreta-gemini"
+    assert datos["model"] == GEMINI[0] and datos["reasoning_effort"] == "low" and "models" not in datos
+    assert datos["messages"] == [{"role": "user", "content": "¿Qué ves?"}] and espera == 30
+    assert chat.cupo.ultimo() == {"proveedor": "gemini", "modelo": GEMINI[0]}
 
 
-def test_un_modelo_elegido_va_primero_y_uno_ajeno_se_rechaza_sin_gastar_cupo(tmp_path):
-    servidor = Servidor((200, cuerpo(nombre=RESERVA)))
-    chat = crear(tmp_path, servidor)
-    assert chat.lista() == [PRINCIPAL, RESERVA] and chat.lista(RESERVA) == [RESERVA, PRINCIPAL]
-    assert preguntar_con(chat, RESERVA).modelo == RESERVA and servidor.recibido[0][2]["models"] == [RESERVA, PRINCIPAL]
-    for ajeno in ("openai/gpt-5", "meta/otro:free", ""):
-        with pytest.raises(ValueError, match="permitidos"):
-            preguntar_con(chat, ajeno)
-    assert len(servidor.recibido) == 1 and json.loads((tmp_path / "chat" / "cupo.json").read_text())["n"] == 1
+def test_falla_gemini_y_responde_openrouter(crear):
+    red = Red(gemini=mal(503))
+    r = preguntar(crear(red))
+    assert (r.proveedor, r.modelo, r.de_reserva) == ("OpenRouter", OPENROUTER[0], True)
+    assert red.llamados == ["generativelanguage", "openrouter"]
+    assert red.recibido[1][3]["models"] == OPENROUTER and red.recibido[1][2]["Authorization"] == "Bearer secreta-or"
 
 
-def test_sin_clave_no_envia_ni_gasta_cupo(tmp_path):
-    servidor = Servidor((200, cuerpo()))
-    for vacia in (None, ""):
-        with pytest.raises(ErrorChat) as error:
-            preguntar(crear(tmp_path, servidor, clave=vacia))
-        assert error.value.codigo == "sin_clave" and "OPENROUTER_API_KEY" in str(error.value)
-    assert servidor.recibido == [] and not (tmp_path / "chat" / "cupo.json").exists()
+def test_fallan_los_dos_y_responde_groq(crear):
+    red = Red(gemini=mal(500), openrouter=TimeoutError())
+    r = preguntar(crear(red))
+    assert (r.proveedor, r.modelo, r.de_reserva) == ("Groq", GROQ[0], True)
+    _, url, cabeceras, datos, _ = red.recibido[-1]
+    assert url == "https://api.groq.com/openai/v1/chat/completions" and cabeceras["User-Agent"] == "Nexa"
+    assert datos["max_completion_tokens"] == 1500 and "max_tokens" not in datos and datos["include_reasoning"] is False
 
 
-def test_el_cupo_por_minuto_se_agota_y_se_renueva(tmp_path):
-    ahora = [DIA]
-    servidor = Servidor((200, cuerpo()))
-    chat = crear(tmp_path, servidor, reloj=lambda: ahora[0])
-    for _ in range(20):
-        preguntar(chat)
+def test_fallan_los_tres_una_sola_vez_cada_uno(crear):
+    red = Red(gemini=mal(503), openrouter=OSError("sin red"), groq=TimeoutError())
     with pytest.raises(ErrorChat) as error:
-        preguntar(chat)
-    assert error.value.codigo == "cupo_minuto" and len(servidor.recibido) == 20
-    ahora[0] += 61
-    preguntar(chat)
-    assert len(servidor.recibido) == 21
+        preguntar(crear(red))
+    assert error.value.codigo == "caidos" and len(red.recibido) == 3
+    assert error.value.fallos == [("gemini", "caidos"), ("openrouter", "sin_conexion"), ("groq", "tiempo")]
+    mensaje = str(error.value)
+    assert "Gemini: no responde" in mensaje and "Groq: tardó demasiado" in mensaje and "sigue funcionando" in mensaje
 
 
-def test_el_cupo_del_dia_se_agota_se_recuerda_tras_reiniciar_y_se_renueva_a_medianoche_utc(tmp_path):
-    ahora = [DIA]
-    servidor = Servidor((200, cuerpo()))
-    chat = crear(tmp_path, servidor, reloj=lambda: ahora[0], limite_minuto=1000)
-    for _ in range(50):
-        preguntar(chat)
-        ahora[0] += 61
-    reiniciado = crear(tmp_path, servidor, reloj=lambda: ahora[0], limite_minuto=1000)  # Otro proceso.
-    with pytest.raises(ErrorChat) as error:
-        preguntar(reiniciado)
-    assert error.value.codigo == "cupo_dia" and len(servidor.recibido) == 50
-    ahora[0] = DIA - DIA % 86400 + 86400 + 5  # Pasada la medianoche UTC.
-    preguntar(reiniciado)
-    assert len(servidor.recibido) == 51
-
-
-@pytest.mark.parametrize("fallo", [OSError("sin red"), TimeoutError(), (503, b"{}"), (200, b"no es json"),
-                                   (200, cuerpo("  ")), (200, b'{"error": {"code": 502}}'), (200, b'{"model": "x"}')])
-def test_las_peticiones_fallidas_gastan_cupo_y_no_se_reintentan(tmp_path, fallo):
-    servidor = Servidor(fallo)
-    chat = crear(tmp_path, servidor)
-    with pytest.raises(ErrorChat) as error:
-        preguntar(chat)
-    assert error.value.codigo == ("sin_conexion" if isinstance(fallo, OSError) else "caidos")
-    assert len(servidor.recibido) == 1
-    assert json.loads((tmp_path / "chat" / "cupo.json").read_text())["n"] == 1
-
-
-@pytest.mark.parametrize("estado, codigo", [(401, "clave_rechazada"), (403, "clave_rechazada"), (429, "cupo_remoto"),
-                                            (402, "pago"), (404, "caidos"), (500, "caidos")])
-def test_cada_fallo_tiene_su_mensaje(tmp_path, estado, codigo):
-    with pytest.raises(ErrorChat) as error:
-        preguntar(crear(tmp_path, Servidor((estado, b'{"error": {"message": "detalle del servidor"}}'))))
-    assert error.value.codigo == codigo and "detalle del servidor" not in str(error.value)
-
-
-SATURADOS = json.dumps({"error": {"code": 429, "metadata": {"limit_source": "upstream_provider_shared_pool"}}}).encode()
-
-
-@pytest.mark.parametrize("respuesta", [(429, SATURADOS), (200, SATURADOS)])
-def test_un_429_de_los_proveedores_gratuitos_no_es_tu_cupo(tmp_path, respuesta):
-    with pytest.raises(ErrorChat) as error:
-        preguntar(crear(tmp_path, Servidor(respuesta)))
-    assert error.value.codigo == "caidos" and "saturados" in str(error.value)
-
-
-def test_los_mensajes_son_distintos_y_la_clave_nunca_sale(tmp_path):
-    assert len(set(modelo.MENSAJES.values())) == len(modelo.MENSAJES)
-    for fallo in (OSError(CLAVE), (401, CLAVE.encode()), (500, CLAVE.encode())):
-        with pytest.raises(ErrorChat) as error:
-            preguntar(crear(tmp_path, Servidor(fallo)))
-        assert CLAVE not in str(error.value) and error.value.__cause__ is None
-
-
-@pytest.mark.parametrize("cambio, queja", [
-    ({"modelo": "google/gemma-4-31b-it"}, "gratuito"),
-    ({"reservas": ["z-ai/glm-5.3:free", "openai/gpt-5"]}, "gratuito"),
-    ({"reservas": [PRINCIPAL]}, "repetido"),
-    ({"reservas": ["a/b:free", "c/d:free", "e/f:free"]}, "como mucho"),
-    ({"modelo": ""}, "gratuito"),
-    ({"reservas": ["a/b:free:extra"]}, "gratuito"),
-    ({"max_tokens": 0}, "max_tokens"),
-    ({"limite_dia": "50"}, "limite_dia"),
+@pytest.mark.parametrize("fallo, motivo", [
+    (mal(429), "cupo_remoto"), (mal(500), "caidos"), (mal(502), "caidos"), (mal(404), "caidos"),
+    (TimeoutError(), "tiempo"), (OSError("x"), "sin_conexion"), (ValueError("x"), "sin_conexion"),
+    (mal(401), "clave_rechazada"), (mal(403), "clave_rechazada"), (mal(402), "pago"),
+    (mal(400, b'[{"error": {"message": "API key not valid.", "status": "INVALID_ARGUMENT"}}]'), "clave_rechazada"),
+    (mal(400), "caidos"), (mal(200, b"no es json"), "caidos"), (bien("x", "  "), "caidos"),
+    (mal(200, b'{"error": {"code": 502}}'), "caidos"),
 ])
-def test_rechaza_modelos_de_pago_y_ajustes_mal_escritos(cambio, queja):
+def test_cualquier_fallo_pasa_al_siguiente(crear, fallo, motivo):
+    red = Red(gemini=fallo)
+    assert preguntar(crear(red)).proveedor == "OpenRouter"
+    with pytest.raises(ErrorChat) as error:
+        preguntar(crear(Red(gemini=fallo, openrouter=mal(500), groq=mal(500)), ajustes=Ajustes.de(CONFIG)))
+    assert error.value.fallos[0] == ("gemini", "pausa" if motivo == "cupo_remoto" else motivo)
+
+
+def test_si_falta_una_clave_se_salta_sin_gastar_cupo(crear, tmp_path):
+    red = Red()
+    r = preguntar(crear(red, {k: v for k, v in CLAVES.items() if k != "GEMINI_API_KEY"}))
+    assert r.proveedor == "OpenRouter" and red.llamados == ["openrouter"]
+    assert "gemini" not in json.loads((tmp_path / "cupo.json").read_text())["proveedores"]
+
+
+def test_con_el_cupo_de_uno_agotado_se_pasa_al_siguiente(crear, ahora):
+    red = Red()
+    chat = crear(red)
+    for _ in range(20):  # El día de Gemini.
+        assert preguntar(chat).proveedor == "Gemini"
+        ahora[0] += 61
+    assert preguntar(chat).proveedor == "OpenRouter" and red.llamados.count("generativelanguage") == 20
+
+
+def test_las_fallidas_gastan_cupo(crear, ahora, tmp_path):
+    chat = crear(Red(gemini=mal(500)))
+    preguntar(chat)
+    assert len(json.loads((tmp_path / "cupo.json").read_text())["proveedores"]["gemini"]["envios"]) == 1
+
+
+@pytest.mark.parametrize("cabeceras, segundos", [
+    ({}, 300), ({"Retry-After": "20"}, 20), ({"retry-after": "7.5"}, 7.5), ({"Retry-After": "pronto"}, 300),
+    ({"Retry-After": "-1"}, 300), ({"Retry-After": "nan"}, 300), ({"Retry-After": "999999999"}, 86_400),
+])
+def test_tras_un_429_queda_en_pausa_lo_que_diga_retry_after(crear, ahora, cabeceras, segundos):
+    red = Red(gemini=mal(429, cabeceras=cabeceras))
+    chat = crear(red)
+    preguntar(chat)
+    ahora[0] += segundos - 1
+    assert preguntar(chat).proveedor == "OpenRouter" and red.llamados.count("generativelanguage") == 1
+    ahora[0] += 2
+    preguntar(chat)
+    assert red.llamados.count("generativelanguage") == 2
+
+
+@pytest.mark.parametrize("estado", [429, 200])
+def test_un_429_de_proveedores_saturados_no_es_tu_cupo_pero_pausa(crear, estado):
+    saturado = json.dumps({"error": {"code": 429, "metadata": {"limit_source": "upstream_provider"}}}).encode()
+    chat = crear(Red(gemini=mal(500), openrouter=mal(estado, saturado), groq=mal(500)))
+    for motivo in ("caidos", "pausa"):
+        with pytest.raises(ErrorChat) as error:
+            preguntar(chat)
+        assert error.value.fallos[1] == ("openrouter", motivo)
+
+
+def test_hay_un_tiempo_maximo_para_toda_la_pregunta(crear):
+    reloj = [0.0]
+    red = Red(gemini=mal(500), openrouter=mal(500), groq=mal(500))
+
+    def lenta(*argumentos):
+        reloj[0] += 35
+        return red(*argumentos)
+
+    with pytest.raises(ErrorChat) as error:
+        preguntar(crear(lenta, reloj=lambda: reloj[0]))
+    assert [r[4] for r in red.recibido] == [30, 25]  # El segundo, solo lo que queda de los 60 s.
+    assert error.value.fallos[2] == ("groq", "sin_tiempo")
+
+
+def test_un_proveedor_que_no_acaba_se_corta(crear):
+    soltar = threading.Event()
+    config = {"chat": {**CONFIG["chat"], "proveedores": [
+        {**CONFIG["chat"]["proveedores"][0], "espera_s": 0.05}, CONFIG["chat"]["proveedores"][2]]}}
+    red = Red()
+
+    def colgada(url, *resto):
+        if "generativelanguage" in url:
+            soltar.wait(5)
+        return red(url, *resto)
+
+    assert preguntar(crear(colgada, ajustes=Ajustes.de(config))).proveedor == "Groq"
+    soltar.set()
+
+
+def test_un_modelo_elegido_va_primero_y_uno_ajeno_se_rechaza(crear):
+    red = Red(openrouter=bien(OPENROUTER[1]))
+    chat = crear(red)
+    r = preguntar(chat, OPENROUTER[1])
+    assert (r.modelo, r.de_reserva) == (OPENROUTER[1], False)
+    assert red.recibido[0][3]["models"] == [OPENROUTER[1], OPENROUTER[0]]
+    assert [p.nombre for p, _ in chat.orden(GROQ[0])] == ["groq", "gemini", "openrouter"]
+    for ajeno in ("openai/gpt-5", "meta/otro:free", "gemini-3.5-pro", ""):
+        with pytest.raises(ValueError, match="permitidos"):
+            preguntar(chat, ajeno)
+    assert len(red.recibido) == 1
+
+
+def test_la_reserva_de_openrouter_se_marca(crear):
+    r = preguntar(crear(Red(openrouter=bien(OPENROUTER[1]))), OPENROUTER[0])
+    assert r.de_reserva
+
+
+def test_las_claves_nunca_salen_en_los_mensajes(crear, capsys):
+    for fallo in (OSError(CLAVES["GEMINI_API_KEY"]), ValueError("Bearer secreta-gemini"),
+                  mal(401, b"secreta-gemini"), mal(500, b"secreta-gemini")):
+        with pytest.raises(ErrorChat) as error:
+            preguntar(crear(Red(gemini=fallo, openrouter=fallo, groq=fallo)))
+        assert "secreta" not in str(error.value) and error.value.__cause__ is None
+    assert "secreta" not in "".join(capsys.readouterr())
+
+
+def con(indice, **cambios):
+    proveedores = [dict(p) for p in CONFIG["chat"]["proveedores"]]
+    proveedores[indice].update(cambios)
+    return {"chat": {**CONFIG["chat"], "proveedores": proveedores}}
+
+
+@pytest.mark.parametrize("config, queja", [
+    (con(0, modelos=["gemini-3.5-pro"]), "gratuitos"),
+    (con(1, modelos=["openai/gpt-5"]), "gratuitos"),
+    (con(1, modelos=["a/b:free:extra"]), "gratuitos"),
+    (con(2, modelos=["llama-de-pago"]), "gratuitos"),
+    (con(0, modelos=[]), "modelos"),
+    (con(1, modelos=["a/b:free", "a/b:free"]), "repetido"),
+    (con(1, modelos=["a/b:free", "c/d:free", "e/f:free", "g/h:free"]), "como mucho"),
+    (con(0, nombre="otro"), "desconocido"),
+    (con(0, nombre="groq", modelos=GROQ), "repetido"),
+    (con(0, reinicio="Marte/Olimpo"), "reinicio"),
+    (con(0, max_tokens=0), "max_tokens"),
+    (con(2, limite_dia="50"), "limite_dia"),
+    (con(0, razonamiento="mucho"), "razonamiento"),
+    ({"chat": {**CONFIG["chat"], "tiempo_total_s": 0}}, "tiempo_total_s"),
+    ({}, "proveedores"),
+])
+def test_rechaza_modelos_fuera_de_la_lista_y_ajustes_mal_escritos(config, queja):
     with pytest.raises(ValueError, match=queja):
-        Ajustes.de({"chat": {**CONFIG["chat"], **cambio}})
+        Ajustes.de(config)
 
 
-def test_la_configuracion_de_verdad_es_valida_y_solo_tiene_modelos_gratuitos():
+def test_la_configuracion_de_verdad_sigue_el_orden_pedido():
     ajustes = Ajustes.de(CONFIG)
-    assert ajustes.modelos[0] == "google/gemma-4-31b-it:free" and all(m.endswith(":free") for m in ajustes.modelos)
-    with pytest.raises(ValueError):
-        Ajustes.de({})
-
-
-def test_un_cupo_estropeado_empieza_de_cero(tmp_path):
-    archivo = tmp_path / "chat" / "cupo.json"
-    archivo.parent.mkdir()
-    archivo.write_text("{roto", encoding="utf-8")
-    preguntar(crear(tmp_path, Servidor((200, cuerpo()))))
-    assert json.loads(archivo.read_text())["n"] == 1
+    assert [p.nombre for p in ajustes.proveedores] == ["gemini", "openrouter", "groq"]
+    assert [p.reinicio for p in ajustes.proveedores] == ["America/Los_Angeles", "UTC", "24h"]
 
 
 def test_la_conexion_de_verdad_no_sigue_redirecciones():
@@ -196,6 +270,7 @@ def test_la_conexion_de_verdad_no_sigue_redirecciones():
             visitas.append(self.path)
             self.send_response(302 if self.path == "/chat" else 200)
             self.send_header("Location", "/otro")
+            self.send_header("Retry-After", "9")
             self.send_header("Content-Length", "0")
             self.end_headers()
 
@@ -206,8 +281,9 @@ def test_la_conexion_de_verdad_no_sigue_redirecciones():
     hilo = threading.Thread(target=servidor.serve_forever, daemon=True)
     hilo.start()
     try:
-        estado, _ = modelo.enviar(f"http://127.0.0.1:{servidor.server_port}/chat", {"Authorization": "x"}, b"{}", 5)
+        url = f"http://127.0.0.1:{servidor.server_port}/chat"
+        estado, _, cabeceras = modelo.enviar(url, {"Authorization": "x"}, b"{}", 5)
     finally:
         servidor.shutdown()
         servidor.server_close()
-    assert estado == 302 and visitas == ["/chat"]
+    assert estado == 302 and visitas == ["/chat"] and cabeceras["Retry-After"] == "9"

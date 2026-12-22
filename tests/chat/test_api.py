@@ -9,12 +9,14 @@ from pathlib import Path
 import pytest
 import yaml
 
-from nexa.chat.modelo import Ajustes, Chat, Cupo
+from nexa.chat.cupo import Cupo
+from nexa.chat.modelo import Ajustes, Chat
 from nexa.servidor import api as servidor
 from tests.servidor.test_servidor import crear_velas
 
 CONFIG = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))
-PRINCIPAL, RESERVA = CONFIG["chat"]["modelo"], CONFIG["chat"]["reservas"][0]
+GEMINI, OPENROUTER, GROQ = (p["modelos"] for p in CONFIG["chat"]["proveedores"])
+PRINCIPAL, RESERVA = OPENROUTER
 ORIGEN = {"Origin": "http://127.0.0.1:3000", "Content-Type": "application/json"}
 ZONAS = [
     {"tipo": "zona", "lado": "abajo", "desde": 30, "precio": 1.1, "toques": 2},
@@ -24,8 +26,8 @@ ZONAS = [
 SECRETO = "sk-or-nunca-se-ve"
 
 
-class OpenRouter:
-    """Apunta lo que Nexa le manda al modelo y contesta lo que se le diga."""
+class Modelo:
+    """Hace de los tres proveedores: apunta lo que Nexa les manda y contesta lo que se le diga."""
 
     def __init__(self, respuesta=None):
         self.respuesta, self.enviados = respuesta, []
@@ -34,7 +36,8 @@ class OpenRouter:
         self.enviados.append(json.loads(cuerpo))
         if isinstance(self.respuesta, Exception):
             raise self.respuesta
-        return self.respuesta or (200, contestar({"pasos": [{"texto": "Hola."}]}))
+        estado, crudo = self.respuesta or (200, contestar({"pasos": [{"texto": "Hola."}]}, GEMINI[0]))
+        return estado, crudo, {}
 
 
 def contestar(contenido, modelo=PRINCIPAL):
@@ -46,17 +49,16 @@ def contestar(contenido, modelo=PRINCIPAL):
 def montar(tmp_path, monkeypatch):
     abiertos = []
 
-    def montar(openrouter=None, clave=SECRETO, con_chat=True, velas=None):
+    def montar(modelo_falso=None, clave=SECRETO, con_chat=True, velas=None):
         monkeypatch.setattr(servidor.dibujos, "dibujar", lambda v, e: ZONAS)
         velas = velas or crear_velas()[0]
-        openrouter = openrouter or OpenRouter()
+        modelo_falso = modelo_falso or Modelo()
         ajustes = Ajustes.de(CONFIG)
-        cupo = Cupo(tmp_path / "cupo.json", ajustes.limite_minuto, ajustes.limite_dia)
-        chat = Chat(ajustes, lambda: clave, cupo, openrouter) if con_chat else None
+        chat = Chat(ajustes, lambda nombre: clave, Cupo(tmp_path / "cupo.json"), modelo_falso) if con_chat else None
         web = servidor.crear(velas, 0, CONFIG, chat)
         threading.Thread(target=web.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         abiertos.append(web)
-        return f"http://127.0.0.1:{web.server_address[1]}", openrouter
+        return f"http://127.0.0.1:{web.server_address[1]}", modelo_falso
 
     yield montar
     for web in abiertos:
@@ -88,24 +90,25 @@ def test_responde_con_pasos_y_dibujos_que_existen(montar):
         ]},
         {"texto": "Y otra arriba.", "dibujos": [{"tipo": "texto", "precio": 3.5}]},
     ]}
-    url, openrouter = montar(OpenRouter((200, contestar(cita, RESERVA))))
+    url, modelo_falso = montar(Modelo((200, contestar(cita, GEMINI[0]))))
     estado, cuerpo = publicar(url, pregunta())
-    assert estado == 200 and cuerpo["formato"] == "json" and cuerpo["modelo"] == RESERVA and cuerpo["de_reserva"]
+    assert estado == 200 and cuerpo["formato"] == "json"
+    assert (cuerpo["proveedor"], cuerpo["modelo"], cuerpo["de_reserva"]) == ("Gemini", GEMINI[0], False)
     primero, segundo = cuerpo["pasos"]
     assert [(d["tipo"], d["nivel"], d["precio"]) for d in primero["dibujos"]] == [
         ("linea", "zona_abajo_1", 1.1), ("flecha", "barrida_abajo_1", 1.0)]
     assert primero["dibujos"][0]["etiqueta"] == "Zona <b>clave</b>"  # Texto: la interfaz nunca lo pinta como HTML.
     assert primero["dibujos"][1]["hora"] == 50 and primero["dibujos"][1]["lado"] == "abajo"
     assert [(d["nivel"], d["etiqueta"]) for d in segundo["dibujos"]] == [("zona_arriba_1", "Zona")]  # Por precio.
-    assert len(openrouter.enviados) == 1
+    assert len(modelo_falso.enviados) == 1
 
 
 def test_el_modelo_recibe_las_reglas_y_los_numeros_pero_nada_de_la_cuenta(montar):
-    url, openrouter = montar()
+    url, modelo_falso = montar()
     historial = [{"rol": "usuario", "texto": "hola"}, {"rol": "nexa", "texto": "Hola, dime."}]
     operacion = {"entrada": 1.2, "stop": 1.19, "objetivo": 1.23, "lote": 0.1}
     assert publicar(url, pregunta(historial=historial, operacion=operacion))[0] == 200
-    sistema, *previos, ahora = openrouter.enviados[0]["messages"]
+    sistema, *previos, ahora = modelo_falso.enviados[0]["messages"]
     assert sistema["role"] == "system" and "No predices" in sistema["content"] and "recomiendes comprar" in sistema["content"]
     assert [m["role"] for m in previos] == ["user", "assistant"]
     datos = json.loads(ahora["content"].split("\n", 1)[1].split("\n\nPregunta:")[0])
@@ -115,29 +118,29 @@ def test_el_modelo_recibe_las_reglas_y_los_numeros_pero_nada_de_la_cuenta(montar
     assert [t["temporalidad"] for t in datos["tendencia"]] == ["1H", "15m"]
     ficha = datos["operacion_colocada"]
     assert ficha["direccion"] == "compra" and ficha["perdida_usd"] > 0
-    texto = json.dumps(openrouter.enviados[0])
+    texto = json.dumps(modelo_falso.enviados[0])
     for prohibido in ("saldo", "riesgo_usd", "limite", SECRETO, "Authorization"):
         assert prohibido not in texto
 
 
 def test_sin_operacion_colocada_no_hay_ficha(montar):
-    url, openrouter = montar()
+    url, modelo_falso = montar()
     publicar(url, pregunta())
-    contenido = openrouter.enviados[0]["messages"][-1]["content"]
+    contenido = modelo_falso.enviados[0]["messages"][-1]["content"]
     assert json.loads(contenido.split("\n", 1)[1].split("\n\nPregunta:")[0])["operacion_colocada"] is None
 
 
 @pytest.mark.parametrize("texto", ["{esto no es json", '{"pasos": "no"}', "```json\n{roto\n```", '{"pasos": [{"texto": ""}]}',
                                    "Solo texto <script>alert(1)</script>"])
 def test_si_el_json_no_vale_se_muestra_solo_el_texto(montar, texto):
-    url, _ = montar(OpenRouter((200, contestar(texto))))
+    url, _ = montar(Modelo((200, contestar(texto))))
     estado, cuerpo = publicar(url, pregunta())
     assert estado == 200 and cuerpo["formato"] == "texto"
     assert len(cuerpo["pasos"]) == 1 and cuerpo["pasos"][0]["dibujos"] == [] and cuerpo["pasos"][0]["texto"]
 
 
 def test_acepta_el_json_con_valla_de_codigo(montar):
-    url, _ = montar(OpenRouter((200, contestar('```json\n{"pasos": [{"texto": "Bien."}]}\n```'))))
+    url, _ = montar(Modelo((200, contestar('```json\n{"pasos": [{"texto": "Bien."}]}\n```'))))
     assert publicar(url, pregunta())[1]["pasos"] == [{"texto": "Bien.", "dibujos": []}]
 
 
@@ -150,17 +153,17 @@ def test_acepta_el_json_con_valla_de_codigo(montar):
     ({"Origin": "http://localhost:3000"}, 415),
 ])
 def test_rechaza_otro_origen_y_otro_tipo_de_contenido(montar, cabeceras, estado):
-    url, openrouter = montar()
+    url, modelo_falso = montar()
     assert publicar(url, pregunta(), cabeceras)[0] == estado
-    assert openrouter.enviados == []
+    assert modelo_falso.enviados == []
 
 
 def test_rechaza_otro_anfitrion_y_otras_rutas_y_acepta_localhost(montar):
-    url, openrouter = montar()
+    url, modelo_falso = montar()
     assert publicar(url, pregunta(), {**ORIGEN, "Host": "atacante.example"})[0] == 403
     assert publicar(url, pregunta(), ruta="/api/otra")[0] == 404
     assert publicar(url, pregunta(), {**ORIGEN, "Origin": "http://localhost:3000"})[0] == 200
-    assert len(openrouter.enviados) == 1
+    assert len(modelo_falso.enviados) == 1
 
 
 @pytest.mark.parametrize("cuerpo", [
@@ -180,32 +183,35 @@ def test_rechaza_otro_anfitrion_y_otras_rutas_y_acepta_localhost(montar):
     pregunta(operacion=[1, 2]),
 ])
 def test_rechaza_peticiones_mal_formadas_sin_gastar_cupo(montar, cuerpo):
-    url, openrouter = montar()
+    url, modelo_falso = montar()
     estado, datos = publicar(url, cuerpo)
     assert estado == 400 and datos["error"]
-    assert openrouter.enviados == []
+    assert modelo_falso.enviados == []
 
 
 def test_rechaza_una_peticion_enorme(montar):
-    url, openrouter = montar()
+    url, modelo_falso = montar()
     estado, _ = publicar(url, pregunta(pregunta="x" * 40_000))
-    assert estado == 413 and openrouter.enviados == []
+    assert estado == 413 and modelo_falso.enviados == []
 
 
 @pytest.mark.parametrize("fallo, estado, codigo", [
-    ((503, b"{}"), 502, "caidos"), (OSError("sin red"), 502, "sin_conexion"),
-    ((429, b"{}"), 429, "cupo_remoto"), ((401, b"{}"), 503, "clave_rechazada"), ((402, b"{}"), 503, "pago"),
+    ((503, b"{}"), 502, "caidos"), (OSError("sin red"), 502, "caidos"),
+    ((429, b"{}"), 429, "cupo"), ((401, b"{}"), 503, "configuracion"), ((402, b"{}"), 503, "configuracion"),
 ])
-def test_cada_fallo_del_modelo_tiene_su_estado_y_su_mensaje(montar, fallo, estado, codigo):
-    url, _ = montar(OpenRouter(fallo))
+def test_si_fallan_los_tres_hay_un_mensaje_claro(montar, fallo, estado, codigo):
+    url, modelo_falso = montar(Modelo(fallo))
     respuesta, cuerpo = publicar(url, pregunta())
     assert (respuesta, cuerpo["codigo"]) == (estado, codigo) and SECRETO not in json.dumps(cuerpo)
+    assert all(nombre in cuerpo["error"] for nombre in ("Gemini", "OpenRouter", "Groq", "sigue funcionando"))
+    assert len(modelo_falso.enviados) == 3
 
 
 def test_falta_la_clave_y_el_resto_de_la_api_sigue_funcionando(montar):
-    url, openrouter = montar(clave=None)
+    url, modelo_falso = montar(clave=None)
     estado, cuerpo = publicar(url, pregunta())
-    assert (estado, cuerpo["codigo"]) == (503, "sin_clave") and openrouter.enviados == []
+    assert (estado, cuerpo["codigo"]) == (503, "configuracion") and modelo_falso.enviados == []
+    assert "GEMINI_API_KEY" in cuerpo["error"] and "GROQ_API_KEY" in cuerpo["error"]
     with urllib.request.urlopen(url + "/api/opciones", timeout=5) as respuesta:
         assert respuesta.status == 200
 
@@ -215,44 +221,44 @@ def test_sin_chat_configurado_responde_503(montar):
     assert publicar(url, pregunta())[0] == 503
 
 
-def test_el_cupo_agotado_responde_429_sin_llamar_al_modelo(montar, tmp_path):
-    url, openrouter = montar()
-    (tmp_path / "cupo.json").write_text(json.dumps({"dia": "9999-01-01", "n": 0}))
-    ajustes = CONFIG["chat"]["limite_minuto"]
-    for _ in range(ajustes):
+def test_el_cupo_agotado_responde_429_sin_llamar_al_modelo(montar):
+    url, modelo_falso = montar()
+    preguntas = sum(p["limite_minuto"] for p in CONFIG["chat"]["proveedores"])
+    for _ in range(preguntas):  # Al llenarse el cupo de uno se pasa al siguiente.
         assert publicar(url, pregunta())[0] == 200
     estado, cuerpo = publicar(url, pregunta())
-    assert (estado, cuerpo["codigo"]) == (429, "cupo_minuto") and len(openrouter.enviados) == ajustes
+    assert (estado, cuerpo["codigo"]) == (429, "cupo") and len(modelo_falso.enviados) == preguntas
 
 
 def test_si_deriv_falla_no_se_llama_al_modelo(montar):
     velas, _, _ = crear_velas()
     velas._pedir = lambda mensaje: (_ for _ in ()).throw(OSError("sin red"))
-    url, openrouter = montar(velas=velas)
+    url, modelo_falso = montar(velas=velas)
     estado, cuerpo = publicar(url, pregunta())
-    assert estado == 502 and "Deriv" in cuerpo["error"] and openrouter.enviados == []
+    assert estado == 502 and "Deriv" in cuerpo["error"] and modelo_falso.enviados == []
 
 
 def test_nexa_no_arranca_con_un_modelo_de_pago():
-    config = {**CONFIG, "chat": {**CONFIG["chat"], "reservas": ["openai/gpt-5"]}}
-    with pytest.raises(SystemExit, match="gratuito"):
+    proveedores = [{**CONFIG["chat"]["proveedores"][0], "modelos": ["gemini-3.5-pro"]}]
+    config = {**CONFIG, "chat": {**CONFIG["chat"], "proveedores": proveedores}}
+    with pytest.raises(SystemExit, match="gratuitos"):
         servidor.servir(0, config)
 
 
-def test_el_selector_pone_el_modelo_elegido_primero_y_deja_los_demas_de_reserva(montar):
-    url, openrouter = montar()
-    assert publicar(url, pregunta())[0] == 200
-    assert publicar(url, pregunta(modelo=None))[0] == 200
-    assert publicar(url, pregunta(modelo=RESERVA))[0] == 200
-    assert publicar(url, pregunta(modelo=PRINCIPAL))[0] == 200
-    assert [e["models"] for e in openrouter.enviados] == [
-        [PRINCIPAL, RESERVA], [PRINCIPAL, RESERVA], [RESERVA, PRINCIPAL], [PRINCIPAL, RESERVA]]
+def test_el_selector_pone_el_modelo_elegido_y_su_proveedor_primero(montar):
+    url, modelo_falso = montar()
+    for elegido in (None, RESERVA, GROQ[0]):
+        assert publicar(url, pregunta(modelo=elegido))[0] == 200
+    primero, segundo, tercero = modelo_falso.enviados
+    assert primero["model"] == GEMINI[0]
+    assert segundo["models"] == [RESERVA, PRINCIPAL]
+    assert tercero["model"] == GROQ[0]
 
 
 def test_las_opciones_ofrecen_solo_los_modelos_de_config(montar):
     url, _ = montar()
     with urllib.request.urlopen(url + "/api/opciones", timeout=5) as respuesta:
-        assert json.loads(respuesta.read())["modelos_chat"] == [PRINCIPAL, RESERVA]
+        assert json.loads(respuesta.read())["modelos_chat"] == [*GEMINI, *OPENROUTER, *GROQ]
     url, _ = montar(con_chat=False)
     with urllib.request.urlopen(url + "/api/opciones", timeout=5) as respuesta:
         assert json.loads(respuesta.read())["modelos_chat"] == []

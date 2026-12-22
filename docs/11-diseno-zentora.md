@@ -91,43 +91,59 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.
 
 ## Modelo de lenguaje (DEC-066 y DEC-067)
-- **Proveedor:** OpenRouter, una sola clave para todos los modelos (`OPENROUTER_API_KEY` en `.env` **(supuesto)**; la crea
-  y la pone Miguel).
-- **Automático por defecto:** Gemma y, si falla, GLM. OpenRouter lo hace solo con la
-  [lista `models`](https://openrouter.ai/docs/guides/routing/model-fallbacks) de la petición y dice en la respuesta cuál
-  contestó.
-- **Solo gratuitos:** Nexa rechaza al arrancar un modelo que no acabe en `:free`. Si se colara uno de pago en la lista,
-  OpenRouter lo cobraría.
-- **Elegir modelo (E7.4-b):** solo en la pestaña «Ajustes», como opción avanzada, entre los de `config.yaml` (`/api/opciones`
-  los lista). La petición lleva `modelo`; el servidor rechaza con un 400 cualquier otro. El elegido va primero y los demás
-  quedan de reserva; «Automático» (el valor por defecto) no envía nada.
-- **Configurable:** principal y reservas en `config.yaml`. Los modelos gratuitos cambian a menudo: comprobar los nombres al
-  programar E7.4-a.
-- **Cómo está hecho (E7.4-a):** `nexa/chat/modelo.py`. Una sola petición por pregunta a `chat/completions`, con la lista
-  `models` (principal y reservas); no se reintenta nunca. La clave se lee de `.env` en cada pregunta (poner la clave no
-  exige reiniciar) y no sale de Python. Nexa guarda qué modelo contestó (`model` de la respuesta) y las peticiones del
-  minuto y del día en `datos/chat/cupo.json`, así un reinicio no las olvida; el día cambia a las 00:00 UTC **(supuesto)**.
-  Cada fallo tiene su mensaje: falta la clave, cupo agotado (el propio o el de OpenRouter), modelos caídos, sin conexión,
-  clave rechazada y modelo de pago. Un 429 con «upstream» (el 2026-12-20 pasó con Gemma y GLM a la vez) no es el cupo de
-  la cuenta, sino proveedores gratuitos saturados: se cuenta como «modelos caídos».
-- **Más adelante:** con el registro (E12.1) se puede ver cuál explica mejor y dejarlo de principal.
-- **Privacidad (supuesto):** se envían el mercado, las medidas y la pregunta; nunca claves ni datos de la cuenta. Un
-  proveedor gratuito puede guardar lo que recibe.
+0 USD de gasto: tres proveedores, **solo en sus niveles gratuitos**, en este orden (el de `config.yaml`):
 
-**Comprobado el 2026-12-20** en la [lista de modelos](https://openrouter.ai/api/v1/models) (respuesta en el último día):
+| Orden | Proveedor | Modelos | Clave en `.env` | El cupo del día se renueva |
+|---|---|---|---|---|
+| 1 | Gemini ([API compatible con OpenAI](https://ai.google.dev/gemini-api/docs/openai)) | `gemini-3.6-flash` | `GEMINI_API_KEY` | A medianoche del Pacífico |
+| 2 | OpenRouter | `google/gemma-4-31b-it:free` y, en la misma petición, `z-ai/glm-5.3:free` | `OPENROUTER_API_KEY` | A las 00:00 UTC |
+| 3 | [Groq](https://console.groq.com/docs/openai) | `openai/gpt-oss-120b` | `GROQ_API_KEY` | No lo dice: se cuentan las últimas 24 h |
 
-| Orden | Modelo | Respondía |
+Las claves las crea y las pone Miguel; basta una para que el chat funcione.
+
+### Cambio automático
+- Cualquier fallo pasa al siguiente: 429, cupo agotado, error 5xx u otro, tiempo agotado, sin conexión, falta la clave o la
+  clave se rechaza.
+- **Un intento por proveedor y pregunta**, sin reintentos. Cada uno tiene su `espera_s` y la pregunta entera, `tiempo_total_s`
+  (60 s).
+- Tras un 429 el proveedor queda en pausa lo que diga `Retry-After` (como mucho un día) o `pausa_429_s` (5 minutos).
+- Si fallan los tres, el chat dice por qué falló cada uno y el resto de Zentora sigue funcionando.
+- Con la respuesta, el chat muestra qué proveedor y modelo contestó, y Nexa lo guarda en `datos/chat/cupo.json`.
+
+### Sin gasto
+- **Lista cerrada** de modelos por proveedor en `nexa/chat/modelo.py` (en OpenRouter, solo los `:free`). Nexa no arranca si
+  `config.yaml` pide otro, y el servidor rechaza con un 400 cualquier otro que pida la app. Las direcciones también están
+  fijas en el código.
+- **El programa no puede saber si una cuenta tiene facturación activa. Debe estar desactivada en Google y en Groq:** sin
+  facturación no pueden cobrar. En Gemini, el proyecto de la clave no debe tener una cuenta de facturación; en Groq, plan
+  «Free», sin tarjeta. En OpenRouter, sin crédito comprado.
+- **Cupo propio por proveedor**, por minuto y por día, guardado en disco (un reinicio no lo olvida) y contando las
+  fallidas. La variable `NEXA_CUPO` lo desvía a otro archivo para pruebas y revisiones.
+
+| Proveedor | Límite gratuito | Cupo de Nexa |
 |---|---|---|
-| Principal | `google/gemma-4-31b-it:free` | 100 % |
-| Reserva | `z-ai/glm-5.3:free` | 81 % |
+| Gemini | Google no publica cifras: se ven en [AI Studio](https://aistudio.google.com/rate-limit) | 5 por minuto, 20 al día **(supuesto)** |
+| OpenRouter | [20 por minuto y 50 al día](https://openrouter.ai/docs/api/reference/limits) | 18 y 45 |
+| Groq | [Tabla de límites](https://console.groq.com/docs/rate-limits): el 2026-12-22, 10 por minuto, 100 al día, 8.000 tokens por minuto y 200.000 al día **(supuesto: la página no deja claro que sea la del plan gratuito)** | 2 y 50 |
 
-**Límites** ([OpenRouter](https://openrouter.ai/pricing)):
-- 20 peticiones por minuto y **50 al día** (1.000 al día si se han comprado al menos 10 USD de crédito).
-- El cupo es de la cuenta, no del modelo: la reserva cubre una caída de Gemma, pero **no** da más preguntas. Las
-  peticiones fallidas también cuentan.
-- Al agotarse, el chat lo dice y el resto de Zentora sigue funcionando.
-- Si se queda corto, de pago mínimo: DeepSeek V4 Flash cuesta unos 0,50 USD por 1.000 preguntas **(supuesto)**. Exige
-  cambiar DEC-066.
+**Comprobado el 2026-12-22** en la documentación oficial: `gemini-3.5-flash`, el modelo pedido, está
+[obsoleto](https://ai.google.dev/gemini-api/docs/deprecations) y Google redirige sus peticiones a `gemini-3.6-flash`, que
+tiene nivel gratuito: Nexa usa ese directamente. También se permite `gemini-3.8-flash`, el Flash más nuevo.
+
+### Privacidad
+- Se envían el mercado, las medidas, la pregunta y el historial del chat; nunca claves, saldo ni datos de la cuenta.
+- Las claves solo se leen de `.env`, en cada pregunta; no salen de Python ni se registran.
+- **Gemini gratuito** [usa lo que recibe para mejorar sus productos](https://ai.google.dev/gemini-api/terms) y puede leerlo
+  una persona; un proveedor de OpenRouter gratuito puede guardarlo. Groq dice no conservarlo ni entrenar con ello. El chat
+  avisa: «No escribas datos personales: el proveedor gratuito puede usar lo que escribas».
+- Las condiciones de Gemini exigen el nivel **de pago** para ofrecer la app a usuarios del Espacio Económico Europeo, Suiza o
+  el Reino Unido: antes de abrir Zentora a otras personas hay que mirarlo.
+
+### Elegir modelo (E7.4-b)
+Solo en la pestaña «Ajustes», como opción avanzada, entre los de `config.yaml` (`/api/opciones` los lista). El elegido y su
+proveedor van primero y los demás quedan de reserva; «Automático» (el valor por defecto) no envía nada.
+
+- **Más adelante:** con el registro (E12.1) se puede ver cuál explica mejor y ponerlo primero.
 
 ## Decisiones que faltan
 | Pregunta | Opciones | Recomendación |

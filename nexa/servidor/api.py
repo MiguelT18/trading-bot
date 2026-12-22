@@ -11,7 +11,8 @@ import websockets
 
 from nexa.analisis import dibujos
 from nexa.chat import contexto, peticion, respuesta
-from nexa.chat.modelo import CLAVE, Ajustes, Chat, Cupo, ErrorChat
+from nexa.chat.cupo import Cupo
+from nexa.chat.modelo import Ajustes, Chat, ErrorChat
 from nexa.mercado.deriv import ErrorDeriv
 from nexa.mercado.velas import Vela
 from nexa.operar.seguridad import leer_env
@@ -22,10 +23,8 @@ ERRORES_DERIV = (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketExceptio
 LOCALES = ("127.0.0.1", "localhost")
 DESCARTE_MAXIMO = 1_000_000  # Bytes que se leen como mucho de una petición.
 ESTADO_CHAT = {
-    "sin_clave": HTTPStatus.SERVICE_UNAVAILABLE, "clave_rechazada": HTTPStatus.SERVICE_UNAVAILABLE,
-    "pago": HTTPStatus.SERVICE_UNAVAILABLE, "cupo_minuto": HTTPStatus.TOO_MANY_REQUESTS,
-    "cupo_dia": HTTPStatus.TOO_MANY_REQUESTS, "cupo_remoto": HTTPStatus.TOO_MANY_REQUESTS,
-    "caidos": HTTPStatus.BAD_GATEWAY, "sin_conexion": HTTPStatus.BAD_GATEWAY,
+    "cupo": HTTPStatus.TOO_MANY_REQUESTS, "configuracion": HTTPStatus.SERVICE_UNAVAILABLE,
+    "caidos": HTTPStatus.BAD_GATEWAY,
 }
 
 
@@ -150,11 +149,10 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
                     contexto.mensajes(pregunta.pregunta, pregunta.historial, texto), pregunta.modelo
                 )
             except ErrorChat as error:
-                return self._json(
-                    ESTADO_CHAT.get(error.codigo, HTTPStatus.BAD_GATEWAY), {"error": str(error), "codigo": error.codigo}
-                )
+                return self._json(ESTADO_CHAT[error.codigo], {"error": str(error), "codigo": error.codigo})
             self._json(HTTPStatus.OK, {
                 **respuesta.interpretar(contestada.texto, citables, datos["decimales"]),
+                "proveedor": contestada.proveedor,
                 "modelo": contestada.modelo,
                 "de_reserva": contestada.de_reserva,
             })
@@ -229,8 +227,9 @@ def servir(puerto: int, config: dict) -> None:
         raise SystemExit(f"config.yaml: {error}") from None
     chat = Chat(
         ajustes,
-        lambda: leer_env(Path(".env"), (CLAVE,)).get(CLAVE),  # Se lee en cada pregunta: poner la clave no exige reiniciar.
-        Cupo(archivo_cupo(), ajustes.limite_minuto, ajustes.limite_dia),
+        # Se lee en cada pregunta: poner una clave no exige reiniciar.
+        lambda nombre: leer_env(Path(".env"), (nombre,)).get(nombre),
+        Cupo(archivo_cupo()),
     )
     servidor = crear(Velas(simbolos), puerto, config, chat)
     print(
