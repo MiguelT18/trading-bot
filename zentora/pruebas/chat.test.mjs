@@ -43,6 +43,7 @@ test("el historial se recorta a los límites de la API", () => {
 test("acepta la respuesta esperada y descarta los dibujos raros", () => {
   const limpia = limpiarRespuesta({
     formato: "json",
+    proveedor: "OpenRouter",
     modelo: "google/gemma-4-31b-it:free",
     de_reserva: false,
     pasos: [
@@ -53,6 +54,8 @@ test("acepta la respuesta esperada y descarta los dibujos raros", () => {
   assert.deepEqual(limpia.pasos[0], { texto: "<b>Hola</b>", dibujos: [dibujo] }); // El HTML sigue siendo texto.
   assert.deepEqual(limpia.pasos[1].dibujos, []);
   assert.equal(limpia.de_reserva, false);
+  assert.equal(limpia.proveedor, "OpenRouter");
+  assert.equal(limpiarRespuesta({ proveedor: 5, pasos: [{ texto: "Hola." }] }).proveedor, "");
 });
 
 test("rechaza lo que no se puede mostrar", () => {

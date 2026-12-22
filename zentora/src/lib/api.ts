@@ -59,6 +59,7 @@ export type PasoChat = { texto: string; dibujos: DibujoChat[] };
 export type RespuestaChat = {
   formato: "json" | "texto";
   pasos: PasoChat[];
+  proveedor: string;
   modelo: string;
   de_reserva: boolean;
 };

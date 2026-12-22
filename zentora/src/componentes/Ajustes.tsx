@@ -30,7 +30,7 @@ export default function Ajustes({
         </label>
         <p className="suave">
           Automático usa el primero de la lista y, si falla, pasa a los demás. Si eliges uno, va primero y los demás
-          quedan de reserva. Todos son gratuitos; el cupo de preguntas es el mismo para cualquiera.
+          quedan de reserva. Todos son gratuitos; cada proveedor tiene su propio cupo de preguntas.
         </p>
       </details>
     </aside>

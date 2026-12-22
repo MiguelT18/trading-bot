@@ -75,7 +75,7 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
 - **La app** (`zentora/src/componentes/Chat.tsx`) pinta la respuesta como texto, nunca como HTML. El panel es una pestaña
   junto a «Mi operación», con estados de carga y de error. Cada paso se muestra con «Siguiente paso» y dibuja a la vez sus
   líneas, flechas y notas (`dibujosChat.ts`), que se pueden borrar. De la operación solo envía precios y lote: nunca el
-  saldo ni el riesgo.
+  saldo ni el riesgo. Bajo la pregunta avisa de no escribir datos personales.
 
 ## Cómo está hecho
 ```

@@ -7,6 +7,7 @@ import { crearDibujosChat } from "@/componentes/dibujosChat";
 import { type Operacion, type PasoChat, type RespuestaChat, type Seleccion } from "@/lib/api";
 import {
   armarPeticion,
+  AVISO_PRIVACIDAD,
   dibujosHasta,
   limpiarRespuesta,
   PREGUNTA_MAXIMA,
@@ -17,7 +18,7 @@ import {
 // Una respuesta puede tardar: Nexa espera hasta un minuto al modelo.
 const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
 
-type Turno = { pregunta: string; pasos: PasoChat[]; modelo: string; deReserva: boolean; sinFormato: boolean };
+type Turno = { pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; sinFormato: boolean };
 
 async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<RespuestaChat> {
   let respuesta: Response;
@@ -118,6 +119,7 @@ export default function Chat({
         {
           pregunta: pregunta.trim(),
           pasos: respuesta.pasos,
+          proveedor: respuesta.proveedor,
           modelo: respuesta.modelo,
           deReserva: respuesta.de_reserva,
           sinFormato: respuesta.formato === "texto",
@@ -172,8 +174,9 @@ export default function Chat({
               {esUltimo && turno.sinFormato && <small className="suave">Nexa no pudo dibujar esta respuesta.</small>}
               {turno.modelo && (
                 <small className="suave">
-                  Contestó {turno.modelo}
-                  {turno.deReserva ? " (modelo de reserva)" : ""}
+                  Contestó {turno.proveedor ? `${turno.proveedor} · ` : ""}
+                  {turno.modelo}
+                  {turno.deReserva ? " (de reserva)" : ""}
                 </small>
               )}
             </section>
@@ -213,6 +216,7 @@ export default function Chat({
         <small className="suave">
           {texto.length} de {PREGUNTA_MAXIMA}. Si hay una operación colocada, Nexa ve sus precios (nunca tu saldo).
         </small>
+        <small className="suave">{AVISO_PRIVACIDAD}</small>
         <button type="submit" disabled={cargando || !texto.trim() || !seleccion}>
           Preguntar
         </button>

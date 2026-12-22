@@ -2,6 +2,7 @@
 import type { DibujoChat, Operacion, PasoChat, RespuestaChat, Seleccion } from "@/lib/api";
 
 export const PREGUNTA_MAXIMA = 500;
+export const AVISO_PRIVACIDAD = "No escribas datos personales: el proveedor gratuito puede usar lo que escribas.";
 // Los mismos límites que aplica la API: si la interfaz se pasa, la API rechaza la petición.
 const HISTORIAL_MENSAJES = 8;
 const HISTORIAL_TEXTO = 1500;
@@ -80,6 +81,7 @@ export function limpiarRespuesta(datos: unknown): RespuestaChat | null {
   return {
     formato: r.formato === "texto" ? "texto" : "json",
     pasos,
+    proveedor: typeof r.proveedor === "string" ? r.proveedor : "",
     modelo: typeof r.modelo === "string" ? r.modelo : "",
     de_reserva: r.de_reserva === true,
   };
