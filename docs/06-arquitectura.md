@@ -18,6 +18,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     senales.py                    Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
   chat/                           El chat de Nexa: conexión con el modelo de lenguaje, contexto que se le envía y respuesta validada (E7.4).
     contexto.py                   Lo que Nexa le cuenta al modelo: reglas fijas y números ya calculados por el programa (E7.4, E7.3-d).
+    cupo.py                       Cupo gratuito de cada proveedor del chat: por minuto, por día y pausa tras un 429 (E7.4-e, DEC-067).
     modelo.py                     Conexión con el modelo de lenguaje del chat: OpenRouter, solo modelos gratuitos y con cupo propio (E7.4-a, DEC-066).
     peticion.py                   Lo que el navegador puede pedirle al chat, con límites de tamaño. Todo lo demás se rechaza (E7.4).
     respuesta.py                  Lo que contesta el modelo, validado: pasos con texto y dibujos que citan niveles que Nexa calculó (E7.4, E7.3-d).
@@ -86,6 +87,7 @@ tests/                            Pruebas del servicio de Python.
     test_senales.py               Pruebas de las señales: no pueden usar información posterior.
   chat/
     test_api.py                   Pruebas de POST /api/chat: seguridad, contexto que se envía, dibujos validados y errores. Sin gastar cupo.
+    test_cupo.py                  Pruebas del cupo por proveedor: minuto, día según su zona horaria, ventana de 24 h y pausa.
     test_modelo.py                Pruebas de la conexión con OpenRouter: todo simulado, sin gastar cupo ni red.
     test_respuesta.py             Pruebas de la validación de lo que contesta el modelo: solo cuenta lo que Nexa calculó.
   laboratorio/                    Pruebas de laboratorio.
