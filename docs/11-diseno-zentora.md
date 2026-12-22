@@ -90,7 +90,7 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
 - Los dibujos viajan como datos (tipo, temporalidad, horas y precios), el formato de E4.2.
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.
 
-## Modelo de lenguaje (DEC-066)
+## Modelo de lenguaje (DEC-066 y DEC-067)
 - **Proveedor:** OpenRouter, una sola clave para todos los modelos (`OPENROUTER_API_KEY` en `.env` **(supuesto)**; la crea
   y la pone Miguel).
 - **Automático por defecto:** Gemma y, si falla, GLM. OpenRouter lo hace solo con la

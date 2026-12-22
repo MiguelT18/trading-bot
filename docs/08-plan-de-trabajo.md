@@ -99,6 +99,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.4-a | **Conexión con el modelo (DEC-066):** OpenRouter, solo con modelos gratuitos: Gemma de principal y GLM de reserva, en `config.yaml`, y la clave en `.env`; si fallan todos o se acaba el cupo, un aviso claro | Módulo en `nexa/` con pruebas simuladas |
 | E7.4 | **Chat al lado del gráfico:** un modelo de lenguaje explica la señal paso a paso y cada paso se dibuja a la vez | Chat sincronizado con los dibujos |
 | E7.4-b | **Selector de modelo** en los ajustes, como opción avanzada; por defecto, automático | Ajuste con pruebas |
+| E7.4-e | **Chat con tres proveedores gratuitos (DEC-067):** Gemini, OpenRouter y Groq, con cambio automático, pausa tras un 429, tiempo máximo por pregunta, cupo por proveedor, lista cerrada de modelos y aviso de privacidad | Módulo, `config.yaml` y app, con pruebas simuladas y una comprobación real |
 | E7.5 | **Guía del trader:** el usuario pregunta sobre lo que ve en el gráfico y la IA responde marcando en él | Preguntas y respuestas con dibujos |
 | E7.6 | **Prueba con Miguel** en demo, en modo manual | Ajustes y resultados en [Estado](estado.md) |
 | E7.7 | **Notas de versión en la interfaz:** panel «Novedades» que muestra las secciones del CHANGELOG; al abrir la app tras una actualización aparece solo con lo nuevo, y un punto marca las notas sin leer (DEC-033) | Panel con pruebas |

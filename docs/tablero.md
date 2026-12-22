@@ -60,6 +60,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E7.4-e · Chat con tres proveedores gratuitos (DEC-067) | 2026-12-22 | Desarrollador (Claude) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

@@ -127,7 +127,7 @@ multiactivo:
     Germany 40: {fuente: yahoo, codigo: "^GDAXI", spread: 1.7, swap_largo: -4.66, swap_corto: 0.67}
     Japan 225: {fuente: yahoo, codigo: "^N225", spread: 7.61, swap_largo: -3.23, swap_corto: -0.62}
 
-# Chat de Nexa (E7.4, DEC-066; docs/11-diseno-zentora.md#modelo-de-lenguaje-dec-066). La clave va en .env, no aquí.
+# Chat de Nexa (E7.4, DEC-066; docs/11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067). La clave va en .env, no aquí.
 # Solo modelos gratuitos de OpenRouter (acaban en «:free»): Nexa se niega a arrancar con otro. El cupo gratuito es de
 # la cuenta: 20 peticiones por minuto y 50 al día, y las fallidas también cuentan.
 chat:
