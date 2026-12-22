@@ -1,2 +1,5 @@
 # Los hooks de Git se ejecutan con sh: necesitan finales de línea LF
 .githooks/* text eol=lf
+# El lanzador de Impeccable se ejecuta con sh: finales de línea LF
+.agents/skills/impeccable/scripts/impeccable text eol=lf
+.claude/skills/impeccable/scripts/impeccable text eol=lf
