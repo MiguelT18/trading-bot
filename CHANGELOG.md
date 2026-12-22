@@ -3,6 +3,19 @@
 Todos los cambios del proyecto se anotan aquí, del más reciente al más antiguo.
 Formato de cada entrada: fecha, versión y lista de cambios (Añadido / Cambiado / Eliminado / Corregido).
 
+## [0.50.0] · 2026-12-22 · Tres proveedores gratuitos en el chat
+
+### Cambiado
+- El chat pregunta ahora a tres proveedores gratuitos, en este orden: Gemini, OpenRouter y Groq. Si uno falla, está saturado, llegó a su límite o le falta la clave, pasa solo al siguiente; una pregunta tarda como mucho un minuto en ellos.
+- Debajo de cada respuesta se ve qué proveedor y modelo contestó.
+- Cada proveedor tiene su propio tope de preguntas, por debajo de lo gratuito, y tras avisar de un límite descansa unos minutos.
+- Pon las claves `GEMINI_API_KEY`, `OPENROUTER_API_KEY` y `GROQ_API_KEY` en `.env` (basta con una). Ya no se leen de las variables del sistema. Deja la facturación desactivada en Google y en Groq: así no pueden cobrarte.
+- Si cambiaste a mano la sección del chat en `config.yaml`, tiene una forma nueva.
+- Para usar esta versión, reinicia `python -m nexa servir`.
+
+### Añadido
+- Aviso en el chat: «No escribas datos personales: el proveedor gratuito puede usar lo que escribas».
+
 ## [0.49.0] · 2026-12-21 · Chat con Nexa
 
 ### Añadido

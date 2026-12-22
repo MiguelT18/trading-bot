@@ -37,7 +37,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   zonas se ajustaron con un índice sintético: en mercados reales son un **supuesto**.
 - **Datos locales:** los de Boom y Crash y las marcas de la revisión a ciegas están en `datos/archivo/sinteticos/`.
 - **Versionado (DEC-031):** `scripts/versiones.py` valida los commits (hook `commit-msg`, Conventional
-  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.49.0) en `nexa/__init__.py`. La etiqueta
+  Commits) y calcula, comprueba y etiqueta la versión SemVer; versión actual (0.50.0) en `nexa/__init__.py`. La etiqueta
   `v0.39.1` quedó en el commit anterior al de publicación (mismo código, sin el número nuevo) y no se mueve.
 - **Nada sin subir (DEC-032):** el hook Stop de `scripts/contexto.py` avisa si quedan cambios sin
   confirmar o commits sin subir antes de terminar.
@@ -74,7 +74,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Chat con Nexa» a la derecha del
   gráfico (en pantallas estrechas, debajo), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
 - **Prueba real del chat (2026-12-22):** una pregunta por `POST /api/chat` la contestó Gemini (`gemini-3.6-flash`), con JSON
-  y dibujos válidos, y una llamada directa validó la clave de Groq. E7.4-e volvió de revisión, está corregida y espera la segunda.
+  y dibujos válidos, y una llamada directa validó la clave de Groq. E7.4-e está revisada (0.50.0).
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).
