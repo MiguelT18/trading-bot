@@ -77,7 +77,7 @@ scripts/
   versiones.py                    Valida los mensajes de commit (Conventional Commits) y calcula y etiqueta las versiones.
 tests/                            Pruebas del servicio de Python.
   ayudas.py                       Utilidades comunes de las pruebas con velas inventadas.
-  conftest.py                     Ninguna prueba puede usar ni cambiar el contador de cupo real del chat.
+  conftest.py                     Ninguna prueba puede usar el contador de cupo real del chat.
   analisis/                       Pruebas de analisis.
     test_dibujos.py               Pruebas de los dibujos automáticos, con velas inventadas.
     test_estructura.py            Pruebas de la tendencia y el reflejo de precios.

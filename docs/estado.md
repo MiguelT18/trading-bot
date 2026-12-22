@@ -65,7 +65,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Chat de Nexa (E7.4-e, DEC-067):** `nexa/chat/modelo.py` prueba Gemini, OpenRouter y Groq, en ese orden y solo en sus
   niveles gratuitos (`chat` en `config.yaml`; claves en `.env`), con cupo propio por proveedor (`nexa/chat/cupo.py`), pausa
   tras un 429 y 60 s como máximo por pregunta ([detalle](11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067)). Las
-  pruebas usan un contador temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
+  pruebas usan un contador temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`: falla la que intente escribirlo. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
   barridas y la ficha de la operación colocada (nunca el saldo ni datos de la cuenta); la respuesta son pasos con texto y
   dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Chat con Nexa» a la derecha del
   gráfico (en pantallas estrechas, debajo), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
