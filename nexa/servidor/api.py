@@ -1,6 +1,7 @@
 """API local de Nexa: entrega velas, dibujos, fichas de riesgo y respuestas del chat a la app (zentora/), solo aquí."""
 
 import json
+import os
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -205,6 +206,11 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
     return ThreadingHTTPServer(("127.0.0.1", puerto), Peticion)
 
 
+def archivo_cupo() -> Path:
+    """NEXA_CUPO desvía el contador (pruebas y revisiones), para no gastar el cupo apuntado de verdad."""
+    return Path(os.environ.get("NEXA_CUPO") or Path("datos") / "chat" / "cupo.json")
+
+
 def servir(puerto: int, config: dict) -> None:
     simbolos = {nombre: datos["deriv"] for nombre, datos in config["mercados"].items()}
     try:
@@ -214,7 +220,7 @@ def servir(puerto: int, config: dict) -> None:
     chat = Chat(
         ajustes,
         lambda: leer_env(Path(".env"), (CLAVE,)).get(CLAVE),  # Se lee en cada pregunta: poner la clave no exige reiniciar.
-        Cupo(Path("datos") / "chat" / "cupo.json", ajustes.limite_minuto, ajustes.limite_dia),
+        Cupo(archivo_cupo(), ajustes.limite_minuto, ajustes.limite_dia),
     )
     servidor = crear(Velas(simbolos), puerto, config, chat)
     print(

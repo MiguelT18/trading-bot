@@ -62,7 +62,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
 - **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora, el modelo del chat se
   elige en la pestaña «Ajustes», como opción avanzada (E7.4-b): «Automático» por defecto y solo los de `config.yaml`.
-- **E7.4-e en curso (DEC-067):** el chat pasará a tener tres proveedores gratuitos (Gemini, OpenRouter y Groq).
+- **E7.4-e en curso (DEC-067):** el chat pasará a tener tres proveedores gratuitos (Gemini, OpenRouter y Groq). Las pruebas
+  usan un contador de cupo temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`.
 - **Chat de Nexa (E7.4-a, DEC-066):** `nexa/chat/modelo.py` conecta con OpenRouter, solo con modelos `:free` (`chat` en
   `config.yaml`; la clave, `OPENROUTER_API_KEY` en `.env`), con cupo propio de 20 por minuto y 50 al día. Probado solo con
   respuestas simuladas. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las

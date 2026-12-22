@@ -256,3 +256,9 @@ def test_las_opciones_ofrecen_solo_los_modelos_de_config(montar):
     url, _ = montar(con_chat=False)
     with urllib.request.urlopen(url + "/api/opciones", timeout=5) as respuesta:
         assert json.loads(respuesta.read())["modelos_chat"] == []
+
+
+def test_nexa_cupo_desvia_el_contador_del_chat(monkeypatch, cupo_temporal):
+    assert servidor.archivo_cupo() == cupo_temporal
+    monkeypatch.delenv("NEXA_CUPO")
+    assert servidor.archivo_cupo() == Path("datos") / "chat" / "cupo.json"
