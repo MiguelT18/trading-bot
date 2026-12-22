@@ -77,7 +77,7 @@ def test_responde_gemini_y_no_se_llama_a_nadie_mas(crear):
     assert url == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
     assert cabeceras["Authorization"] == "Bearer secreta-gemini"
     assert datos["model"] == GEMINI[0] and datos["reasoning_effort"] == "low" and "models" not in datos
-    assert datos["messages"] == [{"role": "user", "content": "¿Qué ves?"}] and espera == 30
+    assert datos["messages"] == [{"role": "user", "content": "¿Qué ves?"}] and espera == 22
     assert chat.cupo.ultimo() == {"proveedor": "gemini", "modelo": GEMINI[0]}
 
 
@@ -181,8 +181,22 @@ def test_hay_un_tiempo_maximo_para_toda_la_pregunta(crear):
 
     with pytest.raises(ErrorChat) as error:
         preguntar(crear(lenta, reloj=lambda: reloj[0]))
-    assert [r[4] for r in red.recibido] == [30, 25]  # El segundo, solo lo que queda de los 60 s.
+    assert [r[4] for r in red.recibido] == [22, 22]
+    # Aunque un intento tarde más que su espera, la pregunta no pasa del total.
     assert error.value.fallos[2] == ("groq", "sin_tiempo")
+
+
+def test_si_los_dos_primeros_agotan_su_espera_groq_aun_contesta(crear):
+    reloj = [0.0]
+    red = Red(gemini=TimeoutError(), openrouter=TimeoutError())
+
+    def agota(url, cabeceras, datos, espera):
+        if "groq" not in url:
+            reloj[0] += espera
+        return red(url, cabeceras, datos, espera)
+
+    assert preguntar(crear(agota, reloj=lambda: reloj[0])).proveedor == "Groq"
+    assert [r[4] for r in red.recibido] == [22, 22, 15]
 
 
 def test_un_proveedor_que_no_acaba_se_corta(crear):
@@ -248,6 +262,7 @@ def con(indice, **cambios):
     (con(2, limite_dia="50"), "limite_dia"),
     (con(0, razonamiento="mucho"), "razonamiento"),
     ({"chat": {**CONFIG["chat"], "tiempo_total_s": 0}}, "tiempo_total_s"),
+    (con(0, espera_s=30), "suma"),
     ({}, "proveedores"),
 ])
 def test_rechaza_modelos_fuera_de_la_lista_y_ajustes_mal_escritos(config, queja):

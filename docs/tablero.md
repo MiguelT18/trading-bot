@@ -61,11 +61,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E7.4-e · Chat con tres proveedores (devuelta: con Gemini y OpenRouter colgados no quedaba tiempo para Groq; claves solo de `.env`) | 2026-12-22 | Desarrollador (Claude) |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E7.4-e · Chat con tres proveedores gratuitos (DEC-067) | Gemini (`gemini-3.6-flash`, porque 3.5 está obsoleto), OpenRouter y Groq con cambio automático, cupo por proveedor, lista cerrada y aviso. `12f383f`, `139da57` (E7.4-d, punto 9), `4f11ea7`, `06d9543`, `121acea` y `ea5bddb` (E7.4-d, punto 8). Real el 2026-12-22: `POST /api/chat` contestó Gemini y la llamada directa, Groq | `python -m pytest`, `ruff check .`, `npm test`, `typecheck` y `build` en `zentora/`; sin peticiones reales y con `NEXA_CUPO` si se arranca la API |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

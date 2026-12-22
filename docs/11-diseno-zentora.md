@@ -104,8 +104,8 @@ Las claves las crea y las pone Miguel; basta una para que el chat funcione.
 ### Cambio automático
 - Cualquier fallo pasa al siguiente: 429, cupo agotado, error 5xx u otro, tiempo agotado, sin conexión, falta la clave o la
   clave se rechaza.
-- **Un intento por proveedor y pregunta**, sin reintentos. Cada uno tiene su `espera_s` y la pregunta entera, `tiempo_total_s`
-  (60 s).
+- **Un intento por proveedor y pregunta**, sin reintentos. Cada uno tiene su `espera_s` (22, 22 y 15 s) y la pregunta entera,
+  `tiempo_total_s` (60 s). Las esperas deben caber en el total, para que Groq tenga turno aunque los otros dos se cuelguen.
 - Tras un 429 el proveedor queda en pausa lo que diga `Retry-After` (como mucho un día) o `pausa_429_s` (5 minutos).
 - Si fallan los tres, el chat dice por qué falló cada uno y el resto de Zentora sigue funcionando.
 - Con la respuesta, el chat muestra qué proveedor y modelo contestó, y Nexa lo guarda en `datos/chat/cupo.json`.
@@ -124,7 +124,7 @@ Las claves las crea y las pone Miguel; basta una para que el chat funcione.
 |---|---|---|
 | Gemini | Google no publica cifras: se ven en [AI Studio](https://aistudio.google.com/rate-limit) | 5 por minuto, 20 al día **(supuesto)** |
 | OpenRouter | [20 por minuto y 50 al día](https://openrouter.ai/docs/api/reference/limits) | 18 y 45 |
-| Groq | [Tabla de límites](https://console.groq.com/docs/rate-limits): el 2026-12-22, 10 por minuto, 100 al día, 8.000 tokens por minuto y 200.000 al día **(supuesto: la página no deja claro que sea la del plan gratuito)** | 2 y 50 |
+| Groq | [Tabla de límites](https://console.groq.com/docs/rate-limits): el 2026-12-22, 10 por minuto, 100 al día, 8.000 tokens por minuto y 200.000 al día **(supuesto: la página la presenta como del plan Developer; el límite gratuito no está confirmado)** | 2 y 50 |
 
 **Comprobado el 2026-12-22** en la documentación oficial: `gemini-3.5-flash`, el modelo pedido, está
 [obsoleto](https://ai.google.dev/gemini-api/docs/deprecations) y Google redirige sus peticiones a `gemini-3.6-flash`, que

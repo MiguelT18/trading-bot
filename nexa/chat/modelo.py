@@ -153,10 +153,10 @@ class Ajustes:
         proveedores = tuple(_proveedor(p) for p in crudos)
         if len({p.nombre for p in proveedores}) != len(proveedores):
             raise ValueError("chat: hay un proveedor repetido.")
-        return cls(
-            proveedores, float(_positivo(datos, "tiempo_total_s", "chat")),
-            float(_positivo(datos, "pausa_429_s", "chat")),
-        )
+        total = float(_positivo(datos, "tiempo_total_s", "chat"))
+        if sum(p.espera_s for p in proveedores) > total:  # Si no, unos colgados dejan sin turno a los siguientes.
+            raise ValueError("chat: la suma de los «espera_s» no puede pasar de «tiempo_total_s».")
+        return cls(proveedores, total, float(_positivo(datos, "pausa_429_s", "chat")))
 
     @property
     def modelos(self) -> tuple[str, ...]:

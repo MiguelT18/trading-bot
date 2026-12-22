@@ -132,12 +132,12 @@ multiactivo:
 # prueban en este orden y cada uno admite solo los modelos de la lista cerrada de nexa/chat/modelo.py.
 # Los cupos van por debajo del gratuito y cuentan las peticiones fallidas.
 chat:
-  tiempo_total_s: 60        # tiempo máximo por pregunta, sumando todos los intentos
+  tiempo_total_s: 60        # tiempo máximo por pregunta; las esperas de los proveedores deben caber en él
   pausa_429_s: 300          # pausa de un proveedor tras un 429 que no diga cuánto esperar (Retry-After)
   proveedores:
     - nombre: gemini
       modelos: [gemini-3.6-flash]
-      espera_s: 30
+      espera_s: 22
       max_tokens: 2500      # incluye lo que el modelo «piensa»
       razonamiento: low
       limite_minuto: 5      # Google no publica sus límites gratuitos: valores prudentes (supuesto)
@@ -145,14 +145,14 @@ chat:
       reinicio: America/Los_Angeles   # medianoche del Pacífico
     - nombre: openrouter
       modelos: [google/gemma-4-31b-it:free, z-ai/glm-5.3:free]   # principal y reserva, en una sola petición
-      espera_s: 30
+      espera_s: 22
       max_tokens: 1200
       limite_minuto: 18     # su límite: 20 por minuto y 50 al día
       limite_dia: 45
       reinicio: UTC
     - nombre: groq
       modelos: [openai/gpt-oss-120b]
-      espera_s: 20
+      espera_s: 15
       max_tokens: 1500
       razonamiento: low
       limite_minuto: 2      # su límite que más aprieta: 8.000 tokens por minuto (unos 4.000 por pregunta)
