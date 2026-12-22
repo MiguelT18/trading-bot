@@ -65,6 +65,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **E7.4-e en curso (DEC-067):** el chat pasará a tener tres proveedores gratuitos (Gemini, OpenRouter y Groq). Las pruebas
   usan un contador de cupo temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`.
   `nexa/chat/cupo.py` lleva ya el cupo de cada proveedor; falta usarlo.
+  Corregido el corte de conexión al rechazar una petición del chat (E7.4-d, punto 9).
 - **Chat de Nexa (E7.4-a, DEC-066):** `nexa/chat/modelo.py` conecta con OpenRouter, solo con modelos `:free` (`chat` en
   `config.yaml`; la clave, `OPENROUTER_API_KEY` en `.env`), con cupo propio de 20 por minuto y 50 al día. Probado solo con
   respuestas simuladas. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las

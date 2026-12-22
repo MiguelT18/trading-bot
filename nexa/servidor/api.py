@@ -20,6 +20,7 @@ from nexa.servidor.velas_vivo import TEMPORALIDADES, Velas
 
 ERRORES_DERIV = (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException)
 LOCALES = ("127.0.0.1", "localhost")
+DESCARTE_MAXIMO = 1_000_000  # Bytes que se leen como mucho de una petición.
 ESTADO_CHAT = {
     "sin_clave": HTTPStatus.SERVICE_UNAVAILABLE, "clave_rechazada": HTTPStatus.SERVICE_UNAVAILABLE,
     "pago": HTTPStatus.SERVICE_UNAVAILABLE, "cupo_minuto": HTTPStatus.TOO_MANY_REQUESTS,
@@ -34,8 +35,17 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
             # Evita que otra web llegue al servidor con un nombre que apunte a este equipo.
             return self.headers.get("Host", "").rsplit(":", 1)[0] in LOCALES
 
+        def _cuerpo(self) -> bytes:
+            # Se lee también si se va a rechazar: responder sin leerlo hace que Windows corte la conexión.
+            try:
+                longitud = int(self.headers.get("Content-Length", ""))
+            except ValueError:
+                return b""
+            return self.rfile.read(min(max(longitud, 0), DESCARTE_MAXIMO))
+
         def do_POST(self) -> None:
-            self.close_connection = True  # Si se rechaza sin leer el cuerpo, la conexión no se reutiliza.
+            self.close_connection = True
+            contenido = self._cuerpo()
             if not self._anfitrion_valido():
                 return self._json(HTTPStatus.FORBIDDEN, {"error": "Anfitrión no permitido."})
             origen = urlsplit(self.headers.get("Origin", ""))  # Los navegadores lo mandan siempre en un POST.
@@ -51,7 +61,7 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
                 return self._json(HTTPStatus.LENGTH_REQUIRED, {"error": "Falta el tamaño de la petición."})
             if not 0 < longitud <= peticion.CUERPO_MAXIMO:
                 return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "La petición es demasiado grande."})
-            self._chat(self.rfile.read(longitud))
+            self._chat(contenido)
 
         def do_GET(self) -> None:
             if not self._anfitrion_valido():
