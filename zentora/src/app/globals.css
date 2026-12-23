@@ -316,6 +316,131 @@ button {
   color: var(--suave);
 }
 
+/* Lista de mercados: hoja inferior en compacta y ventana centrada en amplia. Solo se desplaza la lista. */
+.hoja.mercados {
+  display: flex;
+  height: 88%;
+  max-height: 88%;
+  background: var(--superficie-1);
+  overflow: hidden;
+}
+
+.contenido-mercados {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+}
+
+.mercados .cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-start: var(--e3);
+}
+
+.mercados h2 {
+  margin: 0;
+  font-size: var(--t20);
+}
+
+.mercados .aviso-precios {
+  margin: 0;
+  padding: 0 var(--e3) var(--e2);
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.mercados .lista {
+  flex: 1;
+}
+
+.grupo-titulo {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--e3) var(--e3) var(--e1);
+  background: var(--superficie-1);
+  color: var(--suave);
+  font-size: var(--t12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.opcion.mercado {
+  min-height: 56px;
+  scroll-margin-block-start: 2.5rem; /* Con el teclado, que el título del grupo no tape la fila. */
+}
+
+.opcion.mercado[data-selected] {
+  background: var(--superficie-2);
+  box-shadow: inset 3px 0 0 var(--acento);
+}
+
+.opcion.mercado[data-focused],
+.opcion.mercado[data-hovered] {
+  background: var(--superficie-3);
+}
+
+.mercado-nombre,
+.mercado-precio {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mercado-nombre strong {
+  font-size: var(--t16);
+}
+
+.mercado-nombre small {
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.mercado-precio {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.mercado-precio > span:first-child {
+  font-weight: 600;
+}
+
+.cambio {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--suave);
+  font-size: var(--t14);
+  font-weight: 600;
+}
+
+.cambio.sube {
+  color: var(--sube);
+}
+
+.cambio.baja {
+  color: var(--baja);
+}
+
+@media (min-width: 64rem) and (min-height: 31.25rem) {
+  .velo:has(.mercados) {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hoja.mercados {
+    width: min(30rem, 100% - 2 * var(--e4));
+    height: min(40rem, 85%);
+    padding: var(--e3);
+    border-radius: var(--radio-panel);
+    box-shadow: var(--sombra);
+  }
+}
+
 /* Pantalla. Compacta: controles, gráfico y hoja inferior, uno debajo de otro, para que nada tape al gráfico. */
 
 .pantalla {

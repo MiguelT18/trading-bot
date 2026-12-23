@@ -20,6 +20,7 @@ import MenuCuenta from "@/componentes/MenuCuenta";
 import Panel, { type Pestana } from "@/componentes/Panel";
 import VentanaPerfil from "@/componentes/VentanaPerfil";
 import Selector from "@/componentes/Selector";
+import SelectorMercado from "@/componentes/SelectorMercado";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
 import { useFicha } from "@/lib/ficha";
@@ -265,12 +266,7 @@ export default function Grafico() {
         )}
         <div className="barra" role="group" aria-label="Controles del gráfico">
           {!amplia && <h1>Zentora</h1>}
-          <Selector
-            etiqueta="Mercado"
-            valor={seleccion?.mercado}
-            opciones={comoOpciones(opciones?.mercados.map((m) => m.nombre))}
-            alElegir={elegir("mercado")}
-          />
+          <SelectorMercado valor={seleccion?.mercado} mercados={opciones?.mercados} alElegir={elegir("mercado")} />
           {amplia ? (
             <ToggleButtonGroup
               className="segmentos"

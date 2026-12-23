@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { precio, usd } = await import("../src/lib/formato.ts");
+const { precio, usd, variacion } = await import("../src/lib/formato.ts");
 
 test("español, con punto de millar y los decimales del mercado", () => {
   assert.equal(precio(48856.45, 2), "48.856,45");
@@ -14,4 +14,10 @@ test("español, con punto de millar y los decimales del mercado", () => {
 test("los importes en dólares, siempre con dos decimales", () => {
   assert.equal(usd(4.2), "4,20 USD");
   assert.equal(usd(-1500), "-1.500,00 USD");
+});
+
+test("el cambio del día lleva su signo y su sentido", () => {
+  assert.deepEqual(variacion(102, 100), { sentido: "sube", texto: "+2,00 %" });
+  assert.deepEqual(variacion(99, 100), { sentido: "baja", texto: "-1,00 %" });
+  assert.deepEqual(variacion(99.999999, 100), { sentido: "igual", texto: "0,00 %" });
 });

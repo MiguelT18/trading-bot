@@ -24,7 +24,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   vivo de la API pública de Deriv, de 1m a 1D (`python -m nexa servir` y `npm run dev` en `zentora/`). El petróleo no
   está: esa API no lo da. Contrato, lote, spread y swap de cada uno en `config.yaml` (`mercados`), leídos de la web
   de Deriv el 2026-12-20; el spread es el mínimo publicado. `/api/precios` da el último precio y el cierre del día anterior de cada uno; renueva un
-  mercado por petición y cada minuto como mucho, sin pasar del límite de Deriv.
+  mercado por petición y cada minuto como mucho, sin pasar del límite de Deriv. En la app, el mercado se elige en una
+  ventana con buscador que los muestra (E7.25, en revisión).
 - **Carpetas (DEC-048):** `nexa/` (el agente, en Python), `zentora/` (la app, Next.js) y `tests/`; los
   comandos son `python -m nexa ...` desde la raíz.
 - **E7.2-a:** la app rechaza peticiones con otro nombre de equipo (`zentora/src/proxy.ts`), hay pruebas de

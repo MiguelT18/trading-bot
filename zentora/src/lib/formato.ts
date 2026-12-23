@@ -19,6 +19,13 @@ function formato(decimales: number) {
 export const precio = (valor: number, decimales: number) => formato(decimales).format(valor);
 export const usd = (valor: number) => `${formato(2).format(valor)} USD`;
 
+/** El cambio respecto a `anterior`: el texto con su signo y hacia dónde va, según lo que se ve ya redondeado. */
+export function variacion(valor: number, anterior: number) {
+  const por = Math.round(((valor - anterior) / anterior) * 10000) / 100;
+  const sentido: "sube" | "baja" | "igual" = por > 0 ? "sube" : por < 0 ? "baja" : "igual";
+  return { sentido, texto: `${por > 0 ? "+" : ""}${formato(2).format(por || 0)} %` };
+}
+
 /** Las ayudas de la ficha (E7.21): qué es cada cosa y cómo afecta a esta operación, con sus cifras. */
 export const ayudaRelacion = ({ relacion, ganancia, perdida }: Ficha) =>
   "Compara lo que ganarías en el objetivo con lo que perderías en el stop." +
