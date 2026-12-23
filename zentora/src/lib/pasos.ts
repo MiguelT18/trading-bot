@@ -1,15 +1,15 @@
 // Por qué paso va la explicación de Nexa y qué pasa con sus dibujos (E7.20). Sin React: se prueba sola.
 export type Recorrido = {
   paso: number; // Desde 1.
-  dibujos: "puestos" | "borrados" | "caducados"; // Caducados: son de otra temporalidad y no vuelven.
+  dibujos: "puestos" | "borrados";
   vuelta: number; // Sube cada vez que se enseña un paso, para que sus dibujos se tracen de nuevo.
 };
-export type Accion = "anterior" | "siguiente" | "repetir" | "ver" | "borrar" | "deshacer" | "caducar";
+export type Accion = "anterior" | "siguiente" | "repetir" | "ver" | "borrar" | "deshacer";
 
 export const RECORRIDO: Recorrido = { paso: 1, dibujos: "puestos", vuelta: 0 };
 
 export function recorrer(r: Recorrido, accion: Accion, total: number): Recorrido {
-  const alMoverse = r.dibujos === "caducados" ? "caducados" : "puestos"; // Cambiar de paso vuelve a dibujar.
+  const alMoverse = "puestos"; // Cambiar de paso vuelve a dibujar.
   switch (accion) {
     case "anterior":
       return r.paso > 1 ? { paso: r.paso - 1, dibujos: alMoverse, vuelta: r.vuelta + 1 } : r;
@@ -23,8 +23,6 @@ export function recorrer(r: Recorrido, accion: Accion, total: number): Recorrido
       return r.dibujos === "puestos" ? { ...r, dibujos: "borrados" } : r;
     case "deshacer":
       return r.dibujos === "borrados" ? { ...r, dibujos: "puestos" } : r; // Mismo paso, mismos dibujos.
-    case "caducar":
-      return { ...r, dibujos: "caducados" };
   }
 }
 

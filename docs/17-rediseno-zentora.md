@@ -102,7 +102,10 @@ dura hasta recargar o cambiar de mercado.
 ### Lo que dibuja Nexa
 El paso que se lee se pinta entero; los anteriores quedan tenues y sin rótulos. Si lo que explica está fuera de la vista,
 el gráfico se desplaza hasta ello y vuelve después, igual al avanzar que al retroceder. Los precios del texto se pulsan
-para señalarlos, y «Copiar a mis dibujos» convierte en tuyos las líneas, zonas y tendencias del paso.
+para señalarlos. Los dibujos siguen al cambiar de temporalidad, con el aviso de en cuál se calcularon. «Copiar a mis dibujos» convierte en tuyos las líneas, zonas y tendencias del paso.
+
+En la cabecera del chat, «Limpiar dibujos» quita los de Nexa y los del trader en ese mercado, y el mismo botón los
+devuelve. Las zonas y barridas automáticas no: se ocultan en «Capas».
 
 ### Lo que se recuerda
 En el navegador quedan el mercado, la pregunta antes de quitar, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo

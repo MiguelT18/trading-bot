@@ -12,6 +12,7 @@ import {
   Square,
   Trash2,
   CopyPlus,
+  Eraser,
   Undo2,
   WifiOff,
 } from "lucide-react";
@@ -37,12 +38,12 @@ import {
 } from "@/lib/chat";
 import { useConectado } from "@/lib/disposicion";
 import { esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
-import type { Punto, TipoTrazo, Trazo } from "@/lib/trazos";
+import { TRAZOS_MAXIMOS, type Punto, type TipoTrazo, type Trazo } from "@/lib/trazos";
 
 const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
 const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
 
-type Turno = { pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; sinFormato: boolean };
+type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; sinFormato: boolean };
 
 class Fallo extends Error {
   constructor(
@@ -82,6 +83,8 @@ export default function Chat({
   capa,
   trazosPropios,
   alCopiar,
+  alLimpiar,
+  alRestaurar,
   decimales,
 }: {
   seleccion: Seleccion | undefined;
@@ -90,13 +93,14 @@ export default function Chat({
   capa: RefObject<Capa | null>;
   trazosPropios: readonly Trazo[];
   alCopiar: (nuevos: { tipo: TipoTrazo; puntos: Punto[] }[]) => void;
+  alLimpiar: () => void; // Quita los dibujos del trader en este mercado.
+  alRestaurar: () => void;
   decimales: number;
 }) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [recorrido, setRecorrido] = useState(RECORRIDO); // Por dónde va la última respuesta.
+  const [limpiado, setLimpiado] = useState<{ suyos: boolean; nexa: boolean }>(); // Lo último que quitó «Limpiar».
   const [texto, setTexto] = useState("");
-  const temporalidad = useRef(seleccion?.temporalidad); // La de ahora, para cuando llegue la respuesta.
-  temporalidad.current = seleccion?.temporalidad;
   const [pendiente, setPendiente] = useState(""); // La pregunta enviada que aún no tiene respuesta.
   const [error, setError] = useState<Fallo>();
   const [porAvisar, setPorAvisar] = useState(false); // Antes del primer dictado se dice a dónde va el audio.
@@ -113,33 +117,47 @@ export default function Chat({
   const delPaso = ultimo?.pasos[recorrido.paso - 1]?.dibujos ?? [];
   const suyos = copiables(delPaso);
   const porCopiar = sinCopiar(suyos, trazosPropios);
+  const sinSitio = porCopiar.length > TRAZOS_MAXIMOS - trazosPropios.length;
   const precios = trazos.flatMap((d) => [d.precio, d.precio2, d.precio3].filter((p) => p !== undefined));
   const mandar = (accion: Accion) => setRecorrido((antes) => recorrer(antes, accion, ultimo?.pasos.length ?? 0));
+
+  const hayDibujos = trazos.length > 0 || trazosPropios.length > 0;
+  function limpiar() {
+    setLimpiado({ suyos: trazosPropios.length > 0, nexa: trazos.length > 0 });
+    if (trazosPropios.length > 0) alLimpiar();
+    if (trazos.length > 0) mandar("borrar");
+  }
+  function restaurar() {
+    if (limpiado?.suyos) alRestaurar();
+    if (limpiado?.nexa) mandar("deshacer");
+    setLimpiado(undefined);
+  }
+  // Con algo nuevo en el gráfico, deshacer la limpieza ya no tiene sentido.
+  useEffect(() => {
+    if (hayDibujos) setLimpiado(undefined);
+  }, [hayDibujos]);
 
   // Los precios y las zonas de un mercado no sirven en otro: se empieza de cero.
   useEffect(() => {
     control.current?.abort();
     setTurnos([]);
     setRecorrido(RECORRIDO);
+    setLimpiado(undefined);
     setError(undefined);
     setPendiente("");
   }, [seleccion?.mercado]);
-
-  // Los niveles de otra temporalidad ya no son los de la respuesta: se quitan los dibujos, no la conversación.
-  useEffect(() => {
-    mandar("caducar");
-  }, [seleccion?.temporalidad]);
 
   useEffect(() => {
     if (recorrido.dibujos !== "borrados") return;
     const alTeclear = (e: globalThis.KeyboardEvent) => {
       if (!esDeshacer(e) || e.defaultPrevented) return;
       e.preventDefault();
-      mandar("deshacer");
+      if (limpiado) restaurar();
+      else mandar("deshacer");
     };
     addEventListener("keydown", alTeclear, true); // Antes que los dibujos del trader.
     return () => removeEventListener("keydown", alTeclear, true);
-  }, [recorrido.dibujos]);
+  }, [recorrido.dibujos, limpiado]);
 
   useEffect(
     () => () => {
@@ -198,6 +216,7 @@ export default function Chat({
       setTurnos((antes) => [
         ...antes,
         {
+          temporalidad: seleccion.temporalidad,
           pregunta,
           pasos: respuesta.pasos,
           proveedor: respuesta.proveedor,
@@ -206,9 +225,8 @@ export default function Chat({
           sinFormato: respuesta.formato === "texto",
         },
       ]);
-      // Si entretanto se cambió de temporalidad, los niveles ya no son los de la pantalla.
-      const dibujos = temporalidad.current === seleccion.temporalidad ? "puestos" : "caducados";
-      setRecorrido((antes) => ({ ...RECORRIDO, dibujos, vuelta: antes.vuelta + 1 }));
+      setRecorrido((antes) => ({ ...RECORRIDO, vuelta: antes.vuelta + 1 }));
+      setLimpiado(undefined);
     } catch (fallo) {
       if (actual.signal.aborted) return;
       setError(fallo as Fallo);
@@ -229,6 +247,13 @@ export default function Chat({
     <div className="chat">
       <div className="titulo">
         <h2>Nexa</h2>
+        {(hayDibujos || limpiado) && (
+          // Es el mismo botón: así el foco no se pierde al limpiar ni al deshacer.
+          <Button className="discreto limpiar" onPress={limpiado && !hayDibujos ? restaurar : limpiar}>
+            {limpiado && !hayDibujos ? <Undo2 size={16} aria-hidden /> : <Eraser size={16} aria-hidden />}
+            {limpiado && !hayDibujos ? "Deshacer" : "Limpiar dibujos"}
+          </Button>
+        )}
       </div>
 
       <div ref={conversacion} className="conversacion" role="log" aria-label="Conversación con Nexa">
@@ -328,9 +353,9 @@ export default function Chat({
                     )}
                     {suyos.length > 0 && recorrido.dibujos === "puestos" && (
                       <BotonIcono
-                        nombre={porCopiar.length === 0 ? "Copiado a tus dibujos" : "Copiar a mis dibujos"}
-                        data-tope={porCopiar.length === 0 || undefined}
-                        onPress={() => alCopiar(porCopiar)}
+                        nombre={porCopiar.length === 0 ? "Copiado a tus dibujos" : sinSitio ? "No caben más dibujos" : "Copiar a mis dibujos"}
+                        data-tope={porCopiar.length === 0 || sinSitio || undefined}
+                        onPress={() => !sinSitio && alCopiar(porCopiar)}
                       >
                         <CopyPlus size={18} />
                       </BotonIcono>
@@ -342,6 +367,12 @@ export default function Chat({
                     )}
                   </div>
                 </>
+              )}
+              {esUltimo && trazos.length > 0 && turno.temporalidad !== seleccion?.temporalidad && (
+                <small className="suave">Niveles calculados en {turno.temporalidad}.</small>
+              )}
+              {esUltimo && sinSitio && suyos.length > 0 && (
+                <small className="suave">Para copiarlos, borra algún dibujo tuyo: caben {TRAZOS_MAXIMOS}.</small>
               )}
               {esUltimo && turno.sinFormato && <small className="suave">Nexa no pudo dibujar esta respuesta.</small>}
               {turno.modelo && (

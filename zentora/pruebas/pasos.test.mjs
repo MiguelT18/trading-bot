@@ -31,13 +31,6 @@ test("cambiar de paso o repetir vuelve a dibujar", () => {
   assert.deepEqual(recorrer(borrado, "repetir", 3), { paso: 1, dibujos: "puestos", vuelta: 1 });
 });
 
-test("los dibujos de otra temporalidad no vuelven", () => {
-  const caducado = recorrer(RECORRIDO, "caducar", 3);
-  for (const accion of ["siguiente", "repetir", "deshacer", "borrar"]) {
-    assert.equal(recorrer(caducado, accion, 3).dibujos, "caducados", accion);
-  }
-});
-
 test("Ctrl+Z deshace salvo al escribir en un campo", () => {
   const tecla = { key: "z", ctrlKey: true, metaKey: false, shiftKey: false, altKey: false, target: null };
   assert.ok(esDeshacer(tecla));

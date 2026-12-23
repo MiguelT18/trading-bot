@@ -169,3 +169,22 @@ def test_la_zona_del_trader_lleva_sus_dos_bordes_y_donde_esta():
 def test_no_se_repite_el_articulo_al_quitar_un_id():
     contestado = json.dumps({"pasos": [{"texto": "El precio_actual y la linea_maximos."}]})
     assert respuesta.interpretar(contestado, AMPLIOS, 2)["pasos"][0]["texto"] == "El precio actual y la línea de máximos."
+
+
+def test_un_paso_sin_dibujos_ni_precios_se_senala_por_lo_que_nombra():
+    def de(texto):
+        return [(d["tipo"], d["nivel"]) for d in dibujos_de(texto=texto)]
+
+    # La única línea de este caso baja: con «alcista» no se pinta, va el tramo de subida.
+    assert de("La tendencia de 15 minutos es alcista.") == [("velas", "tramo_subida")]
+    assert de("La tendencia es bajista.") == [("tendencia", "linea_maximos")]
+    assert de("Los máximos caen.") == [("tendencia", "linea_maximos")]
+    assert de("La zona de abajo aguanta.") == [("zona", "zona_abajo_1")]
+    assert de("Ahí hubo una barrida.") == [("barrida", "barrida_arriba_1")]
+    assert de("Faltan datos para decir más.") == []
+
+
+def test_el_articulo_concuerda_al_quitar_un_id():
+    contestado = json.dumps({"pasos": [{"texto": "Mira el tramo_subida, después del tramo_subida y junto al precio_actual."}]})
+    texto = respuesta.interpretar(contestado, AMPLIOS, 2)["pasos"][0]["texto"]
+    assert texto == "Mira la subida, después de la subida y junto al precio actual."

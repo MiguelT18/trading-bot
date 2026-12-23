@@ -200,7 +200,9 @@ export function BarraDibujo({ dibujos, decimales }: { dibujos: Dibujos; decimale
   if (herramienta) {
     return (
       <div className="barra-dibujo" role="group" aria-label={TIPOS_TRAZO[herramienta].nombre}>
-        <p role="status">{TIPOS_TRAZO[herramienta].ayuda}</p>
+        <p role="status">
+          {dibujos.trazos.length >= TRAZOS_MAXIMOS ? `Hay ${TRAZOS_MAXIMOS} dibujos, el máximo: borra alguno.` : TIPOS_TRAZO[herramienta].ayuda}
+        </p>
         <Button className="control" onPress={dibujos.ponerSinPuntero}>
           Ponerlo en el último precio
         </Button>

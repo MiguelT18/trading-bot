@@ -1076,6 +1076,12 @@ button {
   padding: 0 var(--e2) 0 var(--e4);
 }
 
+.limpiar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+}
+
 /* Pasos de la explicación */
 
 .paso {

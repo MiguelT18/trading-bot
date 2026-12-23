@@ -36,6 +36,7 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
   let base: LogicalRange | undefined; // La vista que había antes de desplazarse.
   let vueltaPintada = 0;
   let cuadro = 0;
+  let espera = 0;
   let apagado: ReturnType<typeof setTimeout>;
 
   // Una pastilla con la etiqueta, centrada en (x, y).
@@ -112,7 +113,8 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
     } else if (d.tipo === "tendencia" && y2 !== null && d.hora2 !== undefined) {
       const x2 = xDeHora(grafico, horas, d.hora2);
       if (x === null || x2 === null || x2 === x) return;
-      const fin = Math.max(anchura, x2);
+      // En una temporalidad mucho mayor los dos puntos casi coinciden: sin prolongar, o saldría casi vertical.
+      const fin = Math.abs(x2 - x) < 12 ? x2 : Math.max(anchura, x2);
       const hasta = x + (fin - x) * parte;
       linea(ctx, x, y, hasta, y + ((y2 - y) * (hasta - x)) / (x2 - x));
       for (const [px, py] of [[x, y], [x2, y2]]) {
@@ -245,12 +247,13 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
   function desplazar() {
     const escala = grafico?.timeScale();
     const visible = escala?.getVisibleLogicalRange();
-    if (!escala || !visible) return;
+    if (!escala || !visible || velas().length < 2) return;
     const horas = velas().map((v) => v.time);
     const indices = dibujos
       .filter((d) => !d.antiguo && CON_HORA.includes(d.tipo))
       .flatMap((d) => [d.hora, d.hora2 ?? d.hora])
-      .map((h) => indiceDeHora(horas, h));
+      // Lo anterior a las velas cargadas no se puede enseñar: se llega hasta la primera.
+      .map((h) => Math.min(horas.length - 1, Math.max(0, indiceDeHora(horas, h))));
     const desde = base ?? visible;
     const [min, max] = [Math.min(...indices), Math.max(...indices)];
     if (indices.length === 0 || (min >= desde.from && max <= desde.to)) {
@@ -284,9 +287,12 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
       desplazar();
       animar();
     },
-    /** Con otras velas, la vista guardada ya no sirve. */
-    olvidarVista() {
+    /** Con otras velas, la vista guardada ya no sirve: se vuelve a llevar el paso a la vista. */
+    otrasVelas() {
       base = undefined;
+      cancelAnimationFrame(espera);
+      // La librería recoloca la vista en el siguiente fotograma: antes se leería la de las velas anteriores.
+      espera = requestAnimationFrame(() => (espera = requestAnimationFrame(desplazar)));
     },
     /** Marca un momento el precio pulsado en el texto. */
     destacar(precio: number) {
@@ -302,6 +308,7 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
     },
     quitar() {
       cancelAnimationFrame(cuadro);
+      cancelAnimationFrame(espera);
       clearTimeout(apagado);
       serie.detachPrimitive(primitiva);
     },

@@ -104,7 +104,11 @@ export default function Grafico() {
     capa.current?.ponerVelas([]);
     setHayVelas(false);
     setEstado(CARGANDO);
-    localStorage.setItem("zentora", JSON.stringify([seleccion.mercado, seleccion.temporalidad]));
+    try {
+      localStorage.setItem("zentora", JSON.stringify([seleccion.mercado, seleccion.temporalidad]));
+    } catch {
+      // Almacén lleno o bloqueado: solo no se recuerda el mercado.
+    }
 
     const actualizar = async () => {
       try {
@@ -319,7 +323,7 @@ export default function Grafico() {
                 recienQuitada={retirada}
               />
             ),
-            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} decimales={mercado?.decimales ?? 2} />,
+            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
             ajustes: (
               <Ajustes
                 modelos={opciones?.modelos_chat ?? []}

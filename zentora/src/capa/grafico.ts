@@ -55,8 +55,8 @@ export function crearCapa(
     trazos,
     velas,
     ponerVelas(nuevas: readonly Vela[]) {
-      nexa.olvidarVista();
       serie.setData(nuevas as never);
+      nexa.otrasVelas();
     },
     actualizarVela(vela: Vela) {
       serie.update({ ...vela, time: vela.time as UTCTimestamp });

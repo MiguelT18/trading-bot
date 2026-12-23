@@ -127,6 +127,47 @@ def _de_los_precios(texto: str, citables: dict[str, dict], decimales: int, ultim
     return encontrados[:MAXIMO_DIBUJOS]
 
 
+def _de_las_palabras(texto: str, citables: dict[str, dict], decimales: int, ultimo: float) -> list[dict]:
+    """Si no hay dibujos ni precios, se señala lo que el texto nombra: tendencia, zonas, barridas u operación."""
+    dice = lambda patron: re.search(patron, texto, re.IGNORECASE)
+    pedidos = []
+    lineas = [i for i in ("linea_minimos", "linea_maximos") if i in citables]
+    if dice(r"tendencia|alcista|bajista|lateral|subiendo|bajando|máximos|mínimos"):
+        if dice(r"máximos|mínimos"):
+            elegidas = [i for i in lineas if dice("máximos" if i.endswith("maximos") else "mínimos")]
+        elif dice(r"lateral"):
+            elegidas = lineas
+        else:  # Solo una línea que vaya en el sentido que dice el texto; si no hay, el tramo.
+            sentido = "baja" if dice(r"bajista|bajando") else "sube"
+            tramo = "tramo_bajada" if sentido == "baja" else "tramo_subida"
+            elegidas = [i for i in lineas if citables[i].get("direccion") == sentido][:1] or [tramo]
+        pedidos += [("velas" if i.startswith("tramo") else "tendencia", i) for i in elegidas]
+    elif dice(r"subida|impulso"):
+        pedidos.append(("velas", "tramo_subida"))
+    elif dice(r"bajada|caída"):
+        pedidos.append(("velas", "tramo_bajada"))
+    if dice(r"\bzonas?\b|liquidez"):
+        lados = [lado for lado in ("abajo", "arriba") if dice(rf"\b{lado}\b")] or ["abajo", "arriba"]
+        pedidos += [("zona", f"zona_{lado}_1") for lado in lados]
+    if dice(r"barrida|barrió|mecha"):
+        pedidos.append(("barrida", next((i for i in citables if i.startswith("barrida_")), "")))
+    if dice(r"operación|tu stop|tu objetivo"):
+        pedidos.append(("riesgo", "entrada"))
+    if not pedidos and dice(r"precio actual"):
+        pedidos.append(("linea", "precio_actual"))
+    hechos = [_dibujo({"tipo": t, "nivel": i}, citables, decimales, ultimo) for t, i in pedidos]
+    return [d for d in hechos if d][:MAXIMO_DIBUJOS]
+
+
+def _con_articulo(escrito: str, articulo: str, resto: str) -> str:
+    antes = escrito.lower()
+    if antes in ("del", "al"):
+        junto = antes if articulo == "el" else f"{'de' if antes == 'del' else 'a'} la"
+    else:
+        junto = articulo
+    return f"{junto[0].upper() if escrito[0].isupper() else junto[0]}{junto[1:]} {resto}"
+
+
 def _sin_ids(texto: str, citables: dict[str, dict], decimales: int) -> str:
     """Los ids son para el programa: si el modelo los escribe, se cambian por el precio o por «tu dibujo»."""
     for id_, nivel in sorted(citables.items(), key=lambda par: -len(par[0])):
@@ -146,10 +187,11 @@ def _sin_ids(texto: str, citables: dict[str, dict], decimales: int) -> str:
         texto = re.sub(rf"\b{id_}\b\s*\(([\d.,]+)\)", r"\1", texto)
         if id_.startswith("tuyo_"):
             texto = re.sub(rf"\s*\({id_}\)", "", texto)  # «Tu zona (tuyo_1)» ya lo dice.
-        # «el precio_actual» no debe quedar en «el el precio actual».
+        # El artículo que traiga el texto se cambia por el del nombre: ni «el el precio» ni «del la subida».
         articulo, _, resto = nombre.partition(" ")
         if articulo in ("el", "la"):
-            texto = re.sub(rf"\b([Ee]l|[Ll]a) {id_}\b", lambda m, r=resto: f"{m[1]} {r}", texto)
+            texto = re.sub(rf"\b(del|al|el|la) {id_}\b", lambda m, a=articulo, r=resto: _con_articulo(m[1], a, r),
+                           texto, flags=re.IGNORECASE)
         texto = re.sub(rf"\b{id_}\b", nombre, texto)
     return texto
 
@@ -168,6 +210,7 @@ def interpretar(texto: str, citables: dict[str, dict], decimales: int) -> dict:
         validos = [_dibujo(d, citables, decimales, ultimo) for d in dibujos[:MAXIMO_DIBUJOS]] if isinstance(
             dibujos, list) else []
         hechos = [d for d in validos if d] or _de_los_precios(escrito, citables, decimales, ultimo)
+        hechos = hechos or _de_las_palabras(escrito, citables, decimales, ultimo)
         pasos.append({"texto": _sin_ids(escrito, citables, decimales), "dibujos": hechos})
     if pasos:
         return {"formato": "json", "pasos": pasos}
