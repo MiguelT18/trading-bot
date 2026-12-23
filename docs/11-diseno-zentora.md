@@ -74,8 +74,8 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   `texto`). Un dibujo cita un nivel por su id (o por un precio que coincide con uno); si no existe, se descarta. Si el JSON
   no vale, se muestra solo el texto. Hasta 5 pasos y 6 dibujos por paso.
 - **La app** (`zentora/src/componentes/Chat.tsx`) pinta la respuesta como texto, nunca como HTML. El chat es una pestaña
-  junto a «Operación», con estados de carga, error, sin conexión y cupo agotado. Cada paso se muestra con «Siguiente paso»
-  y dibuja a la vez sus líneas, flechas y notas (`dibujosChat.ts`), que se pueden borrar. De la operación solo envía precios
+  junto a «Operación», con estados de carga, error, sin conexión y cupo agotado. La última respuesta se ve paso a paso, y cada paso
+  dibuja sus líneas, flechas y notas (`dibujosChat.ts`), que se pueden borrar y recuperar. De la operación solo envía precios
   y lote: nunca el saldo ni el riesgo. Bajo el campo avisa de no escribir datos personales. Cómo se ve y el dictado:
   [Rediseño](17-rediseno-zentora.md).
 

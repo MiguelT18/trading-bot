@@ -86,6 +86,9 @@ del chat y si las opciones avanzadas están abiertas. La operación y la convers
   Con ratón, Intro envía y Mayús+Intro salta de línea; en pantallas táctiles se envía con el botón.
 - Estados: bienvenida con preguntas sugeridas (tocar una la envía), escribiendo, error, sin conexión y cupo agotado (la pregunta vuelve al
   campo).
+- La última respuesta se recorre paso a paso: anterior, siguiente, repetir desde el primero, borrar dibujos y progreso
+  («2 de 5»). El texto entra con una transición corta y el dibujo se traza; sin movimiento si el sistema lo pide.
+- Borrar los dibujos deja «Deshacer» en el mismo botón (también Ctrl+Z, salvo al escribir): vuelven al mismo paso.
 - Por debajo de 1024 px, «Ver en el gráfico» baja la hoja para ver lo que Nexa ha dibujado.
 - **Dictado (DEC-071):** reconocimiento de voz del navegador. Antes del primer uso se avisa de que el audio sale del
   equipo (en Chrome va a Google); el texto se revisa antes de enviarlo y el micrófono se cierra si el chat deja de

@@ -1,0 +1,40 @@
+// Por qué paso va la explicación de Nexa y qué pasa con sus dibujos (E7.20). Sin React: se prueba sola.
+export type Recorrido = {
+  paso: number; // Desde 1.
+  dibujos: "puestos" | "borrados" | "caducados"; // Caducados: son de otra temporalidad y no vuelven.
+  vuelta: number; // Sube al repetir o al llegar otra respuesta, para que los dibujos se tracen de nuevo.
+};
+export type Accion = "anterior" | "siguiente" | "repetir" | "borrar" | "deshacer" | "caducar";
+
+export const RECORRIDO: Recorrido = { paso: 1, dibujos: "puestos", vuelta: 0 };
+
+export function recorrer(r: Recorrido, accion: Accion, total: number): Recorrido {
+  const alMoverse = r.dibujos === "caducados" ? "caducados" : "puestos"; // Cambiar de paso vuelve a dibujar.
+  switch (accion) {
+    case "anterior":
+      return r.paso > 1 ? { ...r, paso: r.paso - 1, dibujos: alMoverse } : r;
+    case "siguiente":
+      return r.paso < total ? { ...r, paso: r.paso + 1, dibujos: alMoverse } : r;
+    case "repetir":
+      return { paso: 1, dibujos: alMoverse, vuelta: r.vuelta + 1 };
+    case "borrar":
+      return r.dibujos === "puestos" ? { ...r, dibujos: "borrados" } : r;
+    case "deshacer":
+      return r.dibujos === "borrados" ? { ...r, dibujos: "puestos" } : r; // Mismo paso, mismos dibujos.
+    case "caducar":
+      return { ...r, dibujos: "caducados" };
+  }
+}
+
+type Tecla = { key: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean; target: unknown };
+
+/** Ctrl+Z (o ⌘Z) fuera de un campo de texto: dentro, deshace lo escrito. */
+export function esDeshacer(e: Tecla) {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z") return false;
+  const destino = e.target as { closest?: (selector: string) => unknown } | null;
+  return !destino?.closest?.('input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]');
+}
+
+/** Cuánto va trazado un dibujo, de 0 a 1. */
+export const avance = (ahora: number, inicio: number, duracion: number) =>
+  duracion > 0 ? Math.min(1, Math.max(0, (ahora - inicio) / duracion)) : 1;

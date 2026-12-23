@@ -2,10 +2,23 @@
 
 // El chat con Nexa: la conversación arriba (tus mensajes a la derecha, los suyos a la izquierda) y el campo abajo.
 import type { ISeriesApi } from "lightweight-charts";
-import { ChartCandlestick, ChevronRight, CircleAlert, Mic, SendHorizontal, Square, Trash2, WifiOff } from "lucide-react";
+import {
+  ChartCandlestick,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  Mic,
+  RotateCcw,
+  SendHorizontal,
+  Square,
+  Trash2,
+  Undo2,
+  WifiOff,
+} from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Button } from "react-aria-components";
 
+import BotonIcono from "@/componentes/BotonIcono";
 import { crearDibujosChat } from "@/componentes/dibujosChat";
 import { useDictado } from "@/componentes/dictado";
 import { type Operacion, type PasoChat, type RespuestaChat, type Seleccion } from "@/lib/api";
@@ -20,6 +33,7 @@ import {
   type Mensaje,
 } from "@/lib/chat";
 import { useConectado } from "@/lib/disposicion";
+import { esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
 
 const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
 const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
@@ -69,11 +83,10 @@ export default function Chat({
   serie: RefObject<ISeriesApi<"Candlestick"> | null>;
 }) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
-  const [visibles, setVisibles] = useState(0); // Pasos mostrados de la última respuesta.
+  const [recorrido, setRecorrido] = useState(RECORRIDO); // Por dónde va la última respuesta.
   const [texto, setTexto] = useState("");
   const [pendiente, setPendiente] = useState(""); // La pregunta enviada que aún no tiene respuesta.
   const [error, setError] = useState<Fallo>();
-  const [borrados, setBorrados] = useState(false);
   const [porAvisar, setPorAvisar] = useState(false); // Antes del primer dictado se dice a dónde va el audio.
   const dibujos = useRef<{ serie: ISeriesApi<"Candlestick">; capa: ReturnType<typeof crearDibujosChat> }>(null);
   const control = useRef<AbortController>(null);
@@ -84,23 +97,34 @@ export default function Chat({
   const dictado = useDictado((oido) => setTexto(unirDictado(antesDeDictar.current, oido)));
 
   const ultimo = turnos.at(-1);
-  const trazos = ultimo && !borrados ? dibujosHasta(ultimo.pasos, visibles) : [];
-  const clave = JSON.stringify(trazos); // Se repinta solo si cambian los dibujos, no con cada letra escrita.
+  const trazos = ultimo && recorrido.dibujos === "puestos" ? dibujosHasta(ultimo.pasos, recorrido.paso) : [];
+  const clave = JSON.stringify([recorrido.vuelta, trazos]); // Se repinta solo si cambian los dibujos, no con cada letra.
+  const mandar = (accion: Accion) => setRecorrido((antes) => recorrer(antes, accion, ultimo?.pasos.length ?? 0));
 
   // Los precios y las zonas de un mercado no sirven en otro: se empieza de cero.
   useEffect(() => {
     control.current?.abort();
     setTurnos([]);
-    setVisibles(0);
+    setRecorrido(RECORRIDO);
     setError(undefined);
     setPendiente("");
-    setBorrados(false);
   }, [seleccion?.mercado]);
 
   // Los niveles de otra temporalidad ya no son los de la respuesta: se quitan los dibujos, no la conversación.
   useEffect(() => {
-    setBorrados(true);
+    mandar("caducar");
   }, [seleccion?.temporalidad]);
+
+  useEffect(() => {
+    if (recorrido.dibujos !== "borrados") return;
+    const alTeclear = (e: globalThis.KeyboardEvent) => {
+      if (!esDeshacer(e)) return;
+      e.preventDefault();
+      mandar("deshacer");
+    };
+    addEventListener("keydown", alTeclear);
+    return () => removeEventListener("keydown", alTeclear);
+  }, [recorrido.dibujos]);
 
   useEffect(
     () => () => {
@@ -113,14 +137,14 @@ export default function Chat({
   useEffect(() => {
     if (!serie.current) return;
     if (dibujos.current?.serie !== serie.current) dibujos.current = { serie: serie.current, capa: crearDibujosChat(serie.current) };
-    dibujos.current.capa.pintar(trazos);
+    dibujos.current.capa.pintar(trazos, recorrido.vuelta);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `clave` ya representa a `trazos`.
   }, [clave, serie]);
 
   useEffect(() => {
     const lista = conversacion.current;
     if (lista) lista.scrollTop = lista.scrollHeight;
-  }, [turnos, visibles, pendiente, error]);
+  }, [turnos, recorrido.paso, pendiente, error]);
 
   // Si el chat deja de verse (otra pestaña o panel cerrado), el micrófono no se queda abierto.
   useEffect(() => {
@@ -170,8 +194,7 @@ export default function Chat({
           sinFormato: respuesta.formato === "texto",
         },
       ]);
-      setVisibles(1);
-      setBorrados(false);
+      setRecorrido((antes) => ({ ...RECORRIDO, vuelta: antes.vuelta + 1 }));
     } catch (fallo) {
       if (actual.signal.aborted) return;
       setError(fallo as Fallo);
@@ -192,11 +215,6 @@ export default function Chat({
     <div className="chat">
       <div className="titulo">
         <h2>Nexa</h2>
-        {trazos.length > 0 && (
-          <Button className="discreto" onPress={() => setBorrados(true)}>
-            <Trash2 size={16} aria-hidden /> Borrar dibujos
-          </Button>
-        )}
       </div>
 
       <div ref={conversacion} className="conversacion" role="log" aria-label="Conversación con Nexa">
@@ -217,35 +235,77 @@ export default function Chat({
         )}
         {turnos.map((turno, n) => {
           const esUltimo = n === turnos.length - 1;
-          const pasos = esUltimo ? turno.pasos.slice(0, visibles) : turno.pasos;
           return (
             <div key={n} className="turno">
               <p className="burbuja mia">
                 <span className="solo-lector">Tú: </span>
                 {turno.pregunta}
               </p>
-              {pasos.map((paso, i) => (
-                <p key={i} className="burbuja suya">
-                  <span className="solo-lector">Nexa: </span>
-                  {turno.pasos.length > 1 && <small>Paso {i + 1}. </small>}
-                  {paso.texto}
-                </p>
-              ))}
-              {esUltimo && (
-                <div className="acciones">
-                  {visibles < turno.pasos.length && (
-                    <Button className="control" onPress={() => setVisibles(visibles + 1)}>
-                      Siguiente paso ({visibles} de {turno.pasos.length})
-                      <ChevronRight size={16} aria-hidden />
-                    </Button>
-                  )}
-                  {trazos.length > 0 && (
-                    <Button className="control ver-grafico" data-ver-grafico="">
-                      <ChartCandlestick size={16} aria-hidden />
-                      Ver en el gráfico
-                    </Button>
-                  )}
-                </div>
+              {!esUltimo ? (
+                turno.pasos.map((paso, i) => (
+                  <p key={i} className="burbuja suya">
+                    <span className="solo-lector">Nexa: </span>
+                    {turno.pasos.length > 1 && <small>Paso {i + 1}. </small>}
+                    {paso.texto}
+                  </p>
+                ))
+              ) : (
+                <>
+                  {/* La clave hace que cada paso entre con su transición y que el lector de pantalla lo lea. */}
+                  <p key={`${recorrido.vuelta}-${recorrido.paso}`} className="burbuja suya paso">
+                    <span className="solo-lector">Nexa: </span>
+                    {turno.pasos[recorrido.paso - 1].texto}
+                  </p>
+                  <div className="mandos" role="group" aria-label="Pasos de la explicación">
+                    {turno.pasos.length > 1 && (
+                      <>
+                        <BotonIcono nombre={recorrido.paso === 1 ? "Es el primer paso" : "Paso anterior"} data-tope={recorrido.paso === 1 || undefined} onPress={() => mandar("anterior")}>
+                          <ChevronLeft size={18} />
+                        </BotonIcono>
+                        <span className="progreso">
+                          <span>
+                            {recorrido.paso} de {turno.pasos.length}
+                          </span>
+                          <span className="tramos" aria-hidden>
+                            {turno.pasos.map((_, i) => (
+                              <i key={i} data-hecho={i < recorrido.paso || undefined} />
+                            ))}
+                          </span>
+                        </span>
+                        <BotonIcono
+                          nombre={recorrido.paso === turno.pasos.length ? "Es el último paso" : "Paso siguiente"}
+                          data-tope={recorrido.paso === turno.pasos.length || undefined}
+                          onPress={() => mandar("siguiente")}
+                        >
+                          <ChevronRight size={18} />
+                        </BotonIcono>
+                        <BotonIcono nombre="Repetir la explicación" onPress={() => mandar("repetir")}>
+                          <RotateCcw size={18} />
+                        </BotonIcono>
+                      </>
+                    )}
+                    {(trazos.length > 0 || recorrido.dibujos === "borrados") && (
+                      // Es el mismo botón: así el foco no se pierde al borrar ni al deshacer.
+                      <BotonIcono
+                        nombre={recorrido.dibujos === "borrados" ? "Deshacer" : "Borrar dibujos"}
+                        onPress={() => mandar(recorrido.dibujos === "borrados" ? "deshacer" : "borrar")}
+                      >
+                        {recorrido.dibujos === "borrados" ? (
+                          <span className="deshacer">
+                            <Undo2 size={18} /> Deshacer
+                          </span>
+                        ) : (
+                          <Trash2 size={18} />
+                        )}
+                      </BotonIcono>
+                    )}
+                    {trazos.length > 0 && (
+                      <BotonIcono nombre="Ver en el gráfico" className="icono ver-grafico" data-ver-grafico="">
+                        <ChartCandlestick size={18} />
+                      </BotonIcono>
+                    )}
+                  </div>
+                </>
               )}
               {esUltimo && turno.sinFormato && <small className="suave">Nexa no pudo dibujar esta respuesta.</small>}
               {turno.modelo && (

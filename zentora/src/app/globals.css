@@ -796,10 +796,75 @@ button {
   padding: 0 var(--e2) 0 var(--e4);
 }
 
-.chat .discreto {
-  display: inline-flex;
+/* Pasos de la explicación */
+
+.paso {
+  animation: aparecer var(--medio) ease-out;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.mandos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mandos .icono[data-tope] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.mandos .icono[data-tope][data-hovered] {
+  background: none;
+  color: var(--suave);
+}
+
+.progreso {
+  display: grid;
+  justify-items: center;
+  gap: var(--e1);
+  min-width: 3.5rem;
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.tramos {
+  display: flex;
+  gap: 2px;
+}
+
+.tramos i {
+  width: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--superficie-3);
+  transition: background-color var(--medio);
+}
+
+.tramos i[data-hecho] {
+  background: var(--acento);
+}
+
+.deshacer {
+  display: flex;
   align-items: center;
   gap: var(--e1);
+  padding: 0 var(--e1);
+}
+
+.rotulo {
+  padding: var(--e1) var(--e2);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio);
+  background: var(--superficie-2);
+  box-shadow: var(--sombra);
+  font-size: var(--t12);
 }
 
 .conversacion {
