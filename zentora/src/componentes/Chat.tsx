@@ -137,7 +137,7 @@ export default function Chat({
   useEffect(() => {
     if (!serie.current) return;
     if (dibujos.current?.serie !== serie.current) dibujos.current = { serie: serie.current, capa: crearDibujosChat(serie.current) };
-    dibujos.current.capa.pintar(trazos, recorrido.vuelta);
+    dibujos.current.capa.pintar(trazos, recorrido.vuelta, ultimo?.pasos[recorrido.paso - 1]?.dibujos.length ?? 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `clave` ya representa a `trazos`.
   }, [clave, serie]);
 
@@ -300,7 +300,7 @@ export default function Chat({
                       </BotonIcono>
                     )}
                     {trazos.length > 0 && (
-                      <BotonIcono nombre="Ver en el gráfico" className="icono ver-grafico" data-ver-grafico="">
+                      <BotonIcono nombre="Ver en el gráfico" className="icono ver-grafico" data-ver-grafico="" onPress={() => mandar("ver")}>
                         <ChartCandlestick size={18} />
                       </BotonIcono>
                     )}

@@ -111,14 +111,19 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
   }
 
   return {
-    pintar(nuevos: DibujoChat[], vuelta: number) {
+    /** `delPaso`: cuántos dibujos del final son del paso que se enseña. */
+    pintar(nuevos: DibujoChat[], vuelta: number, delPaso: number) {
       cancelAnimationFrame(cuadro);
-      // Lo que ya estaba no se vuelve a trazar, salvo al repetir la explicación.
-      const antes = new Map(vuelta === vueltaPintada ? dibujos.map((d) => [clave(d), d.inicio]) : []);
+      // En cada vuelta se trazan los del paso; los de los anteriores ya están puestos.
+      const otraVuelta = vuelta !== vueltaPintada;
+      const antes = new Map(dibujos.map((d) => [clave(d), d.inicio]));
       vueltaPintada = vuelta;
       const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const ahora = performance.now();
-      dibujos = nuevos.map((d) => ({ ...d, inicio: antes.get(clave(d)) ?? (quieto ? -TRAZO_MS : ahora) }));
+      dibujos = nuevos.map((d, i) => {
+        if (otraVuelta) return { ...d, inicio: !quieto && i >= nuevos.length - delPaso ? ahora : -TRAZO_MS };
+        return { ...d, inicio: antes.get(clave(d)) ?? -TRAZO_MS }; // Al deshacer vuelven como estaban.
+      });
       eje = dibujos
         .filter((d) => d.tipo !== "flecha")
         .map((d) => ({

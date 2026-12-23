@@ -2,9 +2,9 @@
 export type Recorrido = {
   paso: number; // Desde 1.
   dibujos: "puestos" | "borrados" | "caducados"; // Caducados: son de otra temporalidad y no vuelven.
-  vuelta: number; // Sube al repetir o al llegar otra respuesta, para que los dibujos se tracen de nuevo.
+  vuelta: number; // Sube cada vez que se enseña un paso, para que sus dibujos se tracen de nuevo.
 };
-export type Accion = "anterior" | "siguiente" | "repetir" | "borrar" | "deshacer" | "caducar";
+export type Accion = "anterior" | "siguiente" | "repetir" | "ver" | "borrar" | "deshacer" | "caducar";
 
 export const RECORRIDO: Recorrido = { paso: 1, dibujos: "puestos", vuelta: 0 };
 
@@ -12,11 +12,13 @@ export function recorrer(r: Recorrido, accion: Accion, total: number): Recorrido
   const alMoverse = r.dibujos === "caducados" ? "caducados" : "puestos"; // Cambiar de paso vuelve a dibujar.
   switch (accion) {
     case "anterior":
-      return r.paso > 1 ? { ...r, paso: r.paso - 1, dibujos: alMoverse } : r;
+      return r.paso > 1 ? { paso: r.paso - 1, dibujos: alMoverse, vuelta: r.vuelta + 1 } : r;
     case "siguiente":
-      return r.paso < total ? { ...r, paso: r.paso + 1, dibujos: alMoverse } : r;
+      return r.paso < total ? { paso: r.paso + 1, dibujos: alMoverse, vuelta: r.vuelta + 1 } : r;
     case "repetir":
       return { paso: 1, dibujos: alMoverse, vuelta: r.vuelta + 1 };
+    case "ver": // Al ir al gráfico, el paso se vuelve a enseñar.
+      return { ...r, vuelta: r.vuelta + 1 };
     case "borrar":
       return r.dibujos === "puestos" ? { ...r, dibujos: "borrados" } : r;
     case "deshacer":

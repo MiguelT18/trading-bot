@@ -19,6 +19,12 @@ test("deshacer devuelve los dibujos en el mismo paso", () => {
   assert.deepEqual(recorrer(borrado, "deshacer", 3), dos);
 });
 
+test("cada vez que se enseña un paso, también al retroceder, sube la vuelta", () => {
+  let r = RECORRIDO;
+  const vueltas = ["siguiente", "siguiente", "anterior", "siguiente", "ver"].map((a) => (r = recorrer(r, a, 3)).vuelta);
+  assert.deepEqual(vueltas, [1, 2, 3, 4, 5]);
+});
+
 test("cambiar de paso o repetir vuelve a dibujar", () => {
   const borrado = recorrer({ ...RECORRIDO, paso: 2 }, "borrar", 3);
   assert.equal(recorrer(borrado, "siguiente", 3).dibujos, "puestos");
