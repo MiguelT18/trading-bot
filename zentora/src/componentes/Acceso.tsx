@@ -90,6 +90,7 @@ function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Us
       <header className="marca">
         <h1>Zentora</h1>
         <p>El gráfico en vivo y una guía que te explica lo que pasó. No predice ni opera.</p>
+        <Link href="/inicio">Ver la presentación</Link>
       </header>
 
       <Form className="tarjeta" onSubmit={entrar} aria-labelledby="titulo-entrar">
