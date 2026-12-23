@@ -9,6 +9,7 @@ import { crearCapa, type Arrastre, type Capa } from "@/capa/grafico";
 import { useCuenta } from "@/componentes/Acceso";
 import Ajustes, { AUTOMATICO } from "@/componentes/Ajustes";
 import Apuntar from "@/componentes/Apuntar";
+import BotonAspecto from "@/componentes/Aspecto";
 import { BotonCapas, useAnalisis } from "@/componentes/Analisis";
 import Barridas from "@/componentes/Barridas";
 import BotonIcono from "@/componentes/BotonIcono";
@@ -22,6 +23,7 @@ import MenuCuenta from "@/componentes/MenuCuenta";
 import Panel, { type Pestana } from "@/componentes/Panel";
 import SelectorMercado from "@/componentes/SelectorMercado";
 import Temporalidad from "@/componentes/Temporalidad";
+import { esAspecto, type Aspecto } from "@/lib/aspectos";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
 import { cuando } from "@/lib/eventos";
@@ -53,6 +55,7 @@ export default function Grafico() {
   const [pestana, setPestana] = useGuardado<Pestana>("zentora-pestana", "ficha", (p) =>
     ["ficha", "chat", "ajustes"].includes(p as string),
   );
+  const [aspecto, setAspecto] = useGuardado<Aspecto>("zentora-aspecto", "velas", esAspecto);
   const [modelo, setModelo] = useState(AUTOMATICO);
   const [arrastre, setArrastre] = useState<Arrastre>();
   const [moviendo, setMoviendo] = useState(false); // Al arrastrar el gráfico, los controles se apartan.
@@ -89,6 +92,8 @@ export default function Grafico() {
   }, [tema]);
 
   const dibujos = useDibujos(seleccion?.mercado, capa);
+
+  useEffect(() => capa.current?.ponerAspecto(aspecto), [aspecto]);
 
   // Las opciones se piden hasta que el servicio de Python esté arriba.
   useEffect(() => {
@@ -350,6 +355,7 @@ export default function Grafico() {
           <SelectorMercado valor={seleccion?.mercado} mercados={opciones?.mercados} alElegir={elegir("mercado")} />
           <Temporalidad valor={seleccion?.temporalidad} opciones={opciones?.temporalidades} alElegir={elegir("temporalidad")} />
           <span className="hueco" />
+          <BotonAspecto valor={aspecto} alElegir={setAspecto} />
           <BotonDibujar dibujos={dibujos} decimales={mercado?.decimales ?? 2} />
           <BotonCapas {...analisis} />
         </div>

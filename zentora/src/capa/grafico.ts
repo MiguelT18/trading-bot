@@ -1,11 +1,13 @@
 // La capa propia de Zentora sobre Lightweight Charts (E7.15, DEC-069): solo esta carpeta conoce la librería.
 import { CandlestickSeries, createChart, type MouseEventParams, type UTCTimestamp } from "lightweight-charts";
 
+import { crearAspecto } from "@/capa/aspecto";
 import { crearLineas, type Arrastre } from "@/capa/lineas";
 import { crearDibujosChat } from "@/capa/nexa";
 import { crearTrazos } from "@/capa/trazos";
 import { crearDibujos } from "@/capa/zonas";
 import type { Campo, Vela } from "@/lib/api";
+import type { Aspecto } from "@/lib/aspectos";
 import { precio as cifra } from "@/lib/formato";
 import { color } from "@/lib/tema";
 
@@ -19,17 +21,6 @@ const coloresDelGrafico = () => ({
   layout: { background: { color: color("fondo-grafico") }, textColor: color("suave") },
   grid: { vertLines: { visible: false }, horzLines: { color: color("rejilla") } },
 });
-// Alcistas huecas y bajistas rellenas: se distinguen sin el color.
-const coloresDeVelas = () => ({
-  upColor: color("fondo-grafico"),
-  borderUpColor: color("sube"),
-  wickUpColor: color("sube"),
-  downColor: color("baja"),
-  borderDownColor: color("baja"),
-  wickDownColor: color("baja"),
-  priceLineColor: color("suave"),
-});
-
 export function crearCapa(
   contenedor: HTMLElement,
   alArrastrar: (campo: Campo, precio: number) => void,
@@ -43,7 +34,9 @@ export function crearCapa(
     localization: { locale: "es-ES" },
   });
   api.applyOptions({ layout: { fontSize: 12 } });
-  const serie = api.addSeries(CandlestickSeries, coloresDeVelas());
+  const serie = api.addSeries(CandlestickSeries);
+  const aspecto = crearAspecto(api, serie);
+  aspecto.colorear();
   const lineas = crearLineas(api, serie, contenedor, alArrastrar, alSeguir);
   const zonas = crearDibujos(serie);
   const nexa = crearDibujosChat(serie);
@@ -60,22 +53,27 @@ export function crearCapa(
     nexa,
     trazos,
     velas,
+    ponerAspecto(nuevo: Aspecto) {
+      aspecto.elegir(nuevo);
+    },
     /** Al cambiar de tema: el lienzo guarda los colores con los que se creó. */
     repintar() {
       api.applyOptions(coloresDelGrafico());
-      serie.applyOptions(coloresDeVelas());
+      aspecto.colorear();
       lineas.repintar();
       zonas.repintar();
     },
     ponerVelas(nuevas: readonly Vela[]) {
       serie.setData(nuevas as never);
+      aspecto.llenar();
       nexa.otrasVelas();
     },
     actualizarVela(vela: Vela, anterior = false) {
       serie.update({ ...vela, time: vela.time as UTCTimestamp }, anterior);
+      aspecto.actualizar(vela, anterior);
     },
     formato(decimales: number) {
-      serie.applyOptions({ priceFormat: { type: "price", precision: decimales, minMove: 10 ** -decimales } });
+      aspecto.formato({ type: "price", precision: decimales, minMove: 10 ** -decimales });
       api.applyOptions({ localization: { priceFormatter: (p: number) => cifra(p, decimales) } });
     },
     /** Dónde cae un precio en una vela, en píxeles; nada si queda fuera de la vista. */
