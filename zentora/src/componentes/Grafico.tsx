@@ -21,6 +21,7 @@ import Selector from "@/componentes/Selector";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
 import { useFicha } from "@/lib/ficha";
+import { SESION_TERMINADA } from "@/lib/cuenta";
 import { siNo, useGuardado } from "@/lib/guardado";
 import { describirOperacion } from "@/lib/formato";
 
@@ -183,6 +184,7 @@ export default function Grafico() {
 
   // Punto de partida: compra al último precio, con el stop a dos velas típicas y el objetivo al doble.
   function colocar() {
+    dispatchEvent(new Event(SESION_TERMINADA)); // Si la sesión ya no vale, se vuelve a la entrada.
     const velas = (capa.current?.velas() ?? []).slice(-50);
     const ultima = velas.at(-1);
     if (!ultima || !mercado) return;

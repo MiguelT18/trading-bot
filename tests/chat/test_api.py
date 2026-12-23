@@ -56,7 +56,7 @@ def montar(tmp_path, monkeypatch):
         modelo_falso = modelo_falso or Modelo()
         ajustes = Ajustes.de(CONFIG)
         chat = Chat(ajustes, lambda nombre: clave, Cupo(tmp_path / "cupo.json"), modelo_falso) if con_chat else None
-        web = servidor.crear(velas, 0, CONFIG, chat)
+        web = servidor.crear(velas, 0, CONFIG, chat, exigir_cuenta=False)
         threading.Thread(target=web.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         abiertos.append(web)
         return f"http://127.0.0.1:{web.server_address[1]}", modelo_falso

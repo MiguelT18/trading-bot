@@ -124,11 +124,10 @@ def test_salir_termina_la_sesion(montar):
     assert pedir(url, "/api/perfil", cookie=cookie)[0] == 401
 
 
-def test_sin_cuentas_configuradas_la_app_funciona_como_antes(montar):
-    url, _, _ = montar(con_cuenta=False)
+def test_sin_cuentas_configuradas_nexa_no_responde(montar):
+    url, _, modelo = montar(con_cuenta=False)
     assert pedir(url, "/api/sesion")[1] == {"activa": False, "usuario": None}
-    estado, datos, _ = pedir(url, "/api/chat", PREGUNTA)
-    assert estado == 200 and "guardado" not in datos
+    assert pedir(url, "/api/chat", PREGUNTA)[0] == 503 and modelo.enviados == []
     assert pedir(url, "/api/perfil")[0] == 503
 
 

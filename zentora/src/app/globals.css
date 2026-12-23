@@ -1674,6 +1674,14 @@ button {
   padding: var(--e4);
 }
 
+.acceso .conectando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+  text-align: center;
+}
+
 .acceso .tarjeta {
   display: grid;
   gap: var(--e2);

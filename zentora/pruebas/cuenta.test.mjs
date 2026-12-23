@@ -22,7 +22,7 @@ test("el resultado en R lleva su signo", () => {
   assert.equal(resultado(0), "0 R");
 });
 
-test("con una API sin cuentas la app sigue funcionando, y con la API caída espera", async (t) => {
+test("una API sin cuentas no deja a nadie dentro, y con la API caída espera", async (t) => {
   t.mock.method(globalThis, "fetch", async () => new Response('{"error": "No existe."}', { status: 404 }));
   assert.deepEqual(await leerSesion(), { activa: false, usuario: null });
   t.mock.method(globalThis, "fetch", async () => new Response("", { status: 502 }));

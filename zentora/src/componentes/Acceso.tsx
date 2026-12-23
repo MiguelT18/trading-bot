@@ -1,6 +1,6 @@
 "use client";
 
-// La puerta de entrada: si Nexa tiene cuentas activas, hay que iniciar sesión antes de ver Zentora.
+// La puerta de entrada: sin iniciar sesión no se ve Zentora (ni chat ni operaciones).
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 
@@ -10,7 +10,7 @@ const REINTENTO_MS = 3000;
 
 type Cuenta = { usuario: Usuario; salir: () => void };
 const Contexto = createContext<Cuenta | null>(null);
-/** null si Nexa funciona sin cuentas. */
+/** null solo fuera de la puerta de entrada. */
 export const useCuenta = () => useContext(Contexto);
 
 export default function Acceso({ children }: { children: ReactNode }) {
@@ -47,19 +47,19 @@ export default function Acceso({ children }: { children: ReactNode }) {
   if (!sesion) {
     return (
       <main className="acceso">
-        <p className="suave" role="status">
+        <p className="suave conectando" role="status">
           <LoaderCircle className="girando" size={20} aria-hidden /> {fallo ? `${fallo} Reintentando…` : "Cargando…"}
         </p>
       </main>
     );
   }
-  if (sesion.activa && !sesion.usuario) return <Entrada alEntrar={(usuario) => setSesion({ activa: true, usuario })} />;
-  return (
-    <Contexto.Provider value={sesion.usuario && { usuario: sesion.usuario, salir }}>{children}</Contexto.Provider>
-  );
+  if (!sesion.usuario) {
+    return <Entrada activa={sesion.activa} alEntrar={(usuario) => setSesion({ activa: true, usuario })} />;
+  }
+  return <Contexto.Provider value={{ usuario: sesion.usuario, salir }}>{children}</Contexto.Provider>;
 }
 
-function Entrada({ alEntrar }: { alEntrar: (usuario: Usuario) => void }) {
+function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Usuario) => void }) {
   const [ver, setVer] = useState(false);
   const [entrando, setEntrando] = useState(false);
   const [error, setError] = useState("");
@@ -86,6 +86,12 @@ function Entrada({ alEntrar }: { alEntrar: (usuario: Usuario) => void }) {
       <form className="tarjeta" onSubmit={entrar}>
         <h1>Zentora</h1>
         <h2>Iniciar sesión</h2>
+        {!activa && (
+          <p className="error" role="alert">
+            Nexa todavía no tiene las cuentas activas. Sigue «Cómo se configura» en docs/18-cuenta-y-perfil.md y reinicia
+            la API.
+          </p>
+        )}
         <label htmlFor="usuario">Usuario</label>
         <input
           id="usuario"
@@ -121,7 +127,7 @@ function Entrada({ alEntrar }: { alEntrar: (usuario: Usuario) => void }) {
             {error}
           </p>
         )}
-        <button type="submit" className="control principal" disabled={entrando}>
+        <button type="submit" className="control principal" disabled={entrando || !activa}>
           {entrando ? "Entrando…" : "Entrar"}
         </button>
         <p className="suave">

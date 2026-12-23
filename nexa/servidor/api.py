@@ -32,7 +32,7 @@ ESTADO_CHAT = {
 
 def crear(
     velas: Velas, puerto: int, config: dict | None = None, chat: Chat | None = None,
-    cuenta: cuenta_api.Cuenta | None = None,
+    cuenta: cuenta_api.Cuenta | None = None, exigir_cuenta: bool = True,  # False solo en pruebas del chat.
 ) -> ThreadingHTTPServer:
     class Peticion(BaseHTTPRequestHandler):
         def _anfitrion_valido(self) -> bool:
@@ -164,6 +164,8 @@ def crear(
             except ValueError as error:
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
             sesion = None
+            if cuenta is None and exigir_cuenta:
+                return self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Las cuentas no están configuradas."})
             if cuenta is not None:  # Antes de preguntar: sin sesión no se gasta cupo.
                 try:
                     sesion = cuenta.sesion(self.headers.get("Cookie"))
@@ -307,7 +309,7 @@ def servir(puerto: int, config: dict) -> None:
     except ValueError as error:
         raise SystemExit(f".env: {error}") from None
     print("Cuentas activas: se pide iniciar sesión." if cuenta else
-          "Sin cuentas: faltan SUPABASE_URL o SUPABASE_ANON_KEY en .env. No se guarda nada.", flush=True)
+          "Sin cuentas: faltan SUPABASE_URL o SUPABASE_ANON_KEY en .env. La app no deja entrar y el chat no responde.", flush=True)
     servidor = crear(Velas(simbolos), puerto, config, chat, cuenta)
     print(
         f"API de Nexa en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",

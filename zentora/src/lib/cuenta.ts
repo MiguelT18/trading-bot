@@ -38,7 +38,7 @@ export type Perfil = {
 
 export const SESION_TERMINADA = "zentora-sesion"; // Evento: hay que volver a comprobar la sesión.
 
-/** Una API anterior a las cuentas no tiene la ruta: la app sigue como antes, sin ellas. */
+/** Una API anterior a las cuentas no tiene la ruta: cuenta como sin cuentas, y no se puede entrar. */
 export async function leerSesion(): Promise<Sesion> {
   const respuesta = await fetch("/api/sesion", { cache: "no-store" }).catch(() => null);
   if (respuesta?.status === 404) return { activa: false, usuario: null };

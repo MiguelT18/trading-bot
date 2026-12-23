@@ -20,15 +20,16 @@ es antes de spread, swap y comisiones.
 3. Crear la cuenta: `python scripts/alta_usuario.py <correo> "<nombre>"` (usa `SUPABASE_SERVICE_ROLE_KEY`).
 4. Reiniciar `python -m nexa servir`.
 
-Sin las dos variables del paso 2, la app funciona como antes: no pide acceso y no guarda nada. Lo mismo ocurre si la API
-en marcha es anterior a las cuentas.
+**Sin iniciar sesión no se puede usar Zentora** (petición de Miguel, 2026-12-23). Si faltan las dos variables del paso 2, o
+la API en marcha es anterior a las cuentas, la pantalla de acceso lo dice y no deja entrar; `POST /api/chat` responde 503.
 
 ## Seguridad
 - La app solo habla con la API de Nexa. Los tokens de Supabase se quedan en la memoria de Python; el navegador recibe una
   cookie `HttpOnly` y `SameSite=Strict` con un identificador al azar. Al reiniciar la API hay que volver a entrar.
 - Nexa usa la clave pública y el token de cada persona: las reglas por fila (RLS) solo dejan ver lo propio.
 - Tras 5 entradas fallidas en un minuto hay que esperar.
-- Con cuentas activas, el chat, las operaciones y el perfil exigen sesión. Las velas y la ficha no.
+- El chat, las operaciones y el perfil exigen sesión en la API. Las velas y la ficha no la exigen en la API, pero la app
+  no las muestra sin entrar.
 - No se guarda el saldo ni el riesgo en % del trader.
 - Desde «Perfil» se puede borrar una operación o todo lo guardado.
 
