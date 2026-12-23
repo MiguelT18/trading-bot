@@ -2043,50 +2043,12 @@ button {
   text-align: center;
 }
 
-.acceso .recordar {
-  display: flex;
-  align-items: center;
-  gap: var(--e2);
-  min-height: var(--toque);
-  color: var(--texto);
-  font-size: var(--t14);
-  cursor: pointer;
-}
-
-.acceso .recordar input {
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  flex: none;
-}
-
 .acceso .principal:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-.acceso .tarjeta {
-  display: grid;
-  gap: var(--e2);
-  width: min(22rem, calc(100vw - 2 * var(--e4)));
-  padding: var(--e6);
-  border-radius: var(--radio-panel);
-  background: var(--superficie-1);
-}
-
-.acceso label {
-  margin-block-start: var(--e2);
-  color: var(--suave);
-  font-size: var(--t12);
-}
-
-.acceso .principal {
-  margin-block: var(--e3) var(--e2);
-}
-
-.acceso input,
+.acceso .dato input,
 .apuntar textarea,
 .perfil input {
   width: 100%;
@@ -2098,10 +2060,265 @@ button {
   font-size: var(--t16); /* Menos de 16 px hace que el iPhone amplíe la página. */
 }
 
-.clave {
+/* La puerta de entrada. Una columna; con sitio, la presentación a la izquierda y el formulario a la derecha. El body no
+   se desplaza, así que lo hace ella. */
+.acceso.puerta {
+  grid-template-columns: minmax(0, 22rem);
+  grid-template-areas: "marca" "entrar" "nueva";
+  gap: var(--e6);
+  place-content: safe center;
+  height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.puerta .marca {
+  grid-area: marca;
+}
+
+.puerta .marca h1 {
+  margin: 0 0 var(--e2);
+  font-size: var(--t26);
+  letter-spacing: -0.01em;
+}
+
+.puerta .marca p {
+  color: var(--suave);
+  font-size: var(--t16);
+  text-wrap: pretty;
+}
+
+.puerta .tarjeta {
+  grid-area: entrar;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--e4);
+  align-content: start;
+  padding: var(--e6);
+  border-radius: var(--radio-panel);
+  background: var(--superficie-1);
+}
+
+.puerta .tarjeta h2 {
+  font-size: var(--t20);
+}
+
+.puerta .dato {
+  display: grid;
   gap: var(--e1);
+}
+
+.puerta .dato label {
+  font-weight: 600;
+}
+
+.puerta .dato input[data-invalid] {
+  border-color: var(--baja);
+}
+
+.puerta .error {
+  font-size: var(--t12);
+}
+
+/* El autocompletado del navegador no repinta el campo, y Edge no añade un segundo ojo. */
+.puerta input:autofill {
+  -webkit-text-fill-color: var(--texto);
+  box-shadow: inset 0 0 0 100vmax var(--superficie-2);
+}
+
+.puerta input::-ms-reveal {
+  display: none;
+}
+
+.con-boton {
+  position: relative;
+}
+
+.puerta .con-boton input {
+  padding-inline-end: var(--toque);
+}
+
+.con-boton button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: var(--toque);
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--suave);
+}
+
+.con-boton button:hover {
+  color: var(--texto);
+}
+
+.con-boton button:focus-visible {
+  outline-offset: -4px;
+}
+
+.casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e3);
+  min-height: var(--toque);
+  padding-block: var(--e1);
+  cursor: pointer;
+}
+
+.casilla small {
+  display: block;
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.casilla .caja {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--suave);
+  border-radius: 6px;
+  color: transparent;
+  transition:
+    background-color var(--rapido),
+    border-color var(--rapido);
+}
+
+.casilla[data-hovered] .caja {
+  border-color: var(--texto);
+}
+
+.casilla[data-selected] .caja {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+
+.casilla[data-focus-visible] {
+  outline: none;
+}
+
+.casilla[data-focus-visible] .caja {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.puerta .principal {
+  width: 100%;
+}
+
+.puerta .legales {
+  color: var(--suave);
+  font-size: var(--t12);
+  text-align: center;
+}
+
+.puerta a,
+.legal a {
+  color: var(--acento);
+  text-underline-offset: 3px;
+}
+
+.cuenta-nueva {
+  grid-area: nueva;
+  display: grid;
+  gap: var(--e3);
+  align-content: start;
+  color: var(--suave);
+}
+
+.cuenta-nueva h2 {
+  color: var(--texto);
+}
+
+/* Son pasos en orden: el número dice cuál va antes. */
+.cuenta-nueva ol {
+  display: grid;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.cuenta-nueva li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--e3);
+  counter-increment: paso;
+}
+
+.cuenta-nueva li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-size: var(--t12);
+  font-weight: 600;
+}
+
+@media (min-width: 56rem) {
+  .acceso.puerta {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 24rem);
+    grid-template-rows: auto auto;
+    grid-template-areas: "marca entrar" "nueva entrar";
+    column-gap: 4rem;
+  }
+
+  .puerta .marca {
+    align-self: end;
+  }
+}
+
+/* Términos y condiciones: una columna de lectura. */
+.legal {
+  height: 100dvh;
+  overflow-y: auto;
+  padding: var(--e6) var(--e4) calc(2 * var(--e6));
+}
+
+.legal article {
+  max-width: 40rem;
+  margin-inline: auto;
+  font-size: var(--t16);
+  line-height: 1.6;
+}
+
+.legal .volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--toque);
+}
+
+.legal h1 {
+  margin-block: var(--e4) var(--e1);
+  font-size: var(--t26);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.legal .fecha {
+  color: var(--suave);
+  font-size: var(--t14);
+}
+
+.legal h2 {
+  margin-block: var(--e6) var(--e2);
+  font-size: var(--t20);
+}
+
+.legal ul {
+  display: grid;
+  gap: var(--e2);
+  padding-inline-start: var(--e6);
 }
 
 .apuntar,

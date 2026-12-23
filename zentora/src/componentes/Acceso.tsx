@@ -2,8 +2,11 @@
 
 // La puerta de entrada: sin iniciar sesión no se ve Zentora (ni chat ni operaciones).
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { FieldError, Form, Input, Label, TextField } from "react-aria-components";
 
+import Casilla from "@/componentes/Casilla";
 import { enviar, leerSesion, SESION_TERMINADA, type Sesion, type Usuario } from "@/lib/cuenta";
 
 const REINTENTO_MS = 3000;
@@ -83,50 +86,46 @@ function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Us
   }
 
   return (
-    <main className="acceso">
-      <form className="tarjeta" onSubmit={entrar}>
+    <main className="acceso puerta">
+      <header className="marca">
         <h1>Zentora</h1>
-        <h2>Iniciar sesión</h2>
+        <p>El gráfico en vivo y una guía que te explica lo que pasó. No predice ni opera.</p>
+      </header>
+
+      <Form className="tarjeta" onSubmit={entrar} aria-labelledby="titulo-entrar">
+        <h2 id="titulo-entrar">Iniciar sesión</h2>
         {!activa && (
           <p className="error" role="alert">
             Nexa todavía no tiene las cuentas activas. Sigue «Cómo se configura» en docs/18-cuenta-y-perfil.md y reinicia
             la API.
           </p>
         )}
-        <label htmlFor="usuario">Usuario</label>
-        <input
-          id="usuario"
-          name="usuario"
-          type="text"
-          autoComplete="username"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={60}
-          enterKeyHint="next"
-          required
-        />
-        <label htmlFor="contrasena">Contraseña</label>
-        <div className="clave">
-          <input
-            id="contrasena"
-            name="contrasena"
-            type={ver ? "text" : "password"}
-            autoComplete="current-password"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={200}
-            enterKeyHint="go"
-            required
-          />
-          <button type="button" className="icono" aria-pressed={ver} aria-label="Mostrar la contraseña" onClick={() => setVer(!ver)}>
-            {ver ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
-          </button>
-        </div>
-        <label className="recordar">
-          <input type="checkbox" name="recordar" />
-          Recordarme en este equipo durante 30 días
-        </label>
+        <TextField className="dato" name="usuario" isRequired maxLength={60} autoComplete="username">
+          <Label>Usuario</Label>
+          <Input autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" />
+          <FieldError className="error">Escribe tu usuario.</FieldError>
+        </TextField>
+        <TextField
+          className="dato"
+          name="contrasena"
+          type={ver ? "text" : "password"}
+          isRequired
+          maxLength={200}
+          autoComplete="current-password"
+        >
+          <Label>Contraseña</Label>
+          {/* El ojo va dentro del campo: es una ayuda suya, no otra acción del formulario. */}
+          <div className="con-boton">
+            <Input autoCapitalize="none" spellCheck={false} enterKeyHint="go" />
+            <button type="button" aria-pressed={ver} aria-label="Mostrar la contraseña" onClick={() => setVer(!ver)}>
+              {ver ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            </button>
+          </div>
+          <FieldError className="error">Escribe tu contraseña.</FieldError>
+        </TextField>
+        <Casilla name="recordar" ayuda="No la marques en un equipo compartido.">
+          Recordarme durante 30 días
+        </Casilla>
         {error && (
           <p className="error" role="alert">
             {error}
@@ -135,14 +134,20 @@ function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Us
         <button type="submit" className="control principal" disabled={entrando || !activa}>
           {entrando ? "Entrando…" : "Entrar"}
         </button>
-        <p className="suave">
-          El acceso es por invitación. Si olvidaste tu contraseña, pídele otra a quien te lo dio.
+        <p className="legales">
+          Al entrar aceptas los <Link href="/terminos">Términos y condiciones</Link>.
         </p>
-        <p className="suave">
-          Zentora guarda tus preguntas a Nexa y las operaciones que apuntes para hacer tu perfil. Puedes borrarlo todo
-          desde «Perfil».
-        </p>
-      </form>
+      </Form>
+
+      <section className="cuenta-nueva" aria-labelledby="titulo-cuenta">
+        <h2 id="titulo-cuenta">¿No tienes cuenta?</h2>
+        <ol>
+          <li>Envía tu nombre completo y tu correo a quien administra Zentora.</li>
+          <li>Si te acepta, recibes un usuario y una contraseña.</li>
+          <li>Entra con ellos. No hay registro público.</li>
+        </ol>
+        <p>¿Olvidaste la contraseña? Pide una nueva a la misma persona.</p>
+      </section>
     </main>
   );
 }

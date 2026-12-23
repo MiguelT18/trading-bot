@@ -5,6 +5,9 @@
 ## Qué hace
 - **Iniciar sesión** con usuario y contraseña, sin registro público (DEC-034). Las cuentas las crea
   `scripts/alta_usuario.py`.
+- **Pantalla de acceso:** el formulario y, aparte, cómo conseguir una cuenta (se pide a quien administra Zentora). Enlaza
+  los **Términos y condiciones** (`/terminos`, `zentora/src/app/terminos/page.tsx`), que describen lo que la app guarda y
+  con quién lo comparte: si eso cambia, se cambian. No los ha revisado un abogado.
 - **Guarda** cada pregunta al chat con su respuesta y las operaciones que el trader decide apuntar.
 - **Perfil:** cuenta lo guardado (mercados, temporalidades, compras y ventas, ganancia prevista por cada 1 arriesgado,
   aciertos y resultado en R). Describe, no predice ni recomienda.
