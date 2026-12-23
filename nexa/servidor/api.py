@@ -12,6 +12,7 @@ import websockets
 from nexa.analisis import dibujos
 from nexa.chat import contexto, peticion, respuesta
 from nexa.chat.cupo import Cupo
+from nexa.chat.guardadas import Guardadas
 from nexa.chat.modelo import Ajustes, Chat, ErrorChat
 from nexa.cuenta.supabase import ErrorCuenta
 from nexa.mercado.deriv import ErrorDeriv
@@ -34,6 +35,8 @@ def crear(
     velas: Velas, puerto: int, config: dict | None = None, chat: Chat | None = None,
     cuenta: cuenta_api.Cuenta | None = None, exigir_cuenta: bool = True,  # False solo en pruebas del chat.
 ) -> ThreadingHTTPServer:
+    contestadas = Guardadas()
+
     class Peticion(BaseHTTPRequestHandler):
         def _anfitrion_valido(self) -> bool:
             # Evita que otra web llegue al servidor con un nombre que apunte a este equipo.
@@ -197,6 +200,12 @@ def crear(
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
             except ERRORES_DERIV:
                 return self._json(HTTPStatus.BAD_GATEWAY, {"error": "Deriv no responde."})
+            clave = None
+            if sesion is not None:  # Lo mismo, de la misma persona y sin vela nueva cerrada: ya está contestado.
+                cerrada = recientes[-2 if len(recientes) > 1 else -1]["time"]
+                clave = (sesion.usuario, cerrada, repr(pregunta))
+                if previa := contestadas.leer(clave):
+                    return self._json(HTTPStatus.OK, {**previa, "en_cache": True})
             texto, citables = contexto.datos(
                 pregunta.mercado, pregunta.temporalidad, datos["decimales"], recientes[-1], analisis,
                 pregunta.operacion, calculada, pregunta.dibujos, pregunta.pregunta, recientes,
@@ -221,6 +230,8 @@ def crear(
                         "proveedor": contestada.proveedor, "modelo": contestada.modelo,
                     })
                     salida["guardado"] = True
+                    if salida["formato"] == "json":
+                        contestadas.poner(clave, salida)
                 except ErrorCuenta as error:  # La respuesta ya está pagada con cupo: se entrega igual.
                     print(f"Chat sin guardar. {error}", flush=True)
                     salida["guardado"] = False

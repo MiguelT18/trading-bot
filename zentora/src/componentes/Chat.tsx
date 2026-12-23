@@ -45,7 +45,7 @@ import { TRAZOS_MAXIMOS, type Punto, type TipoTrazo, type Trazo } from "@/lib/tr
 const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
 const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
 
-type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; sinFormato: boolean; sinGuardar: boolean };
+type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; enCache: boolean; sinFormato: boolean; sinGuardar: boolean };
 
 class Fallo extends Error {
   constructor(
@@ -255,6 +255,7 @@ export default function Chat({
           proveedor: respuesta.proveedor,
           modelo: respuesta.modelo,
           deReserva: respuesta.de_reserva,
+          enCache: respuesta.en_cache === true,
           sinFormato: respuesta.formato === "texto",
           sinGuardar: respuesta.sinGuardar,
         },
@@ -422,6 +423,7 @@ export default function Chat({
                   Contestó {turno.proveedor ? `${turno.proveedor} · ` : ""}
                   {turno.modelo}
                   {turno.deReserva ? " (de reserva)" : ""}
+                  {turno.enCache ? " · respuesta guardada de hace un momento" : ""}
                 </small>
               )}
             </div>

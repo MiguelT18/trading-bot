@@ -20,6 +20,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     cifras.py                     Los precios que un texto puede estar nombrando.
     contexto.py                   Lo que Nexa le cuenta al modelo: reglas fijas y números ya calculados por el programa (E7.4, E7.3-d).
     cupo.py                       Cupo gratuito de cada proveedor del chat: por minuto, por día y pausa tras un 429 (E7.4-e, DEC-067).
+    guardadas.py                  Respuestas recientes del chat: repetir una pregunta en la misma vela contesta al instante y sin gastar cupo.
     modelo.py                     Conexión con el modelo de lenguaje del chat: tres proveedores gratuitos, en orden y con cupo propio (DEC-067).
     peticion.py                   Lo que el navegador puede pedirle al chat, con límites de tamaño. Todo lo demás se rechaza (E7.4).
     respuesta.py                  Lo que contesta el modelo, validado: pasos con texto y dibujos que citan niveles que Nexa calculó (E7.4, E7.3-d).
@@ -96,6 +97,7 @@ tests/                            Pruebas del servicio de Python.
   chat/
     test_api.py                   Pruebas de POST /api/chat: seguridad, contexto que se envía, dibujos validados y errores. Sin gastar cupo.
     test_cupo.py                  Pruebas del cupo por proveedor: minuto, día según su zona horaria, ventana de 24 h y pausa.
+    test_guardadas.py             Pruebas de la caché de respuestas del chat.
     test_modelo.py                Pruebas del chat con sus tres proveedores: todo simulado, sin gastar cupo ni red.
     test_respuesta.py             Pruebas de la validación de lo que contesta el modelo: solo cuenta lo que Nexa calculó.
   cuenta/

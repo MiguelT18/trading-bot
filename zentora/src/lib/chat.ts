@@ -128,6 +128,7 @@ export function limpiarRespuesta(datos: unknown): RespuestaChat | null {
     proveedor: typeof r.proveedor === "string" ? r.proveedor : "",
     modelo: typeof r.modelo === "string" ? r.modelo : "",
     de_reserva: r.de_reserva === true,
+    en_cache: r.en_cache === true,
   };
 }
 

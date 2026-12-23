@@ -63,4 +63,5 @@ export type RespuestaChat = {
   proveedor: string;
   modelo: string;
   de_reserva: boolean;
+  en_cache?: boolean; // Repetida: no ha gastado cupo.
 };

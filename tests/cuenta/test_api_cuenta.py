@@ -96,8 +96,18 @@ def test_el_chat_queda_guardado_y_si_supabase_falla_se_responde_igual(montar):
     (fila,) = falso.tablas["chats"]
     assert fila["usuario"] == "e000001" and fila["pregunta"] == "¿Qué ves?" and fila["respuesta"]["pasos"]
     falso.fallar = OSError("sin red")
-    estado, datos, _ = pedir(url, "/api/chat", PREGUNTA, cookie)
+    estado, datos, _ = pedir(url, "/api/chat", {**PREGUNTA, "pregunta": "¿Y ahora?"}, cookie)
     assert estado == 200 and datos["guardado"] is False and datos["pasos"]
+
+
+def test_repetir_la_pregunta_no_gasta_cupo_y_es_solo_de_quien_la_hizo(montar):
+    url, falso, modelo = montar()
+    cookie, otra = entrar(url), entrar(url, "e000002", "Efgh-222")
+    primera = pedir(url, "/api/chat", PREGUNTA, cookie)[1]
+    repetida = pedir(url, "/api/chat", PREGUNTA, cookie)[1]
+    assert repetida == {**primera, "en_cache": True} and len(modelo.enviados) == 1
+    assert len(falso.tablas["chats"]) == 1  # Ya estaba en su registro.
+    assert "en_cache" not in pedir(url, "/api/chat", PREGUNTA, otra)[1] and len(modelo.enviados) == 2
 
 
 def test_guardar_cerrar_perfil_y_borrar(montar):
