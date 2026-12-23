@@ -2,7 +2,9 @@
 
 // El botón de información: se abre al pasar el ratón, al enfocar con el teclado y al tocar.
 import { Info } from "lucide-react";
-import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+
+import { situar } from "@/lib/posicion";
 
 const PAUSA_MS = 150; // Para llegar con el ratón del botón al texto sin que se cierre.
 
@@ -25,9 +27,30 @@ export default function Ayuda({ nombre, children }: { nombre: string; children: 
 
   useEffect(() => () => clearTimeout(salida.current), []);
 
+  // El texto va en la capa superior del navegador: ninguna caja con desplazamiento lo puede recortar.
+  useLayoutEffect(() => {
+    if (!abierta) return;
+    const ayuda = texto.current!;
+    const colocar = () => {
+      const boton = caja.current!.firstElementChild!.getBoundingClientRect();
+      const { offsetWidth: ancho, offsetHeight: alto } = ayuda;
+      const { x, y } = situar(boton, { ancho, alto }, { ancho: innerWidth, alto: innerHeight });
+      ayuda.style.left = `${x}px`;
+      ayuda.style.top = `${y}px`;
+    };
+    ayuda.showPopover();
+    colocar();
+    addEventListener("scroll", colocar, true);
+    addEventListener("resize", colocar);
+    return () => {
+      removeEventListener("scroll", colocar, true);
+      removeEventListener("resize", colocar);
+      ayuda.hidePopover();
+    };
+  }, [abierta]);
+
   useEffect(() => {
     if (!abierta) return;
-    texto.current!.scrollIntoView({ block: "nearest" });
     const fuera = (e: Event) => !caja.current!.contains(e.target as Node) && cerrar();
     const escape = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -66,7 +89,7 @@ export default function Ayuda({ nombre, children }: { nombre: string; children: 
         <Info size={15} aria-hidden />
       </button>
       {/* Siempre en la página, justo después del botón, para que se lea a continuación. */}
-      <span ref={texto} id={id} role="tooltip" className="info-texto" hidden={!abierta} onPointerDown={(e) => e.preventDefault()}>
+      <span ref={texto} id={id} role="tooltip" className="info-texto" popover="manual" onPointerDown={(e) => e.preventDefault()}>
         {children}
       </span>
     </span>

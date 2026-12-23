@@ -1198,12 +1198,15 @@ button {
   outline-offset: -10px;
 }
 
+/* En la capa superior (popover): la posición la calcula Ayuda.tsx. */
 .info-texto {
-  position: absolute;
-  z-index: 2;
-  inset-inline: 0;
-  top: 100%;
+  position: fixed;
+  inset: auto;
+  width: min(18rem, 100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  margin: 0;
   padding: var(--e2) var(--e3);
+  overflow-y: auto;
   border: 1px solid var(--superficie-3);
   border-radius: var(--radio);
   background: var(--superficie-2);

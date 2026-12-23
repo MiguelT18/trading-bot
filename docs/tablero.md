@@ -80,6 +80,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | E7.29 · Caché y precarga de velas | Solo se piden las que faltan, caché en el navegador y precarga de las 7 temporalidades. Commit `feat(zentora): guardar y precargar las velas` | `python -m pytest`; en `zentora/`, `npm test`; cambiar de temporalidad es inmediato |
 | E7.30 · Precio en vivo | Flujo de Deriv para el mercado abierto y la lista que se mira. Probado contra Deriv con Boom 500, BTCUSD y EURUSD. Commit `feat(api): seguir el precio en vivo` | `python -m pytest`; en la app, la vela se mueve cada segundo |
 | E7.31 · Categorías de mercados | Cinco pestañas, grupos y nombres en español con el oficial debajo; el nombre interno no cambia. Commit `feat(zentora): ordenar los mercados por categorías` | En `zentora/`, `npm test`; buscar «Volatility 75» y «Volatilidad 75» |
+| E7.32 · Ayudas sin recortes | Las ayudas van en la capa superior del navegador y eligen el lado con sitio. Vistas en Edge a 1440 y 390 px. Commit `fix(zentora): mostrar enteras las ayudas` | En «Capas» y en la ficha, abrir cada ayuda |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
