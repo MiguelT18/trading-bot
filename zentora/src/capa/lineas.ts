@@ -115,6 +115,9 @@ export function crearLineas(
         }
       }
     },
+    repintar() {
+      for (const campo of CAMPOS) lineas[campo]?.applyOptions({ color: color(ESTILO[campo].color) });
+    },
     quitar() {
       contenedor.removeEventListener("pointerdown", pulsar, { capture: true });
       contenedor.removeEventListener("pointermove", mover);

@@ -1,4 +1,4 @@
-/* Diseño de Zentora (DEC-070). Colores y medidas solo aquí, para poder añadir el tema claro después. */
+/* Diseño de Zentora (DEC-070). Colores y medidas solo aquí; el tema claro (DEC-073) solo cambia los colores. */
 :root {
   color-scheme: dark;
 
@@ -33,6 +33,25 @@
   --t26: 1.625rem;
   --rapido: 120ms;
   --medio: 200ms;
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+
+  --fondo: #e9ebf1;
+  --superficie-1: #ffffff;
+  --superficie-2: #f0f1f6;
+  --superficie-3: #dce0ea;
+  --texto: #15171f;
+  --suave: #525869;
+  --acento: #3d52bd;
+  --sobre-acento: #ffffff;
+  --sube: #0d735c;
+  --baja: #b8322b;
+  --zona: #82621c;
+  --rejilla: #e9ebf1;
+  --velo: #15171f66;
+  --sombra: 0 8px 24px #1b1f3026;
 }
 
 * {
@@ -897,7 +916,7 @@ button {
 .region-quitada {
   position: fixed;
   z-index: 40;
-  top: calc(env(safe-area-inset-top) + var(--toque) + var(--e6)); /* Bajo la barra: no tapa los selectores. */
+  top: calc(env(safe-area-inset-top) + 2 * var(--toque) + 2 * var(--e6)); /* Bajo las barras: no tapa los selectores. */
   left: 50%;
   translate: -50% 0;
 }
@@ -1433,6 +1452,67 @@ button {
   }
 }
 
+/* En compacta la cuenta es solo su icono, para que la barra quepa en un teléfono. */
+@media not all and (min-width: 64rem) and (min-height: 31.25rem) {
+  .cuenta .nombre,
+  .cuenta svg:last-child {
+    display: none;
+  }
+
+  .cuenta {
+    flex: none;
+    min-width: var(--toque);
+    padding-inline: var(--e2);
+  }
+}
+
+/* Con la cuenta en la barra, en un teléfono no cabe el texto de «Capas». */
+@media (max-width: 26rem) {
+  .barra .texto-capas {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Amplia pero justa: junto al panel, los controles del gráfico caben en una fila con los botones solo con icono. */
+@media (min-width: 64rem) and (max-width: 80rem) and (min-height: 31.25rem) {
+  .barra .texto-capas,
+  .barra .texto-dibujar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Menú de la cuenta */
+
+.cuenta .nombre {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu .opcion {
+  justify-content: flex-start;
+}
+
+.menu .quien {
+  display: grid;
+  padding: var(--e2) var(--e3);
+}
+
+.separacion {
+  height: 1px;
+  margin: var(--e1) 0;
+  background: var(--superficie-3);
+}
+
 /* Móviles estrechos: las pestañas van solo con su icono. */
 @media (max-width: 22.4375rem) {
   .barra .control {
@@ -1528,18 +1608,52 @@ button {
 
 /* Amplia: paneles separados. La misma consulta está en lib/disposicion.ts. */
 @media (min-width: 64rem) and (min-height: 31.25rem) {
+  /* Mosaico: la barra del usuario a todo lo ancho; debajo, controles y gráfico a la izquierda y el panel a la derecha. */
   .pantalla {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     gap: var(--e2);
     padding: var(--e2);
     background: var(--fondo);
   }
 
+  .barra-usuario,
   .barra {
-    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
     gap: var(--e3);
-    padding: 0 var(--e2);
+    min-width: 0;
+    padding: var(--e1) var(--e2);
+    border-radius: var(--radio-panel);
+    background: var(--superficie-1);
+  }
+
+  .barra-usuario {
+    grid-column: 1 / -1;
+    padding-inline-start: var(--e4);
+  }
+
+  .barra {
+    grid-column: 1;
+    flex-wrap: wrap;
+    row-gap: var(--e1);
+  }
+
+  .barra .control {
+    background: var(--superficie-2);
+  }
+
+  .barra .control[data-hovered] {
+    background: var(--superficie-3);
+  }
+
+  .lienzo {
+    grid-column: 1;
+  }
+
+  .panel {
+    grid-column: 2;
+    grid-row: 2 / 4;
   }
 
   .pantalla[data-moviendo] .barra {
@@ -1547,11 +1661,8 @@ button {
     pointer-events: auto;
   }
 
-  .barra h1 {
-    position: static;
-    width: auto;
-    height: auto;
-    clip-path: none;
+  .barra-usuario h1 {
+    margin: 0;
     font-size: var(--t16);
   }
 

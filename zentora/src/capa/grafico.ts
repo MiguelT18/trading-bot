@@ -15,6 +15,21 @@ export type Sitio = { x: number; y: number };
 
 const FUENTE = '"Figtree Variable", system-ui, sans-serif';
 
+const coloresDelGrafico = () => ({
+  layout: { background: { color: color("fondo-grafico") }, textColor: color("suave") },
+  grid: { vertLines: { visible: false }, horzLines: { color: color("rejilla") } },
+});
+// Alcistas huecas y bajistas rellenas: se distinguen sin el color.
+const coloresDeVelas = () => ({
+  upColor: color("fondo-grafico"),
+  borderUpColor: color("sube"),
+  wickUpColor: color("sube"),
+  downColor: color("baja"),
+  borderDownColor: color("baja"),
+  wickDownColor: color("baja"),
+  priceLineColor: color("suave"),
+});
+
 export function crearCapa(
   contenedor: HTMLElement,
   alArrastrar: (campo: Campo, precio: number) => void,
@@ -22,22 +37,13 @@ export function crearCapa(
 ) {
   const api = createChart(contenedor, {
     autoSize: true,
-    layout: { background: { color: color("fondo-grafico") }, textColor: color("suave"), fontSize: 12 },
-    grid: { vertLines: { visible: false }, horzLines: { color: color("rejilla") } },
+    ...coloresDelGrafico(),
     rightPriceScale: { borderVisible: false },
     timeScale: { timeVisible: true, secondsVisible: false, borderVisible: false, rightOffset: 14 }, // Sitio para «Entrada» y «Objetivo» sin tapar la última vela.
     localization: { locale: "es-ES" },
   });
-  // Alcistas huecas y bajistas rellenas: se distinguen sin el color.
-  const serie = api.addSeries(CandlestickSeries, {
-    upColor: color("fondo-grafico"),
-    borderUpColor: color("sube"),
-    wickUpColor: color("sube"),
-    downColor: color("baja"),
-    borderDownColor: color("baja"),
-    wickDownColor: color("baja"),
-    priceLineColor: color("suave"),
-  });
+  api.applyOptions({ layout: { fontSize: 12 } });
+  const serie = api.addSeries(CandlestickSeries, coloresDeVelas());
   const lineas = crearLineas(api, serie, contenedor, alArrastrar, alSeguir);
   const zonas = crearDibujos(serie);
   const nexa = crearDibujosChat(serie);
@@ -54,6 +60,13 @@ export function crearCapa(
     nexa,
     trazos,
     velas,
+    /** Al cambiar de tema: el lienzo guarda los colores con los que se creó. */
+    repintar() {
+      api.applyOptions(coloresDelGrafico());
+      serie.applyOptions(coloresDeVelas());
+      lineas.repintar();
+      zonas.repintar();
+    },
     ponerVelas(nuevas: readonly Vela[]) {
       serie.setData(nuevas as never);
       nexa.otrasVelas();

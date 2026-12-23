@@ -1,7 +1,7 @@
 # 17. Rediseño de Zentora (E7.14)
 
 > **Aprobado por Miguel el 2026-12-22 (DEC-070).** Pantalla principal aprobada; el chat, hecho y pendiente de su visto
-> bueno. Faltan la ficha, los ajustes y los estados restantes. No toca la lógica de Nexa, la API ni la
+> bueno. El mosaico y el tema claro son de DEC-073. Faltan la ficha, los ajustes y los estados restantes. No toca la lógica de Nexa, la API ni la
 > [capa del gráfico](11-diseno-zentora.md#gráfico-dec-069) (E7.15).
 
 ## Objetivo
@@ -57,7 +57,7 @@ La disposición de la dirección A («Paneles») desde 1024 px de ancho y la de 
 app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la colocación.
 
 ### Condiciones
-1. Un único acento, el azul lavanda. Solo tema oscuro, con los colores en variables para añadir el claro después.
+1. Un único acento, el azul lavanda. Tema oscuro por defecto y claro a elección (DEC-073), con los colores en variables.
 2. B por debajo de 1024 px y A desde 1024 px; un móvil en horizontal usa siempre B (con menos de 500 px de alto).
 3. No hay pantallas duplicadas: un gráfico y los mismos paneles. Al girar o cambiar el tamaño no se pierden el mercado,
    el zoom, los dibujos, la operación ni el chat.
@@ -69,6 +69,15 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 8. Un solo formato de precio, según los decimales de cada mercado.
 9. Estados diseñados: barridas, carga, vacío, error, sin conexión y cupo del chat agotado.
 10. Las tipografías van incluidas en la app: no se piden a Google.
+
+### Mosaico (DEC-073)
+Desde 1024 px, cuatro piezas separadas: arriba, a todo lo ancho, la barra del usuario («En vivo», tema y menú de la
+cuenta: mi perfil, ajustes, tema y cerrar sesión); debajo, a la izquierda, los controles del gráfico (mercado,
+temporalidad, «Dibujar» y «Capas», solo con icono hasta 1280 px) y el gráfico; a la derecha, el panel de siempre.
+«Mi perfil» y «Ajustes» abren su pestaña del panel. Por debajo de 1024 px no hay barra aparte: el icono de la cuenta va
+con los controles, para no quitar alto al gráfico.
+
+El tema se guarda en el navegador y se aplica antes de pintar. El gráfico cambia de colores sin perder el zoom.
 
 ### Panel inferior (ajustes de Miguel, 2026-12-23)
 - Cerrado muestra las tres pestañas (solo iconos en móviles estrechos) y, con una operación colocada, lo que se
@@ -137,7 +146,8 @@ del chat y si las opciones avanzadas están abiertas. La operación y la convers
 | Acento (azul lavanda) | `#9db1ff` |
 | Sube, baja y zona | `#3fbf9f`, `#ff7a72`, `#c9a86a` |
 
-Todo el texto cumple AA (mínimo medido 5,6:1).
+En el oscuro, todo el texto cumple AA (mínimo medido 5,6:1). El claro usa fondo `#e9ebf1`, superficie `#ffffff`, texto
+`#15171f` y el acento oscurecido `#3d52bd`; sus contrastes no se han medido uno a uno.
 
 - **Tipografía:** Figtree, incluida en la app, con cifras tabulares. Tamaños 12, 14, 16, 20 y 26 px.
 - **Espacios:** múltiplos de 4. **Radios:** 10 px en paneles y 8 px en controles.

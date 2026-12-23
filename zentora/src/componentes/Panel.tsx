@@ -27,11 +27,13 @@ export default function Panel({
   alElegir,
   resumen,
   paneles,
+  pedida,
 }: {
   pestana: Pestana;
   alElegir: (pestana: Pestana) => void;
   resumen: ReactNode;
   paneles: Record<Exclude<Pestana, "perfil">, ReactNode> & { perfil?: ReactNode };
+  pedida?: { clave: Pestana }; // Desde el menú de la cuenta: se abre aunque el panel esté plegado o la hoja cerrada.
 }) {
   const amplia = useAmplia();
   const visibles = PESTANAS.filter(([clave]) => paneles[clave] !== undefined);
@@ -65,6 +67,10 @@ export default function Panel({
     if (plegado) setPlegado(false);
     setAlto((antes) => (clave === "chat" ? "entero" : antes === "cerrado" ? "medio" : antes));
   };
+
+  useEffect(() => {
+    if (pedida) abrir(pedida.clave);
+  }, [pedida]);
 
   const teclasAncho = (e: KeyboardEvent) => {
     const nuevo = { ArrowLeft: ancho + ANCHO.paso, ArrowRight: ancho - ANCHO.paso, Home: ANCHO.maximo, End: ANCHO.minimo }[e.key];

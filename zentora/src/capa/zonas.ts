@@ -13,9 +13,12 @@ import { color } from "@/lib/tema";
 export function crearDibujos(serie: ISeriesApi<"Candlestick">) {
   const flechas = createSeriesMarkers(serie, []);
   let zonas: IPriceLine[] = [];
+  let ultimo: [Dibujo[], Capas] | undefined; // Para repintar con otros colores.
 
-  return {
+  const api = {
+    repintar: () => ultimo && api.pintar(...ultimo),
     pintar(dibujos: Dibujo[], capas: Capas) {
+      ultimo = [dibujos, capas];
       for (const linea of zonas) serie.removePriceLine(linea);
       zonas = dibujos
         .filter((d) => d.tipo === "zona" && capas.zonas)
@@ -41,4 +44,5 @@ export function crearDibujos(serie: ISeriesApi<"Candlestick">) {
       );
     },
   };
+  return api;
 }

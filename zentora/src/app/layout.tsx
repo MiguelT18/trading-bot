@@ -6,15 +6,21 @@ import "./globals.css";
 
 export const metadata: Metadata = { title: "Zentora" };
 export const viewport: Viewport = {
-  colorScheme: "dark",
+  colorScheme: "dark light",
   themeColor: "#0b0c10",
   viewportFit: "cover",
   interactiveWidget: "resizes-content", // El teclado del móvil no tapa el campo del chat.
 };
 
+// Antes de la primera pintura: sin esto, quien eligió el claro vería un destello oscuro al cargar.
+const TEMA = 'try{if(localStorage.getItem("zentora-tema")==="claro")document.documentElement.dataset.tema="claro"}catch{}';
+
 export default function Disposicion({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TEMA }} />
+      </head>
       <body>{children}</body>
     </html>
   );

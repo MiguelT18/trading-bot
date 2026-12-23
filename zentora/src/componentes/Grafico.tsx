@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, LoaderCircle, WifiOff } from "lucide-react";
+import { CircleAlert, LoaderCircle, Moon, Sun, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, I18nProvider, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 
@@ -10,11 +10,13 @@ import Ajustes, { AUTOMATICO } from "@/componentes/Ajustes";
 import Apuntar from "@/componentes/Apuntar";
 import { BotonCapas, useAnalisis } from "@/componentes/Analisis";
 import Barridas from "@/componentes/Barridas";
+import BotonIcono from "@/componentes/BotonIcono";
 import Chat from "@/componentes/Chat";
 import { BarraDibujo, BotonDibujar, useDibujos } from "@/componentes/Dibujar";
 import { Ganas, Pierdes } from "@/componentes/Cifras";
 import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
+import MenuCuenta from "@/componentes/MenuCuenta";
 import Panel, { type Pestana } from "@/componentes/Panel";
 import Perfil from "@/componentes/Perfil";
 import Selector from "@/componentes/Selector";
@@ -24,6 +26,7 @@ import { useFicha } from "@/lib/ficha";
 import { SESION_TERMINADA } from "@/lib/cuenta";
 import { siNo, useGuardado } from "@/lib/guardado";
 import { describirOperacion } from "@/lib/formato";
+import { colorDelNavegador, ponerTema, useTema } from "@/lib/tema";
 
 const REFRESCO_MS = 5000;
 
@@ -53,6 +56,8 @@ export default function Grafico() {
   const amplia = useAmplia();
   const cuenta = useCuenta();
   const conectado = useConectado();
+  const tema = useTema();
+  const [pedida, setPedida] = useState<{ clave: Pestana }>(); // El panel que se abre desde el menú de la cuenta.
   const ficha = useFicha(seleccion?.mercado ?? "", operacion);
 
   useEffect(() => {
@@ -69,6 +74,11 @@ export default function Grafico() {
   }, []);
 
   const analisis = useAnalisis(seleccion, capa); // Después del efecto que crea la capa.
+
+  useEffect(() => {
+    capa.current?.repintar();
+    colorDelNavegador(tema);
+  }, [tema]);
 
   const dibujos = useDibujos(seleccion?.mercado, capa);
 
@@ -216,6 +226,11 @@ export default function Grafico() {
     addEventListener("pointercancel", fin);
   }
 
+  const abrirPanel = (clave: Pestana) => {
+    setPestana(clave);
+    setPedida({ clave });
+  };
+
   const elegir = (clave: keyof Seleccion) => (valor: string) =>
     setSeleccion((antes) => antes && { ...antes, [clave]: valor });
   const comoOpciones = (valores: string[] = []) => valores.map((valor) => ({ valor, texto: valor }));
@@ -228,8 +243,25 @@ export default function Grafico() {
   return (
     <I18nProvider locale="es-ES">
       <div className="pantalla" data-moviendo={moviendo || undefined}>
-        <header className="barra">
-          <h1>Zentora</h1>
+        {/* Amplia, en mosaico: la barra del usuario arriba; debajo, los controles sobre el gráfico y el panel al lado. */}
+        {amplia && (
+          <header className="barra-usuario">
+            <h1>Zentora</h1>
+            <span className="hueco" />
+            <p className="vivo" data-tipo={estado.tipo}>
+              {estado.tipo === "vivo" ? estado.texto : ""}
+            </p>
+            <BotonIcono
+              nombre={tema === "claro" ? "Cambiar al tema oscuro" : "Cambiar al tema claro"}
+              onPress={() => ponerTema(tema === "claro" ? "oscuro" : "claro")}
+            >
+              {tema === "claro" ? <Moon size={18} /> : <Sun size={18} />}
+            </BotonIcono>
+            <MenuCuenta alAbrir={abrirPanel} />
+          </header>
+        )}
+        <div className="barra" role="group" aria-label="Controles del gráfico">
+          {!amplia && <h1>Zentora</h1>}
           <Selector
             etiqueta="Mercado"
             valor={seleccion?.mercado}
@@ -260,12 +292,10 @@ export default function Grafico() {
             />
           )}
           <span className="hueco" />
-          <p className="vivo" data-tipo={estado.tipo}>
-            {estado.tipo === "vivo" ? estado.texto : ""}
-          </p>
           <BotonDibujar dibujos={dibujos} decimales={mercado?.decimales ?? 2} />
           <BotonCapas {...analisis} />
-        </header>
+          {!amplia && <MenuCuenta alAbrir={abrirPanel} />}
+        </div>
 
         <div className="lienzo">
           <p className="tendencia">
@@ -301,6 +331,7 @@ export default function Grafico() {
         </div>
 
         <Panel
+          pedida={pedida}
           pestana={pestana}
           alElegir={setPestana}
           resumen={
