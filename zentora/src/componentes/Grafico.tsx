@@ -20,6 +20,7 @@ import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
 import Eventos, { useEventos } from "@/componentes/Eventos";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import MenuCuenta from "@/componentes/MenuCuenta";
+import Noticias from "@/componentes/Noticias";
 import Panel, { type Pestana } from "@/componentes/Panel";
 import SelectorMercado from "@/componentes/SelectorMercado";
 import Temporalidad from "@/componentes/Temporalidad";
@@ -395,6 +396,7 @@ export default function Grafico() {
                 <Apuntar operacion={operacion} seleccion={seleccion} />
               )}
               <Eventos eventos={eventos} />
+              {mercado && !mercado.grupo && <Noticias mercado={mercado.nombre} />}
               </>
             ),
             chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
