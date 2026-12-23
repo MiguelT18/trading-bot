@@ -85,7 +85,10 @@ export function BotonCapas({ tendencia, capas, setCapas }: ReturnType<typeof use
           <ul className="leyenda">
             <li>
               <Minus size={16} className="de-zona" aria-hidden />
-              Zona: precio donde suele haber órdenes acumuladas.
+              <span>
+                Zona: nivel donde se supone que hay órdenes acumuladas. <strong>No es un punto de entrada:</strong> no la
+                tomes como señal para abrir una operación.
+              </span>
             </li>
             <li>
               <ArrowUpDown size={16} aria-hidden />

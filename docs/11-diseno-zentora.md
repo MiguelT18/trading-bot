@@ -54,7 +54,8 @@ pasan a USD con el último cierre diario.
 
 ### Dibujos automáticos (E7.3)
 `nexa/analisis/dibujos.py` los calcula y `/api/dibujos` los entrega como datos; la app los pinta y se pueden ocultar.
-- **Zonas:** las 3 de liquidez más cercanas bajo los mínimos y sobre los máximos, en la temporalidad del gráfico.
+- **Zonas:** las 3 de liquidez más cercanas bajo los mínimos y sobre los máximos, en la temporalidad del gráfico. **No son
+  puntos de entrada**, y la leyenda y el chat lo dicen.
 - **Barridas:** las 10 últimas de cada lado, como flechas.
 - **Tendencia:** la fuerza de 1H y 15m (DEC-024).
 - Solo cuentan las velas cerradas: la última de Deriv, en formación, se descarta siempre. Los parámetros se ajustaron con un índice sintético: en mercados reales son un
@@ -66,7 +67,7 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   no pasa de 32 KB; la pregunta, de 500 caracteres; el historial, de 8 mensajes y 6.000 caracteres. Cualquier campo que no
   esté en la lista (por ejemplo el saldo) se rechaza con un 400.
 - **Qué recibe el modelo** (`nexa/chat/contexto.py`): reglas fijas (español sencillo, explica y no predice, no recomienda
-  comprar ni vender, usa solo los números recibidos) y un bloque DATOS calculado por el programa: mercado,
+  comprar ni vender, una zona no es un punto de entrada, usa solo los números recibidos) y un bloque DATOS calculado por el programa: mercado,
   temporalidad, último precio, tendencia de 1H y 15m, zonas, barridas y, si hay operación colocada, su ficha de riesgo
   **sin saldo**. Cada nivel lleva un id (`zona_abajo_1`, `barrida_arriba_2`, `entrada`…).
 - **Qué contesta** (`nexa/chat/respuesta.py`): un JSON con pasos (`texto` y `dibujos` opcionales: `linea`, `flecha` o

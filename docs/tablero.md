@@ -68,6 +68,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.4-g · Una zona no es un punto de entrada | Petición de Miguel: la leyenda de «Capas» y las reglas del chat lo dicen. Commit `fix(grafico)` | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; abrir «Capas» |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
