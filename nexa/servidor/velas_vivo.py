@@ -28,6 +28,9 @@ CADUCIDAD = 4.0  # Segundos que vale una respuesta: varias pestañas comparten l
 CADUCIDAD_PRECIO = 60.0  # La lista de mercados.
 REINTENTO_PRECIO = 5.0  # Un precio que falla se vuelve a pedir pronto.
 BLOQUE_PRECIOS = 20
+INTERES = 15.0  # Segundos sin mirar un mercado para dejar de seguir su precio.
+SILENCIO = 30.0  # Sin precios nuevos en este tiempo, lo guardado vuelve a caducar.
+ESPERA_FLUJO = 60.0  # Tras un rechazo (mercado cerrado) no se vuelve a pedir antes.
 RESERVA = 40  # Huecos del cupo general que los precios dejan siempre libres para el gráfico y el chat.
 PAUSAS_POR_EXCESO = (2.0, 4.0, 8.0)  # Si Deriv rechaza por exceso.
 FALLOS = (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException, ValueError, KeyError)
@@ -51,10 +54,24 @@ class Velas:
         dormir: Callable[[float], None] = time.sleep,
         hora: Callable[[], float] = time.time,
         lanzar: Callable[[Callable[[], None]], None] = en_segundo_plano,
+        flujo=None,  # Precios en vivo: `seguir`, `dejar` y `activo`. Sin `pedir`, la propia conexión.
     ):
         self.simbolos = simbolos
         self._reloj, self._dormir, self._hora, self._lanzar = reloj, dormir, hora, lanzar
-        self._pedir_varias = Conexion().pedir_varias if pedir is None else lambda m: [pedir(x) for x in m]
+        if pedir is None:
+            conexion = Conexion()
+            self._pedir_varias, flujo = conexion.pedir_varias, flujo or conexion
+        else:
+            self._pedir_varias = lambda m: [pedir(x) for x in m]
+        self._flujo = flujo
+        if flujo is not None:
+            flujo.al_tick, flujo.al_perder = self._al_tick, self._al_perder
+        self._mercado_de = {codigo: mercado for mercado, codigo in simbolos.items()}
+        self._interes: dict[str, float] = {}  # Mercados seguidos y cuándo se miraron por última vez.
+        self._rechazados: dict[str, float] = {}
+        self._ultimo_tick: dict[str, float] = {}
+        self._vivas: set[tuple[str, str]] = set()  # Guardadas al día con cada precio que llega.
+        self._por_confirmar: set[tuple[str, str]] = set()  # Ha cerrado una vela: falta la oficial.
         self._cache: OrderedDict[tuple[str, str], tuple[float, list[dict]]] = OrderedDict()
         self._precios: dict[str, tuple[float, dict | None]] = {}
         self._cupos = Cupos()
@@ -75,6 +92,66 @@ class Velas:
                 if self._cupos.libres("historico", self._reloj()) <= RESERVA_HISTORICO:
                     return []
         return self._traer([clave], lambda c: self._reciente(c, edad))[clave]
+
+    def interesa(self, mercados: Iterable[str]) -> None:
+        """Se están mirando: se sigue su precio y se deja el de los que ya no se miran."""
+        with self._turno:
+            ahora = self._reloj()
+            if self._flujo is None:
+                return
+            for mercado in mercados:
+                if mercado not in self.simbolos:
+                    continue
+                if mercado not in self._interes:
+                    if ahora < self._rechazados.get(mercado, 0) or self._cupos.libres("general", ahora) <= RESERVA // 2:
+                        continue
+                    self._cupos.apartar(["general"], ahora)
+                    self._flujo.seguir(self.simbolos[mercado])
+                self._interes[mercado] = ahora
+        self.caducar()
+
+    def caducar(self) -> None:
+        with self._turno:
+            ahora = self._reloj()
+            for mercado in [m for m, visto in self._interes.items() if ahora - visto > INTERES]:
+                del self._interes[mercado]
+                self._flujo.dejar(self.simbolos[mercado])
+                self._soltar(mercado)
+
+    def _soltar(self, mercado: str) -> None:
+        self._vivas -= {c for c in self._vivas if c[0] == mercado}
+        self._ultimo_tick.pop(mercado, None)
+
+    def _al_perder(self, simbolo: str) -> None:
+        with self._turno:
+            mercado = self._mercado_de[simbolo]
+            self._soltar(mercado)  # Lo que falte se pide antes de volver a darlo por bueno.
+            if not self._flujo.activo(simbolo):
+                self._interes.pop(mercado, None)
+                self._rechazados[mercado] = self._reloj() + ESPERA_FLUJO
+
+    def _al_tick(self, simbolo: str, hora: int, precio: float) -> None:
+        with self._turno:
+            mercado = self._mercado_de[simbolo]
+            self._ultimo_tick[mercado] = self._reloj()
+            for clave in [c for c in self._vivas if c[0] == mercado and c in self._cache]:
+                pedida, velas = self._cache[clave]
+                duracion = TEMPORALIDADES[clave[1]]
+                apertura, ultima = hora - hora % duracion, velas[-1]
+                if apertura == ultima["time"]:
+                    nueva = {
+                        **ultima, "close": precio,
+                        "high": max(ultima["high"], precio), "low": min(ultima["low"], precio),
+                    }
+                    self._cache[clave] = (pedida, [*velas[:-1], nueva])
+                elif apertura > ultima["time"]:
+                    self._por_confirmar.add(clave)
+                    if apertura == ultima["time"] + duracion:  # Con un hueco no se inventa: se pide.
+                        nueva = {"time": apertura, **dict.fromkeys(("open", "high", "low", "close"), precio)}
+                        self._cache[clave] = (pedida, [*velas, nueva][-CANTIDAD:])
+            guardado = self._precios.get(mercado)
+            if guardado and guardado[1]:
+                self._precios[mercado] = (guardado[0], {**guardado[1], "precio": precio})
 
     def al_dia(self, mercado: str, temporalidad: str) -> list[dict]:
         """Las velas para el análisis, que solo mira las cerradas: valen hasta que cierre la que se estaba formando."""
@@ -149,10 +226,17 @@ class Velas:
         return mercado, temporalidad
 
     def _reciente(self, clave: tuple[str, str], edad: float) -> bool:
+        if clave in self._por_confirmar:
+            return False
+        silencio = self._reloj() - self._ultimo_tick.get(clave[0], float("-inf"))
+        if clave in self._vivas and clave in self._cache and silencio < SILENCIO:
+            return True
         guardada = self._cache.get(clave)
         return guardada is not None and self._reloj() - guardada[0] < edad
 
     def _sin_cierre_nuevo(self, clave: tuple[str, str]) -> bool:
+        if clave in self._por_confirmar:
+            return False
         guardada = self._cache.get(clave)
         return bool(guardada and guardada[1]) and self._hora() < guardada[1][-1]["time"] + TEMPORALIDADES[clave[1]]
 
@@ -161,7 +245,8 @@ class Velas:
             self._cache[clave] = (self._reloj(), velas)
             self._cache.move_to_end(clave)
             while len(self._cache) > MAXIMO_GUARDADAS:  # La que lleva más tiempo sin usarse.
-                self._cache.popitem(last=False)
+                vieja, _ = self._cache.popitem(last=False)
+                self._vivas.discard(vieja)
         return velas
 
     def _faltan(self, clave: tuple[str, str]) -> int:
@@ -211,6 +296,11 @@ class Velas:
         if mias:
             try:
                 pedir = {clave: self._faltan(clave) for clave in mias}
+                with self._turno:  # Las que ya tenían precio en vivo al pedirlas quedarán al día.
+                    seguidas = {
+                        c for c in mias if c[0] in self._ultimo_tick and self._flujo.activo(self.simbolos[c[0]])
+                    }
+                    self._por_confirmar -= set(mias)
                 while pedir:  # La segunda vuelta, rara, es para los que dejaron un hueco.
                     claves_ = list(pedir)
                     respuestas = self._a_deriv([self._mensaje(m, t, pedir[m, t]) for m, t in claves_])
@@ -222,6 +312,9 @@ class Velas:
                                 huecos[clave] = CANTIDAD
                             else:
                                 esperas[clave].set_result(self._guardar(clave, juntas))
+                                if clave in seguidas and juntas:
+                                    with self._turno:
+                                        self._vivas.add(clave)
                         except FALLOS as error:
                             esperas[clave].set_exception(error)
                     pedir = huecos

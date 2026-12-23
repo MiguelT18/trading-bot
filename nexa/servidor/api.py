@@ -22,7 +22,7 @@ from nexa.mercado.velas import Vela
 from nexa.operar.seguridad import leer_env
 from nexa.riesgo import ficha
 from nexa.servidor import cuenta_api
-from nexa.servidor.velas_vivo import TEMPORALIDADES, Velas
+from nexa.servidor.velas_vivo import TEMPORALIDADES, Velas, en_segundo_plano
 
 ERRORES_DERIV = (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException)
 LOCALES = ("127.0.0.1", "localhost")
@@ -94,6 +94,7 @@ def crear(
                 return self._json(HTTPStatus.OK, {"eventos": macro.proximos(macro.cargar(), time.time())})
             if url.path == "/api/precios":
                 pedidos = parse_qs(url.query).get("mercado")  # Los que se están viendo; sin ninguno, todos.
+                velas.interesa(pedidos or ())
                 return self._json(HTTPStatus.OK, {"precios": velas.precios(pedidos)})
             if url.path in ("/api/velas", "/api/dibujos"):
                 parametros = parse_qs(url.query)
@@ -116,6 +117,8 @@ def crear(
         def _velas(self, mercado: str, temporalidad: str, parametros: dict[str, list[str]]) -> dict:
             """Todas, o solo las de `desde` en adelante (`parcial`) si la app ya tiene las anteriores."""
             lista = velas.ultimas(mercado, temporalidad, precarga="precarga" in parametros)
+            if "precarga" not in parametros:
+                velas.interesa((mercado,))  # El mercado abierto: su precio, en vivo.
             try:
                 desde = int(parametros.get("desde", [""])[0])
             except ValueError:
@@ -352,6 +355,13 @@ def servir(puerto: int, config: dict) -> None:
           "Sin cuentas: faltan SUPABASE_URL o SUPABASE_ANON_KEY en .env. La app no deja entrar y el chat no responde.", flush=True)
     velas = Velas(simbolos)
     velas.precios()  # Los de todos los mercados, ya: la lista sale llena.
+
+    def vigilar_interes() -> None:  # Con la app cerrada nadie pregunta: se dejan los precios en vivo.
+        while True:
+            time.sleep(5)
+            velas.caducar()
+
+    en_segundo_plano(vigilar_interes)
     servidor = crear(velas, puerto, config, chat, cuenta)
     print(
         f"API de Nexa en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",

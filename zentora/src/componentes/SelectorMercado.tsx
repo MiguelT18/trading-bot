@@ -38,7 +38,7 @@ import {
 } from "@/lib/mercados";
 
 const RELLENAR_MS = 300; // Mientras Nexa los está trayendo.
-const REFRESCO_MS = 5000;
+const REFRESCO_MS = 1000; // Con la lista abierta: Nexa ya tiene el precio en vivo.
 const FLECHAS = { sube: ArrowUpRight, baja: ArrowDownRight, igual: Minus };
 const DICHO = { sube: "sube", baja: "baja", igual: "sin cambios" };
 

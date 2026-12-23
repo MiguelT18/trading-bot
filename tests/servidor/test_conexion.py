@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import threading
 
 import pytest
 
@@ -122,3 +123,49 @@ def test_manda_un_ping_periodico(abrir):
 
     asyncio.run(esperar())
     assert any(m.get("ping") == 1 for m in sockets[0].enviados)
+
+
+def precios_en_vivo(ws, mensaje):
+    if "ticks" in mensaje:
+        ws.llega({
+            "req_id": mensaje["req_id"], "msg_type": "tick", "subscription": {"id": "s1"},
+            "tick": {"symbol": mensaje["ticks"], "epoch": 60, "quote": 1.5},
+        })
+    else:
+        eco(ws, mensaje)
+
+
+def esperar(condicion):
+    for _ in range(200):
+        if condicion():
+            return
+        threading.Event().wait(0.02)
+    raise AssertionError("No llegó a tiempo.")
+
+
+def test_sigue_un_precio_lo_recupera_tras_un_corte_y_lo_deja(abrir):
+    conexion, sockets = abrir(precios_en_vivo)
+    ticks, perdidos = [], []
+    conexion.al_tick, conexion.al_perder = lambda *t: ticks.append(t), perdidos.append
+    conexion.seguir("R_100")
+    conexion.seguir("R_100")
+    esperar(lambda: conexion.activo("R_100"))
+    assert ticks == [("R_100", 60, 1.5)] and len(sockets[0].enviados) == 1
+    conexion._bucle.call_soon_threadsafe(sockets[0].llega, FIN)
+    esperar(lambda: len(ticks) == 2 and conexion.activo("R_100"))
+    assert perdidos == ["R_100"] and len(sockets) == 2
+    conexion.dejar("R_100")
+    esperar(lambda: any("forget" in m for m in sockets[1].enviados))
+    assert not conexion.activo("R_100")
+
+
+def test_un_mercado_que_no_da_precio_no_se_insiste(abrir):
+    def cerrado(ws, mensaje):
+        ws.llega({"req_id": mensaje["req_id"], "error": {"code": "MarketIsClosed"}})
+
+    conexion, sockets = abrir(cerrado)
+    perdidos = []
+    conexion.al_perder = perdidos.append
+    conexion.seguir("frxEURUSD")
+    esperar(lambda: perdidos)
+    assert perdidos == ["frxEURUSD"] and not conexion.activo("frxEURUSD") and len(sockets[0].enviados) == 1

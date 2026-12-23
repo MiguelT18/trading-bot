@@ -33,7 +33,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   guardan hasta que cierra la siguiente. Todo va por **una sola conexión** y dos cupos por minuto (E7.28, en revisión):
   los 57 precios están en 1,4 a 3 s (antes, 20 en 20 s) y una temporalidad nueva en 0,4 a 0,8 s (antes, 1,3 a 2,1 s).
   Las velas se guardan en Nexa y en el navegador, que precarga las 7 temporalidades (E7.29, en revisión);
-  «Colocar operación» espera a que Nexa confirme el precio. En la app, el mercado se elige en una
+  «Colocar operación» espera a que Nexa confirme el precio. La vela se mueve cada segundo con el flujo de precios de
+  Deriv (E7.30, en revisión). En la app, el mercado se elige en una
   ventana con buscador que los muestra (E7.25, en revisión); los pide al cargar y recuerda los últimos 10 minutos. Con una API anterior avisa de que hay que reiniciarla.
 - **Carpetas (DEC-048):** `nexa/` (el agente, en Python), `zentora/` (la app, Next.js) y `tests/`; los
   comandos son `python -m nexa ...` desde la raíz.

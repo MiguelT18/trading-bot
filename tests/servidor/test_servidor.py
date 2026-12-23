@@ -385,3 +385,72 @@ def test_la_api_manda_solo_lo_nuevo_si_se_le_dice_desde_donde(direccion):
         "velas": [{"time": 60, "open": 1.0, "high": 3.0, "low": 0.5, "close": 2.0}], "parcial": True
     }
     assert "parcial" not in json.loads(leer(base + "&desde=0")[1])  # Más antiguo que lo guardado.
+
+
+class Flujo:
+    def __init__(self):
+        self.seguidos, self.dejados = set(), []
+
+    def seguir(self, simbolo):
+        self.seguidos.add(simbolo)
+
+    def dejar(self, simbolo):
+        self.seguidos.discard(simbolo)
+        self.dejados.append(simbolo)
+
+    def activo(self, simbolo):
+        return simbolo in self.seguidos
+
+
+def en_vivo():
+    """Una vela de 1m que abrió en el segundo 60, ya seguida en vivo."""
+    reloj, flujo, pedidos = Reloj(), Flujo(), []
+
+    def pedir(mensaje):
+        pedidos.append(mensaje["count"])
+        return {"candles": [vela(60)]}
+
+    velas = Velas(SIMBOLOS, pedir, reloj, reloj.dormir, hora=reloj, lanzar=lambda t: t(), flujo=flujo)
+    velas.interesa(["EURUSD"])
+    flujo.al_tick("frxEURUSD", 100, 2.0)
+    velas.ultimas("EURUSD", "1m")
+    return velas, reloj, flujo, pedidos
+
+
+def test_cada_precio_mueve_la_vela_sin_volver_a_pedirla():
+    velas, reloj, flujo, pedidos = en_vivo()
+    reloj.ahora += CADUCIDAD + 1
+    flujo.al_tick("frxEURUSD", 105, 4.0)
+    ultima = velas.ultimas("EURUSD", "1m")[-1]
+    assert (ultima["high"], ultima["low"], ultima["close"]) == (4.0, 0.5, 4.0) and pedidos == [1000]
+
+
+def test_al_cerrar_una_vela_se_abre_otra_y_se_comprueba_con_la_oficial():
+    velas, reloj, flujo, pedidos = en_vivo()
+    reloj.ahora = 121
+    flujo.al_tick("frxEURUSD", 121, 5.0)
+    assert velas._cache["EURUSD", "1m"][1][-1] == {"time": 120, "open": 5.0, "high": 5.0, "low": 5.0, "close": 5.0}
+    velas.al_dia("EURUSD", "1m")
+    assert pedidos == [1000, 2]
+
+
+def test_con_un_hueco_no_se_inventan_velas():
+    velas, _, flujo, _ = en_vivo()
+    flujo.al_tick("frxEURUSD", 600, 5.0)
+    assert [v["time"] for v in velas._cache["EURUSD", "1m"][1]] == [60]
+    assert ("EURUSD", "1m") in velas._por_confirmar
+
+
+def test_tras_perder_el_precio_se_vuelve_a_pedir():
+    velas, reloj, flujo, pedidos = en_vivo()
+    flujo.al_perder("frxEURUSD")
+    reloj.ahora += CADUCIDAD
+    velas.ultimas("EURUSD", "1m")
+    assert len(pedidos) == 2
+
+
+def test_deja_de_seguir_lo_que_ya_no_se_mira():
+    velas, reloj, flujo, _ = en_vivo()
+    reloj.ahora += 16
+    velas.interesa(["XAUUSD", "NO EXISTE"])
+    assert flujo.seguidos == {"frxXAUUSD"} and flujo.dejados == ["frxEURUSD"]

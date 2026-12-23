@@ -45,6 +45,12 @@ ni se mandan a Nexa). La ficha avisa en Boom y Crash de que no dieron ventaja tr
 - El navegador guarda las que ya vio y precarga las otras seis del mercado; la precarga deja 10 huecos del cupo de
   historial. Lo guardado se pinta con «Actualizando…», y «Colocar operación» espera a «En vivo».
 - Nada se guarda en disco, y las temporalidades altas no se calculan con las bajas.
+- **Precio en vivo (E7.30):** Nexa se suscribe al precio del mercado abierto y de los de la lista que se mira (se deja
+  a los 15 s sin mirarlos). Cada precio mueve la vela en formación de las temporalidades guardadas, sin pedirlas; al
+  cerrar una se pide la oficial. Tras un corte se vuelve a suscribir y se rellena el hueco antes de darlas por buenas.
+- **Precio en vivo (E7.30):** Nexa se suscribe al precio del mercado abierto y de los de la lista que se mira (se deja
+  a los 15 s sin mirarlos). Cada precio mueve la vela en formación de las temporalidades guardadas, sin pedirlas; al
+  cerrar una se pide la oficial. Tras un corte se vuelve a suscribir y se rellena el hueco antes de darlas por buenas.
 
 ## Ficha de riesgo
 Al colocar entrada, stop, objetivo y lote muestra, calculado por el programa (nunca por el chat):
