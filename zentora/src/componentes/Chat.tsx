@@ -2,7 +2,7 @@
 
 // El chat con Nexa: la conversación arriba (tus mensajes a la derecha, los suyos a la izquierda) y el campo abajo.
 import type { ISeriesApi } from "lightweight-charts";
-import { ArrowUp, ChartCandlestick, ChevronRight, CircleAlert, Mic, Square, Trash2, WifiOff } from "lucide-react";
+import { ChartCandlestick, ChevronRight, CircleAlert, Mic, SendHorizontal, Square, Trash2, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Button } from "react-aria-components";
 
@@ -141,8 +141,9 @@ export default function Chat({
     setPorAvisar(true);
   }
 
-  async function enviar() {
-    const pregunta = texto.trim();
+  /** Sin argumento envía lo escrito; una sugerencia va directa y no toca lo que haya en el campo. */
+  async function enviar(sugerida?: string) {
+    const pregunta = (sugerida ?? texto).trim();
     if (!seleccion || pendiente || !pregunta || !conectado) return;
     dictado.cortar();
     const historial: Mensaje[] = turnos.flatMap((t) => [
@@ -153,7 +154,7 @@ export default function Chat({
     const actual = new AbortController();
     control.current = actual;
     setPendiente(pregunta);
-    setTexto("");
+    if (!sugerida) setTexto("");
     setError(undefined);
     try {
       const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion, modelo), actual.signal);
@@ -206,7 +207,7 @@ export default function Chat({
             <ul>
               {SUGERENCIAS.map((s) => (
                 <li key={s}>
-                  <Button className="sugerencia" onPress={() => setTexto(s)}>
+                  <Button className="sugerencia" isDisabled={!seleccion || !conectado} onPress={() => void enviar(s)}>
                     {s}
                   </Button>
                 </li>
@@ -333,35 +334,37 @@ export default function Chat({
             void enviar();
           }}
         >
-          <textarea
-            name="pregunta"
-            aria-label="Tu pregunta"
-            placeholder="Pregunta a Nexa"
-            autoComplete="off"
-            value={texto}
-            maxLength={PREGUNTA_MAXIMA}
-            rows={1}
-            readOnly={dictado.escuchando}
-            onChange={(e) => setTexto(e.target.value)}
-            onKeyDown={teclear}
-          />
-          {dictado.disponible && (
-            <Button
-              className="redondo"
-              aria-label={dictado.escuchando ? "Parar el dictado" : "Dictar la pregunta"}
-              data-escuchando={dictado.escuchando || undefined}
-              onPress={pulsarMicro}
-            >
-              {dictado.escuchando ? <Square size={16} /> : <Mic size={18} />}
-            </Button>
-          )}
+          <div className="entrada">
+            <textarea
+              name="pregunta"
+              aria-label="Tu pregunta"
+              placeholder="Pregunta a Nexa"
+              autoComplete="off"
+              value={texto}
+              maxLength={PREGUNTA_MAXIMA}
+              rows={1}
+              readOnly={dictado.escuchando}
+              onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={teclear}
+            />
+            {dictado.disponible && (
+              <Button
+                className="micro"
+                aria-label={dictado.escuchando ? "Parar el dictado" : "Dictar la pregunta"}
+                data-escuchando={dictado.escuchando || undefined}
+                onPress={pulsarMicro}
+              >
+                {dictado.escuchando ? <Square size={16} /> : <Mic size={18} />}
+              </Button>
+            )}
+          </div>
           <Button
             type="submit"
             className="redondo enviar"
             aria-label="Enviar"
             isDisabled={!texto.trim() || !seleccion || Boolean(pendiente) || !conectado}
           >
-            <ArrowUp size={18} />
+            <SendHorizontal size={20} aria-hidden />
           </Button>
         </form>
         <p className="suave">

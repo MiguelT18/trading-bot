@@ -79,7 +79,7 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 ### Chat (hecho el 2026-12-23)
 - Conversación con tus mensajes a la derecha y los de Nexa a la izquierda, y el campo fijo abajo, que crece con el texto.
   Con ratón, Intro envía y Mayús+Intro salta de línea; en pantallas táctiles se envía con el botón.
-- Estados: bienvenida con preguntas sugeridas, escribiendo, error, sin conexión y cupo agotado (la pregunta vuelve al
+- Estados: bienvenida con preguntas sugeridas (tocar una la envía), escribiendo, error, sin conexión y cupo agotado (la pregunta vuelve al
   campo).
 - Por debajo de 1024 px, «Ver en el gráfico» baja la hoja para ver lo que Nexa ha dibujado.
 - **Dictado (DEC-071):** reconocimiento de voz del navegador. Antes del primer uso se avisa de que el audio sale del

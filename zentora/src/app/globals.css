@@ -755,8 +755,7 @@ button {
   font-size: var(--t12);
 }
 
-.campo input,
-.redactar textarea {
+.campo input {
   width: 100%;
   min-height: var(--toque);
   padding: var(--e2) var(--e3);
@@ -841,6 +840,11 @@ button {
 
 .sugerencia[data-hovered] {
   background: var(--superficie-2);
+}
+
+.sugerencia[data-disabled] {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .burbuja {
@@ -943,15 +947,55 @@ button {
   gap: var(--e2);
 }
 
+/* El campo y el micrófono comparten recuadro: el texto crece y el botón se queda abajo. */
+.entrada {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  border-radius: calc(var(--toque) / 2);
+  background: var(--superficie-2);
+}
+
+.entrada:focus-within {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
 .redactar textarea {
   flex: 1;
   min-width: 0;
   max-height: 8rem;
-  padding-block: 0.6875rem;
-  border-radius: calc(var(--toque) / 2);
-  padding-inline: var(--e4);
+  padding: 0.6875rem var(--e1) 0.6875rem var(--e4);
+  border: 0;
+  background: none;
   field-sizing: content; /* Crece con lo escrito; donde no exista, se desplaza. */
   resize: none;
+}
+
+.redactar textarea:focus-visible {
+  outline: none; /* El anillo lo lleva el recuadro. */
+}
+
+.micro {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--toque);
+  height: var(--toque);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--suave);
+}
+
+.micro[data-hovered] {
+  color: var(--texto);
+}
+
+.micro[data-escuchando] {
+  background: var(--baja);
+  color: var(--fondo);
 }
 
 .redondo {
@@ -978,11 +1022,6 @@ button {
   background: var(--superficie-2);
   color: var(--suave);
   cursor: default;
-}
-
-.redondo[data-escuchando] {
-  background: var(--baja);
-  color: var(--fondo);
 }
 
 .nota {
