@@ -18,7 +18,7 @@ import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import MenuCuenta from "@/componentes/MenuCuenta";
 import Panel, { type Pestana } from "@/componentes/Panel";
-import Perfil from "@/componentes/Perfil";
+import VentanaPerfil from "@/componentes/VentanaPerfil";
 import Selector from "@/componentes/Selector";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
@@ -46,7 +46,7 @@ export default function Grafico() {
   const [retirada, setRetirada] = useState(false); // Se acaba de quitar: el foco va a «Colocar».
   const [confirmar, setConfirmar] = useGuardado("zentora-confirmar", true, siNo);
   const [pestana, setPestana] = useGuardado<Pestana>("zentora-pestana", "ficha", (p) =>
-    ["ficha", "chat", "perfil", "ajustes"].includes(p as string),
+    ["ficha", "chat", "ajustes"].includes(p as string),
   );
   const [modelo, setModelo] = useState(AUTOMATICO);
   const [arrastre, setArrastre] = useState<Arrastre>();
@@ -58,6 +58,7 @@ export default function Grafico() {
   const conectado = useConectado();
   const tema = useTema();
   const [pedida, setPedida] = useState<{ clave: Pestana }>(); // El panel que se abre desde el menú de la cuenta.
+  const [verPerfil, setVerPerfil] = useState(false);
   const ficha = useFicha(seleccion?.mercado ?? "", operacion);
 
   useEffect(() => {
@@ -226,7 +227,9 @@ export default function Grafico() {
     addEventListener("pointercancel", fin);
   }
 
-  const abrirPanel = (clave: Pestana) => {
+  // El perfil va en su ventana; los ajustes, en su pestaña del panel.
+  const abrirDeLaCuenta = (clave: "perfil" | "ajustes") => {
+    if (clave === "perfil") return setVerPerfil(true);
     setPestana(clave);
     setPedida({ clave });
   };
@@ -257,7 +260,7 @@ export default function Grafico() {
             >
               {tema === "claro" ? <Moon size={18} /> : <Sun size={18} />}
             </BotonIcono>
-            <MenuCuenta alAbrir={abrirPanel} />
+            <MenuCuenta alAbrir={abrirDeLaCuenta} />
           </header>
         )}
         <div className="barra" role="group" aria-label="Controles del gráfico">
@@ -294,7 +297,7 @@ export default function Grafico() {
           <span className="hueco" />
           <BotonDibujar dibujos={dibujos} decimales={mercado?.decimales ?? 2} />
           <BotonCapas {...analisis} />
-          {!amplia && <MenuCuenta alAbrir={abrirPanel} />}
+          {!amplia && <MenuCuenta alAbrir={abrirDeLaCuenta} />}
         </div>
 
         <div className="lienzo">
@@ -365,7 +368,6 @@ export default function Grafico() {
               )}
               </>
             ),
-            perfil: cuenta ? <Perfil visible={pestana === "perfil"} /> : undefined,
             chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
             ajustes: (
               <Ajustes
@@ -382,6 +384,7 @@ export default function Grafico() {
           }}
         />
 
+        <VentanaPerfil abierta={verPerfil} alCambiar={setVerPerfil} />
         {preguntando && operacion && seleccion && mercado && (
           <ConfirmarQuitar
             descripcion={describirOperacion(operacion, seleccion.mercado, mercado.decimales)}

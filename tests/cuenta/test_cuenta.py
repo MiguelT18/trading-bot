@@ -2,6 +2,7 @@
 
 import base64
 import json
+import urllib.error
 
 import pytest
 
@@ -146,3 +147,12 @@ def test_el_perfil_describe_lo_guardado_y_avisa_si_es_poco():
     assert "30" in p["aviso"] and p["con_motivo_pct"] == 67
     vacio = perfil.calcular([], [])
     assert vacio["operaciones"] == 0 and vacio["aciertos_pct"] is None and vacio["r_media"] is None
+
+
+def test_sin_las_tablas_se_dice_que_falta_la_migracion():
+    def sin_tabla(peticion):
+        raise urllib.error.HTTPError(peticion.full_url, 404, "no", {}, None)
+
+    with pytest.raises(ErrorCuenta, match="0003_perfil.sql") as fallo:
+        Supabase(URL, CLAVE_PUBLICA, sin_tabla).leer("chats", "token")
+    assert fallo.value.estado == 503

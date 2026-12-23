@@ -53,6 +53,9 @@ class Supabase:
             crudo = self._enviar(peticion)
             return json.loads(crudo) if crudo else None
         except urllib.error.HTTPError as error:
+            if error.code == 404 and ruta.startswith("/rest/"):  # La tabla no existe: falta la migración.
+                raise ErrorCuenta("Faltan las tablas en Supabase: ejecuta supabase/migrations/0003_perfil.sql "
+                                  "en su SQL Editor.", 503) from None
             raise ErrorCuenta(f"Supabase rechazó la petición ({error.code}).", error.code) from None
         except (OSError, ValueError, HTTPException):
             raise ErrorCuenta("Supabase no responde. Comprueba tu conexión.") from None

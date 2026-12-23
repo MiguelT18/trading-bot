@@ -71,7 +71,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   1024 px, hoja inferior por debajo, selector propio sobre React Aria). Chat nuevo con dictado del navegador (DEC-071),
   pendiente de su visto bueno y probado solo con respuestas y voz simuladas. Sin revisar.
 - **Mosaico y tema claro (DEC-073, pedido el 2026-12-23, sin revisar):** barra del usuario arriba, controles sobre el
-  gráfico y panel a la derecha; tema oscuro o claro. Probado con una sesión simulada y sin teléfono real.
+  gráfico y panel a la derecha; tema oscuro o claro; el perfil se abre en una ventana desde el menú de la cuenta. Probado con una sesión simulada y sin teléfono real.
 - **Mejoras de Zentora (E7.20 a E7.23, en revisión):** pasos de Nexa con iconos, progreso y deshacer; ayudas en la
   ficha; «Capas» condensada; confirmación al quitar una operación, con ajuste guardado. En el chat se puede volver a
   cualquier paso de una respuesta anterior, con sus dibujos.

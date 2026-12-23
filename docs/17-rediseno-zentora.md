@@ -74,7 +74,7 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 Desde 1024 px, cuatro piezas separadas: arriba, a todo lo ancho, la barra del usuario («En vivo», tema y menú de la
 cuenta: mi perfil, ajustes, tema y cerrar sesión); debajo, a la izquierda, los controles del gráfico (mercado,
 temporalidad, «Dibujar» y «Capas», solo con icono hasta 1280 px) y el gráfico; a la derecha, el panel de siempre.
-«Mi perfil» y «Ajustes» abren su pestaña del panel. Por debajo de 1024 px no hay barra aparte: el icono de la cuenta va
+«Mi perfil» abre una ventana (hoja inferior por debajo de 1024 px) y «Ajustes», su pestaña del panel; el panel no tiene pestaña de perfil. Por debajo de 1024 px no hay barra aparte: el icono de la cuenta va
 con los controles, para no quitar alto al gráfico.
 
 El tema se guarda en el navegador y se aplica antes de pintar. El gráfico cambia de colores sin perder el zoom.
