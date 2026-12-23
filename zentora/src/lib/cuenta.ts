@@ -16,6 +16,8 @@ export type Guardada = {
   motivo: string;
   salida: number | null;
   resultado_r: number | null;
+  cerrada: string | null;
+  perdida_usd: number;
 };
 export type Perfil = {
   operaciones: number;

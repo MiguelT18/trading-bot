@@ -39,7 +39,7 @@ export default function Apuntar({ operacion, seleccion }: { operacion: Operacion
         {estado?.tipo === "error"
           ? estado.texto
           : estado?.tipo === "guardada"
-            ? "Cuando la cierres, anota el precio de salida en «Perfil»."
+            ? "Cuando la cierres, anota el precio de salida en «Mi perfil»."
             : "Apuntar no abre ninguna operación en tu bróker."}
       </p>
     </div>

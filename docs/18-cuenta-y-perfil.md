@@ -14,6 +14,11 @@
 
 Zentora **no está conectada a ningún bróker**: solo sabe lo que el trader guarda y cómo dice que cerró. El resultado en R
 es antes de spread, swap y comisiones.
+- **Página del perfil (DEC-076, `/perfil`):** resultado total y medio en R, porcentaje en ganancia, días en ganancia y en
+  pérdida, mejor y peor día, peor caída, ganado por cada 1 perdido, curva acumulada, resultado por día y por mercado,
+  calendario del mes, filtro de 30 días, 90 días o todo, y la lista para anotar salidas o borrar. Los dólares son
+  **estimados** (R por la pérdida prevista de cada operación) y el día es el del cierre, en la hora del equipo. Las
+  cuentas están en `zentora/src/lib/estadisticas.ts`.
 
 ## Cómo se configura (una vez)
 1. En Supabase, proyecto `zentora` → SQL Editor: ejecutar
@@ -38,7 +43,7 @@ la API en marcha es anterior a las cuentas, la pantalla de acceso lo dice y no d
 - El chat, las operaciones y el perfil exigen sesión en la API. Las velas y la ficha no la exigen en la API, pero la app
   no las muestra sin entrar.
 - No se guarda el saldo ni el riesgo en % del trader.
-- Desde «Perfil» se puede borrar una operación o todo lo guardado.
+- Desde «Mi perfil» se puede borrar una operación o todo lo guardado.
 
 ## Por hacer
 - Registrar el resultado sin escribirlo a mano (leer el historial de MT5 o IBKR) **(supuesto)**.

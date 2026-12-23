@@ -1738,31 +1738,6 @@ button {
   background: var(--superficie-3);
 }
 
-/* El perfil: en compacta, una hoja inferior; en amplia, una ventana centrada. */
-.hoja.ventana {
-  background: var(--superficie-1);
-  max-height: 88%;
-}
-
-.ventana .cerrar {
-  display: flex;
-  justify-content: flex-end;
-}
-
-@media (min-width: 64rem) and (min-height: 31.25rem) {
-  .velo:has(.ventana) {
-    align-items: center;
-    justify-content: center;
-  }
-
-  .hoja.ventana {
-    width: min(36rem, 100% - 2 * var(--e4));
-    padding: var(--e3) var(--e4) var(--e4);
-    border-radius: var(--radio-panel);
-    box-shadow: var(--sombra);
-  }
-}
-
 /* Móviles estrechos: las pestañas van solo con su icono. */
 @media (max-width: 22.4375rem) {
   .barra .control {
@@ -2349,25 +2324,10 @@ button {
   border-block-start: 1px solid var(--superficie-3);
 }
 
-.perfil li > p:first-child,
-.perfil dl div {
+.perfil li > p:first-child {
   display: flex;
   justify-content: space-between;
   gap: var(--e3);
-}
-
-.perfil dl div {
-  padding-block: var(--e2);
-  border-block-start: 1px solid var(--superficie-3);
-}
-
-.perfil dt {
-  color: var(--suave);
-}
-
-.perfil dd {
-  font-weight: 700;
-  text-align: end;
 }
 
 .perfil li form {

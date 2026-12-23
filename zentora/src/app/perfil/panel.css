@@ -1,0 +1,39 @@
+/* El panel del perfil: Tailwind y shadcn/ui (DEC-076), sin el reinicio global de Tailwind para no tocar el resto de la app.
+   Los colores son los de Zentora, así el tema claro y el oscuro salen solos. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../componentes/panel";
+@source "../../components/ui";
+
+@theme inline {
+  --color-background: var(--fondo);
+  --color-foreground: var(--texto);
+  --color-card: var(--superficie-1);
+  --color-card-foreground: var(--texto);
+  --color-muted: var(--superficie-2);
+  --color-muted-foreground: var(--suave);
+  --color-border: var(--superficie-3);
+  --color-primary: var(--acento);
+  --color-primary-foreground: var(--sobre-acento);
+  --color-sube: var(--sube);
+  --color-baja: var(--baja);
+}
+
+@layer base {
+  .tablero-perfil :where(h1, h2, h3, p, ul, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .tablero-perfil :where(ul) {
+    list-style: none;
+  }
+}
+
+/* El body no se desplaza: lo hace la página. */
+.tablero-perfil {
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

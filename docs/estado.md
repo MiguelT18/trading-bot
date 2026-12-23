@@ -6,7 +6,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 ## Ahora
 - **Cuenta y perfil (E7.8 y E12.1, DEC-072), en curso:** acceso con Supabase, chats y operaciones guardados y perfil del
   trader ([detalle](18-cuenta-y-perfil.md)). Módulo en `nexa/cuenta/` y rutas en `nexa/servidor/cuenta_api.py`. Pantallas de acceso,
-  «Apuntar en mi registro» y pestaña «Perfil» hechas, probadas en el navegador con un Supabase simulado. La migración `0003` está
+  «Apuntar en mi registro» y la página «/perfil» (DEC-076: cifras, gráficos, calendario de días y operaciones, con ShadCN) hechas,
+  probadas en el navegador con un Supabase simulado. La migración `0003` está
   aplicada en el proyecto real (2026-12-23). **Falta probarlo entrando con una cuenta real**, en un teléfono, y revisarlo.
   **Sin iniciar sesión no se puede usar la app.**
 - **Pantalla de acceso rediseñada (2026-12-23, sin revisar):** casilla y avisos propios, el ojo dentro del campo, cómo
@@ -83,7 +84,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   1024 px, hoja inferior por debajo, selector propio sobre React Aria). Chat nuevo con dictado del navegador (DEC-071),
   pendiente de su visto bueno y probado solo con respuestas y voz simuladas. Sin revisar.
 - **Mosaico y tema claro (DEC-073, pedido el 2026-12-23, sin revisar):** barra del usuario arriba, controles sobre el
-  gráfico y panel a la derecha; tema oscuro o claro; el perfil se abre en una ventana desde el menú de la cuenta; «Recordarme» mantiene la sesión 30 días. Probado con una sesión simulada y sin teléfono real.
+  gráfico y panel a la derecha; tema oscuro o claro; el perfil se abre en su página desde el menú de la cuenta; «Recordarme» mantiene la sesión 30 días. Probado con una sesión simulada y sin teléfono real.
 - **Mejoras de Zentora (E7.20 a E7.23, en revisión):** pasos de Nexa con iconos, progreso y deshacer; ayudas en la
   ficha; «Capas» condensada; confirmación al quitar una operación, con ajuste guardado. En el chat se puede volver a
   cualquier paso de una respuesta anterior, con sus dibujos.
