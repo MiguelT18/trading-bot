@@ -64,8 +64,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   elige en la pestaña «Ajustes», como opción avanzada (E7.4-b): «Automático» por defecto y solo los de `config.yaml`.
 - **Rediseño (E7.14, [diseño](17-rediseno-zentora.md), DEC-070):** pantalla principal aprobada por Miguel (paneles desde
   1024 px, hoja inferior por debajo, selector propio sobre React Aria). Chat nuevo con dictado del navegador (DEC-071),
-  **pendiente de su visto bueno** y probado solo con respuestas y voz simuladas. Faltan la ficha, los ajustes y los
-  estados restantes. Sin revisar.
+  pendiente de su visto bueno y probado solo con respuestas y voz simuladas. Sin revisar.
+- **Mejoras de Zentora (E7.20 a E7.23, en revisión):** pasos de Nexa con iconos, progreso y deshacer; ayudas en la
+  ficha; «Capas» condensada; confirmación al quitar una operación, con ajuste guardado. **E7.24** (explicaciones más
+  visuales) sin programar: espera que Miguel apruebe un ejemplo.
 - **Gráfico (DEC-069):** sin motor propio; capa de Zentora sobre Lightweight Charts. Primero el rediseño de la
   interfaz (E7.14, que aprueba Miguel); el dibujo, los indicadores y lo demás (E7.15 a E7.19) están bloqueados
   hasta entonces. Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).

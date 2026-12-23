@@ -64,12 +64,12 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | Tarea | Desde | Agente |
 |---|---|---|
 | E7.14 · Rediseño de la interfaz ([propuesta](17-rediseno-zentora.md): pantalla principal aprobada; chat hecho, espera a Miguel) | 2026-12-22 | Claude |
-| E7.20 a E7.23 · Pasos, ayudas, «Capas» y confirmación al quitar ([plan](08-plan-de-trabajo.md)) | 2026-12-23 | Claude |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
 | E7.4-g · Una zona no es un punto de entrada | Petición de Miguel: la leyenda de «Capas» y las reglas del chat lo dicen. Commit `fix(grafico)` | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; abrir «Capas» |
+| E7.20 a E7.23 · Pasos, ayudas, «Capas» y confirmación al quitar | Petición de Miguel. Commits `afd13d6`, `8aee80d`, `03e2e55`, `64d11c1` | En `zentora/`, `npm test`, `typecheck` y `build`; en la app, recorrer una respuesta y deshacer (Ctrl+Z), abrir las ayudas con ratón, teclado y toque, y quitar una operación con y sin pregunta |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
