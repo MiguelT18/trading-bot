@@ -33,6 +33,14 @@ En los sintéticos la guía es solo técnica: su precio lo genera Deriv, así qu
 ni se mandan a Nexa). La ficha avisa en Boom y Crash de que no dieron ventaja tras costes (DEC-041). Sus cifras salen de
 `sinteticos` en `config.yaml`; la app pide precios solo de la pestaña que se mira, para no pasar del límite de Deriv.
 
+## Velas y precios (E7.28)
+- Una sola conexión con la API pública de Deriv (`nexa/servidor/conexion_deriv.py`), abierta mientras Nexa corre, con un
+  ping cada 30 s, respuestas emparejadas por `req_id` y reconexión con pausas crecientes (hasta 30 s).
+- Dos cupos por minuto, según [los límites de Deriv](https://developers.deriv.com/docs/limits/) (leídos el 2026-12-23:
+  220 en general y 30 para lo de hace más de 60 días): 180 el general y 30 el de historial, donde cuentan las 1.000 velas
+  de 1H, 4H y 1D. Si Deriv rechaza por exceso, ese cupo va a medio ritmo un minuto y se reintenta a los 2, 4 y 8 s.
+- Los precios de la lista nunca hacen esperar a las velas: usan lo que sobra del cupo general menos 40.
+
 ## Ficha de riesgo
 Al colocar entrada, stop, objetivo y lote muestra, calculado por el programa (nunca por el chat):
 - pérdida en USD si salta el stop, con spread; con el saldo que escriba el usuario, si pasa de los límites de

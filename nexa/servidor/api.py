@@ -322,7 +322,6 @@ def con_sinteticos(config: dict) -> dict:
 
 
 def servir(puerto: int, config: dict) -> None:
-    reales = list(config["mercados"])
     config = con_sinteticos(config)
     simbolos = {nombre: datos["deriv"] for nombre, datos in config["mercados"].items()}
     try:
@@ -341,7 +340,7 @@ def servir(puerto: int, config: dict) -> None:
     print("Cuentas activas: se pide iniciar sesión." if cuenta else
           "Sin cuentas: faltan SUPABASE_URL o SUPABASE_ANON_KEY en .env. La app no deja entrar y el chat no responde.", flush=True)
     velas = Velas(simbolos)
-    velas.precios(reales)  # Se piden ya, para que la lista de mercados salga llena.
+    velas.precios()  # Los de todos los mercados, ya: la lista sale llena.
     servidor = crear(velas, puerto, config, chat, cuenta)
     print(
         f"API de Nexa en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",

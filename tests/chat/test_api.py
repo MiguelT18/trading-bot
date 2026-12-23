@@ -237,7 +237,7 @@ def test_el_cupo_agotado_responde_429_sin_llamar_al_modelo(montar):
 
 def test_si_deriv_falla_no_se_llama_al_modelo(montar):
     velas, _, _ = crear_velas()
-    velas._pedir = lambda mensaje: (_ for _ in ()).throw(OSError("sin red"))
+    velas._pedir_varias = lambda mensajes: (_ for _ in ()).throw(OSError("sin red"))
     url, modelo_falso = montar(velas=velas)
     estado, cuerpo = publicar(url, pregunta())
     assert estado == 502 and "Deriv" in cuerpo["error"] and modelo_falso.enviados == []

@@ -29,9 +29,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   vivo de la API pública de Deriv, de 1m a 1D (`python -m nexa servir` y `npm run dev` en `zentora/`). El petróleo no
   está: esa API no lo da. Contrato, lote, spread y swap de cada uno en `config.yaml` (`mercados`), leídos de la web
   de Deriv el 2026-12-20; el spread es el mínimo publicado. `/api/precios` da el último precio y el cierre del día anterior de cada uno sin esperar a
-  Deriv: los renueva por detrás, todos por una sola conexión y cada minuto como mucho, y los pide al arrancar. Las
-  velas del análisis se guardan hasta que cierra la siguiente y el límite de 30 peticiones por minuto se cuenta por
-  ventana, sin pausas fijas. En la app, el mercado se elige en una
+  Deriv: los renueva por detrás cada minuto como mucho y pide los de todos al arrancar. Las velas del análisis se
+  guardan hasta que cierra la siguiente. Todo va por **una sola conexión** y dos cupos por minuto (E7.28, en revisión):
+  los 57 precios están en 1,4 a 3 s (antes, 20 en 20 s) y una temporalidad nueva en 0,4 a 0,8 s (antes, 1,3 a 2,1 s). En la app, el mercado se elige en una
   ventana con buscador que los muestra (E7.25, en revisión); los pide al cargar y recuerda los últimos 10 minutos. Con una API anterior avisa de que hay que reiniciarla.
 - **Carpetas (DEC-048):** `nexa/` (el agente, en Python), `zentora/` (la app, Next.js) y `tests/`; los
   comandos son `python -m nexa ...` desde la raíz.

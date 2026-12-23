@@ -1,15 +1,15 @@
 """Velas recientes de Deriv para el gráfico, con la vela en formación y una caché corta."""
 
-import asyncio
-import json
 import threading
 import time
-from collections import defaultdict, deque
 from collections.abc import Callable, Iterable
+from concurrent.futures import Future
 
 import websockets
 
-from nexa.mercado.deriv import URL_PUBLICA, ErrorDeriv
+from nexa.mercado.deriv import ErrorDeriv
+from nexa.servidor.conexion_deriv import Conexion
+from nexa.servidor.cupos import Cupos, cubo_de
 
 TEMPORALIDADES = {
     "1m": 60,
@@ -22,28 +22,12 @@ TEMPORALIDADES = {
 }
 CANTIDAD = 1000
 CADUCIDAD = 4.0  # Segundos que vale una respuesta: varias pestañas comparten la petición.
-CADUCIDAD_PRECIO = 60.0  # La lista de mercados: con 12, son como mucho 12 peticiones por minuto.
-VENTANA, POR_VENTANA = 60.0, 30  # El límite de Deriv: 30 peticiones por minuto, seguidas o repartidas.
-RESERVA = 10  # Huecos de la ventana que la lista de precios deja siempre libres para el gráfico y el chat.
+CADUCIDAD_PRECIO = 60.0  # La lista de mercados.
+REINTENTO_PRECIO = 5.0  # Un precio que falla se vuelve a pedir pronto.
+BLOQUE_PRECIOS = 20
+RESERVA = 40  # Huecos del cupo general que los precios dejan siempre libres para el gráfico y el chat.
+PAUSAS_POR_EXCESO = (2.0, 4.0, 8.0)  # Si Deriv rechaza por exceso.
 FALLOS = (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException, ValueError, KeyError)
-
-
-def consultar_varias(mensajes: list[dict]) -> list[dict]:
-    """Varias peticiones a la vez por una sola conexión (abrirla cuesta casi un segundo), en el orden pedido."""
-
-    async def pedir() -> list[dict]:
-        async with websockets.connect(URL_PUBLICA, max_size=None, open_timeout=10) as ws:
-            for numero, mensaje in enumerate(mensajes, 1):
-                await ws.send(json.dumps({**mensaje, "req_id": numero}))
-            respuestas = [json.loads(await asyncio.wait_for(ws.recv(), timeout=15)) for _ in mensajes]
-        return sorted(respuestas, key=lambda r: r.get("req_id", 0))
-
-    return asyncio.run(pedir())
-
-
-def consultar(mensaje: dict) -> dict:
-    """Una petición a la API pública (sin token, solo lectura) en una conexión propia."""
-    return consultar_varias([mensaje])[0]
 
 
 def en_segundo_plano(tarea: Callable[[], None]) -> None:
@@ -59,31 +43,26 @@ class Velas:
     def __init__(
         self,
         simbolos: dict[str, str],
-        pedir: Callable[[dict], dict] = consultar,
+        pedir: Callable[[dict], dict] | None = None,  # Para las pruebas; sin ella, la conexión con Deriv.
         reloj: Callable[[], float] = time.monotonic,
         dormir: Callable[[float], None] = time.sleep,
         hora: Callable[[], float] = time.time,
         lanzar: Callable[[Callable[[], None]], None] = en_segundo_plano,
     ):
         self.simbolos = simbolos
-        self._pedir, self._reloj, self._dormir, self._hora, self._lanzar = pedir, reloj, dormir, hora, lanzar
-        self._pedir_varias = consultar_varias if pedir is consultar else lambda m: [self._pedir(x) for x in m]
+        self._reloj, self._dormir, self._hora, self._lanzar = reloj, dormir, hora, lanzar
+        self._pedir_varias = Conexion().pedir_varias if pedir is None else lambda m: [pedir(x) for x in m]
         self._cache: dict[tuple[str, str], tuple[float, list[dict]]] = {}
         self._precios: dict[str, tuple[float, dict | None]] = {}
-        self._enviadas: deque[float] = deque()  # Cuándo salió cada petición de la última ventana.
+        self._cupos = Cupos()
         self._turno = threading.Lock()  # Solo para las cuentas: nunca se tiene cogido mientras se espera a Deriv.
-        self._cerrojos: defaultdict[tuple[str, str], threading.Lock] = defaultdict(threading.Lock)
-        self._renovando = False
+        self._en_vuelo: dict[tuple[str, str], Future] = {}  # Lo pedido y sin contestar, para compartirlo.
+        self._renovando = 0  # Bloques de precios que faltan por llegar.
 
     def ultimas(self, mercado: str, temporalidad: str, edad: float = CADUCIDAD) -> list[dict]:
         """Las velas, con la que está en formación. `edad`: segundos que puede tener lo guardado."""
         clave = self._clave(mercado, temporalidad)
-        with self._cerrojo(clave):  # Dos que piden lo mismo comparten la petición.
-            guardada = self._cache.get(clave)
-            if guardada and self._reloj() - guardada[0] < edad:
-                return guardada[1]
-            respuesta = self._a_deriv([self._mensaje(mercado, temporalidad, CANTIDAD)])[0]
-            return self._guardar(clave, self._velas(mercado, respuesta))
+        return self._traer([clave], lambda c: self._reciente(c, edad))[clave]
 
     def al_dia(self, mercado: str, temporalidad: str) -> list[dict]:
         """Las velas para el análisis, que solo mira las cerradas: valen hasta que cierre la que se estaba formando."""
@@ -97,44 +76,32 @@ class Velas:
 
         De `actual` se quiere además el precio de ahora: vale lo que tenga menos de 10 s.
         """
-        faltan = []
-        for temporalidad in dict.fromkeys(temporalidades):
-            clave = self._clave(mercado, temporalidad)
-            if temporalidad == actual:
-                guardada = self._cache.get(clave)
-                sirve = guardada is not None and self._reloj() - guardada[0] < 10
-            else:
-                sirve = self._sin_cierre_nuevo(clave)
-            if not sirve:
-                faltan.append(temporalidad)
-        if not faltan:
-            return
-        respuestas = self._a_deriv([self._mensaje(mercado, t, CANTIDAD) for t in faltan])
-        for temporalidad, respuesta in zip(faltan, respuestas, strict=True):
-            self._guardar((mercado, temporalidad), self._velas(mercado, respuesta))
+        claves = [self._clave(mercado, t) for t in dict.fromkeys(temporalidades)]
+        self._traer(claves, lambda c: self._reciente(c, 10) if c[1] == actual else self._sin_cierre_nuevo(c))
 
     def precios(self, pedidos: Iterable[str] | None = None) -> list[dict]:
         """El último precio y el cierre del día anterior de cada mercado, sin esperar a Deriv.
 
-        Solo se piden y se entregan los de `pedidos` (todos si no se dice): con 57 mercados no caben en el límite.
+        Solo se piden y se entregan los de `pedidos` (todos si no se dice).
 
         Contesta con lo que tiene y renueva por detrás lo caducado, todo junto. `pendiente`: todavía no se ha pedido.
         """
         mirados = list(self.simbolos) if pedidos is None else [m for m in dict.fromkeys(pedidos) if m in self.simbolos]
-        lote: list[str] = []
         with self._turno:
             ahora = self._reloj()
-            self._olvidar(ahora)
             if not self._renovando:
                 caducados = [
                     m for m in mirados
                     if m not in self._precios or ahora - self._precios[m][0] >= CADUCIDAD_PRECIO
                 ]
                 caducados.sort(key=lambda m: self._precios.get(m, (float("-inf"),))[0])
-                lote = caducados[: max(0, POR_VENTANA - RESERVA - len(self._enviadas))]
-                self._renovando = bool(lote)
-        if lote:
-            self._lanzar(lambda: self._renovar(lote))
+                lote = caducados[: max(0, self._cupos.libres("general", ahora) - RESERVA)]
+                bloques = [lote[i : i + BLOQUE_PRECIOS] for i in range(0, len(lote), BLOQUE_PRECIOS)]
+                self._renovando = len(bloques)
+            else:
+                bloques = []
+        for bloque in bloques:  # A la vez: cada uno se ve en cuanto llega.
+            self._lanzar(lambda b=bloque: self._renovar_bloque(b))
         return [
             {
                 "mercado": m,
@@ -144,32 +111,34 @@ class Velas:
             for m in mirados
         ]
 
-    def _renovar(self, lote: list[str]) -> None:
+    def _renovar_bloque(self, bloque: list[str]) -> None:
         respuestas: list[dict] = []
         try:
-            respuestas = self._a_deriv([self._mensaje(m, "1D", 2) for m in lote])
+            respuestas = self._a_deriv([self._mensaje(m, "1D", 2) for m in bloque])
         except FALLOS:
-            pass  # Se reintenta cuando caduque.
+            pass
         finally:
-            for i, mercado in enumerate(lote):
+            for i, mercado in enumerate(bloque):
                 dato = self._precios.get(mercado, (0, None))[1]  # Si falla, se queda el que había.
+                pedido = self._reloj() - CADUCIDAD_PRECIO + REINTENTO_PRECIO
                 try:
                     dias = self._velas(mercado, respuestas[i])
                     if len(dias) == 2:
-                        dato = {"precio": dias[1]["close"], "anterior": dias[0]["close"]}
+                        dato, pedido = {"precio": dias[1]["close"], "anterior": dias[0]["close"]}, self._reloj()
                 except (IndexError, *FALLOS):
                     pass
-                self._precios[mercado] = (self._reloj(), dato)
-            self._renovando = False
+                self._precios[mercado] = (pedido, dato)
+            with self._turno:
+                self._renovando -= 1
 
     def _clave(self, mercado: str, temporalidad: str) -> tuple[str, str]:
         if mercado not in self.simbolos or temporalidad not in TEMPORALIDADES:
             raise ValueError("Mercado o temporalidad desconocidos.")
         return mercado, temporalidad
 
-    def _cerrojo(self, clave: tuple[str, str]) -> threading.Lock:
-        with self._turno:
-            return self._cerrojos[clave]
+    def _reciente(self, clave: tuple[str, str], edad: float) -> bool:
+        guardada = self._cache.get(clave)
+        return guardada is not None and self._reloj() - guardada[0] < edad
 
     def _sin_cierre_nuevo(self, clave: tuple[str, str]) -> bool:
         guardada = self._cache.get(clave)
@@ -188,23 +157,65 @@ class Velas:
             "count": cantidad,
         }
 
-    def _olvidar(self, ahora: float) -> None:
-        while self._enviadas and ahora - self._enviadas[0] >= VENTANA:
-            self._enviadas.popleft()
+    def _traer(
+        self, claves: list[tuple[str, str]], sirve: Callable[[tuple[str, str]], bool]
+    ) -> dict[tuple[str, str], list[dict]]:
+        """Lo guardado que sirva y lo demás de Deriv. Quien pide lo mismo a la vez comparte la petición."""
+        listas, esperas, mias = {}, {}, []
+        with self._turno:
+            for clave in claves:
+                if sirve(clave):
+                    listas[clave] = self._cache[clave][1]
+                    continue
+                if clave not in self._en_vuelo:
+                    self._en_vuelo[clave] = Future()
+                    mias.append(clave)
+                esperas[clave] = self._en_vuelo[clave]
+        if mias:
+            try:
+                respuestas = self._a_deriv([self._mensaje(m, t, CANTIDAD) for m, t in mias])
+                for clave, respuesta in zip(mias, respuestas, strict=True):
+                    try:
+                        esperas[clave].set_result(self._guardar(clave, self._velas(clave[0], respuesta)))
+                    except FALLOS as error:
+                        esperas[clave].set_exception(error)
+            except BaseException as error:  # Nadie puede quedarse esperando una petición abandonada.
+                for clave in mias:
+                    if not esperas[clave].done():
+                        esperas[clave].set_exception(error)
+                raise
+            finally:
+                with self._turno:
+                    for clave in mias:
+                        del self._en_vuelo[clave]
+        return {**listas, **{clave: espera.result() for clave, espera in esperas.items()}}
 
     def _a_deriv(self, mensajes: list[dict]) -> list[dict]:
-        """Envía respetando el límite: si no caben en la ventana, espera a que salgan las más antiguas."""
+        """Envía respetando los cupos. Lo que Deriv rechace por exceso se repite más despacio."""
+        respuestas = self._enviar(mensajes)
+        for pausa in PAUSAS_POR_EXCESO:
+            rechazadas = [
+                i for i, r in enumerate(respuestas) if r.get("error", {}).get("code") == "RateLimit"
+            ]
+            if not rechazadas:
+                break
+            with self._turno:
+                for i in rechazadas:
+                    self._cupos.frenar(cubo_de(mensajes[i]), self._reloj())
+            self._dormir(pausa)
+            for i, respuesta in zip(rechazadas, self._enviar([mensajes[i] for i in rechazadas]), strict=True):
+                respuestas[i] = respuesta
+        return respuestas
+
+    def _enviar(self, mensajes: list[dict]) -> list[dict]:
+        """Si no caben en el último minuto, espera a que salgan las más antiguas."""
+        cubos = [cubo_de(m) for m in mensajes]
         while True:
             with self._turno:
-                ahora = self._reloj()
-                self._olvidar(ahora)
-                sobran = len(self._enviadas) + len(mensajes) - POR_VENTANA
-                if sobran <= 0:
-                    self._enviadas.extend([ahora] * len(mensajes))
-                    break
-                espera = self._enviadas[sobran - 1] + VENTANA - ahora
+                espera = self._cupos.apartar(cubos, self._reloj())
+            if not espera:
+                return list(self._pedir_varias(mensajes))
             self._dormir(espera)
-        return [self._pedir(mensajes[0])] if len(mensajes) == 1 else self._pedir_varias(mensajes)
 
     @staticmethod
     def _velas(mercado: str, respuesta: dict) -> list[dict]:

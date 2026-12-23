@@ -11,12 +11,12 @@ import yaml
 
 from nexa.mercado.deriv import ErrorDeriv
 from nexa.servidor import api as servidor
+from nexa.servidor.cupos import GENERAL, HISTORICO, VENTANA
 from nexa.servidor.velas_vivo import (
     CADUCIDAD,
     CADUCIDAD_PRECIO,
-    POR_VENTANA,
+    REINTENTO_PRECIO,
     RESERVA,
-    VENTANA,
     Velas,
 )
 
@@ -67,13 +67,54 @@ def test_la_cache_caduca():
     assert len(pedidos) == 2 and not reloj.esperas  # Sin pausas fijas entre peticiones.
 
 
-def test_nunca_salen_mas_de_30_peticiones_por_minuto():
+def test_las_velas_recientes_tienen_un_cupo_amplio():
     velas, reloj, pedidos = crear_velas()
-    for _ in range(POR_VENTANA):
+    for _ in range(GENERAL):
         velas.ultimas("EURUSD", "1m", edad=0)
     assert not reloj.esperas
     velas.ultimas("EURUSD", "1m", edad=0)
-    assert reloj.esperas == [pytest.approx(VENTANA)] and len(pedidos) == POR_VENTANA + 1
+    assert reloj.esperas == [pytest.approx(VENTANA)] and len(pedidos) == GENERAL + 1
+
+
+def test_el_historial_largo_tiene_su_propio_cupo():
+    velas, reloj, _ = crear_velas()
+    for _ in range(HISTORICO):
+        velas.ultimas("EURUSD", "1H", edad=0)
+    velas.ultimas("EURUSD", "15m")  # El otro cupo sigue libre.
+    assert not reloj.esperas
+    velas.ultimas("EURUSD", "4H", edad=0)
+    assert reloj.esperas == [pytest.approx(VENTANA)]
+
+
+def test_un_rechazo_por_exceso_baja_el_ritmo_y_reintenta():
+    reloj, respuestas = Reloj(), [{"error": {"code": "RateLimit"}}, {"candles": [VELA]}]
+    velas = Velas(SIMBOLOS, lambda _: respuestas.pop(0), reloj, reloj.dormir, hora=reloj)
+    assert velas.ultimas("EURUSD", "1m")[0]["close"] == 2.0
+    assert reloj.esperas == [2.0]
+    assert velas._cupos.libres("general", reloj()) == GENERAL // 2 - 2
+
+
+def test_dos_que_piden_lo_mismo_a_la_vez_comparten_la_peticion():
+    pedidos, suelta, pedido = [], threading.Event(), threading.Event()
+
+    def pedir(mensaje):
+        pedidos.append(mensaje["granularity"])
+        pedido.set()
+        assert suelta.wait(5)
+        return {"candles": [VELA]}
+
+    velas, listas = Velas(SIMBOLOS, pedir), []
+    primero = threading.Thread(target=lambda: listas.append(velas.ultimas("EURUSD", "15m")))
+    primero.start()
+    assert pedido.wait(5)
+    segundo = threading.Thread(target=lambda: velas.preparar("EURUSD", ("15m",)))
+    segundo.start()
+    segundo.join(0.2)
+    assert segundo.is_alive()  # Espera la respuesta del primero.
+    suelta.set()
+    primero.join(5)
+    segundo.join(5)
+    assert pedidos == [900] and listas[0][0]["close"] == 2.0
 
 
 def test_para_el_analisis_valen_hasta_que_cierra_la_vela():
@@ -130,22 +171,25 @@ def test_los_precios_no_esperan_a_deriv_y_dejan_sitio_al_grafico():
     velas.precios()
     assert len(tareas) == 1  # Mientras se renueva no se lanza otra vez.
     tareas.pop()()
-    for _ in range(POR_VENTANA - RESERVA - len(SIMBOLOS)):
+    for _ in range(GENERAL - RESERVA - len(SIMBOLOS)):
         velas.ultimas("EURUSD", "1m", edad=0)
     reloj.ahora += CADUCIDAD_PRECIO - 1
-    for _ in range(POR_VENTANA - RESERVA):
+    for _ in range(GENERAL - RESERVA):
         velas.ultimas("EURUSD", "1m", edad=0)
     reloj.ahora += 1
     velas.precios()
     assert not tareas  # La ventana está ocupada hasta la reserva: se sirve lo que había.
 
 
-def test_un_mercado_que_falla_se_queda_sin_precio():
-    velas, _, pedidos = crear_velas({"error": {"message": "no"}})
+def test_un_mercado_que_falla_se_queda_sin_precio_y_se_reintenta_pronto():
+    velas, reloj, pedidos = crear_velas({"error": {"message": "no"}})
     primero = velas.precios()[0]
     velas.precios()
     assert primero == {"mercado": "EURUSD", "precio": None, "anterior": None, "pendiente": False}
-    assert len(pedidos) == len(SIMBOLOS)  # No se reintenta hasta que caduque.
+    assert len(pedidos) == len(SIMBOLOS)
+    reloj.ahora += REINTENTO_PRECIO
+    velas.precios()
+    assert len(pedidos) == 2 * len(SIMBOLOS)
 
 
 @pytest.fixture

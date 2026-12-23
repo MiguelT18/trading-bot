@@ -121,6 +121,13 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.22 | **«Capas» condensada:** filas con icono, muestra, nombre e interruptor, mostrar u ocultar todas y las explicaciones en la ayuda | No se pierde ninguna advertencia |
 | E7.23 | **Confirmar al quitar una operación:** diálogo propio, ajuste guardado y deshacer si no se pregunta | Foco en «Cancelar»; el ajuste sigue igual al volver |
 | E7.24 | **Explicaciones de Nexa más visuales:** más tipos de dibujo, uno por idea, sin precios inventados | Miguel aprueba antes un ejemplo completo |
+| E7.28 | **Conexión única con Deriv y cupos reales:** una conexión que se reconecta sola, cupos de 180 y 30 por minuto, peticiones compartidas y los precios de todos los mercados al arrancar | Los precios de los sintéticos están completos en menos de 2 s y una temporalidad nueva tarda menos de 1 s |
+| E7.29 | **Caché y precarga de velas:** solo se piden las que faltan, caché en el navegador y precarga de las 7 temporalidades | Cambiar a una temporalidad cargada tarda menos de 100 ms; una nueva, menos de 1 s |
+| E7.30 | **Precio en vivo:** flujo de Deriv para el mercado abierto y la pestaña visible | La vela se mueve cada segundo y se recupera tras un corte sin huecos |
+| E7.31 | **Categorías de mercados:** cinco pestañas, grupos y nombres en español con el oficial debajo | Se encuentra «Volatility 75» y «Volatilidad 75»; los dibujos siguen ahí |
+| E7.32 | **Ayudas sin recortes:** nivel aparte para todas | Se leen enteras en «Capas» y en la ficha, a 390 y 1440 px, con ratón, toque y teclado |
+| E7.33 | **«Dibujar» y «Capas» en cuadrícula,** en hoja inferior en móvil | Columnas iguales en los dos temas y zonas táctiles de 44 px; Miguel ve capturas |
+| E7.34 | **Barra abajo y temporalidades favoritas** (favoritas solo en escritorio) y espacios nuevos en móvil. Cambia DEC-070 y DEC-073: lleva decisión nueva | Las favoritas siguen al recargar; en móvil la barra cabe en una fila a 360 px; Miguel ve capturas |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de
