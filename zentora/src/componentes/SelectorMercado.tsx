@@ -29,11 +29,10 @@ import {
   fichaMercado,
   GRUPOS,
   guardarPrecios,
-  MAXIMO_PEDIDOS,
   nombreCorto,
   PESTANAS,
-  pestanaDe,
   preciosGuardados,
+  textoBuscable,
   type PrecioMercado,
 } from "@/lib/mercados";
 
@@ -55,6 +54,7 @@ function usePrecios(abierta: boolean, nombres: string) {
     let espera: ReturnType<typeof setTimeout>;
     const control = new AbortController();
     const consulta = new URLSearchParams(nombres.split("\n").map((n) => ["mercado", n]));
+    if (abierta) consulta.set("vivo", "1"); // Con la lista a la vista, Nexa sigue sus precios en vivo.
     const cargar = async () => {
       let pendientes = false;
       try {
@@ -125,14 +125,12 @@ export default function SelectorMercado({
   const [abierta, setAbierta] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [elegida, setElegida] = useState<string>(); // La pestaña; sin tocar, la del mercado del gráfico.
-  const pestana = elegida ?? pestanaDe(mercados.find((m) => m.nombre === valor));
-  const haySinteticos = mercados.some((m) => m.grupo);
+  const pestana = elegida ?? fichaMercado(valor ?? mercados[0]?.nombre ?? "").pestana;
   // Al buscar se mira en todos; si no, solo en la pestaña.
-  const vistos = mercados.filter((m) => {
-    const { descripcion, grupo } = fichaMercado(m.nombre);
-    return busqueda ? contains(`${m.nombre} ${descripcion} ${grupo}`, busqueda) : pestanaDe(m) === pestana;
-  });
-  const pedidos = vistos.slice(0, MAXIMO_PEDIDOS).map((m) => m.nombre);
+  const vistos = mercados.filter((m) =>
+    busqueda ? contains(textoBuscable(m.nombre), busqueda) : fichaMercado(m.nombre).pestana === pestana,
+  );
+  const pedidos = vistos.map((m) => m.nombre);
   const { precios, fallo } = usePrecios(abierta, pedidos.join("\n"));
   const grupos = GRUPOS.map((grupo) => ({
     grupo,
@@ -149,7 +147,9 @@ export default function SelectorMercado({
   return (
     <DialogTrigger isOpen={abierta} onOpenChange={abrir}>
       <Button className="control elegir-mercado" aria-label={`Mercado: ${valor ?? "sin elegir"}`} isDisabled={mercados.length === 0}>
-        <span className="valor">{valor === undefined ? "Mercado" : amplia ? valor : nombreCorto(valor)}</span>
+        <span className="valor">
+          {valor === undefined ? "Mercado" : amplia ? fichaMercado(valor).titulo : nombreCorto(valor)}
+        </span>
         <ChevronDown size={16} aria-hidden />
       </Button>
       <ModalOverlay className="velo" isDismissable>
@@ -168,7 +168,7 @@ export default function SelectorMercado({
                   <SearchField className="buscador" aria-label="Buscar mercado" autoFocus={amplia}>
                     <Input placeholder="Buscar por nombre o tipo…" autoComplete="off" />
                   </SearchField>
-                  {haySinteticos && !busqueda && (
+                  {!busqueda && (
                     <ToggleButtonGroup
                       className="pestanas-mercado"
                       aria-label="Tipo de mercado"
@@ -204,16 +204,16 @@ export default function SelectorMercado({
                       <ListBoxSection key={grupo} id={grupo}>
                         <Header className="grupo-titulo">{grupo}</Header>
                         {suyos.map(({ nombre, decimales }) => {
-                          const { descripcion } = fichaMercado(nombre);
+                          const { titulo, descripcion } = fichaMercado(nombre);
                           return (
                             <ListBoxItem
                               key={nombre}
                               id={nombre}
-                              textValue={`${nombre} ${descripcion} ${grupo}`}
+                              textValue={textoBuscable(nombre)}
                               className="opcion mercado"
                             >
                               <span className="mercado-nombre">
-                                <strong>{nombre}</strong>
+                                <strong>{titulo}</strong>
                                 <small>{descripcion}</small>
                               </span>
                               {(precios[nombre] || pedidos.includes(nombre)) && (

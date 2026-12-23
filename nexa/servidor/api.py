@@ -94,7 +94,8 @@ def crear(
                 return self._json(HTTPStatus.OK, {"eventos": macro.proximos(macro.cargar(), time.time())})
             if url.path == "/api/precios":
                 pedidos = parse_qs(url.query).get("mercado")  # Los que se están viendo; sin ninguno, todos.
-                velas.interesa(pedidos or ())
+                if "vivo" in parse_qs(url.query):  # La lista está a la vista.
+                    velas.interesa(pedidos or ())
                 return self._json(HTTPStatus.OK, {"precios": velas.precios(pedidos)})
             if url.path in ("/api/velas", "/api/dibujos"):
                 parametros = parse_qs(url.query)

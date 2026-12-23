@@ -78,6 +78,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | E7.28 · Conexión única con Deriv y cupos reales | Pedido de Miguel (2026-12-23, [plan](https://claude.ai/artifact/9yLgUemd2rUUitkAMFh4uu)). Una conexión que se reconecta sola, cupos de 180 y 30, peticiones compartidas y precios de todos al arrancar. Medido: 57 precios en 1,4 a 3 s (antes 20 en 20 s); temporalidad nueva 0,4 a 0,8 s (antes 1,3 a 2,1 s). Commits `feat(api)` (conexión y cupos) | `python -m pytest`; `python -m nexa servir` y abrir la ventana de mercados |
 | E7.29 · Caché y precarga de velas | Solo se piden las que faltan, caché en el navegador y precarga de las 7 temporalidades. Commit `feat(zentora): guardar y precargar las velas` | `python -m pytest`; en `zentora/`, `npm test`; cambiar de temporalidad es inmediato |
 | E7.30 · Precio en vivo | Flujo de Deriv para el mercado abierto y la lista que se mira. Probado contra Deriv con Boom 500, BTCUSD y EURUSD. Commit `feat(api): seguir el precio en vivo` | `python -m pytest`; en la app, la vela se mueve cada segundo |
+| E7.31 · Categorías de mercados | Cinco pestañas, grupos y nombres en español con el oficial debajo; el nombre interno no cambia. Commit `feat(zentora): ordenar los mercados por categorías` | En `zentora/`, `npm test`; buscar «Volatility 75» y «Volatilidad 75» |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

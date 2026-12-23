@@ -22,26 +22,26 @@ test("el cambio del día lleva su signo y su sentido", () => {
   assert.deepEqual(variacion(99.999999, 100), { sentido: "igual", texto: "0,00 %" });
 });
 
-test("los precios guardados solo valen si son de hace poco", async () => {
-  const { leerPrecios } = await import("../src/lib/mercados.ts");
-  const texto = JSON.stringify({ cuando: 1000, precios: { EURUSD: { precio: 1.1 } } });
-  assert.equal(leerPrecios(texto, 2000).EURUSD.precio, 1.1);
-  assert.deepEqual(leerPrecios(texto, 1000 + 11 * 60_000), {});
-  assert.deepEqual(leerPrecios("roto", 2000), {});
-  assert.deepEqual(leerPrecios(null, 2000), {});
+test("los sintéticos se leen en español y el nombre interno sigue sirviendo para buscar", async () => {
+  const { fichaMercado, nombreCorto, textoBuscable } = await import("../src/lib/mercados.ts");
+  assert.deepEqual(fichaMercado("Volatility 75 (1s)"), {
+    titulo: "Volatilidad 75 · cada segundo",
+    descripcion: "Volatility 75 (1s)",
+    grupo: "Volatilidad cada segundo",
+    pestana: "sinteticos",
+  });
+  assert.equal(fichaMercado("Jump 50").titulo, "Saltos 50");
+  assert.equal(fichaMercado("Range Break 100").titulo, "Ruptura de rango 100");
+  assert.equal(fichaMercado("Step 100").titulo, "Escalón 100");
+  assert.equal(fichaMercado("Boom 500").titulo, "Boom 500");
+  for (const buscado of ["Volatility 75", "Volatilidad 75"]) assert.ok(textoBuscable("Volatility 75").includes(buscado));
+  assert.equal(nombreCorto("Volatility 100 (1s)"), "Vol 100 (1s)");
 });
 
-test("cada sintético tiene su familia y su descripción, y cabe en una pestaña", async () => {
-  const { fichaMercado, pestanaDe } = await import("../src/lib/mercados.ts");
-  assert.deepEqual(fichaMercado("Volatility 75 (1s)"), {
-    descripcion: "Volatilidad fija del 75 %, cada segundo",
-    grupo: "Volatilidad",
-  });
-  assert.equal(fichaMercado("Step 100").descripcion, "Avanza a pasos de 0,1");
-  assert.equal(fichaMercado("Boom 500").grupo, "Boom");
-  assert.equal(fichaMercado("EURUSD").grupo, "Divisas");
-  assert.equal(pestanaDe({ grupo: "crash" }), "crash");
-  const { nombreCorto } = await import("../src/lib/mercados.ts");
-  assert.equal(nombreCorto("Volatility 100 (1s)"), "Vol 100 (1s)");
-  assert.equal(pestanaDe({}), "reales");
+test("cada mercado real cae en su pestaña y su grupo", async () => {
+  const { fichaMercado } = await import("../src/lib/mercados.ts");
+  assert.deepEqual(
+    ["BTCUSD", "EURUSD", "XAGUSD", "Japan 225"].map((n) => [fichaMercado(n).pestana, fichaMercado(n).grupo]),
+    [["cripto", "Principales"], ["divisas", "Pares principales"], ["metales", "Oro y plata"], ["indices", "Asia"]],
+  );
 });
