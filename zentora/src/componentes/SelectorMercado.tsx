@@ -33,7 +33,7 @@ const DICHO = { sube: "sube", baja: "baja", igual: "sin cambios" };
 /** Los precios: se piden al cargar la app, para que la lista salga llena, y se refrescan mientras está abierta. */
 function usePrecios(abierta: boolean) {
   const [precios, setPrecios] = useState<Record<string, PrecioMercado>>({});
-  const [fallo, setFallo] = useState(false);
+  const [fallo, setFallo] = useState<string>();
   // Se leen después de montar: la primera pintura no tiene el almacén del navegador.
   useEffect(() => setPrecios((antes) => ({ ...preciosGuardados(), ...antes })), []);
   useEffect(() => {
@@ -53,11 +53,16 @@ function usePrecios(abierta: boolean) {
           guardarPrecios(juntos);
           return juntos;
         });
-        setFallo(false);
+        setFallo(undefined);
         pendientes = nuevos.some((p) => p.pendiente);
-      } catch {
+      } catch (error) {
         if (control.signal.aborted) return;
-        setFallo(true);
+        // «No existe»: la API en marcha es anterior a los precios.
+        setFallo(
+          (error as Error).message === "No existe."
+            ? "Para ver los precios, reinicia Nexa (python -m nexa servir)."
+            : "Sin precios ahora: Nexa no responde. Reintentando…",
+        );
       }
       // Cerrada, solo se insiste hasta tenerlos una vez.
       if (pendientes) espera = setTimeout(cargar, RELLENAR_MS);
@@ -131,7 +136,7 @@ export default function SelectorMercado({
                     <Input placeholder="Buscar por nombre o tipo…" autoComplete="off" />
                   </SearchField>
                   <p className="aviso-precios" role="status">
-                    {fallo ? "Sin precios ahora: Nexa no responde. Reintentando…" : "Cambio desde el cierre del día anterior."}
+                    {fallo ?? "Cambio desde el cierre del día anterior."}
                   </p>
                   <ListBox
                     className="lista"

@@ -27,7 +27,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Deriv: los renueva por detrás, todos por una sola conexión y cada minuto como mucho, y los pide al arrancar. Las
   velas del análisis se guardan hasta que cierra la siguiente y el límite de 30 peticiones por minuto se cuenta por
   ventana, sin pausas fijas. En la app, el mercado se elige en una
-  ventana con buscador que los muestra (E7.25, en revisión); los pide al cargar y recuerda los últimos 10 minutos.
+  ventana con buscador que los muestra (E7.25, en revisión); los pide al cargar y recuerda los últimos 10 minutos. Con una API anterior avisa de que hay que reiniciarla.
 - **Carpetas (DEC-048):** `nexa/` (el agente, en Python), `zentora/` (la app, Next.js) y `tests/`; los
   comandos son `python -m nexa ...` desde la raíz.
 - **E7.2-a:** la app rechaza peticiones con otro nombre de equipo (`zentora/src/proxy.ts`), hay pruebas de
