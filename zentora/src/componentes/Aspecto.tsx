@@ -1,14 +1,14 @@
 "use client";
 
 // El botón «Aspecto»: el trader decide cómo se dibuja el precio (E7.35).
-import { ChartArea, ChartCandlestick, ChartColumn, ChartLine, Check, ChartNoAxesColumn } from "lucide-react";
+import { ChartArea, ChartCandlestick, ChartColumn, ChartLine, Check } from "lucide-react";
 import { useState } from "react";
 import { Button, DialogTrigger, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 
 import Emergente from "@/componentes/Emergente";
 import { ASPECTOS, esAspecto, type Aspecto } from "@/lib/aspectos";
 
-const ICONOS = { velas: ChartCandlestick, rellenas: ChartColumn, barras: ChartNoAxesColumn, linea: ChartLine, area: ChartArea };
+const ICONOS = { velas: ChartCandlestick, rellenas: ChartCandlestick, barras: ChartColumn, linea: ChartLine, area: ChartArea };
 
 export default function BotonAspecto({ valor, alElegir }: { valor: Aspecto; alElegir: (aspecto: Aspecto) => void }) {
   const [abierto, setAbierto] = useState(false);
@@ -40,7 +40,7 @@ export default function BotonAspecto({ valor, alElegir }: { valor: Aspecto; alEl
               return (
                 <ToggleButton key={clave} id={clave} className="tarjeta eleccion">
                   {clave === valor && <Check className="marca" size={14} aria-hidden />}
-                  <Dibujo size={22} aria-hidden />
+                  <Dibujo size={22} aria-hidden fill={clave === "rellenas" ? "currentColor" : "none"} />
                   {texto}
                 </ToggleButton>
               );
