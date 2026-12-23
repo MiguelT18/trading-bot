@@ -1,5 +1,5 @@
 // El formato de las cifras de toda la app: español, con los decimales que tenga cada mercado.
-import type { Ficha } from "@/lib/api";
+import type { Ficha, Operacion } from "@/lib/api";
 
 const formatos = new Map<number, Intl.NumberFormat>();
 
@@ -33,3 +33,14 @@ export const ayudaSpread = ({ spread }: Ficha) =>
 export const ayudaSwap = ({ swap_noche }: Ficha) =>
   "Es lo que el bróker cobra o abona por cada noche que la operación sigue abierta. " +
   `Aquí ${swap_noche < 0 ? `cobrarías ${usd(-swap_noche)}` : `pagarías ${usd(swap_noche)}`} por noche, sin contar en las cifras de arriba.`;
+
+/** Qué operación se va a quitar (E7.23). */
+export function describirOperacion(operacion: Operacion, mercado: string, decimales: number) {
+  const { entrada, stop, objetivo, lote } = operacion;
+  const cifra = (texto: string, n: number) => (texto === "" ? "sin poner" : precio(Number(texto), n));
+  const sentido = !entrada || !stop ? "Operación" : Number(stop) < Number(entrada) ? "Compra" : "Venta";
+  return (
+    `${sentido}${lote ? ` de ${cifra(lote, 2)} lotes` : ""} en ${mercado}: entrada ${cifra(entrada, decimales)}, ` +
+    `stop ${cifra(stop, decimales)}${objetivo ? ` y objetivo ${cifra(objetivo, decimales)}` : ""}.`
+  );
+}

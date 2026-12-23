@@ -10,6 +10,7 @@ import { BotonCapas, useAnalisis } from "@/componentes/Analisis";
 import Barridas from "@/componentes/Barridas";
 import Chat from "@/componentes/Chat";
 import { Ganas, Pierdes } from "@/componentes/Cifras";
+import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import { crearLineas, type Arrastre } from "@/componentes/lineas";
 import Panel, { type Pestana } from "@/componentes/Panel";
@@ -17,8 +18,8 @@ import Selector from "@/componentes/Selector";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
 import { useFicha } from "@/lib/ficha";
-import { useGuardado } from "@/lib/guardado";
-import { precio as cifra } from "@/lib/formato";
+import { siNo, useGuardado } from "@/lib/guardado";
+import { describirOperacion, precio as cifra } from "@/lib/formato";
 import { color } from "@/lib/tema";
 
 const REFRESCO_MS = 5000;
@@ -36,6 +37,10 @@ export default function Grafico() {
   const [estado, setEstado] = useState<Estado>(CARGANDO);
   const [hayVelas, setHayVelas] = useState(false);
   const [operacion, setOperacion] = useState<Operacion>();
+  const [preguntando, setPreguntando] = useState(false); // El diálogo de quitar está abierto.
+  const [quitada, setQuitada] = useState<Operacion>(); // Lo que aún se puede recuperar.
+  const [retirada, setRetirada] = useState(false); // Se acaba de quitar: el foco va a «Colocar».
+  const [confirmar, setConfirmar] = useGuardado("zentora-confirmar", true, siNo);
   const [pestana, setPestana] = useGuardado<Pestana>("zentora-pestana", "ficha", (p) =>
     ["ficha", "chat", "ajustes"].includes(p as string),
   );
@@ -183,7 +188,20 @@ export default function Grafico() {
   }, [operacion]);
 
   // Los precios de un mercado no sirven en otro.
-  useEffect(() => setOperacion(undefined), [seleccion?.mercado]);
+  useEffect(() => {
+    setOperacion(undefined);
+    setQuitada(undefined);
+    setRetirada(false);
+    setPreguntando(false);
+  }, [seleccion?.mercado]);
+
+  // Sin confirmación, lo quitado se puede recuperar unos segundos.
+  function quitar(preguntar: boolean) {
+    if (preguntar) return setPreguntando(true);
+    setQuitada(operacion);
+    setRetirada(true);
+    setOperacion(undefined);
+  }
 
   // Punto de partida: compra al último precio, con el stop a dos velas típicas y el objetivo al doble.
   function colocar() {
@@ -193,6 +211,8 @@ export default function Grafico() {
     const rangos = velas.map((v) => v.high - v.low).sort((a, b) => a - b);
     const distancia = 2 * rangos[Math.floor(rangos.length / 2)];
     const precio = (valor: number) => valor.toFixed(mercado.decimales);
+    setQuitada(undefined);
+    setRetirada(false);
     setOperacion({
       entrada: precio(ultima.close),
       stop: precio(ultima.close - distancia),
@@ -324,6 +344,8 @@ export default function Grafico() {
                 decimales={mercado?.decimales ?? 2}
                 alCambiar={setOperacion}
                 alColocar={colocar}
+                alQuitar={() => quitar(confirmar)}
+                recienQuitada={retirada}
               />
             ),
             chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} serie={serie} />,
@@ -331,6 +353,8 @@ export default function Grafico() {
               <Ajustes
                 modelos={opciones?.modelos_chat ?? []}
                 modelo={modelo}
+                confirmar={confirmar}
+                alConfirmar={setConfirmar}
                 alElegir={(nuevo) => {
                   setModelo(nuevo);
                   localStorage.setItem("zentora-modelo", nuevo);
@@ -339,6 +363,31 @@ export default function Grafico() {
             ),
           }}
         />
+
+        {preguntando && operacion && seleccion && mercado && (
+          <ConfirmarQuitar
+            descripcion={describirOperacion(operacion, seleccion.mercado, mercado.decimales)}
+            alCancelar={() => setPreguntando(false)}
+            alQuitar={(noPreguntar) => {
+              setPreguntando(false);
+              if (noPreguntar) setConfirmar(false);
+              setOperacion(undefined);
+              setRetirada(true);
+              setQuitada(noPreguntar ? operacion : undefined);
+            }}
+          />
+        )}
+        <div className="region-quitada" role="status">
+          {quitada && !operacion && (
+            <Quitada
+              alDeshacer={() => {
+                setOperacion(quitada);
+                setQuitada(undefined);
+              }}
+              alCaducar={() => setQuitada(undefined)}
+            />
+          )}
+        </div>
 
         {arrastre && (
           <div

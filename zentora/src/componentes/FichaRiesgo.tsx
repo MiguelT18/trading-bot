@@ -15,9 +15,19 @@ type Props = {
   decimales: number;
   alCambiar: (operacion: Operacion | undefined) => void;
   alColocar: () => void;
+  alQuitar: () => void;
+  recienQuitada: boolean; // Para no dejar el foco perdido al desaparecer «Quitar».
 };
 
-export default function FichaRiesgo({ operacion, estado, decimales, alCambiar, alColocar }: Props) {
+export default function FichaRiesgo({
+  operacion,
+  estado,
+  decimales,
+  alCambiar,
+  alColocar,
+  alQuitar,
+  recienQuitada,
+}: Props) {
   const { ficha, error, alDia } = estado;
 
   if (!operacion) {
@@ -25,7 +35,7 @@ export default function FichaRiesgo({ operacion, estado, decimales, alCambiar, a
       <div className="vacio">
         <h2>Mi operación</h2>
         <p>Coloca tu entrada, stop y objetivo, y arrastra las líneas sobre el gráfico.</p>
-        <Button className="control principal" onPress={alColocar}>
+        <Button className="control principal" autoFocus={recienQuitada} onPress={alColocar}>
           Colocar operación
         </Button>
       </div>
@@ -52,7 +62,7 @@ export default function FichaRiesgo({ operacion, estado, decimales, alCambiar, a
         <h2>
           {ficha ? `${ficha.direccion === "compra" ? "Compra" : "Venta"} de ${precio(ficha.lote, 2)} lotes` : "Mi operación"}
         </h2>
-        <Button className="discreto" onPress={() => alCambiar(undefined)}>
+        <Button className="discreto" onPress={alQuitar}>
           Quitar
         </Button>
       </div>

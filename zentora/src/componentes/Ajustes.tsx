@@ -2,7 +2,7 @@
 
 // Ajustes avanzados. De momento solo el modelo del chat (E7.4-b): por defecto «Automático».
 import { ChevronDown } from "lucide-react";
-import { Button, Disclosure, DisclosurePanel, Heading } from "react-aria-components";
+import { Button, Disclosure, DisclosurePanel, Heading, Switch } from "react-aria-components";
 
 import Selector from "@/componentes/Selector";
 import { siNo, useGuardado } from "@/lib/guardado";
@@ -14,16 +14,24 @@ export default function Ajustes({
   modelos,
   modelo,
   alElegir,
+  confirmar,
+  alConfirmar,
 }: {
   modelos: string[];
   modelo: string;
   alElegir: (modelo: string) => void;
+  confirmar: boolean;
+  alConfirmar: (confirmar: boolean) => void;
 }) {
   const [abierto, setAbierto] = useGuardado("zentora-avanzadas", false, siNo);
 
   return (
     <div className="ajustes">
       <h2>Ajustes</h2>
+      <Switch className="interruptor entre" isSelected={confirmar} onChange={alConfirmar}>
+        Preguntar antes de quitar una operación
+        <span className="riel" aria-hidden />
+      </Switch>
       <Disclosure className="desplegable" isExpanded={abierto} onExpandedChange={setAbierto}>
         <Heading level={3}>
           <Button slot="trigger" className="control">

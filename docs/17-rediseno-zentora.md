@@ -86,8 +86,13 @@ Dos grupos. «En el gráfico»: una fila por capa con icono, muestra de su trazo
 todas» o «Mostrar todas»; las zonas llevan a la vista «No son entradas». «Tendencia»: una fila por temporalidad. Las
 explicaciones largas están en la ayuda de cada capa y del grupo.
 
+### Quitar una operación
+Un diálogo propio dice qué operación se quita, con «Cancelar» (con el foco) y «Quitar», y la casilla «No volver a
+preguntar». La pregunta está activada por defecto y se cambia en «Ajustes». Sin ella, un aviso ofrece «Deshacer»
+durante 6 segundos (no se va mientras se señala o se enfoca).
+
 ### Lo que se recuerda
-En el navegador quedan el mercado, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo
+En el navegador quedan el mercado, la pregunta antes de quitar, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo
 del chat y si las opciones avanzadas están abiertas. La operación y la conversación no se guardan.
 
 ### Chat (hecho el 2026-12-23)
