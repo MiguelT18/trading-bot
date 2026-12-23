@@ -70,7 +70,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   1024 px, hoja inferior por debajo, selector propio sobre React Aria). Chat nuevo con dictado del navegador (DEC-071),
   pendiente de su visto bueno y probado solo con respuestas y voz simuladas. Sin revisar.
 - **Mejoras de Zentora (E7.20 a E7.23, en revisión):** pasos de Nexa con iconos, progreso y deshacer; ayudas en la
-  ficha; «Capas» condensada; confirmación al quitar una operación, con ajuste guardado.
+  ficha; «Capas» condensada; confirmación al quitar una operación, con ajuste guardado. En el chat se puede volver a
+  cualquier paso de una respuesta anterior, con sus dibujos.
 - **Dibujo (E7.15 y E7.16, pedidas por Miguel el 2026-12-23, sin revisar):** capa propia en `zentora/src/capa/` y
   herramientas de línea horizontal, línea de tendencia y zona, guardadas en este navegador por mercado **(provisional)**.
   Probadas con ratón y dedo en un navegador sin pantalla; falta un teléfono real.

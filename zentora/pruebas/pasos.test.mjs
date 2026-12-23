@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { avance, esDeshacer, recorrer, RECORRIDO } = await import("../src/lib/pasos.ts");
+const { abrir, avance, esDeshacer, recorrer, RECORRIDO } = await import("../src/lib/pasos.ts");
 
 test("anterior y siguiente no se salen de los pasos", () => {
   assert.equal(recorrer(RECORRIDO, "anterior", 3).paso, 1);
@@ -43,4 +43,9 @@ test("Ctrl+Z deshace salvo al escribir en un campo", () => {
 
 test("el trazo va de 0 a 1 y sin duración aparece entero", () => {
   assert.deepEqual([avance(100, 100, 200), avance(200, 100, 200), avance(900, 100, 200), avance(100, 100, 0)], [0, 0.5, 1, 1]);
+});
+
+test("volver a una respuesta anterior abre ese paso y lo dibuja de nuevo, aunque se hubiera borrado", () => {
+  const borrado = recorrer({ ...RECORRIDO, vuelta: 4 }, "borrar", 3);
+  assert.deepEqual(abrir(borrado, 2), { paso: 2, dibujos: "puestos", vuelta: 5 });
 });

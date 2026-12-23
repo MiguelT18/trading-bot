@@ -26,6 +26,9 @@ export function recorrer(r: Recorrido, accion: Accion, total: number): Recorrido
   }
 }
 
+/** Volver a una respuesta anterior por uno de sus pasos: se enseña con sus dibujos. */
+export const abrir = (r: Recorrido, paso: number): Recorrido => ({ paso, dibujos: "puestos", vuelta: r.vuelta + 1 });
+
 type Tecla = { key: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean; target: unknown };
 
 /** Ctrl+Z (o ⌘Z) fuera de un campo de texto: dentro, deshace lo escrito. */
