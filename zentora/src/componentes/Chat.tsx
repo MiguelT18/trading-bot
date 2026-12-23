@@ -539,7 +539,7 @@ export default function Chat({
             <SendHorizontal size={20} aria-hidden />
           </Button>
         </form>
-        <p className="suave legal">
+        <p className="suave aviso-chat">
           {texto.length >= AVISAR_DESDE && `${texto.length} de ${PREGUNTA_MAXIMA}. `}
           {AVISO_PRIVACIDAD}
           {cuenta && " El chat se guarda."}
