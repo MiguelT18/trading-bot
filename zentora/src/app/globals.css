@@ -1682,6 +1682,11 @@ button {
   text-align: center;
 }
 
+.acceso .principal:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .acceso .tarjeta {
   display: grid;
   gap: var(--e2);
