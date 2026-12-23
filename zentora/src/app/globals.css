@@ -599,11 +599,81 @@ button {
 
 /* Capas */
 
+.capas {
+  width: 20rem;
+}
+
 .capas section {
   display: grid;
-  gap: var(--e3);
-  padding: var(--e3);
+  gap: var(--e1);
+  min-height: 0;
+  padding: var(--e2) var(--e3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   outline: none;
+}
+
+.grupo-titulo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e2);
+  min-height: var(--toque);
+  align-items: center;
+}
+
+.grupo-titulo h2 {
+  font-size: var(--t14);
+}
+
+.grupo-titulo .discreto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  font-size: var(--t12);
+}
+
+.capa {
+  display: grid;
+  grid-template-columns: 16px 24px minmax(0, 1fr) auto auto;
+  gap: var(--e3);
+}
+
+.capa .nombre {
+  display: grid;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.capa small {
+  color: var(--suave);
+  font-size: var(--t12);
+  font-weight: 400;
+}
+
+/* Cómo se ve cada capa en el gráfico: su color y su trazo. */
+.muestra {
+  color: var(--suave);
+  font-size: var(--t12);
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.muestra.de-zona {
+  height: 0;
+  border-block-start: 2px dotted var(--zona);
+}
+
+.tendencias {
+  display: grid;
+  gap: var(--e2);
+  padding: 0;
+  list-style: none;
+}
+
+.tendencias li {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
 }
 
 .interruptor {
@@ -649,26 +719,6 @@ button {
 .interruptor[data-focus-visible] .riel {
   outline: 2px solid var(--acento);
   outline-offset: 2px;
-}
-
-.leyenda {
-  display: grid;
-  gap: var(--e2);
-  padding: 0;
-  list-style: none;
-}
-
-.leyenda li {
-  display: flex;
-  gap: var(--e2);
-}
-
-.leyenda svg {
-  flex: none;
-}
-
-.de-zona {
-  color: var(--zona);
 }
 
 /* Ficha */

@@ -2,10 +2,21 @@
 
 // Lo que Nexa marca en el gráfico: se pide aquí, se pinta y se explica en el botón «Capas».
 import type { ISeriesApi } from "lightweight-charts";
-import { ArrowUpDown, Layers, Minus } from "lucide-react";
+import {
+  AlignJustify,
+  ArrowUpDown,
+  CircleHelp,
+  Eye,
+  EyeOff,
+  Layers,
+  MoveRight,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Button, Dialog, DialogTrigger, Popover, Switch } from "react-aria-components";
 
+import Ayuda from "@/componentes/Ayuda";
 import { crearDibujos } from "@/componentes/dibujos";
 import { pedir, type Analisis as Datos, type Capas, type Seleccion, type Tendencia } from "@/lib/api";
 import { siNo, useGuardado } from "@/lib/guardado";
@@ -65,16 +76,41 @@ export function useAnalisis(seleccion: Seleccion | undefined, serie: RefObject<I
     () => (capas.barridas ? (datos?.dibujos ?? []).flatMap((d) => (d.tipo === "barrida" ? [d] : [])) : []),
     [datos, capas.barridas],
   );
-  return { tendencia: `Tendencia: ${tendencia}`, barridas, capas, setCapas };
+  return { tendencia: `Tendencia: ${tendencia}`, tendencias: datos?.tendencia, barridas, capas, setCapas };
 }
 
-export function BotonCapas({ tendencia, capas, setCapas }: ReturnType<typeof useAnalisis>) {
-  const interruptor = (clave: keyof Capas, etiqueta: string) => (
-    <Switch className="interruptor" isSelected={capas[clave]} onChange={(si) => setCapas({ ...capas, [clave]: si })}>
-      <span className="riel" aria-hidden />
-      {etiqueta}
-    </Switch>
-  );
+const FLECHAS = { alcista: TrendingUp, bajista: TrendingDown, lateral: MoveRight };
+
+const CAPAS = [
+  {
+    clave: "zonas",
+    nombre: "Zonas",
+    nota: "No son entradas",
+    Icono: AlignJustify,
+    muestra: <span className="muestra de-zona" aria-hidden />,
+    ayuda: (
+      <>
+        Nivel donde se supone que hay órdenes acumuladas. <strong>No es un punto de entrada:</strong> no la tomes como
+        señal para abrir una operación.
+      </>
+    ),
+  },
+  {
+    clave: "barridas",
+    nombre: "Barridas",
+    nota: "Flechas",
+    Icono: ArrowUpDown,
+    muestra: (
+      <span className="muestra" aria-hidden>
+        ▲▼
+      </span>
+    ),
+    ayuda: "El precio pasó una zona y volvió. Señala o toca la flecha para ver su precio.",
+  },
+] as const;
+
+export function BotonCapas({ tendencia, tendencias, capas, setCapas }: ReturnType<typeof useAnalisis>) {
+  const algunaVisible = capas.zonas || capas.barridas;
 
   return (
     <DialogTrigger>
@@ -84,25 +120,56 @@ export function BotonCapas({ tendencia, capas, setCapas }: ReturnType<typeof use
       </Button>
       <Popover className="flotante capas" placement="bottom end">
         <Dialog aria-label="Capas y leyenda">
-          {interruptor("zonas", "Zonas")}
-          {interruptor("barridas", "Barridas")}
-          <ul className="leyenda">
-            <li>
-              <Minus size={16} className="de-zona" aria-hidden />
-              <span>
-                Zona: nivel donde se supone que hay órdenes acumuladas. <strong>No es un punto de entrada:</strong> no la
-                tomes como señal para abrir una operación.
+          <div className="grupo-titulo">
+            <h2>En el gráfico</h2>
+            <Button className="discreto" onPress={() => setCapas({ zonas: !algunaVisible, barridas: !algunaVisible })}>
+              {algunaVisible ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+              {algunaVisible ? "Ocultar todas" : "Mostrar todas"}
+            </Button>
+          </div>
+          {CAPAS.map(({ clave, nombre, nota, Icono, muestra, ayuda }) => (
+            <div key={clave} className="fila capa">
+              <Icono size={16} aria-hidden />
+              {muestra}
+              <span className="nombre">
+                {nombre}
+                <small>{nota}</small>
               </span>
-            </li>
-            <li>
-              <ArrowUpDown size={16} aria-hidden />
-              Barrida (flecha): el precio pasó una zona y volvió. Señálala para ver su precio.
-            </li>
-          </ul>
-          <p>{tendencia}</p>
-          <p className="suave">
-            Describe lo ocurrido, no predice. Los ajustes de tendencia y de zonas no se han comprobado en estos mercados.
-          </p>
+              <Ayuda nombre={`Qué son las ${nombre.toLowerCase()}`}>{ayuda}</Ayuda>
+              <Switch
+                className="interruptor"
+                aria-label={nombre}
+                isSelected={capas[clave]}
+                onChange={(si) => setCapas({ ...capas, [clave]: si })}
+              >
+                <span className="riel" aria-hidden />
+              </Switch>
+            </div>
+          ))}
+          <div className="fila grupo-titulo">
+            <h2>Tendencia</h2>
+            <Ayuda nombre="Qué es la tendencia">
+              Fuerza del movimiento en cada temporalidad: describe lo ocurrido, no predice. Los ajustes de tendencia y de
+              zonas no se han comprobado en estos mercados.
+            </Ayuda>
+          </div>
+          {tendencias ? (
+            <ul className="tendencias">
+              {tendencias.map(({ temporalidad, direccion, fuerza }) => {
+                const Flecha = direccion ? FLECHAS[direccion] : CircleHelp;
+                return (
+                  <li key={temporalidad}>
+                    <Flecha size={16} aria-hidden />
+                    <strong>{temporalidad}</strong>
+                    {direccion ?? "sin datos"}
+                    {direccion && <span className="suave">{fuerza!.toLocaleString("es", { signDisplay: "exceptZero" })}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="suave">{tendencia}</p>
+          )}
           <p className="suave">Horas en UTC. Nexa no predice entradas. Zentora no opera.</p>
         </Dialog>
       </Popover>

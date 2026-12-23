@@ -81,6 +81,11 @@ Un botón «i» junto a lo que necesita explicación (en la ficha: ganancia por 
 al pasar el ratón, al enfocar con el teclado y al tocar; se cierra con Escape o fuera. Dice qué es y cómo afecta a la
 operación, con sus cifras.
 
+### Capas
+Dos grupos. «En el gráfico»: una fila por capa con icono, muestra de su trazo, nombre corto e interruptor, y «Ocultar
+todas» o «Mostrar todas»; las zonas llevan a la vista «No son entradas». «Tendencia»: una fila por temporalidad. Las
+explicaciones largas están en la ayuda de cada capa y del grupo.
+
 ### Lo que se recuerda
 En el navegador quedan el mercado, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo
 del chat y si las opciones avanzadas están abiertas. La operación y la conversación no se guardan.
