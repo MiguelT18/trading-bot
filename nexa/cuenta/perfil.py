@@ -38,7 +38,8 @@ def calcular(operaciones: list[dict], preguntas: list[dict]) -> dict:
     }
     if len(cerradas) < MUESTRA_PEQUENA:
         perfil["aviso"] = (
-            f"Con {len(cerradas)} operaciones cerradas todavía no se puede sacar una conclusión: "
+            f"Con {len(cerradas)} {'operación cerrada' if len(cerradas) == 1 else 'operaciones cerradas'} "
+            "todavía no se puede sacar una conclusión: "
             f"hacen falta al menos {MUESTRA_PEQUENA}."
         )
     return perfil

@@ -1,7 +1,7 @@
 "use client";
 
-// Los tres paneles: al lado del gráfico (plegable y de ancho ajustable) o en una hoja inferior deslizable.
-import { MessageCircle, PanelRightClose, PanelRightOpen, SlidersHorizontal, Target } from "lucide-react";
+// Los paneles (el de perfil, solo con sesión): al lado del gráfico (plegable y de ancho ajustable) o en una hoja inferior deslizable.
+import { MessageCircle, PanelRightClose, PanelRightOpen, SlidersHorizontal, Target, UserRound } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Button, Tab, TabList, TabPanel, TabPanels, Tabs } from "react-aria-components";
 
@@ -11,6 +11,7 @@ import { siNo, useGuardado } from "@/lib/guardado";
 const PESTANAS = [
   ["ficha", "Operación", Target],
   ["chat", "Nexa", MessageCircle],
+  ["perfil", "Perfil", UserRound],
   ["ajustes", "Ajustes", SlidersHorizontal],
 ] as const;
 export type Pestana = (typeof PESTANAS)[number][0];
@@ -30,9 +31,12 @@ export default function Panel({
   pestana: Pestana;
   alElegir: (pestana: Pestana) => void;
   resumen: ReactNode;
-  paneles: Record<Pestana, ReactNode>;
+  paneles: Record<Exclude<Pestana, "perfil">, ReactNode> & { perfil?: ReactNode };
 }) {
   const amplia = useAmplia();
+  const visibles = PESTANAS.filter(([clave]) => paneles[clave] !== undefined);
+  // Si se recordaba «Perfil» y ya no hay sesión, se vuelve a la operación.
+  const elegida = paneles[pestana] === undefined ? "ficha" : pestana;
   const [ancho, setAncho] = useState(ANCHO.inicial);
   const [plegado, setPlegado] = useGuardado("zentora-plegado", false, siNo);
   const [alto, setAlto] = useState<Alto>("cerrado");
@@ -110,7 +114,7 @@ export default function Panel({
       if (pulsada) abrir(pulsada.dataset.clave as Pestana);
     }}>
       <TabList aria-label="Paneles" className="pestanas">
-        {PESTANAS.map(([clave, texto, Icono]) => (
+        {visibles.map(([clave, texto, Icono]) => (
           <Tab key={clave} id={clave} className="pestana">
             <Icono size={18} aria-hidden />
             <span data-clave={clave}>{texto}</span>
@@ -131,7 +135,7 @@ export default function Panel({
   // Los paneles siguen montados: ni al cambiar de pestaña ni al girar se pierde la conversación o la operación.
   const contenido = (
     <TabPanels className="contenido">
-      {PESTANAS.map(([clave]) => (
+      {visibles.map(([clave]) => (
         <TabPanel key={clave} id={clave} shouldForceMount className="hoja-panel">
           {paneles[clave]}
         </TabPanel>
@@ -187,7 +191,7 @@ export default function Panel({
       )}
       <Tabs
         className="pestanas-y-paneles"
-        selectedKey={pestana}
+        selectedKey={elegida}
         onSelectionChange={(clave) => {
           alElegir(clave as Pestana);
           if (clave === "chat") abrir("chat"); // También al llegar con el teclado.

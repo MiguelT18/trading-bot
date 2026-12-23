@@ -48,7 +48,8 @@ class Falso:
         propias = [f for f in tabla if f["usuario"] == dueno and self._cumple(f, filtros)]
         metodo = peticion.get_method()
         if metodo == "POST":
-            tabla.append({"id": str(uuid.uuid4()), "usuario": dueno, "creada": "2026-12-23T00:00:00+00:00", **cuerpo})
+            vacias = {"salida": None, "cerrada": None, "resultado_r": None} if "lote" in cuerpo else {}  # Como Postgres.
+            tabla.append({**vacias, "id": str(uuid.uuid4()), "usuario": dueno, "creada": "2026-12-23T00:00:00+00:00", **cuerpo})
             return b""
         if metodo == "PATCH":
             for fila in propias:

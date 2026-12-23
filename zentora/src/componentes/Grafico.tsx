@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { Button, I18nProvider, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 
 import { crearCapa, type Arrastre, type Capa } from "@/capa/grafico";
+import { useCuenta } from "@/componentes/Acceso";
 import Ajustes, { AUTOMATICO } from "@/componentes/Ajustes";
+import Apuntar from "@/componentes/Apuntar";
 import { BotonCapas, useAnalisis } from "@/componentes/Analisis";
 import Barridas from "@/componentes/Barridas";
 import Chat from "@/componentes/Chat";
@@ -14,6 +16,7 @@ import { Ganas, Pierdes } from "@/componentes/Cifras";
 import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import Panel, { type Pestana } from "@/componentes/Panel";
+import Perfil from "@/componentes/Perfil";
 import Selector from "@/componentes/Selector";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
@@ -39,7 +42,7 @@ export default function Grafico() {
   const [retirada, setRetirada] = useState(false); // Se acaba de quitar: el foco va a «Colocar».
   const [confirmar, setConfirmar] = useGuardado("zentora-confirmar", true, siNo);
   const [pestana, setPestana] = useGuardado<Pestana>("zentora-pestana", "ficha", (p) =>
-    ["ficha", "chat", "ajustes"].includes(p as string),
+    ["ficha", "chat", "perfil", "ajustes"].includes(p as string),
   );
   const [modelo, setModelo] = useState(AUTOMATICO);
   const [arrastre, setArrastre] = useState<Arrastre>();
@@ -47,6 +50,7 @@ export default function Grafico() {
   const mercado = opciones?.mercados.find((m) => m.nombre === seleccion?.mercado);
   const decimales = useRef(2); // Para las líneas, que se crean una sola vez.
   const amplia = useAmplia();
+  const cuenta = useCuenta();
   const conectado = useConectado();
   const ficha = useFicha(seleccion?.mercado ?? "", operacion);
 
@@ -313,6 +317,7 @@ export default function Grafico() {
           }
           paneles={{
             ficha: (
+              <>
               <FichaRiesgo
                 operacion={operacion}
                 estado={ficha}
@@ -322,7 +327,12 @@ export default function Grafico() {
                 alQuitar={() => quitar(confirmar)}
                 recienQuitada={retirada}
               />
+              {cuenta && operacion && seleccion && ficha.ficha && !ficha.error && (
+                <Apuntar operacion={operacion} seleccion={seleccion} />
+              )}
+              </>
             ),
+            perfil: cuenta ? <Perfil visible={pestana === "perfil"} /> : undefined,
             chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
             ajustes: (
               <Ajustes

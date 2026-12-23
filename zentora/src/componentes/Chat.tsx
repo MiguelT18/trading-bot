@@ -20,6 +20,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 
 import { Button } from "react-aria-components";
 
 import type { Capa } from "@/capa/grafico";
+import { useCuenta } from "@/componentes/Acceso";
 import BotonIcono from "@/componentes/BotonIcono";
 import { useDictado } from "@/componentes/dictado";
 import { type Operacion, type PasoChat, type RespuestaChat, type Seleccion } from "@/lib/api";
@@ -36,6 +37,7 @@ import {
   unirDictado,
   type Mensaje,
 } from "@/lib/chat";
+import { SESION_TERMINADA } from "@/lib/cuenta";
 import { useConectado } from "@/lib/disposicion";
 import { esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
 import { TRAZOS_MAXIMOS, type Punto, type TipoTrazo, type Trazo } from "@/lib/trazos";
@@ -43,7 +45,7 @@ import { TRAZOS_MAXIMOS, type Punto, type TipoTrazo, type Trazo } from "@/lib/tr
 const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
 const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
 
-type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; sinFormato: boolean };
+type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; sinFormato: boolean; sinGuardar: boolean };
 
 class Fallo extends Error {
   constructor(
@@ -55,7 +57,7 @@ class Fallo extends Error {
 }
 
 // Una respuesta puede tardar: Nexa espera hasta un minuto al modelo.
-async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<RespuestaChat> {
+async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<RespuestaChat & { sinGuardar: boolean }> {
   let respuesta: Response;
   try {
     respuesta = await fetch("/api/chat", {
@@ -70,10 +72,13 @@ async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<Res
     throw new Fallo("Nexa no responde.");
   }
   const datos = await respuesta.json().catch(() => null);
-  if (!respuesta.ok) throw new Fallo(datos?.error ?? "Nexa no responde.", datos?.codigo);
+  if (!respuesta.ok) {
+    if (datos?.codigo === "sesion") dispatchEvent(new Event(SESION_TERMINADA));
+    throw new Fallo(datos?.error ?? "Nexa no responde.", datos?.codigo);
+  }
   const limpia = limpiarRespuesta(datos);
   if (!limpia) throw new Fallo("Nexa devolvió una respuesta que no se puede mostrar.");
-  return limpia;
+  return { ...limpia, sinGuardar: datos?.guardado === false };
 }
 
 export default function Chat({
@@ -109,6 +114,7 @@ export default function Chat({
   const redactar = useRef<HTMLDivElement>(null);
   const antesDeDictar = useRef("");
   const conectado = useConectado();
+  const cuenta = useCuenta();
   const dictado = useDictado((oido) => setTexto(unirDictado(antesDeDictar.current, oido)));
 
   const ultimo = turnos.at(-1);
@@ -223,6 +229,7 @@ export default function Chat({
           modelo: respuesta.modelo,
           deReserva: respuesta.de_reserva,
           sinFormato: respuesta.formato === "texto",
+          sinGuardar: respuesta.sinGuardar,
         },
       ]);
       setRecorrido((antes) => ({ ...RECORRIDO, vuelta: antes.vuelta + 1 }));
@@ -375,6 +382,7 @@ export default function Chat({
                 <small className="suave">Para copiarlos, borra algún dibujo tuyo: caben {TRAZOS_MAXIMOS}.</small>
               )}
               {esUltimo && turno.sinFormato && <small className="suave">Nexa no pudo dibujar esta respuesta.</small>}
+              {turno.sinGuardar && <small className="suave">No se pudo guardar en tu registro.</small>}
               {turno.modelo && (
                 <small className="suave">
                   Contestó {turno.proveedor ? `${turno.proveedor} · ` : ""}
@@ -498,6 +506,7 @@ export default function Chat({
         <p className="suave">
           {texto.length >= AVISAR_DESDE && `${texto.length} de ${PREGUNTA_MAXIMA}. `}
           {AVISO_PRIVACIDAD}
+          {cuenta && " Zentora guarda tus preguntas y respuestas."}
           {!dictado.disponible && " Este navegador no permite dictar."}
         </p>
       </div>

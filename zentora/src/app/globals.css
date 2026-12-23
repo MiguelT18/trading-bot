@@ -597,6 +597,19 @@ button {
   color: var(--acento);
 }
 
+/* Con cuatro pestañas y poco ancho, el icono va encima del nombre para que no se pisen. */
+.panel:not([data-plegado]) .pestanas {
+  container-type: inline-size;
+}
+
+@container (max-width: 25rem) {
+  .pestana {
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--t12);
+  }
+}
+
 /* Capas */
 
 .capas {
@@ -1643,4 +1656,109 @@ button {
   .girando {
     animation: none;
   }
+}
+
+/* Acceso, registro y perfil (DEC-072) */
+
+.acceso {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+  padding: var(--e4);
+}
+
+.acceso .tarjeta {
+  display: grid;
+  gap: var(--e2);
+  width: min(22rem, calc(100vw - 2 * var(--e4)));
+  padding: var(--e6);
+  border-radius: var(--radio-panel);
+  background: var(--superficie-1);
+}
+
+.acceso label {
+  margin-block-start: var(--e2);
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.acceso .principal {
+  margin-block: var(--e3) var(--e2);
+}
+
+.acceso input,
+.apuntar textarea,
+.perfil input {
+  width: 100%;
+  min-height: var(--toque);
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio);
+  background: var(--superficie-2);
+  font-size: var(--t16); /* Menos de 16 px hace que el iPhone amplíe la página. */
+}
+
+.clave {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--e1);
+}
+
+.apuntar,
+.perfil,
+.perfil ul {
+  display: grid;
+  gap: var(--e3);
+  align-content: start;
+}
+
+.apuntar {
+  margin-block-start: var(--e3);
+}
+
+.apuntar textarea {
+  resize: vertical;
+}
+
+.perfil ul {
+  padding: 0;
+  list-style: none;
+}
+
+.perfil li {
+  display: grid;
+  gap: var(--e1);
+  padding-block: var(--e2);
+  border-block-start: 1px solid var(--superficie-3);
+}
+
+.perfil li > p:first-child,
+.perfil dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e3);
+}
+
+.perfil dl div {
+  padding-block: var(--e2);
+  border-block-start: 1px solid var(--superficie-3);
+}
+
+.perfil dt {
+  color: var(--suave);
+}
+
+.perfil dd {
+  font-weight: 700;
+  text-align: end;
+}
+
+.perfil li form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--e2);
+}
+
+.perfil li > button {
+  justify-self: start;
 }
