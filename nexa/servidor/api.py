@@ -18,6 +18,7 @@ from nexa.chat.modelo import Ajustes, Chat, ErrorChat
 from nexa.cuenta.supabase import ErrorCuenta
 from nexa.mercado import macro
 from nexa.mercado.deriv import ErrorDeriv
+from nexa.mercado.noticias import Noticias
 from nexa.mercado.velas import Vela
 from nexa.operar.seguridad import leer_env
 from nexa.riesgo import ficha
@@ -36,6 +37,7 @@ ESTADO_CHAT = {
 def crear(
     velas: Velas, puerto: int, config: dict | None = None, chat: Chat | None = None,
     cuenta: cuenta_api.Cuenta | None = None, exigir_cuenta: bool = True,  # False solo en pruebas del chat.
+    noticias: Noticias | None = None,  # Sin él no se pide nada fuera.
 ) -> ThreadingHTTPServer:
     contestadas = Guardadas()
 
@@ -92,6 +94,11 @@ def crear(
                 })
             if url.path == "/api/eventos":
                 return self._json(HTTPStatus.OK, {"eventos": macro.proximos(macro.cargar(), time.time())})
+            if url.path == "/api/noticias":
+                mercado = parse_qs(url.query).get("mercado", [""])[0]
+                if mercado not in (config or {}).get("mercados", {}):
+                    return self._json(HTTPStatus.BAD_REQUEST, {"error": "Mercado desconocido."})
+                return self._json(HTTPStatus.OK, {"noticias": noticias.de(mercado, 6) if noticias else []})
             if url.path == "/api/precios":
                 pedidos = parse_qs(url.query).get("mercado")  # Los que se están viendo; sin ninguno, todos.
                 if "vivo" in parse_qs(url.query):  # La lista está a la vista.
@@ -231,6 +238,7 @@ def crear(
                 pregunta.operacion, calculada, pregunta.dibujos, pregunta.pregunta, recientes,
                 () if "grupo" in datos else macro.proximos(macro.cargar(), time.time()),  # Sintéticos: sin noticias.
                 sintetico="grupo" in datos,
+                titulares=noticias.de(pregunta.mercado, 3) if noticias else (),
             )
             try:
                 contestada = chat.preguntar(
@@ -363,7 +371,10 @@ def servir(puerto: int, config: dict) -> None:
             velas.caducar()
 
     en_segundo_plano(vigilar_interes)
-    servidor = crear(velas, puerto, config, chat, cuenta)
+    noticias = Noticias()
+    for mercado in config["mercados"]:
+        noticias.de(mercado)  # Se piden ya, por detrás: la primera pregunta no espera.
+    servidor = crear(velas, puerto, config, chat, cuenta, noticias=noticias)
     print(
         f"API de Nexa en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",
         flush=True,

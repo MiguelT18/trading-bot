@@ -160,7 +160,13 @@ hay, el siguiente. Nexa los recibe y avisa de que el precio puede moverse, sin d
 próximo sobre el gráfico (en pantallas anchas) y la lista en «Operación», con un aviso si falta menos de un día. Las
 fechas se añaden a mano: hay hasta finales de 2027.
 
-**Fase 2, titulares (sin programar):** noticias recientes por mercado, con fuente y enlace.
+**Fase 2, titulares:** `nexa/mercado/noticias.py` lee canales RSS públicos, sin clave y a coste 0: FXStreet en español
+(divisas, metales e índices), Cointelegraph en español (cripto) y las notas de política monetaria de la Reserva Federal
+(en inglés). Elige como mucho 5 de las últimas 72 h: primero las que nombran el mercado y hasta 2 generales sobre la Fed.
+Se guardan 10 minutos y se renuevan por detrás. `GET /api/noticias?mercado=` alimenta la lista «Noticias» de la pestaña
+«Operación», y Nexa recibe titular, fuente y hora (sin enlace), con la regla de no darlos por causa ni decir hacia dónde
+irá el precio. Los sintéticos no tienen noticias. La elección de fuentes y el filtro por palabras son **(supuesto)**:
+falta que Miguel los confirme y revisar las condiciones de uso de cada canal antes de abrir Zentora a más gente.
 
 ## Modelo de lenguaje (DEC-066 y DEC-067)
 0 USD de gasto: tres proveedores, **solo en sus niveles gratuitos**, en este orden (el de `config.yaml`; DEC-074 puso a Groq

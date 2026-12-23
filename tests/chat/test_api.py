@@ -337,3 +337,13 @@ def test_de_un_sintetico_no_se_mandan_noticias(montar, monkeypatch):
     )
     assert sintetico["eventos_macro"] == [] and "azar" in sintetico["mercado_sintetico"]
     assert real["eventos_macro"] and "mercado_sintetico" not in real
+
+
+def test_los_titulares_llegan_al_modelo_sin_enlaces():
+    texto, _ = contexto.datos(
+        "EURUSD", "15m", 5, {"time": 60, "close": 1.1}, {"dibujos": [], "tendencia": []}, None, None,
+        titulares=({"titulo": "El BCE se reúne", "fuente": "FXStreet", "enlace": "https://a.es/1", "hora": 0},),
+    )
+    assert json.loads(texto)["titulares"] == [
+        {"titulo": "El BCE se reúne", "fuente": "FXStreet", "publicado_utc": "1970-01-01 00:00"}
+    ]

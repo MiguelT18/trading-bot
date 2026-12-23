@@ -58,6 +58,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     diarios.py                    Cierres diarios de varios mercados (E9.1): Binance, Yahoo Finance y Reserva Federal, sin cuenta ni claves.
     macro.py                      Calendario macro de EE. UU. (E8.9): decisiones de la Fed, IPC y empleo, con su hora en UTC.
     miedo.py                      Índice de miedo y codicia cripto de alternative.me (E8.15): un valor diario de 0 a 100.
+    noticias.py                   Titulares recientes por mercado, de canales RSS públicos, con su fuente y su enlace (fundamental, fase 2).
     velas.py                      Velas: tipo de dato, lectura y escritura en CSV y cambio de temporalidad.
   operar/                         Nexa en automático en cuentas de práctica (etapa 11, DEC-062; docs/15-automatico.md).
     almacen.py                    Dónde guarda Nexa su registro, su estado, la parada, los informes y el turno: archivos locales o Supabase.
@@ -134,6 +135,7 @@ tests/                            Pruebas del servicio de Python.
     test_diarios.py
     test_macro.py                 Pruebas del calendario macro de EE. UU. (E8.9).
     test_miedo.py                 Pruebas de la descarga del índice de miedo y codicia, sin red.
+    test_noticias.py              Pruebas de los titulares: qué se acepta de un canal, a qué mercado toca cada uno y la caché. Sin red.
   operar/
     test_almacen.py               Pruebas del almacén en Supabase (simulado), del turno y de los botones.
     test_bucle.py                 Pruebas del bucle automático y del vigilante, con cuentas simuladas.
