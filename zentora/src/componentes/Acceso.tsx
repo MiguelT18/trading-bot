@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type FormE
 import { FieldError, Form, Input, Label, TextField } from "react-aria-components";
 
 import Casilla from "@/componentes/Casilla";
+import { olvidarCharlas } from "@/lib/conversaciones";
 import { enviar, leerSesion, SESION_TERMINADA, type Sesion, type Usuario } from "@/lib/cuenta";
 
 const REINTENTO_MS = 3000;
@@ -44,6 +45,7 @@ export default function Acceso({ children }: { children: ReactNode }) {
 
   async function salir() {
     await enviar("/api/sesion/salir", {}).catch(() => {});
+    olvidarCharlas();
     await comprobar();
   }
 

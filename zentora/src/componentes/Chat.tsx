@@ -37,6 +37,7 @@ import {
   unirDictado,
   type Mensaje,
 } from "@/lib/chat";
+import { claveCharla, guardarCharla, leerCharla } from "@/lib/conversaciones";
 import { SESION_TERMINADA } from "@/lib/cuenta";
 import { useConectado } from "@/lib/disposicion";
 import { abrir, esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
@@ -46,6 +47,8 @@ const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liqu
 const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
 
 type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; enCache: boolean; sinFormato: boolean; sinGuardar: boolean };
+
+type Charla = { turnos: Turno[]; recorrido: typeof RECORRIDO; elegido?: number; texto: string };
 
 class Fallo extends Error {
   constructor(
@@ -153,16 +156,26 @@ export default function Chat({
     if (hayDibujos) setLimpiado(undefined);
   }, [hayDibujos]);
 
-  // Los precios y las zonas de un mercado no sirven en otro: se empieza de cero.
+  // Los precios y las zonas de un mercado no sirven en otro: cada uno tiene su conversación, que sigue al volver.
+  const charla = claveCharla(cuenta?.usuario.usuario, seleccion?.mercado);
+  const [dueno, setDueno] = useState(""); // De quién es lo que hay en pantalla.
   useEffect(() => {
     control.current?.abort();
-    setTurnos([]);
-    setElegido(undefined);
-    setRecorrido(RECORRIDO);
+    const antes = leerCharla<Charla>(charla);
+    setDueno(charla);
+    setTurnos(antes?.turnos ?? []);
+    setElegido(antes?.elegido);
+    setRecorrido(antes?.recorrido ?? RECORRIDO);
+    setTexto(antes?.texto ?? "");
     setLimpiado(undefined);
     setError(undefined);
     setPendiente("");
-  }, [seleccion?.mercado]);
+  }, [charla]);
+
+  // Una pregunta sin respuesta vuelve al campo: si se sale a mitad, se puede reenviar.
+  useEffect(() => {
+    guardarCharla(dueno, { turnos, recorrido, elegido, texto: texto || pendiente } satisfies Charla);
+  }, [dueno, turnos, recorrido, elegido, texto, pendiente]);
 
   useEffect(() => {
     if (recorrido.dibujos !== "borrados") return;
