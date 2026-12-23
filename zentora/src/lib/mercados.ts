@@ -18,6 +18,35 @@ const FICHAS: Record<string, [string, Grupo]> = {
   "Japan 225": ["Bolsa de Japón", "Índices"],
 };
 
+const CLAVE = "zentora-precios";
+const VIGENCIA_MS = 10 * 60_000; // Más viejos confundirían: mejor «Cargando…».
+
+/** Los últimos precios vistos, si son de hace poco. */
+export function leerPrecios(texto: string | null, ahora: number): Record<string, PrecioMercado> {
+  try {
+    const { cuando, precios } = JSON.parse(texto ?? "null") ?? {};
+    return ahora - cuando < VIGENCIA_MS && typeof precios === "object" && precios ? precios : {};
+  } catch {
+    return {};
+  }
+}
+
+export const preciosGuardados = () => {
+  try {
+    return leerPrecios(localStorage.getItem(CLAVE), Date.now());
+  } catch {
+    return {}; // Sin almacén (bloqueado o al compilar).
+  }
+};
+
+export const guardarPrecios = (precios: Record<string, PrecioMercado>) => {
+  try {
+    localStorage.setItem(CLAVE, JSON.stringify({ cuando: Date.now(), precios }));
+  } catch {
+    // Almacén lleno o bloqueado: solo no se recuerdan.
+  }
+};
+
 export const fichaMercado = (nombre: string): { descripcion: string; grupo: Grupo } => {
   const [descripcion, grupo] = FICHAS[nombre] ?? ["", "Otros"];
   return { descripcion, grupo };

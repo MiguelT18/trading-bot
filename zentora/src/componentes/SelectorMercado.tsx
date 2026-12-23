@@ -23,38 +23,45 @@ import {
 import { pedir, type Mercado } from "@/lib/api";
 import { useAmplia } from "@/lib/disposicion";
 import { precio, variacion } from "@/lib/formato";
-import { fichaMercado, GRUPOS, type PrecioMercado } from "@/lib/mercados";
+import { fichaMercado, GRUPOS, guardarPrecios, preciosGuardados, type PrecioMercado } from "@/lib/mercados";
 
-const RELLENAR_MS = 300; // Mientras faltan precios: Nexa ya espacia las peticiones a Deriv.
+const RELLENAR_MS = 300; // Mientras Nexa los está trayendo.
 const REFRESCO_MS = 5000;
 const FLECHAS = { sube: ArrowUpRight, baja: ArrowDownRight, igual: Minus };
 const DICHO = { sube: "sube", baja: "baja", igual: "sin cambios" };
 
-/** Los precios, solo mientras la lista está abierta. Los últimos se conservan para la próxima vez. */
+/** Los precios: se piden al cargar la app, para que la lista salga llena, y se refrescan mientras está abierta. */
 function usePrecios(abierta: boolean) {
   const [precios, setPrecios] = useState<Record<string, PrecioMercado>>({});
   const [fallo, setFallo] = useState(false);
+  // Se leen después de montar: la primera pintura no tiene el almacén del navegador.
+  useEffect(() => setPrecios((antes) => ({ ...preciosGuardados(), ...antes })), []);
   useEffect(() => {
-    if (!abierta) return;
     let espera: ReturnType<typeof setTimeout>;
     const control = new AbortController();
     const cargar = async () => {
-      let pausa = REFRESCO_MS;
+      let pendientes = false;
       try {
         const { precios: nuevos } = await pedir<{ precios: PrecioMercado[] }>("/api/precios", control.signal);
         if (control.signal.aborted) return;
         // Uno aún sin pedir no borra lo que ya se veía (por ejemplo, tras reiniciar Nexa).
-        setPrecios((antes) => ({
-          ...antes,
-          ...Object.fromEntries(nuevos.filter((p) => !p.pendiente).map((p) => [p.mercado, p])),
-        }));
+        setPrecios((antes) => {
+          const juntos = {
+            ...antes,
+            ...Object.fromEntries(nuevos.filter((p) => !p.pendiente).map((p) => [p.mercado, p])),
+          };
+          guardarPrecios(juntos);
+          return juntos;
+        });
         setFallo(false);
-        if (nuevos.some((p) => p.pendiente)) pausa = RELLENAR_MS;
+        pendientes = nuevos.some((p) => p.pendiente);
       } catch {
         if (control.signal.aborted) return;
         setFallo(true);
       }
-      espera = setTimeout(cargar, pausa);
+      // Cerrada, solo se insiste hasta tenerlos una vez.
+      if (pendientes) espera = setTimeout(cargar, RELLENAR_MS);
+      else if (abierta) espera = setTimeout(cargar, REFRESCO_MS);
     };
     cargar();
     return () => {

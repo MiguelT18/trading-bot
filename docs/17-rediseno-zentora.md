@@ -82,8 +82,9 @@ El tema se guarda en el navegador y se aplica antes de pintar. El gráfico cambi
 ### Ventana de mercados (petición de Miguel, 2026-12-23)
 El mercado no se elige en un desplegable: se abre una ventana (hoja inferior por debajo de 1024 px) con un buscador por
 nombre o tipo y los mercados agrupados. Cada fila lleva a la izquierda el nombre y qué es, y a la derecha el precio y el
-cambio desde el cierre del día anterior, en verde o rojo y siempre con flecha y signo. Los precios solo se piden con la
-ventana abierta y la primera vez llegan de uno en uno, para no pasar del límite de Deriv.
+cambio desde el cierre del día anterior, en verde o rojo y siempre con flecha y signo. Los precios se piden con la
+app al cargarse y mientras la ventana está abierta; los últimos se recuerdan 10 minutos en el navegador, para que la
+lista salga llena.
 
 ### Panel inferior (ajustes de Miguel, 2026-12-23)
 - Cerrado muestra las tres pestañas (solo iconos en móviles estrechos) y, con una operación colocada, lo que se

@@ -21,3 +21,12 @@ test("el cambio del día lleva su signo y su sentido", () => {
   assert.deepEqual(variacion(99, 100), { sentido: "baja", texto: "-1,00 %" });
   assert.deepEqual(variacion(99.999999, 100), { sentido: "igual", texto: "0,00 %" });
 });
+
+test("los precios guardados solo valen si son de hace poco", async () => {
+  const { leerPrecios } = await import("../src/lib/mercados.ts");
+  const texto = JSON.stringify({ cuando: 1000, precios: { EURUSD: { precio: 1.1 } } });
+  assert.equal(leerPrecios(texto, 2000).EURUSD.precio, 1.1);
+  assert.deepEqual(leerPrecios(texto, 1000 + 11 * 60_000), {});
+  assert.deepEqual(leerPrecios("roto", 2000), {});
+  assert.deepEqual(leerPrecios(null, 2000), {});
+});
