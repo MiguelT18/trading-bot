@@ -22,9 +22,11 @@ export function aplicar({ trazos, pasados }: Historia, cambio: Cambio): Historia
   if (cambio.accion === "deshacer") {
     return pasados.length === 0 ? { trazos, pasados } : { trazos: pasados.at(-1)!, pasados: pasados.slice(0, -1) };
   }
+  // Lleno, no se pone otro: borrar el más antiguo sin avisar perdería un dibujo.
+  if (cambio.accion === "poner" && trazos.length >= TRAZOS_MAXIMOS) return { trazos, pasados };
   const nuevos =
     cambio.accion === "poner"
-      ? [...trazos, cambio.trazo].slice(-TRAZOS_MAXIMOS)
+      ? [...trazos, cambio.trazo]
       : cambio.accion === "cambiar"
         ? trazos.map((t) => (t.id === cambio.trazo.id ? cambio.trazo : t))
         : cambio.accion === "borrar"
@@ -80,7 +82,9 @@ export type Pixel = { x: number; y: number };
 /** Un dibujo en pantalla: la línea horizontal y la zona cruzan todo el ancho; la tendencia sigue a la derecha. */
 export type EnPantalla = { id: string; tipo: TipoTrazo; a: Pixel; b: Pixel };
 
-export function distanciaALinea(p: Pixel, a: Pixel, b: Pixel): number {
+export function distanciaALinea(p: Pixel, uno: Pixel, otro: Pixel): number {
+  // Puesta de derecha a izquierda es la misma línea.
+  const [a, b] = otro.x < uno.x ? [otro, uno] : [uno, otro];
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const largo = dx * dx + dy * dy;

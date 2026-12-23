@@ -94,7 +94,8 @@ durante 6 segundos (no se va mientras se señala o se enfoca).
 ### Dibujar
 El botón «Dibujar» (solo el icono por debajo de 1024 px) ofrece línea horizontal, línea de tendencia y zona, y lista los
 dibujos del mercado. Se ponen tocando el gráfico (arrastrando se sigue desplazando) o con «Ponerlo en el último precio».
-Se mueven enteros o por un extremo; el elegido muestra sus precios para escribirlos, borrar y deshacer (también Supr,
+Se mueven enteros o por un extremo (con el dedo, tras tocarlos para elegirlos, y así el resto sigue desplazando el
+gráfico); caben 20 por mercado y lleno no se borra ninguno solo; el elegido muestra sus precios para escribirlos, borrar y deshacer (también Supr,
 Ctrl+Z y Escape). Se guardan en este navegador, por mercado **(provisional: falta que Miguel lo confirme)**; el deshacer
 dura hasta recargar o cambiar de mercado.
 

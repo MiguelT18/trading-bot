@@ -81,12 +81,9 @@ export function partirPrecios(texto: string, precios: readonly number[], decimal
   const igual = 10 ** -decimales / 2;
   let desde = 0;
   for (const cifra of texto.matchAll(/\d+(?:[.,]\d+)*/g)) {
-    let limpia = cifra[0];
-    // «46.920,15» o «46920.15»: con coma decimal, los puntos son de millar.
-    if (limpia.includes(",") || /^(\d{1,3}(\.\d{3}){2,}|\d{2,3}\.\d{3})$/.test(limpia)) {
-      limpia = limpia.replaceAll(".", "").replace(",", ".");
-    }
-    const precio = precios.find((p) => Math.abs(p - Number(limpia)) < igual);
+    // «46.920,15», «46920.15» o «150.250», que es un precio en yenes o un millar: vale la lectura que esté dibujada.
+    const lecturas = [cifra[0].replaceAll(".", "").replace(",", "."), ...(cifra[0].includes(",") ? [] : [cifra[0]])];
+    const precio = precios.find((p) => lecturas.some((l) => Math.abs(p - Number(l)) < igual));
     if (precio === undefined) continue;
     if (cifra.index > desde) trozos.push({ texto: texto.slice(desde, cifra.index) });
     trozos.push({ texto: cifra[0], precio });
@@ -95,6 +92,13 @@ export function partirPrecios(texto: string, precios: readonly number[], decimal
   if (desde < texto.length) trozos.push({ texto: texto.slice(desde) });
   return trozos;
 }
+
+/** Los que aún no tiene, con los mismos puntos. */
+export const sinCopiar = (nuevos: { tipo: TipoTrazo; puntos: Punto[] }[], propios: readonly Trazo[]) =>
+  nuevos.filter(
+    (n) =>
+      !propios.some((t) => t.tipo === n.tipo && t.puntos.every((p, i) => p.hora === n.puntos[i].hora && p.precio === n.puntos[i].precio)),
+  );
 
 /** Lo que el trader puede hacer suyo de un paso: líneas, zonas y líneas de tendencia. */
 export function copiables(dibujos: readonly DibujoChat[]): { tipo: TipoTrazo; puntos: Punto[] }[] {

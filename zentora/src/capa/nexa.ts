@@ -284,6 +284,10 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
       desplazar();
       animar();
     },
+    /** Con otras velas, la vista guardada ya no sirve. */
+    olvidarVista() {
+      base = undefined;
+    },
     /** Marca un momento el precio pulsado en el texto. */
     destacar(precio: number) {
       clearTimeout(apagado);

@@ -302,5 +302,6 @@ def test_los_dibujos_del_trader_llegan_al_modelo_y_los_mal_formados_no(montar):
     enviado = json.dumps(modelo.enviados[-1], ensure_ascii=False)
     assert "tuyo_1" in enviado and "línea de tendencia" in enviado
     for malo in ([{**suyo, "nota": "x"}], [{"tipo": "circulo", "puntos": []}], [suyo] * 11,
-                 [{"tipo": "horizontal", "puntos": [{"hora": 1, "precio": -2}]}], "x"):
+                 [{"tipo": "horizontal", "puntos": [{"hora": 1, "precio": -2}]}], "x", [{**suyo, "tipo": []}],
+                 [{"tipo": "horizontal", "puntos": [{"hora": 10**400, "precio": 1}]}]):
         assert publicar(url, pregunta(dibujos=malo))[0] == 400, malo

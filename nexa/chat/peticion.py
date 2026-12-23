@@ -39,14 +39,15 @@ def _texto(valor, nombre: str, maximo: int, vacio: bool = False) -> str:
 
 
 def _numero(valor, nombre: str) -> float:
-    if isinstance(valor, bool) or not isinstance(valor, int | float) or not math.isfinite(valor) or valor <= 0:
+    # El tope va antes de isfinite, que falla con enteros enormes.
+    if isinstance(valor, bool) or not isinstance(valor, int | float) or not 0 < valor < 1e15 or not math.isfinite(valor):
         raise ValueError(f"El campo «{nombre}» debe ser un número mayor que 0.")
     return float(valor)
 
 
 def _dibujo(crudo) -> dict:
     mal = ValueError("Cada dibujo lleva «tipo» (horizontal, tendencia o zona) y sus «puntos», con hora y precio.")
-    if not isinstance(crudo, dict) or set(crudo) != {"tipo", "puntos"} or crudo["tipo"] not in PUNTOS_DE:
+    if not isinstance(crudo, dict) or set(crudo) != {"tipo", "puntos"} or not isinstance(crudo["tipo"], str) or crudo["tipo"] not in PUNTOS_DE:
         raise mal
     puntos = crudo["puntos"]
     if not isinstance(puntos, list) or len(puntos) != PUNTOS_DE[crudo["tipo"]]:

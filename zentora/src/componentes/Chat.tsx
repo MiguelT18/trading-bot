@@ -29,6 +29,7 @@ import {
   dibujosHasta,
   limpiarRespuesta,
   partirPrecios,
+  sinCopiar,
   PREGUNTA_MAXIMA,
   textoDeNexa,
   unirDictado,
@@ -94,7 +95,8 @@ export default function Chat({
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [recorrido, setRecorrido] = useState(RECORRIDO); // Por dónde va la última respuesta.
   const [texto, setTexto] = useState("");
-  const [copiado, setCopiado] = useState(""); // El paso que ya se ha copiado.
+  const temporalidad = useRef(seleccion?.temporalidad); // La de ahora, para cuando llegue la respuesta.
+  temporalidad.current = seleccion?.temporalidad;
   const [pendiente, setPendiente] = useState(""); // La pregunta enviada que aún no tiene respuesta.
   const [error, setError] = useState<Fallo>();
   const [porAvisar, setPorAvisar] = useState(false); // Antes del primer dictado se dice a dónde va el audio.
@@ -110,7 +112,7 @@ export default function Chat({
   const clave = JSON.stringify([recorrido.vuelta, trazos]); // Se repinta solo si cambian los dibujos, no con cada letra.
   const delPaso = ultimo?.pasos[recorrido.paso - 1]?.dibujos ?? [];
   const suyos = copiables(delPaso);
-  const paso = `${turnos.length}-${recorrido.paso}`;
+  const porCopiar = sinCopiar(suyos, trazosPropios);
   const precios = trazos.flatMap((d) => [d.precio, d.precio2, d.precio3].filter((p) => p !== undefined));
   const mandar = (accion: Accion) => setRecorrido((antes) => recorrer(antes, accion, ultimo?.pasos.length ?? 0));
 
@@ -204,7 +206,9 @@ export default function Chat({
           sinFormato: respuesta.formato === "texto",
         },
       ]);
-      setRecorrido((antes) => ({ ...RECORRIDO, vuelta: antes.vuelta + 1 }));
+      // Si entretanto se cambió de temporalidad, los niveles ya no son los de la pantalla.
+      const dibujos = temporalidad.current === seleccion.temporalidad ? "puestos" : "caducados";
+      setRecorrido((antes) => ({ ...RECORRIDO, dibujos, vuelta: antes.vuelta + 1 }));
     } catch (fallo) {
       if (actual.signal.aborted) return;
       setError(fallo as Fallo);
@@ -324,13 +328,9 @@ export default function Chat({
                     )}
                     {suyos.length > 0 && recorrido.dibujos === "puestos" && (
                       <BotonIcono
-                        nombre={copiado === paso ? "Copiado a tus dibujos" : "Copiar a mis dibujos"}
-                        data-tope={copiado === paso || undefined}
-                        onPress={() => {
-                          if (copiado === paso) return;
-                          alCopiar(suyos);
-                          setCopiado(paso);
-                        }}
+                        nombre={porCopiar.length === 0 ? "Copiado a tus dibujos" : "Copiar a mis dibujos"}
+                        data-tope={porCopiar.length === 0 || undefined}
+                        onPress={() => alCopiar(porCopiar)}
                       >
                         <CopyPlus size={18} />
                       </BotonIcono>

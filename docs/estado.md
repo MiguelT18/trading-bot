@@ -70,10 +70,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Dibujo (E7.15 y E7.16, pedidas por Miguel el 2026-12-23, sin revisar):** capa propia en `zentora/src/capa/` y
   herramientas de línea horizontal, línea de tendencia y zona, guardadas en este navegador por mercado **(provisional)**.
   Probadas con ratón y dedo en un navegador sin pantalla; falta un teléfono real.
-- **Nexa y los dibujos (E7.24 y E7.18, sin revisar):** nueve tipos de dibujo sin precios inventados, el paso actual
+- **Nexa y los dibujos (E7.24 y E7.18; el revisor pidió arreglos en estas y en E7.16, hechos y por revisar):** nueve tipos de dibujo sin precios inventados, el paso actual
   resaltado y con desplazamiento, precios que se pulsan, tus dibujos enviados a Nexa y «Copiar a mis dibujos». Dos
-  preguntas reales (contestó Groq) siguieron el formato; falta probarlo con Gemini y OpenRouter. Hay que reiniciar
-  `python -m nexa servir` para que se note.
+  preguntas reales (contestó Groq) siguieron el formato; falta probarlo con Gemini y OpenRouter. Tras actualizar hay que
+  reiniciar `python -m nexa servir`.
 - **Gráfico (DEC-069):** sin motor propio, sobre Lightweight Charts. Los indicadores (E7.17) quedan para después.
   Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).
 - **Chat de Nexa (E7.4-e, DEC-067):** `nexa/chat/modelo.py` prueba Gemini, OpenRouter y Groq, en ese orden y solo en sus

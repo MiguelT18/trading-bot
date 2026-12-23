@@ -790,8 +790,8 @@ button {
 }
 
 .barra-dibujo .campo {
-  flex: 0 1 6.25rem;
-  min-width: 6rem;
+  flex: 0 1 7rem;
+  min-width: 6.5rem;
 }
 
 /* Sin sitio para su texto, «Dibujar» queda en el icono. */

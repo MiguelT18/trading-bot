@@ -124,7 +124,7 @@ def test_descarta_lo_que_el_nivel_no_permite_o_no_existe():
 
 
 def test_los_dibujos_del_trader_se_pueden_citar():
-    assert AMPLIOS["tuyo_1"]["precio"] == 95.0 and AMPLIOS["tuyo_1"]["margen"] == 1.0
+    assert (AMPLIOS["tuyo_1"]["precio"], AMPLIOS["tuyo_1"]["hasta"]) == (95.0, 96.0)
     zona, linea = dibujos_de({"tipo": "zona", "nivel": "tuyo_1"}, {"tipo": "linea", "nivel": "tuyo_2"})
     assert (zona["precio"], zona["precio2"], linea["precio"]) == (95.0, 96.0, 101.5)
 
@@ -144,3 +144,28 @@ def test_los_ids_que_escriba_el_modelo_no_llegan_al_usuario():
     texto = respuesta.interpretar(contestado, AMPLIOS, 2)["pasos"][0]["texto"]
     assert texto == "Mira 99.50, 99,50, tu dibujo, la línea de máximos y el stop."
     assert AMPLIOS["linea_maximos"]["direccion"] == "baja"
+
+
+def test_fechas_y_enumeraciones_no_rompen_la_respuesta():
+    assert dibujos_de(texto="El 22.12.2026, pasos 1,2,3 y la versión 1.2.3.") == []
+
+
+def test_un_precio_con_tres_decimales_no_se_lee_como_millar():
+    yenes = contexto.niveles(
+        {"dibujos": [{"tipo": "zona", "lado": "abajo", "desde": 1, "precio": 150.25, "toques": 1, "margen": 0.1}],
+         "tendencia": []}, None, {**ULTIMO, "close": 151.0}, 3)
+    contestado = json.dumps({"pasos": [{"texto": "Zona en 150.250."}]})
+    assert respuesta.interpretar(contestado, yenes, 3)["pasos"][0]["dibujos"][0]["nivel"] == "zona_abajo_1"
+
+
+def test_la_zona_del_trader_lleva_sus_dos_bordes_y_donde_esta():
+    suyos = ({"tipo": "zona", "puntos": [{"hora": 1, "precio": 130.0}, {"hora": 2, "precio": 120.0}]},)
+    niveles = contexto.niveles(ANALISIS, None, {**ULTIMO, "close": 100.0}, 2, suyos)
+    assert niveles["tuyo_1"]["posicion"] == "encima del precio actual" and niveles["tuyo_1"]["hasta"] == 130.0
+    zona = dibujos_de({"tipo": "zona", "nivel": "tuyo_1"}, niveles=niveles)[0]
+    assert (zona["precio"], zona["precio2"]) == (120.0, 130.0)
+
+
+def test_no_se_repite_el_articulo_al_quitar_un_id():
+    contestado = json.dumps({"pasos": [{"texto": "El precio_actual y la linea_maximos."}]})
+    assert respuesta.interpretar(contestado, AMPLIOS, 2)["pasos"][0]["texto"] == "El precio actual y la línea de máximos."

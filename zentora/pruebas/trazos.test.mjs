@@ -23,7 +23,7 @@ test("no se guardan más de los que caben", () => {
   let h = vacia;
   for (let i = 0; i <= TRAZOS_MAXIMOS; i++) h = aplicar(h, { accion: "poner", trazo: { ...linea, id: String(i) } });
   assert.equal(h.trazos.length, TRAZOS_MAXIMOS);
-  assert.equal(h.trazos[0].id, "1");
+  assert.equal(h.trazos[0].id, "0", "no se pierde ninguno sin avisar");
 });
 
 test("lo guardado sin forma de dibujo se descarta", () => {
@@ -52,6 +52,12 @@ test("se toca un extremo, el cuerpo o nada", () => {
   assert.equal(tocado({ x: -30, y: 130 }, dibujos, 8), undefined, "pero no a la izquierda");
   assert.deepEqual(tocado({ x: 500, y: 201 }, dibujos, 8), { id: "z", asa: 0 });
   assert.deepEqual(tocado({ x: 500, y: 230 }, dibujos, 8), { id: "z", asa: null });
+});
+
+test("una tendencia puesta al revés se toca donde se ve", () => {
+  const alReves = [{ id: "t", tipo: "tendencia", a: { x: 100, y: 0 }, b: { x: 0, y: 100 } }];
+  assert.ok(tocado({ x: 130, y: -30 }, alReves, 8));
+  assert.equal(tocado({ x: -30, y: 130 }, alReves, 8), undefined);
 });
 
 test("sin ratón, el dibujo sale en el último precio", () => {

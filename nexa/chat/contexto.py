@@ -101,8 +101,10 @@ def niveles(
             lista[f"tuyo_{n}"] = con_puntos("tendencia", puntos, del_trader="línea de tendencia")
         elif d["tipo"] == "zona":
             bajo, alto = ver(puntos[0]["precio"]), ver(puntos[1]["precio"])
-            lista[f"tuyo_{n}"] = {"tipo": "zona", "lado": "abajo", "precio": bajo, "margen": ver(alto - bajo),
-                                  "hora": puntos[0]["hora"], "del_trader": "zona"}
+            donde = ("encima del precio actual" if bajo > ultimo["close"] else
+                     "debajo del precio actual" if alto < ultimo["close"] else "el precio actual está dentro")
+            lista[f"tuyo_{n}"] = {"tipo": "zona", "precio": bajo, "hasta": alto, "margen": ver(alto - bajo),
+                                  "posicion": donde, "hora": puntos[0]["hora"], "del_trader": "zona"}
         else:
             lista[f"tuyo_{n}"] = {"tipo": "dibujo", "precio": ver(puntos[0]["precio"]), "hora": puntos[0]["hora"],
                                   "del_trader": "línea horizontal"}

@@ -71,6 +71,8 @@ def _trazado(tipo: str, crudo: dict, citables: dict[str, dict], decimales: int) 
     if tipo == "zona":
         if nivel["tipo"] != "zona" or not nivel.get("margen"):
             return None
+        if "hasta" in nivel:  # La zona del trader tiene sus dos bordes puestos.
+            return id_, nivel, {"precio2": nivel["hasta"]}
         hacia = 1 if nivel["lado"] == "abajo" else -1
         return id_, nivel, {"precio2": round(nivel["precio"] + hacia * nivel["margen"], decimales)}
     if tipo in ("velas", "barrida"):
@@ -94,14 +96,25 @@ def _dibujo(crudo, citables: dict[str, dict], decimales: int, ultimo: float) -> 
             "etiqueta": etiqueta, **mas}
 
 
+def _lecturas(cifra: str) -> list[float]:
+    """Lo que puede valer: «46.920,15», «46920.15» o «150.250», que es un precio en yenes o un millar. Una fecha, nada."""
+    posibles = [cifra.replace(".", "").replace(",", ".")]
+    if "," not in cifra:
+        posibles.append(cifra)
+    numeros = []
+    for posible in posibles:
+        try:
+            numeros.append(float(posible))
+        except ValueError:
+            pass
+    return numeros
+
+
 def _de_los_precios(texto: str, citables: dict[str, dict], decimales: int, ultimo: float) -> list[dict]:
     """Si el modelo no dibuja nada, se marcan los niveles cuyo precio nombra el texto."""
     nombrados = set()
     for cifra in CIFRA.findall(texto):
-        # «46.920,15» o «46920.15»: con coma decimal, los puntos son de millar.
-        if "," in cifra or re.fullmatch(r"\d{1,3}(\.\d{3}){2,}|\d{2,3}\.\d{3}", cifra):
-            cifra = cifra.replace(".", "").replace(",", ".")
-        nombrados.add(round(float(cifra), decimales))
+        nombrados.update(round(n, decimales) for n in _lecturas(cifra))
     encontrados = []
     for id_, nivel in citables.items():
         precio = round(nivel["precio"], decimales)
@@ -133,6 +146,10 @@ def _sin_ids(texto: str, citables: dict[str, dict], decimales: int) -> str:
         texto = re.sub(rf"\b{id_}\b\s*\(([\d.,]+)\)", r"\1", texto)
         if id_.startswith("tuyo_"):
             texto = re.sub(rf"\s*\({id_}\)", "", texto)  # «Tu zona (tuyo_1)» ya lo dice.
+        # «el precio_actual» no debe quedar en «el el precio actual».
+        articulo, _, resto = nombre.partition(" ")
+        if articulo in ("el", "la"):
+            texto = re.sub(rf"\b([Ee]l|[Ll]a) {id_}\b", lambda m, r=resto: f"{m[1]} {r}", texto)
         texto = re.sub(rf"\b{id_}\b", nombre, texto)
     return texto
 

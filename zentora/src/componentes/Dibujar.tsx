@@ -15,6 +15,7 @@ import {
   leerTrazos,
   puntosDePartida,
   TIPOS_TRAZO,
+  TRAZOS_MAXIMOS,
   type Cambio,
   type Historia,
   type Punto,
@@ -46,11 +47,30 @@ export function useDibujos(mercado: string | undefined, capa: RefObject<Capa | n
     setHerramienta(undefined);
   }, [mercado]);
 
+  // Otra pestaña con el mismo mercado: se toman sus cambios para no pisarlos.
+  useEffect(() => {
+    const alGuardar = (e: StorageEvent) => {
+      if (!mercado || e.key !== clave(mercado)) return;
+      try {
+        const trazos = leerTrazos(JSON.parse(e.newValue ?? "[]"));
+        setGuardado({ mercado, historia: { trazos, pasados: [] } });
+      } catch {
+        // Lo escrito por la otra no se entiende: se queda lo de esta.
+      }
+    };
+    addEventListener("storage", alGuardar);
+    return () => removeEventListener("storage", alGuardar);
+  }, [mercado]);
+
   const cambiar = (cambio: Cambio) =>
     setGuardado((antes) => {
       if (!antes.mercado) return antes;
       const historia = aplicar(antes.historia, cambio);
-      localStorage.setItem(clave(antes.mercado), JSON.stringify(historia.trazos));
+      try {
+        localStorage.setItem(clave(antes.mercado), JSON.stringify(historia.trazos));
+      } catch {
+        // Almacén lleno o bloqueado: los dibujos siguen en pantalla, solo que no se guardan.
+      }
       return { mercado: antes.mercado, historia };
     });
 
@@ -72,7 +92,8 @@ export function useDibujos(mercado: string | undefined, capa: RefObject<Capa | n
 
   useEffect(() => {
     const alTeclear = (e: KeyboardEvent) => {
-      const escribiendo = (e.target as Element).closest?.("input, textarea");
+      // En un campo o en un diálogo, Supr no es para el gráfico.
+      const escribiendo = (e.target as Element).closest?.("input, textarea, dialog, [role=dialog], [role=alertdialog]");
       if (e.key === "Escape") {
         setHerramienta(undefined);
         setElegido(undefined);
@@ -130,12 +151,15 @@ export function BotonDibujar({ dibujos, decimales }: { dibujos: Dibujos; decimal
           {(Object.keys(TIPOS_TRAZO) as TipoTrazo[]).map((tipo) => {
             const Icono = ICONOS[tipo];
             return (
-              <Button key={tipo} className="control herramienta" onPress={() => usar(tipo)}>
+              <Button key={tipo} className="control herramienta" isDisabled={dibujos.trazos.length >= TRAZOS_MAXIMOS} onPress={() => usar(tipo)}>
                 <Icono size={16} aria-hidden />
                 {TIPOS_TRAZO[tipo].nombre}
               </Button>
             );
           })}
+          {dibujos.trazos.length >= TRAZOS_MAXIMOS && (
+            <p className="suave">Hay {TRAZOS_MAXIMOS} dibujos, el máximo: borra alguno para poner otro.</p>
+          )}
           <div className="grupo-titulo">
             <h2>Tus dibujos</h2>
             <span>

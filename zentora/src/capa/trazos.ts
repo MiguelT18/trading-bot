@@ -69,10 +69,11 @@ export function crearTrazos(api: IChartApi, serie: ISeriesApi<"Candlestick">, co
     }
     ctx.beginPath();
     if (d.tipo === "tendencia") {
-      ctx.moveTo(d.a.x, d.a.y);
-      const dx = d.b.x - d.a.x;
-      ctx.lineTo(d.b.x, d.b.y);
-      if (dx > 0 && d.b.x < anchura) ctx.lineTo(anchura, d.b.y + ((anchura - d.b.x) * (d.b.y - d.a.y)) / dx);
+      const [a, b] = d.b.x < d.a.x ? [d.b, d.a] : [d.a, d.b];
+      ctx.moveTo(a.x, a.y);
+      const dx = b.x - a.x;
+      ctx.lineTo(b.x, b.y);
+      if (dx > 0 && b.x < anchura) ctx.lineTo(anchura, b.y + ((anchura - b.x) * (b.y - a.y)) / dx);
     } else {
       for (const y of d.tipo === "zona" ? [d.a.y, d.b.y] : [d.a.y]) {
         ctx.moveTo(0, y);
@@ -150,7 +151,8 @@ export function crearTrazos(api: IChartApi, serie: ISeriesApi<"Candlestick">, co
     if (herramienta) return; // Arrastrando se desplaza el gráfico; el punto se pone al soltar sin moverse.
     const encima = tocado(p, visibles(), margen(e));
     const trazo = encima && trazos.find((t) => t.id === encima.id);
-    if (!trazo) return;
+    // Con el dedo, primero se elige con un toque: si no, no se podría desplazar el gráfico por encima de una zona.
+    if (!trazo || (e.pointerType !== "mouse" && trazo.id !== elegido)) return;
     e.preventDefault();
     contenedor.setPointerCapture(e.pointerId);
     api.applyOptions({ handleScroll: false, handleScale: false });
@@ -184,7 +186,7 @@ export function crearTrazos(api: IChartApi, serie: ISeriesApi<"Candlestick">, co
     }
     const p = donde(e);
     if (!inicio || e.type !== "pointerup" || Math.hypot(p.x - inicio.x, p.y - inicio.y) >= MOVIDO_PX) return;
-    if (!herramienta) return avisos?.alElegir(undefined);
+    if (!herramienta) return avisos?.alElegir(tocado(p, visibles(), margen(e))?.id);
     const nuevo = punto(p);
     if (!nuevo) return;
     puestos = [...puestos, nuevo];
