@@ -38,6 +38,15 @@ export type Perfil = {
 
 export const SESION_TERMINADA = "zentora-sesion"; // Evento: hay que volver a comprobar la sesión.
 
+/** Una API anterior a las cuentas no tiene la ruta: la app sigue como antes, sin ellas. */
+export async function leerSesion(): Promise<Sesion> {
+  const respuesta = await fetch("/api/sesion", { cache: "no-store" }).catch(() => null);
+  if (respuesta?.status === 404) return { activa: false, usuario: null };
+  const datos = await respuesta?.json().catch(() => null);
+  if (!respuesta?.ok || !datos) throw new Error(datos?.error ?? "Nexa no responde.");
+  return datos as Sesion;
+}
+
 export async function enviar<T>(url: string, cuerpo: unknown): Promise<T> {
   const respuesta = await fetch(url, {
     method: "POST",

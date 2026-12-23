@@ -20,7 +20,8 @@ es antes de spread, swap y comisiones.
 3. Crear la cuenta: `python scripts/alta_usuario.py <correo> "<nombre>"` (usa `SUPABASE_SERVICE_ROLE_KEY`).
 4. Reiniciar `python -m nexa servir`.
 
-Sin las dos variables del paso 2, la app funciona como antes: no pide acceso y no guarda nada.
+Sin las dos variables del paso 2, la app funciona como antes: no pide acceso y no guarda nada. Lo mismo ocurre si la API
+en marcha es anterior a las cuentas.
 
 ## Seguridad
 - La app solo habla con la API de Nexa. Los tokens de Supabase se quedan en la memoria de Python; el navegador recibe una

@@ -4,8 +4,7 @@
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 
-import { pedir } from "@/lib/api";
-import { enviar, SESION_TERMINADA, type Sesion, type Usuario } from "@/lib/cuenta";
+import { enviar, leerSesion, SESION_TERMINADA, type Sesion, type Usuario } from "@/lib/cuenta";
 
 const REINTENTO_MS = 3000;
 
@@ -20,7 +19,7 @@ export default function Acceso({ children }: { children: ReactNode }) {
 
   const comprobar = useCallback(async () => {
     try {
-      setSesion(await pedir<Sesion>("/api/sesion"));
+      setSesion(await leerSesion());
       setFallo("");
     } catch (error) {
       setFallo((error as Error).message);
