@@ -19,6 +19,7 @@ import Eventos, { useEventos } from "@/componentes/Eventos";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import MenuCuenta from "@/componentes/MenuCuenta";
 import Panel, { type Pestana } from "@/componentes/Panel";
+import VentanaPerfil from "@/componentes/VentanaPerfil";
 import Selector from "@/componentes/Selector";
 import SelectorMercado from "@/componentes/SelectorMercado";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
@@ -62,7 +63,7 @@ export default function Grafico() {
   const conectado = useConectado();
   const tema = useTema();
   const [pedida, setPedida] = useState<{ clave: Pestana }>(); // El panel que se abre desde el menú de la cuenta.
-  const router = useRouter();
+  const [verPerfil, setVerPerfil] = useState(false);
   const ficha = useFicha(seleccion?.mercado ?? "", operacion);
   const todos = useEventos();
   const eventos = mercado?.grupo ? [] : todos; // A los sintéticos no los mueven las noticias.
@@ -270,9 +271,9 @@ export default function Grafico() {
     addEventListener("pointercancel", fin);
   }
 
-  // El perfil tiene su página; los ajustes, su pestaña del panel.
+  // El perfil va en su ventana; los ajustes, en su pestaña del panel.
   const abrirDeLaCuenta = (clave: "perfil" | "ajustes") => {
-    if (clave === "perfil") return router.push("/perfil");
+    if (clave === "perfil") return setVerPerfil(true);
     setPestana(clave);
     setPedida({ clave });
   };
@@ -429,6 +430,7 @@ export default function Grafico() {
           }}
         />
 
+        <VentanaPerfil abierta={verPerfil} alCambiar={setVerPerfil} />
         {preguntando && operacion && seleccion && mercado && (
           <ConfirmarQuitar
             descripcion={describirOperacion(operacion, seleccion.mercado, mercado.decimales)}
