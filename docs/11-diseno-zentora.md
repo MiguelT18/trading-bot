@@ -133,6 +133,15 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
 - Los dibujos viajan como datos (tipo, temporalidad, horas y precios), el formato de E4.2.
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.
 
+## Análisis fundamental (DEC-051)
+**Fase 1, calendario:** las decisiones de tipos de la Fed y la inflación y el empleo de EE. UU., con la fecha y hora que
+publican la Fed y el BLS (`nexa/mercado/calendario_macro.csv`). `GET /api/eventos` da los de los próximos 7 días o, si no
+hay, el siguiente. Nexa los recibe y avisa de que el precio puede moverse, sin decir hacia dónde; la app muestra el
+próximo sobre el gráfico (en pantallas anchas) y la lista en «Operación», con un aviso si falta menos de un día. Las
+fechas se añaden a mano: hay hasta finales de 2027.
+
+**Fase 2, titulares (sin programar):** noticias recientes por mercado, con fuente y enlace.
+
 ## Modelo de lenguaje (DEC-066 y DEC-067)
 0 USD de gasto: tres proveedores, **solo en sus niveles gratuitos**, en este orden (el de `config.yaml`; DEC-074 puso a Groq
 primero porque era el que contestaba):

@@ -38,6 +38,17 @@ def cargar(archivo: Path = CALENDARIO) -> list[Evento]:
     return sorted(eventos)
 
 
+NOMBRES = {"fomc": "Tipos de la Fed", "ipc": "Inflación de EE. UU.", "empleo": "Empleo de EE. UU."}
+RECIENTE = 3600  # Un dato recién publicado aún mueve el precio: sigue en la lista una hora.
+
+
+def proximos(eventos: list[Evento], ahora: float, dias: int = 7) -> list[dict]:
+    """Los eventos de los próximos `dias`; si no hay ninguno, el siguiente, para saber cuánto falta."""
+    futuros = [e for e in eventos if e.epoch >= ahora - RECIENTE]
+    cercanos = [e for e in futuros if e.epoch <= ahora + dias * 86_400] or futuros[:1]
+    return [{"tipo": e.tipo, "nombre": NOMBRES[e.tipo], "hora": e.epoch} for e in cercanos]
+
+
 class Calendario:
     """Horas hasta el próximo evento y desde el último, en cualquier momento."""
 

@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -15,6 +16,7 @@ from nexa.chat.cupo import Cupo
 from nexa.chat.guardadas import Guardadas
 from nexa.chat.modelo import Ajustes, Chat, ErrorChat
 from nexa.cuenta.supabase import ErrorCuenta
+from nexa.mercado import macro
 from nexa.mercado.deriv import ErrorDeriv
 from nexa.mercado.velas import Vela
 from nexa.operar.seguridad import leer_env
@@ -88,6 +90,8 @@ def crear(
                     "temporalidades": list(TEMPORALIDADES),
                     "modelos_chat": list(chat.ajustes.modelos) if chat else [],
                 })
+            if url.path == "/api/eventos":
+                return self._json(HTTPStatus.OK, {"eventos": macro.proximos(macro.cargar(), time.time())})
             if url.path == "/api/precios":
                 return self._json(HTTPStatus.OK, {"precios": velas.precios()})
             if url.path in ("/api/velas", "/api/dibujos"):
@@ -209,6 +213,7 @@ def crear(
             texto, citables = contexto.datos(
                 pregunta.mercado, pregunta.temporalidad, datos["decimales"], recientes[-1], analisis,
                 pregunta.operacion, calculada, pregunta.dibujos, pregunta.pregunta, recientes,
+                macro.proximos(macro.cargar(), time.time()),
             )
             try:
                 contestada = chat.preguntar(

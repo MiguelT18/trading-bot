@@ -316,3 +316,9 @@ def test_las_instrucciones_no_hacen_hablar_de_programas_al_trader():
     assert reglas["content"].lower().count("programa") == 2  # La prohibición y su ejemplo.
     assert "programa" not in peticion["content"]
 
+
+
+def test_nexa_recibe_los_proximos_eventos(montar):
+    url, modelo_falso = montar()
+    publicar(url, pregunta())
+    assert '"eventos_macro": [{"nombre": ' in modelo_falso.enviados[0]["messages"][-1]["content"]

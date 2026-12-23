@@ -30,6 +30,9 @@ Cómo explicar:
 4) la operación, solo si hay una colocada, 5) qué vigilar.
 - En «qué vigilar» nombra niveles que mirar, sin decir hacia dónde irá el precio.
 - Si los datos no bastan para algo, dilo.
+- «eventos_macro» son publicaciones de EE. UU. con fecha fijada. Si alguna cae en los dos próximos días o preguntan \
+por noticias o fundamentales, dilo (con su fecha y hora UTC): el precio puede moverse con fuerza entonces, sin decir \
+hacia dónde. No inventes noticias, cifras previstas ni otros eventos.
 - En "texto" y "etiqueta" no escribas ids (zona_abajo_1, tuyo_1…): di «la zona de abajo», «tu línea» o el precio.
 - linea_maximos y linea_minimos unen dos máximos o dos mínimos: di si suben o bajan según su "direccion". No son la \
 tendencia.
@@ -137,6 +140,7 @@ def dichos(pregunta: str, velas: list[dict], citables: dict[str, dict], decimale
 def datos(
     mercado: str, temporalidad: str, decimales: int, ultimo: dict, analisis: dict, operacion: dict | None,
     ficha: dict | None, suyos: tuple[dict, ...] = (), pregunta: str = "", velas: tuple[dict, ...] = (),
+    eventos: tuple[dict, ...] = (),
 ) -> tuple[str, dict[str, dict]]:
     """El texto DATOS para el modelo y los niveles que se podrán dibujar."""
     citables = niveles(analisis, operacion, ultimo, decimales, suyos)
@@ -158,6 +162,7 @@ def datos(
         "aviso_vela": "La última vela puede estar en formación; el análisis solo usa velas cerradas.",
         "tendencia": analisis["tendencia"],
         "niveles": visibles,
+        "eventos_macro": [{"nombre": e["nombre"], "fecha_utc": _hora(e["hora"])} for e in eventos],
         "operacion_colocada": None if ficha is None else {
             "direccion": ficha["direccion"], "lote": ficha["lote"], "perdida_usd": ficha["perdida"],
             "ganancia_usd": ficha["ganancia"], "relacion_ganancia_perdida": ficha["relacion"],

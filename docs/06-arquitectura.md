@@ -148,6 +148,7 @@ tests/                            Pruebas del servicio de Python.
     test_ficha.py                 Pruebas de la ficha de riesgo, con casos calculados a mano.
     test_riesgo.py                Pruebas de los límites de riesgo.
   servidor/                       Pruebas de servidor.
+    test_eventos.py               Pruebas de los próximos eventos macro que ven Nexa y la app.
     test_servidor.py              Pruebas del gráfico de Zentora: velas en vivo y servidor local.
 ```
 <!-- mapa:fin -->
