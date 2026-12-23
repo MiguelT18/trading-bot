@@ -70,6 +70,13 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 9. Estados diseñados: barridas, carga, vacío, error, sin conexión y cupo del chat agotado.
 10. Las tipografías van incluidas en la app: no se piden a Google.
 
+### Barra abajo (DEC-078)
+La barra de controles va **debajo del gráfico**, donde alcanza el pulgar, y sus menús se abren hacia arriba.
+- **Escritorio:** mercado, temporalidad en un desplegable con estrella y las favoritas al lado, de menor a mayor (se
+  recuerdan en el navegador; de partida 5m, 15m, 1H y 4H).
+- **Por debajo de 1024 px:** cuatro controles en una fila (solo mercado y temporalidad con caja), sin favoritas; la
+  temporalidad se elige en una hoja con botones grandes y la cuenta pasa a «Ajustes».
+
 ### Mosaico (DEC-073)
 Desde 1024 px, cuatro piezas separadas: arriba, a todo lo ancho, la barra del usuario («En vivo», tema y menú de la
 cuenta: mi perfil, ajustes, tema y cerrar sesión); debajo, a la izquierda, los controles del gráfico (mercado,

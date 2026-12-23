@@ -1,11 +1,15 @@
 "use client";
 
 // Ajustes avanzados. De momento solo el modelo del chat (E7.4-b): por defecto «Automático».
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LogOut, Moon, Sun, UserRound } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button, Disclosure, DisclosurePanel, Heading, Switch } from "react-aria-components";
 
+import { useCuenta } from "@/componentes/Acceso";
 import Selector from "@/componentes/Selector";
+import { useAmplia } from "@/lib/disposicion";
 import { siNo, useGuardado } from "@/lib/guardado";
+import { ponerTema, useTema } from "@/lib/tema";
 
 export const AUTOMATICO = "";
 const CLAVE = "automatico"; // El selector no admite una clave vacía.
@@ -25,9 +29,32 @@ export default function Ajustes({
 }) {
   const [abierto, setAbierto] = useGuardado("zentora-avanzadas", false, siNo);
 
+  const amplia = useAmplia();
+  const cuenta = useCuenta();
+  const tema = useTema();
+  const router = useRouter();
+
   return (
     <div className="ajustes">
       <h2>Ajustes</h2>
+      {/* En móvil la barra no lleva la cuenta: está aquí. */}
+      {!amplia && cuenta && (
+        <section className="cuenta-ajustes" aria-label="Tu cuenta">
+          <p>
+            <strong>{cuenta.usuario.nombre}</strong> <span className="suave">{cuenta.usuario.usuario}</span>
+          </p>
+          <Button className="control" onPress={() => router.push("/perfil")}>
+            <UserRound size={16} aria-hidden /> Mi perfil
+          </Button>
+          <Button className="control" onPress={() => ponerTema(tema === "claro" ? "oscuro" : "claro")}>
+            {tema === "claro" ? <Moon size={16} aria-hidden /> : <Sun size={16} aria-hidden />}
+            {tema === "claro" ? "Tema oscuro" : "Tema claro"}
+          </Button>
+          <Button className="control" onPress={cuenta.salir}>
+            <LogOut size={16} aria-hidden /> Cerrar sesión
+          </Button>
+        </section>
+      )}
       <Switch className="interruptor entre" isSelected={confirmar} onChange={alConfirmar}>
         Preguntar antes de quitar una operación
         <span className="riel" aria-hidden />

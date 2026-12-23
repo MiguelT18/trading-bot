@@ -3,7 +3,7 @@
 import { CircleAlert, LoaderCircle, Moon, Sun, WifiOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Button, I18nProvider, ToggleButton, ToggleButtonGroup } from "react-aria-components";
+import { Button, I18nProvider } from "react-aria-components";
 
 import { crearCapa, type Arrastre, type Capa } from "@/capa/grafico";
 import { useCuenta } from "@/componentes/Acceso";
@@ -20,8 +20,8 @@ import Eventos, { useEventos } from "@/componentes/Eventos";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import MenuCuenta from "@/componentes/MenuCuenta";
 import Panel, { type Pestana } from "@/componentes/Panel";
-import Selector from "@/componentes/Selector";
 import SelectorMercado from "@/componentes/SelectorMercado";
+import Temporalidad from "@/componentes/Temporalidad";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
 import { cuando } from "@/lib/eventos";
@@ -280,7 +280,6 @@ export default function Grafico() {
 
   const elegir = (clave: keyof Seleccion) => (valor: string) =>
     setSeleccion((antes) => antes && { ...antes, [clave]: valor });
-  const comoOpciones = (valores: string[] = []) => valores.map((valor) => ({ valor, texto: valor }));
   const aviso = !conectado
     ? { icono: <WifiOff size={16} aria-hidden />, texto: "Sin conexión. Se muestran los últimos datos recibidos." }
     : estado.tipo === "error" && hayVelas
@@ -290,7 +289,7 @@ export default function Grafico() {
   return (
     <I18nProvider locale="es-ES">
       <div className="pantalla" data-moviendo={moviendo || undefined}>
-        {/* Amplia, en mosaico: la barra del usuario arriba; debajo, los controles sobre el gráfico y el panel al lado. */}
+        {/* Amplia, en mosaico: la barra del usuario arriba; debajo, el gráfico con sus controles y el panel al lado. */}
         {amplia && (
           <header className="barra-usuario">
             <h1>Zentora</h1>
@@ -307,38 +306,6 @@ export default function Grafico() {
             <MenuCuenta alAbrir={abrirDeLaCuenta} />
           </header>
         )}
-        <div className="barra" role="group" aria-label="Controles del gráfico">
-          {!amplia && <h1>Zentora</h1>}
-          <SelectorMercado valor={seleccion?.mercado} mercados={opciones?.mercados} alElegir={elegir("mercado")} />
-          {amplia ? (
-            <ToggleButtonGroup
-              className="segmentos"
-              aria-label="Temporalidad"
-              selectionMode="single"
-              disallowEmptySelection
-              selectedKeys={seleccion ? [seleccion.temporalidad] : []}
-              onSelectionChange={(claves) => elegir("temporalidad")(String([...claves][0]))}
-            >
-              {opciones?.temporalidades.map((t) => (
-                <ToggleButton key={t} id={t}>
-                  {t}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          ) : (
-            <Selector
-              etiqueta="Temporalidad"
-              valor={seleccion?.temporalidad}
-              opciones={comoOpciones(opciones?.temporalidades)}
-              alElegir={elegir("temporalidad")}
-            />
-          )}
-          <span className="hueco" />
-          <BotonDibujar dibujos={dibujos} decimales={mercado?.decimales ?? 2} />
-          <BotonCapas {...analisis} />
-          {!amplia && <MenuCuenta alAbrir={abrirDeLaCuenta} />}
-        </div>
-
         <div className="lienzo">
           <p className="tendencia">
             <span>{analisis.tendencia}</span>
@@ -375,6 +342,16 @@ export default function Grafico() {
             )}
           </div>
           <p className="pie">Horas en UTC. Nexa no predice entradas. Zentora no opera.</p>
+        </div>
+
+        {/* Debajo del gráfico (E7.34): a mano del pulgar en el móvil y con los menús hacia arriba. */}
+        <div className="barra" role="group" aria-label="Controles del gráfico">
+          {!amplia && <h1>Zentora</h1>}
+          <SelectorMercado valor={seleccion?.mercado} mercados={opciones?.mercados} alElegir={elegir("mercado")} />
+          <Temporalidad valor={seleccion?.temporalidad} opciones={opciones?.temporalidades} alElegir={elegir("temporalidad")} />
+          <span className="hueco" />
+          <BotonDibujar dibujos={dibujos} decimales={mercado?.decimales ?? 2} />
+          <BotonCapas {...analisis} />
         </div>
 
         <Panel

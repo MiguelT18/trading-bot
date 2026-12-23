@@ -1,7 +1,7 @@
 "use client";
 
 // El mercado se elige en una ventana con buscador: cada uno con su precio y cuánto ha cambiado hoy.
-import { ArrowDownRight, ArrowUpRight, ChevronDown, Minus, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronUp, Minus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   Autocomplete,
@@ -150,7 +150,7 @@ export default function SelectorMercado({
         <span className="valor">
           {valor === undefined ? "Mercado" : amplia ? fichaMercado(valor).titulo : nombreCorto(valor)}
         </span>
-        <ChevronDown size={16} aria-hidden />
+        <ChevronUp size={16} aria-hidden />
       </Button>
       <ModalOverlay className="velo" isDismissable>
         <Modal className="hoja mercados">

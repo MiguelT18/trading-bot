@@ -82,6 +82,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | E7.31 · Categorías de mercados | Cinco pestañas, grupos y nombres en español con el oficial debajo; el nombre interno no cambia. Commit `feat(zentora): ordenar los mercados por categorías` | En `zentora/`, `npm test`; buscar «Volatility 75» y «Volatilidad 75» |
 | E7.32 · Ayudas sin recortes | Las ayudas van en la capa superior del navegador y eligen el lado con sitio. Vistas en Edge a 1440 y 390 px. Commit `fix(zentora): mostrar enteras las ayudas` | En «Capas» y en la ficha, abrir cada ayuda |
 | E7.33 · «Dibujar» y «Capas» en cuadrícula | Columnas iguales y hoja inferior en móvil. **Espera el visto bueno de Miguel** (capturas en `datos/capturas/e7-controles/`). Commit `feat(zentora): ordenar «Dibujar» y «Capas» en tarjetas` | En `zentora/`, `npm test`, `typecheck` y `build`; abrir los dos a 360 y 1440 px |
+| E7.34 · Barra abajo y favoritas | DEC-078. Barra bajo el gráfico, desplegable de temporalidad con favoritas en escritorio y espacios nuevos en móvil. Visto en Edge a 360, 390, 844×390 y 1440; sin teléfono real. **Espera el visto bueno de Miguel** (capturas en `datos/capturas/e7-controles/`). Commit `feat(zentora): bajar la barra de controles` | En `zentora/`, `npm test`, `typecheck` y `build`; marcar favoritas y recargar |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
