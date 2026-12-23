@@ -4,6 +4,7 @@
 import {
   AlignJustify,
   ArrowUpDown,
+  Check,
   CircleHelp,
   Eye,
   EyeOff,
@@ -13,9 +14,10 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type RefObject } from "react";
-import { Button, Dialog, DialogTrigger, Popover, Switch } from "react-aria-components";
+import { Button, DialogTrigger, ToggleButton } from "react-aria-components";
 
 import Ayuda from "@/componentes/Ayuda";
+import Emergente from "@/componentes/Emergente";
 import type { Capa } from "@/capa/grafico";
 import { pedir, type Analisis as Datos, type Capas, type Seleccion, type Tendencia } from "@/lib/api";
 import { siNo, useGuardado } from "@/lib/guardado";
@@ -109,55 +111,62 @@ export function BotonCapas({ tendencia, tendencias, capas, setCapas }: ReturnTyp
 
   return (
     <DialogTrigger>
-      <Button className="control">
+      <Button className="control suelto">
         <Layers size={16} aria-hidden />
         <span className="texto-capas">Capas</span>
       </Button>
-      <Popover className="flotante capas" placement="bottom end">
-        <Dialog aria-label="Capas y leyenda">
-          <div className="grupo-titulo">
-            <h2>En el gráfico</h2>
+      <Emergente nombre="Capas y leyenda">
+        <section>
+          <div className="seccion-cabecera">
+            <h2 className="seccion-titulo">En el gráfico</h2>
             <Button className="discreto" onPress={() => setCapas({ zonas: !algunaVisible, barridas: !algunaVisible })}>
               {algunaVisible ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
               {algunaVisible ? "Ocultar todas" : "Mostrar todas"}
             </Button>
           </div>
-          {CAPAS.map(({ clave, nombre, nota, Icono, muestra, ayuda }) => (
-            <div key={clave} className="fila capa">
-              <Icono size={16} aria-hidden />
-              {muestra}
-              <span className="nombre">
-                {nombre}
-                <small>{nota}</small>
-              </span>
-              <Ayuda nombre={`Qué son las ${nombre.toLowerCase()}`}>{ayuda}</Ayuda>
-              <Switch
-                className="interruptor"
-                aria-label={nombre}
-                isSelected={capas[clave]}
-                onChange={(si) => setCapas({ ...capas, [clave]: si })}
-              >
-                <span className="riel" aria-hidden />
-              </Switch>
-            </div>
-          ))}
-          <div className="fila grupo-titulo">
-            <h2>Tendencia</h2>
+          <div className="rejilla dos">
+            {CAPAS.map(({ clave, nombre, nota, Icono, muestra, ayuda }) => (
+              <div key={clave} className="capa">
+                {/* La tarjeta entera activa o quita la capa; se distingue por el borde y la marca, no solo el color. */}
+                <ToggleButton
+                  className="tarjeta"
+                  aria-label={`${nombre}. ${nota}`}
+                  isSelected={capas[clave]}
+                  onChange={(si) => setCapas({ ...capas, [clave]: si })}
+                >
+                  {capas[clave] ? <Check className="marca" size={16} aria-hidden /> : <EyeOff className="marca" size={16} aria-hidden />}
+                  <span className="dibujo">
+                    <Icono size={22} aria-hidden />
+                    {muestra}
+                  </span>
+                  <strong>{nombre}</strong>
+                  <small>{nota}</small>
+                </ToggleButton>
+                <Ayuda nombre={`Qué son las ${nombre.toLowerCase()}`}>{ayuda}</Ayuda>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section>
+          <div className="seccion-cabecera">
+            <h2 className="seccion-titulo">Tendencia</h2>
             <Ayuda nombre="Qué es la tendencia">
               Fuerza del movimiento en cada temporalidad: describe lo ocurrido, no predice. Los ajustes de tendencia y de
               zonas no se han comprobado en estos mercados.
             </Ayuda>
           </div>
           {tendencias ? (
-            <ul className="tendencias">
+            <ul className="rejilla dos tendencias">
               {tendencias.map(({ temporalidad, direccion, fuerza }) => {
                 const Flecha = direccion ? FLECHAS[direccion] : CircleHelp;
                 return (
                   <li key={temporalidad}>
-                    <Flecha size={16} aria-hidden />
-                    <strong>{temporalidad}</strong>
-                    {direccion ?? "sin datos"}
-                    {direccion && <span className="suave">{fuerza!.toLocaleString("es", { signDisplay: "exceptZero" })}</span>}
+                    <Flecha size={18} aria-hidden />
+                    <span>
+                      <strong>{temporalidad}</strong>{" "}
+                      {direccion && fuerza!.toLocaleString("es", { signDisplay: "exceptZero" })}
+                    </span>
+                    <small>{direccion ?? "sin datos"}</small>
                   </li>
                 );
               })}
@@ -165,9 +174,9 @@ export function BotonCapas({ tendencia, tendencias, capas, setCapas }: ReturnTyp
           ) : (
             <p className="suave">{tendencia}</p>
           )}
-          <p className="suave">Horas en UTC. Nexa no predice entradas. Zentora no opera.</p>
-        </Dialog>
-      </Popover>
+        </section>
+        <p className="suave">Horas en UTC. Nexa no predice entradas. Zentora no opera.</p>
+      </Emergente>
     </DialogTrigger>
   );
 }

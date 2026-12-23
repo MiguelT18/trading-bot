@@ -99,6 +99,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   preguntas reales (contestó Groq) siguieron el formato; falta probarlo con Gemini y OpenRouter. Tras actualizar hay que
   reiniciar `python -m nexa servir`. La línea de tendencia probada con el modelo real (Groq) el 2026-12-23; desde entonces la línea sale del máximo o mínimo del último tramo de 96 velas (giros de 8 velas a cada lado). Nexa puede señalar un precio que se le nombre si es de una vela. El chat tiene «Limpiar dibujos», con deshacer. Los de Nexa
   siguen al cambiar de temporalidad.
+- **«Dibujar» y «Capas» (E7.33, en revisión):** tarjetas en columnas iguales, en hoja inferior por debajo de 1024 px.
 - **Ayudas (E7.32, en revisión):** se abren por encima de todo y ninguna caja las recorta.
 - **Gráfico (DEC-069):** sin motor propio, sobre Lightweight Charts. Los indicadores (E7.17) quedan para después.
   Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).

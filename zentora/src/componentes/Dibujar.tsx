@@ -4,10 +4,11 @@
 // lo que se guarda en el navegador, por mercado.
 import { Minus, PencilLine, RectangleHorizontal, Trash2, TrendingUp, Undo2, X } from "lucide-react";
 import { useEffect, useState, type RefObject } from "react";
-import { Button, Dialog, DialogTrigger, Input, Label, NumberField, Popover } from "react-aria-components";
+import { Button, DialogTrigger, Input, Label, NumberField } from "react-aria-components";
 
 import type { Capa } from "@/capa/grafico";
 import BotonIcono from "@/componentes/BotonIcono";
+import Emergente from "@/componentes/Emergente";
 import { precio } from "@/lib/formato";
 import { esDeshacer } from "@/lib/pasos";
 import {
@@ -24,6 +25,12 @@ import {
 } from "@/lib/trazos";
 
 const ICONOS = { horizontal: Minus, tendencia: TrendingUp, zona: RectangleHorizontal };
+const NOMBRES_CORTOS = { horizontal: "Horizontal", tendencia: "Tendencia", zona: "Zona" };
+// Las herramientas se agrupan por lo que ponen; las nuevas entran en su categoría.
+const CATEGORIAS: { nombre: string; tipos: TipoTrazo[] }[] = [
+  { nombre: "Líneas", tipos: ["horizontal", "tendencia"] },
+  { nombre: "Áreas", tipos: ["zona"] },
+];
 const VACIA: Historia = { trazos: [], pasados: [] };
 const clave = (mercado: string) => `zentora-dibujos:${mercado}`;
 const nuevoId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -139,29 +146,41 @@ export function BotonDibujar({ dibujos, decimales }: { dibujos: Dibujos; decimal
 
   return (
     <DialogTrigger isOpen={abierto} onOpenChange={setAbierto}>
-      <Button className="control" aria-label="Dibujar">
+      <Button className="control suelto" aria-label="Dibujar">
         <PencilLine size={16} aria-hidden />
         <span className="texto-dibujar">Dibujar</span>
       </Button>
-      <Popover className="flotante capas" placement="bottom end">
-        <Dialog aria-label="Herramientas de dibujo">
-          <div className="grupo-titulo">
-            <h2>Dibujar</h2>
-          </div>
-          {(Object.keys(TIPOS_TRAZO) as TipoTrazo[]).map((tipo) => {
-            const Icono = ICONOS[tipo];
-            return (
-              <Button key={tipo} className="control herramienta" isDisabled={dibujos.trazos.length >= TRAZOS_MAXIMOS} onPress={() => usar(tipo)}>
-                <Icono size={16} aria-hidden />
-                {TIPOS_TRAZO[tipo].nombre}
-              </Button>
-            );
-          })}
-          {dibujos.trazos.length >= TRAZOS_MAXIMOS && (
-            <p className="suave">Hay {TRAZOS_MAXIMOS} dibujos, el máximo: borra alguno para poner otro.</p>
-          )}
-          <div className="grupo-titulo">
-            <h2>Tus dibujos</h2>
+      <Emergente nombre="Herramientas de dibujo">
+        <div className="categorias">
+          {CATEGORIAS.map(({ nombre, tipos }) => (
+            <section key={nombre} style={{ gridColumn: `span ${tipos.length}` }}>
+              <h2 className="seccion-titulo">{nombre}</h2>
+              <div className="rejilla" style={{ gridTemplateColumns: `repeat(${tipos.length}, minmax(0, 1fr))` }}>
+                {tipos.map((tipo) => {
+                  const Icono = ICONOS[tipo];
+                  return (
+                    <Button
+                      key={tipo}
+                      className="tarjeta"
+                      aria-label={TIPOS_TRAZO[tipo].nombre}
+                      isDisabled={dibujos.trazos.length >= TRAZOS_MAXIMOS}
+                      onPress={() => usar(tipo)}
+                    >
+                      <Icono size={22} aria-hidden />
+                      {NOMBRES_CORTOS[tipo]}
+                    </Button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+        {dibujos.trazos.length >= TRAZOS_MAXIMOS && (
+          <p className="suave">Hay {TRAZOS_MAXIMOS} dibujos, el máximo: borra alguno para poner otro.</p>
+        )}
+        <section>
+          <div className="seccion-cabecera">
+            <h2 className="seccion-titulo">Tus dibujos ({dibujos.trazos.length})</h2>
             <span>
               <BotonIcono nombre="Deshacer" isDisabled={!dibujos.hayDeshacer} onPress={() => dibujos.cambiar({ accion: "deshacer" })}>
                 <Undo2 size={16} />
@@ -188,8 +207,8 @@ export function BotonDibujar({ dibujos, decimales }: { dibujos: Dibujos; decimal
               </li>
             ))}
           </ul>
-        </Dialog>
-      </Popover>
+        </section>
+      </Emergente>
     </DialogTrigger>
   );
 }
