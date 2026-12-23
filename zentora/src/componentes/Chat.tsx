@@ -281,16 +281,16 @@ export default function Chat({
 
   return (
     <div className="chat">
-      <div className="titulo">
-        <h2>Nexa</h2>
-        {(hayDibujos || limpiado) && (
-          // Es el mismo botón: así el foco no se pierde al limpiar ni al deshacer.
+      {/* Sin título: la pestaña ya dice «Nexa». La fila solo existe si hay dibujos que quitar o recuperar. */}
+      {(hayDibujos || limpiado) && (
+        <div className="titulo">
+          {/* Es el mismo botón: así el foco no se pierde al limpiar ni al deshacer. */}
           <Button className="discreto limpiar" onPress={limpiado && !hayDibujos ? restaurar : limpiar}>
             {limpiado && !hayDibujos ? <Undo2 size={16} aria-hidden /> : <Eraser size={16} aria-hidden />}
             {limpiado && !hayDibujos ? "Deshacer" : "Limpiar dibujos"}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
 
       <div ref={conversacion} className="conversacion" role="log" aria-label="Conversación con Nexa">
         {turnos.length === 0 && !pendiente && (

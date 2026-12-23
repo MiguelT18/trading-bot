@@ -1335,6 +1335,7 @@ button {
 }
 
 .chat .titulo {
+  justify-content: flex-end;
   min-height: var(--toque);
   padding: 0 var(--e2) 0 var(--e4);
 }
