@@ -91,7 +91,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).
 - **Chat de Nexa (E7.4-e, DEC-067):** `nexa/chat/modelo.py` prueba Gemini, OpenRouter y Groq, en ese orden y solo en sus
   niveles gratuitos (`chat` en `config.yaml`; claves solo de `.env`), con cupo propio por proveedor (`nexa/chat/cupo.py`), pausa
-  tras un 429, 60 s como máximo por pregunta y el que falla o se cuelga al final de la cola durante 5 minutos ([detalle](11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067)). Las
+  tras un 429, 60 s como máximo por pregunta y el que falla o se cuelga al final de la cola durante 5 minutos (la prueba real de hoy: Gemini no contestó en 22 s, OpenRouter falló y Groq tardó 1,6 s) ([detalle](11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067)). Las
   pruebas usan un contador temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`: falla la que intente escribirlo. La app muestra quién contestó y el aviso
   de privacidad. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
   barridas y la ficha de la operación colocada (nunca el saldo ni datos de la cuenta); la respuesta son pasos con texto y

@@ -126,7 +126,7 @@ def test_el_que_fallaba_sigue_en_la_cola_y_el_elegido_va_primero(crear):
     for elegido in (None, None, GEMINI[0]):
         with pytest.raises(ErrorChat):
             preguntar(chat, elegido)
-    assert len(red.llamados) == 9 and red.llamados[6] == "generativelanguage"
+    assert len(red.llamados) == 8 and red.llamados[6] == "generativelanguage"  # Groq: solo 2 por minuto.
 
 
 @pytest.mark.parametrize("fallo, motivo", [
