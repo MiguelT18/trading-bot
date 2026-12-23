@@ -107,6 +107,16 @@ def test_la_configuracion_real_calcula_en_todos_sus_mercados():
         assert calcular(config, nombre, 100.0, 99.0)["perdida"] >= 0
 
 
+def test_los_sinteticos_de_la_configuracion_calculan_y_boom_y_crash_avisan():
+    config = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))
+    sinteticos = config["sinteticos"]
+    assert len(sinteticos) == 45 and not set(sinteticos) & set(config["mercados"])
+    for nombre, datos in sinteticos.items():
+        todos = config | {"mercados": sinteticos}
+        avisos = calcular(todos, nombre, 1000.0, 999.0)["avisos"]
+        assert any("Boom y Crash" in a for a in avisos) == (datos["grupo"] in ("boom", "crash"))
+
+
 CON_RIESGO = CONFIG
 
 

@@ -53,13 +53,13 @@ def contestar(contenido, modelo=PRINCIPAL):
 def montar(tmp_path, monkeypatch):
     abiertos = []
 
-    def montar(modelo_falso=None, clave=SECRETO, con_chat=True, velas=None):
+    def montar(modelo_falso=None, clave=SECRETO, con_chat=True, velas=None, config=CONFIG):
         monkeypatch.setattr(servidor.dibujos, "dibujar", lambda v, e: ZONAS)
         velas = velas or crear_velas()[0]
         modelo_falso = modelo_falso or Modelo()
         ajustes = Ajustes.de(CONFIG)
         chat = Chat(ajustes, lambda nombre: clave, Cupo(tmp_path / "cupo.json"), modelo_falso) if con_chat else None
-        web = servidor.crear(velas, 0, CONFIG, chat, exigir_cuenta=False)
+        web = servidor.crear(velas, 0, config, chat, exigir_cuenta=False)
         threading.Thread(target=web.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         abiertos.append(web)
         return f"http://127.0.0.1:{web.server_address[1]}", modelo_falso
@@ -322,3 +322,18 @@ def test_nexa_recibe_los_proximos_eventos(montar):
     url, modelo_falso = montar()
     publicar(url, pregunta())
     assert '"eventos_macro": [{"nombre": ' in modelo_falso.enviados[0]["messages"][-1]["content"]
+
+
+def test_de_un_sintetico_no_se_mandan_noticias(montar, monkeypatch):
+    monkeypatch.setattr(servidor.macro, "proximos", lambda *a: [{"nombre": "Empleo", "hora": 0}])
+    velas = crear_velas()[0]
+    velas.simbolos = {**velas.simbolos, "Step 100": "stpRNG"}
+    url, modelo_falso = montar(velas=velas, config=servidor.con_sinteticos(CONFIG))
+    for mercado in ("Step 100", "EURUSD"):
+        assert publicar(url, pregunta(mercado=mercado))[0] == 200
+    sintetico, real = (
+        json.loads(e["messages"][-1]["content"].split("\n", 1)[1].split("\n\nPregunta:")[0])
+        for e in modelo_falso.enviados
+    )
+    assert sintetico["eventos_macro"] == [] and "azar" in sintetico["mercado_sintetico"]
+    assert real["eventos_macro"] and "mercado_sintetico" not in real

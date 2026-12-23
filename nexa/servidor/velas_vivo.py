@@ -113,18 +113,21 @@ class Velas:
         for temporalidad, respuesta in zip(faltan, respuestas, strict=True):
             self._guardar((mercado, temporalidad), self._velas(mercado, respuesta))
 
-    def precios(self) -> list[dict]:
+    def precios(self, pedidos: Iterable[str] | None = None) -> list[dict]:
         """El último precio y el cierre del día anterior de cada mercado, sin esperar a Deriv.
+
+        Solo se piden y se entregan los de `pedidos` (todos si no se dice): con 57 mercados no caben en el límite.
 
         Contesta con lo que tiene y renueva por detrás lo caducado, todo junto. `pendiente`: todavía no se ha pedido.
         """
+        mirados = list(self.simbolos) if pedidos is None else [m for m in dict.fromkeys(pedidos) if m in self.simbolos]
         lote: list[str] = []
         with self._turno:
             ahora = self._reloj()
             self._olvidar(ahora)
             if not self._renovando:
                 caducados = [
-                    m for m in self.simbolos
+                    m for m in mirados
                     if m not in self._precios or ahora - self._precios[m][0] >= CADUCIDAD_PRECIO
                 ]
                 caducados.sort(key=lambda m: self._precios.get(m, (float("-inf"),))[0])
@@ -138,7 +141,7 @@ class Velas:
                 **(self._precios.get(m, (0, None))[1] or {"precio": None, "anterior": None}),
                 "pendiente": m not in self._precios,
             }
-            for m in self.simbolos
+            for m in mirados
         ]
 
     def _renovar(self, lote: list[str]) -> None:

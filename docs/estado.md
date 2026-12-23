@@ -11,8 +11,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   puede usar la app** (con las cuentas sin activar, «Entrar» sale desactivado), así que hasta configurar Supabase y crear la cuenta queda cerrada.
 - **Etapa 11 en curso (DEC-062):** Nexa en automático **solo en cuentas de práctica** (testnet de Binance y papel de IBKR). [Reglas](15-automatico.md). Programado: conexión y lectura de saldo (`python -m nexa saldo`). Envío y cancelación de órdenes. Límites de DEC-061 y botón de parada (`parar`, `reanudar`). Bucle automático con la financiación (`operar`) y vigilante (`vigilar`). Registro e informe semanal (`informe-semanal`). Publicado en la 0.45.0; el paso a Binance Demo, revisado y publicado en la 0.45.1. **Primer arranque en Demo (2026-12-20):** abrió la cobertura de BTC y ETH, pero `operar` se cayó al leer la respuesta de cada orden de futuros; corregido consultando la orden. Registro, estado, parada, informes y turno pueden ir a Supabase (`automatico.almacen`, DEC-063); la migración `0002_operar.sql` está aplicada. `/salud` dice la versión y el commit, y `comprobar` avisa si no es la última publicada (en Render, tras desplegarla). Servidor con `/salud` (`python -m nexa.nube`), `render.yaml` y aviso cada 10 minutos desde GitHub Actions. `parar` anota sus órdenes (sin pedir precios antes de cerrar) y el informe recoge las antiguas nunca informadas (en Render, tras un «Manual Deploy»). **Desplegado el 2026-12-20:** `nexa-practica` en Render opera la financiación en Demo con el turno en Supabase; en el equipo de Miguel no corre `vigilar`. El despliegue (0.46.0) y el registro de `parar` (0.47.0, con ajustes en la 0.47.1) están revisados. Un fallo al conectar con IBKR ya no impide que `parar` cierre Binance. Adaptado a Binance Demo (`demo-api` y `demo-fapi`) y a los nombres de `.env` de Miguel.
 - **Objetivo (DEC-057):** rentabilidad con seguimiento de tendencia en varios mercados reales, mostrados en Zentora.
-  Los índices sintéticos se [archivaron](archivo/sinteticos/README.md) y vuelven solo a la guía (DEC-065, E7.11, sin
-  programar). **No hay ventaja demostrada.**
+  Los índices sintéticos se [archivaron](archivo/sinteticos/README.md) como laboratorio y vuelven solo a la guía (DEC-065).
+  **No hay ventaja demostrada.**
 - **Rumbo de Nexa (DEC-064):** guía → registro del trader → propuestas con probabilidad y riesgo → automático solo si
   ganan en datos no vistos. Hoy va por el paso 1. Detalle en la [etapa 12](08-plan-de-trabajo.md#etapa-12--de-la-guía-al-automático).
 - **Etapa 10 cerrada sin ventaja (DEC-058):** cobrar la financiación aprobó en 2020-2024 (7,26 % anual) y no se
@@ -20,7 +20,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   [Financiación](14-financiacion.md).
 - **Fase actual:** etapa 7, gráfico de Zentora y guía al trader. Sprints y tareas en el [Tablero](tablero.md); los
   agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
-- **Mercados en Zentora:** 12 (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en
+- **Sintéticos (E7.11, DEC-075, en revisión):** 45 índices de Deriv en `sinteticos` de `config.yaml`, con velas, ficha,
+  dibujos y chat sin noticias. El swap se toma como % anual **(supuesto, comprobado solo en Boom 500)**.
+- **Mercados en Zentora:** 12 reales (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en
   vivo de la API pública de Deriv, de 1m a 1D (`python -m nexa servir` y `npm run dev` en `zentora/`). El petróleo no
   está: esa API no lo da. Contrato, lote, spread y swap de cada uno en `config.yaml` (`mercados`), leídos de la web
   de Deriv el 2026-12-20; el spread es el mínimo publicado. `/api/precios` da el último precio y el cierre del día anterior de cada uno sin esperar a
@@ -127,7 +129,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 Detalle de cada etapa y su criterio de paso en el [Plan de trabajo](08-plan-de-trabajo.md).
 
 ## Preguntas pendientes para Miguel
-- Qué otros sintéticos, además de Boom, Crash y Step 100, y qué mercados de IBKR entran en la cesta (DEC-065).
+- Si sobra algún sintético de los 45 (DEC-075), y qué mercados de IBKR entran en la cesta (DEC-065).
 - Qué mercados cuentan como correlacionados además de BTC y ETH (DEC-061). No urge mientras no se opere.
 - Chat (DEC-067): claves `GEMINI_API_KEY`, `OPENROUTER_API_KEY` y `GROQ_API_KEY` en `.env`, y la facturación desactivada en
   Google y en Groq. Revisar en AI Studio los límites gratuitos de Gemini.

@@ -84,7 +84,7 @@ def crear(
             if url.path == "/api/opciones":
                 return self._json(HTTPStatus.OK, {
                     "mercados": [
-                        {"nombre": n, **{k: d[k] for k in ("decimales", "lote_minimo")}}
+                        {"nombre": n, **{k: d[k] for k in ("decimales", "lote_minimo", "grupo") if k in d}}
                         for n, d in (config or {}).get("mercados", {}).items()
                     ],
                     "temporalidades": list(TEMPORALIDADES),
@@ -93,7 +93,8 @@ def crear(
             if url.path == "/api/eventos":
                 return self._json(HTTPStatus.OK, {"eventos": macro.proximos(macro.cargar(), time.time())})
             if url.path == "/api/precios":
-                return self._json(HTTPStatus.OK, {"precios": velas.precios()})
+                pedidos = parse_qs(url.query).get("mercado")  # Los que se están viendo; sin ninguno, todos.
+                return self._json(HTTPStatus.OK, {"precios": velas.precios(pedidos)})
             if url.path in ("/api/velas", "/api/dibujos"):
                 parametros = parse_qs(url.query)
                 mercado = parametros.get("mercado", [""])[0]
@@ -213,7 +214,8 @@ def crear(
             texto, citables = contexto.datos(
                 pregunta.mercado, pregunta.temporalidad, datos["decimales"], recientes[-1], analisis,
                 pregunta.operacion, calculada, pregunta.dibujos, pregunta.pregunta, recientes,
-                macro.proximos(macro.cargar(), time.time()),
+                () if "grupo" in datos else macro.proximos(macro.cargar(), time.time()),  # Sintéticos: sin noticias.
+                sintetico="grupo" in datos,
             )
             try:
                 contestada = chat.preguntar(
@@ -314,7 +316,14 @@ def clave_de_env(nombre: str) -> str | None:
     return leer_env(Path(".env"), (nombre,), entorno=False).get(nombre)
 
 
+def con_sinteticos(config: dict) -> dict:
+    """La app trata igual los índices sintéticos; las descargas y el backtest solo leen `mercados`."""
+    return {**config, "mercados": {**config["mercados"], **config.get("sinteticos", {})}}
+
+
 def servir(puerto: int, config: dict) -> None:
+    reales = list(config["mercados"])
+    config = con_sinteticos(config)
     simbolos = {nombre: datos["deriv"] for nombre, datos in config["mercados"].items()}
     try:
         ajustes = Ajustes.de(config)  # Un modelo de pago o un ajuste mal escrito impide arrancar.
@@ -332,7 +341,7 @@ def servir(puerto: int, config: dict) -> None:
     print("Cuentas activas: se pide iniciar sesión." if cuenta else
           "Sin cuentas: faltan SUPABASE_URL o SUPABASE_ANON_KEY en .env. La app no deja entrar y el chat no responde.", flush=True)
     velas = Velas(simbolos)
-    velas.precios()  # Se piden ya, para que la lista de mercados salga llena.
+    velas.precios(reales)  # Se piden ya, para que la lista de mercados salga llena.
     servidor = crear(velas, puerto, config, chat, cuenta)
     print(
         f"API de Nexa en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",

@@ -266,3 +266,16 @@ def test_la_api_no_usa_la_vela_en_formacion():
     finally:
         web.shutdown()
         web.server_close()
+
+
+def test_solo_se_piden_los_precios_que_se_miran():
+    velas, _, pedidos = crear_velas({"candles": [VELA, VELA]})
+    respuesta = velas.precios(["XAUUSD", "NO EXISTE", "XAUUSD"])
+    assert [p["mercado"] for p in respuesta] == ["XAUUSD"]
+    assert [m["ticks_history"] for m in pedidos] == ["frxXAUUSD"]
+
+
+def test_los_sinteticos_se_juntan_con_los_mercados_solo_en_la_api():
+    config = {"mercados": {"EURUSD": {}}, "sinteticos": {"Boom 500": {"grupo": "boom"}}}
+    assert list(servidor.con_sinteticos(config)["mercados"]) == ["EURUSD", "Boom 500"]
+    assert list(config["mercados"]) == ["EURUSD"]

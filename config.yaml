@@ -17,6 +17,56 @@ mercados:
   Germany 40: {deriv: OTC_GDAXI, decimales: 2, contrato: 1, lote_minimo: 0.1, lote_maximo: 100, moneda: EUR, spread: 1.7, swap_largo: -4.66, swap_corto: 0.67}
   Japan 225: {deriv: OTC_N225, decimales: 2, contrato: 1, lote_minimo: 10, lote_maximo: 5000, moneda: JPY, spread: 7.61, swap_largo: -3.23, swap_corto: -0.62}
 
+# Índices sintéticos (E7.11, DEC-065). Solo los usa la app: las descargas y el backtest leen `mercados`. Cifras de
+# deriv.com/markets/synthetic (2026-12-23) y códigos de la API pública. `lote_maximo` es su «Vol limit» (supuesto). El swap
+# es % anual: la web lo titula «pts», pero Boom 500 coincide con el −23 % anual leído en MT5; en los demás es un supuesto.
+sinteticos:
+  Volatility 10: {deriv: R_10, grupo: volatilidad, decimales: 3, contrato: 1, lote_minimo: 0.5, lote_maximo: 1280, moneda: USD, spread: 0.188, swap_largo: -1, swap_corto: -1}
+  Volatility 25: {deriv: R_25, grupo: volatilidad, decimales: 3, contrato: 1, lote_minimo: 0.5, lote_maximo: 1000, moneda: USD, spread: 0.331, swap_largo: -2.5, swap_corto: -2.5}
+  Volatility 50: {deriv: R_50, grupo: volatilidad, decimales: 4, contrato: 1, lote_minimo: 4, lote_maximo: 12000, moneda: USD, spread: 0.0264, swap_largo: -5, swap_corto: -5}
+  Volatility 75: {deriv: R_75, grupo: volatilidad, decimales: 4, contrato: 1, lote_minimo: 0.01, lote_maximo: 50, moneda: USD, spread: 15.78, swap_largo: -7.5, swap_corto: -7.5}
+  Volatility 100: {deriv: R_100, grupo: volatilidad, decimales: 2, contrato: 1, lote_minimo: 1, lote_maximo: 1000, moneda: USD, spread: 0.27, swap_largo: -10, swap_corto: -10}
+  Volatility 10 (1s): {deriv: 1HZ10V, grupo: volatilidad, decimales: 2, contrato: 1, lote_minimo: 0.5, lote_maximo: 810, moneda: USD, spread: 0.38, swap_largo: -1, swap_corto: -1}
+  Volatility 15 (1s): {deriv: 1HZ15V, grupo: volatilidad, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 370, moneda: USD, spread: 0.919, swap_largo: -1.5, swap_corto: -1.5}
+  Volatility 25 (1s): {deriv: 1HZ25V, grupo: volatilidad, decimales: 2, contrato: 1, lote_minimo: 0.005, lote_maximo: 4, moneda: USD, spread: 70.05, swap_largo: -2.5, swap_corto: -2.5}
+  Volatility 30 (1s): {deriv: 1HZ30V, grupo: volatilidad, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 360, moneda: USD, spread: 0.674, swap_largo: -3, swap_corto: -3}
+  Volatility 50 (1s): {deriv: 1HZ50V, grupo: volatilidad, decimales: 2, contrato: 1, lote_minimo: 0.005, lote_maximo: 6, moneda: USD, spread: 51.75, swap_largo: -5, swap_corto: -5}
+  Volatility 75 (1s): {deriv: 1HZ75V, grupo: volatilidad, decimales: 2, contrato: 1, lote_minimo: 0.05, lote_maximo: 240, moneda: USD, spread: 1.22, swap_largo: -7.5, swap_corto: -7.5}
+  Volatility 90 (1s): {deriv: 1HZ90V, grupo: volatilidad, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 50, moneda: USD, spread: 12.138, swap_largo: -9, swap_corto: -9}
+  Volatility 100 (1s): {deriv: 1HZ100V, grupo: volatilidad, decimales: 2, contrato: 1, lote_minimo: 1, lote_maximo: 900, moneda: USD, spread: 0.56, swap_largo: -10, swap_corto: -10}
+  Boom 50: {deriv: BOOM50, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 200, moneda: USD, spread: 1.2719, swap_largo: -3.5, swap_corto: -3.5, aviso: sin_ventaja}
+  Boom 99: {deriv: BOOM99, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 160, moneda: USD, spread: 7.835, swap_largo: -5, swap_corto: -5, aviso: sin_ventaja}
+  Boom 100: {deriv: BOOM100, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 160, moneda: USD, spread: 7.375, swap_largo: -5, swap_corto: -5, aviso: sin_ventaja}
+  Boom 150: {deriv: BOOM150N, grupo: boom, decimales: 5, contrato: 1, lote_minimo: 0.5, lote_maximo: 1300, moneda: USD, spread: 0.1705, swap_largo: -5, swap_corto: -5, aviso: sin_ventaja}
+  Boom 200: {deriv: BOOM200, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 130, moneda: USD, spread: 7.615, swap_largo: -6, swap_corto: -6, aviso: sin_ventaja}
+  Boom 300: {deriv: BOOM300N, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.5, lote_maximo: 1000, moneda: USD, spread: 0.503, swap_largo: -36, swap_corto: -36, aviso: sin_ventaja}
+  Boom 500: {deriv: BOOM500, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 500, moneda: USD, spread: 0.532, swap_largo: -23, swap_corto: -23, aviso: sin_ventaja}
+  Boom 600: {deriv: BOOM600, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 470, moneda: USD, spread: 0.886, swap_largo: -36, swap_corto: -36, aviso: sin_ventaja}
+  Boom 900: {deriv: BOOM900, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 340, moneda: USD, spread: 0.97, swap_largo: -32, swap_corto: -32, aviso: sin_ventaja}
+  Boom 1000: {deriv: BOOM1000, grupo: boom, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 250, moneda: USD, spread: 1.7305, swap_largo: -36, swap_corto: -36, aviso: sin_ventaja}
+  Crash 50: {deriv: CRASH50, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 200, moneda: USD, spread: 1.208, swap_largo: -7, swap_corto: -7, aviso: sin_ventaja}
+  Crash 99: {deriv: CRASH99, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 160, moneda: USD, spread: 7.089, swap_largo: -5, swap_corto: -5, aviso: sin_ventaja}
+  Crash 100: {deriv: CRASH100, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 160, moneda: USD, spread: 7.435, swap_largo: -5, swap_corto: -5, aviso: sin_ventaja}
+  Crash 150: {deriv: CRASH150N, grupo: crash, decimales: 5, contrato: 1, lote_minimo: 0.5, lote_maximo: 1230, moneda: USD, spread: 0.1533, swap_largo: -5, swap_corto: -5, aviso: sin_ventaja}
+  Crash 200: {deriv: CRASH200, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.1, lote_maximo: 130, moneda: USD, spread: 7.801, swap_largo: -6, swap_corto: -6, aviso: sin_ventaja}
+  Crash 300: {deriv: CRASH300N, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.5, lote_maximo: 515, moneda: USD, spread: 1.106, swap_largo: -72, swap_corto: -72, aviso: sin_ventaja}
+  Crash 500: {deriv: CRASH500, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 730, moneda: USD, spread: 0.322, swap_largo: -46, swap_corto: -46, aviso: sin_ventaja}
+  Crash 600: {deriv: CRASH600, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 100, moneda: USD, spread: 3.602, swap_largo: -36, swap_corto: -36, aviso: sin_ventaja}
+  Crash 900: {deriv: CRASH900, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 160, moneda: USD, spread: 1.482, swap_largo: -16, swap_corto: -16, aviso: sin_ventaja}
+  Crash 1000: {deriv: CRASH1000, grupo: crash, decimales: 3, contrato: 1, lote_minimo: 0.2, lote_maximo: 600, moneda: USD, spread: 0.676, swap_largo: -18, swap_corto: -18, aviso: sin_ventaja}
+  Jump 10: {deriv: JD10, grupo: otros, decimales: 2, contrato: 1, lote_minimo: 0.01, lote_maximo: 20, moneda: USD, spread: 2.99, swap_largo: -2, swap_corto: -2}
+  Jump 25: {deriv: JD25, grupo: otros, decimales: 2, contrato: 1, lote_minimo: 0.01, lote_maximo: 7, moneda: USD, spread: 10.61, swap_largo: -4, swap_corto: -4}
+  Jump 50: {deriv: JD50, grupo: otros, decimales: 2, contrato: 1, lote_minimo: 0.01, lote_maximo: 10, moneda: USD, spread: 9.36, swap_largo: -7, swap_corto: -7}
+  Jump 75: {deriv: JD75, grupo: otros, decimales: 2, contrato: 1, lote_minimo: 0.01, lote_maximo: 20, moneda: USD, spread: 1.41, swap_largo: -10, swap_corto: -10}
+  Jump 100: {deriv: JD100, grupo: otros, decimales: 2, contrato: 1, lote_minimo: 0.1, lote_maximo: 380, moneda: USD, spread: 0.05, swap_largo: -15, swap_corto: -15}
+  Range Break 100: {deriv: RB100, grupo: otros, decimales: 1, contrato: 1, lote_minimo: 0.01, lote_maximo: 15, moneda: USD, spread: 2.6, swap_largo: -30, swap_corto: -30}
+  Range Break 200: {deriv: RB200, grupo: otros, decimales: 1, contrato: 1, lote_minimo: 0.01, lote_maximo: 20, moneda: USD, spread: 2, swap_largo: -30, swap_corto: -30}
+  Step 100: {deriv: stpRNG, grupo: otros, decimales: 1, contrato: 10, lote_minimo: 0.1, lote_maximo: 270, moneda: USD, spread: 0.1, swap_largo: -1, swap_corto: -1}
+  Step 200: {deriv: stpRNG2, grupo: otros, decimales: 1, contrato: 10, lote_minimo: 0.1, lote_maximo: 70, moneda: USD, spread: 0.2, swap_largo: -2, swap_corto: -2}
+  Step 300: {deriv: stpRNG3, grupo: otros, decimales: 1, contrato: 10, lote_minimo: 0.1, lote_maximo: 40, moneda: USD, spread: 0.3, swap_largo: -3, swap_corto: -3}
+  Step 400: {deriv: stpRNG4, grupo: otros, decimales: 1, contrato: 10, lote_minimo: 0.1, lote_maximo: 45, moneda: USD, spread: 0.4, swap_largo: -4, swap_corto: -4}
+  Step 500: {deriv: stpRNG5, grupo: otros, decimales: 1, contrato: 10, lote_minimo: 0.1, lote_maximo: 80, moneda: USD, spread: 0.5, swap_largo: -5, swap_corto: -5}
+
 historico:
   # Días de velas de 1 minuto (las temporalidades de hasta 4 h se construyen con ellas)
   dias_1m: 365

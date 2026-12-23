@@ -32,7 +32,6 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 |---|---|
 | DEC-032-a · El hook Stop no debe rendirse si bloqueó otro hook | `scripts/contexto.py` no comprueba nada cuando `stop_hook_active` es verdadero, aunque el turno lo haya continuado otro hook: pueden quedar cambios sin confirmar ni subir. Que solo se lo salte si fue él quien bloqueó antes (por sesión), sin entrar en bucle, con su prueba. Deducido del código y la documentación de Claude Code; no reproducido |
 | E7.2-b · Atribución de la librería del gráfico | Falta mostrar el texto del `NOTICE` de Lightweight Charts ([detalle](11-diseno-zentora.md#librería-y-atribución)). No depende del rediseño |
-| E7.11 · Sintéticos en Zentora | DEC-065. Boom, Crash y Step 100 primero; leer sus condiciones de Deriv, no reutilizar las archivadas sin comprobarlas |
 | E7.12 · Más cripto, con datos de Binance | DEC-065. Después de E7.11 |
 | E7.13 · Mercados de IBKR | DEC-065. Antes de programar: coste de los datos y lista de mercados aprobada por Miguel |
 | E11.10-a · Detalles de la revisión de E11.10 | Ninguno bloquea. (1) `comprobar` se rompe si la dirección responde un JSON que no sea un objeto o una respuesta cortada. (2) La cabecera `Server` de `/salud` dice la versión de Python (ya pasaba antes) |
@@ -68,6 +67,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.11 · Sintéticos en Zentora | DEC-065 y DEC-075, pedida por Miguel (2026-12-23). 45 índices con velas, ficha, dibujos y chat; la ventana de mercados con pestañas. Commits `feat(api)` y `feat(zentora)` | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; abrir «Boom 500» y «Step 100» |
 | E7.8 y E12.1 · Acceso, registro y perfil del trader (DEC-072) | Pedido de Miguel (2026-12-23). Iniciar sesión, chats y operaciones en Supabase y pestaña «Perfil» ([detalle](18-cuenta-y-perfil.md)). Commits `feat(perfil)`, `feat(api)` y `feat(cuenta)`. Probado solo con un Supabase simulado | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`. Con Supabase real: migración `0003`, `SUPABASE_ANON_KEY`, entrar, apuntar, cerrar y borrar, y comprobar que otra cuenta no ve nada |
 | E7.15, E7.16, E7.24 y E7.18 · Capa propia, herramientas de dibujo y Nexa dibujando (sin E7.17) | Pedido de Miguel (2026-12-23). Dibujar líneas y zonas; nueve tipos de dibujo de Nexa sin precios inventados; copiar y comentar dibujos. Commits `refactor(grafico)`, `feat(grafico)` y `feat(chat)` | Reiniciar `python -m nexa servir`; en `zentora/`, `npm run dev`: botón «Dibujar» y pestaña «Nexa»; `python -m pytest`, `npm test` |
 | E7.27 · Fundamental, fase 1: calendario de EE. UU. | DEC-051, pedida por Miguel (2026-12-23). Próximos datos para Nexa, en el gráfico y junto a la operación; fechas de inflación y empleo de 2027 del BLS. Commits `feat(api)` y `feat(zentora)`. Sin probar la respuesta de un modelo real | Reiniciar `python -m nexa servir`; `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; mirar «Operación» y preguntar a Nexa por las noticias |

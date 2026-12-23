@@ -4,6 +4,9 @@ import math
 
 from nexa.riesgo.reglas import HOLGURA, lote_maximo, riesgo_usd
 
+# Avisos propios de un mercado (`aviso` en config.yaml).
+AVISOS = {"sin_ventaja": "En las pruebas de Nexa, Boom y Crash no dieron ventaja después de los costes."}
+
 
 def datos_de(config: dict, mercado: str) -> dict:
     datos = config["mercados"].get(mercado)
@@ -111,6 +114,8 @@ def calcular(
         limite = saldo * reglas["perdida_maxima_pct"] / 100
         lote_riesgo, riesgo = lote_por_riesgo(config, datos, perdida_por_lote, saldo, riesgo_pct)
         avisos = _avisos_de_limites(reglas, mercado, perdida, saldo)
+    if aviso := datos.get("aviso"):
+        avisos.append(AVISOS[aviso])
     avisos.append("Un hueco o un movimiento brusco puede saltarse el stop: puedes perder más de lo calculado.")
 
     return {

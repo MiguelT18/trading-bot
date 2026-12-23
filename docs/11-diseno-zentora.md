@@ -25,12 +25,13 @@ arriesga y cuánto cuesta. **No abre, cambia ni cierra operaciones** (DEC-043).
 | Grupo | Fuente | Estado |
 |---|---|---|
 | Divisas, metales, índices bursátiles, BTC y ETH (12) | API pública de Deriv | En la app |
-| Sintéticos: Boom, Crash, Step 100 y otros | API pública de Deriv | E7.11 |
+| Sintéticos (45): Volatility, Boom, Crash, Jump, Range Break y Step | API pública de Deriv | En la app (DEC-075) |
 | Más cripto | Binance | E7.12 |
 | Mercados de Interactive Brokers | IBKR, con IB Gateway abierto | E7.13 |
 
-En los sintéticos la guía es solo técnica: su precio lo genera Deriv, así que no hay noticias que lo muevan. La app debe
-avisar de que en Boom y Crash no apareció ventaja tras costes (DEC-041).
+En los sintéticos la guía es solo técnica: su precio lo genera Deriv, así que no hay noticias que lo muevan (ni se muestran
+ni se mandan a Nexa). La ficha avisa en Boom y Crash de que no dieron ventaja tras costes (DEC-041). Sus cifras salen de
+`sinteticos` en `config.yaml`; la app pide precios solo de la pestaña que se mira, para no pasar del límite de Deriv.
 
 ## Ficha de riesgo
 Al colocar entrada, stop, objetivo y lote muestra, calculado por el programa (nunca por el chat):
