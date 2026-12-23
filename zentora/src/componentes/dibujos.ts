@@ -8,9 +8,7 @@ import {
 } from "lightweight-charts";
 
 import type { Capas, Dibujo } from "@/lib/api";
-
-const ZONA = "#b7791f";
-const BARRIDA = "#8b5cf6";
+import { color } from "@/lib/tema";
 
 export function crearDibujos(serie: ISeriesApi<"Candlestick">) {
   const flechas = createSeriesMarkers(serie, []);
@@ -25,9 +23,9 @@ export function crearDibujos(serie: ISeriesApi<"Candlestick">) {
           serie.createPriceLine({
             price: d.precio,
             title: d.toques > 1 ? `Zona ×${d.toques}` : "Zona",
-            color: ZONA,
+            color: color("zona"),
             lineWidth: 1,
-            lineStyle: LineStyle.Dashed,
+            lineStyle: LineStyle.SparseDotted,
           }),
         );
       flechas.setMarkers(
@@ -38,8 +36,7 @@ export function crearDibujos(serie: ISeriesApi<"Candlestick">) {
             time: d.hora as UTCTimestamp,
             position: d.lado === "abajo" ? ("belowBar" as const) : ("aboveBar" as const),
             shape: d.lado === "abajo" ? ("arrowUp" as const) : ("arrowDown" as const),
-            color: BARRIDA,
-            text: "Barrida",
+            color: color("suave"), // Sin texto: qué es se dice al señalarla (Barridas.tsx).
           })),
       );
     },

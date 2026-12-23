@@ -70,6 +70,14 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 9. Estados diseñados: barridas, carga, vacío, error, sin conexión y cupo del chat agotado.
 10. Las tipografías van incluidas en la app: no se piden a Google.
 
+### Chat (pedido por Miguel el 2026-12-22, sin programar)
+Va en la tanda de «resto de pantallas», la primera.
+
+- Conversación al estilo de WhatsApp o Claude, con el campo de escritura fijo abajo.
+- Los mensajes del usuario a la derecha y las respuestas de Nexa a la izquierda.
+- Dictado: convertir audio en texto en el campo, para revisarlo antes de enviar. **Por decidir** cómo se transcribe,
+  porque según la vía el audio sale del equipo.
+
 ### Sistema
 | Nombre | Color |
 |---|---|

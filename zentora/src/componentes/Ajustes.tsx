@@ -1,7 +1,13 @@
 "use client";
 
 // Ajustes avanzados. De momento solo el modelo del chat (E7.4-b): por defecto «Automático».
+import { ChevronDown } from "lucide-react";
+import { Button, Disclosure, DisclosurePanel, Heading } from "react-aria-components";
+
+import Selector from "@/componentes/Selector";
+
 export const AUTOMATICO = "";
+const CLAVE = "automatico"; // El selector no admite una clave vacía.
 
 export default function Ajustes({
   modelos,
@@ -13,26 +19,29 @@ export default function Ajustes({
   alElegir: (modelo: string) => void;
 }) {
   return (
-    <aside aria-label="Ajustes">
+    <div className="ajustes">
       <h2>Ajustes</h2>
-      <details>
-        <summary>Opciones avanzadas</summary>
-        <label>
-          Modelo del chat
-          <select value={modelo} disabled={modelos.length === 0} onChange={(e) => alElegir(e.target.value)}>
-            <option value={AUTOMATICO}>Automático</option>
-            {modelos.map((nombre) => (
-              <option key={nombre} value={nombre}>
-                {nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className="suave">
-          Automático usa el primero de la lista y, si falla, pasa a los demás. Si eliges uno, va primero y los demás
-          quedan de reserva. Todos son gratuitos; cada proveedor tiene su propio cupo de preguntas.
-        </p>
-      </details>
-    </aside>
+      <Disclosure className="desplegable">
+        <Heading level={3}>
+          <Button slot="trigger" className="control">
+            Opciones avanzadas
+            <ChevronDown size={16} aria-hidden />
+          </Button>
+        </Heading>
+        <DisclosurePanel>
+          <p>Modelo del chat</p>
+          <Selector
+            etiqueta="Modelo del chat"
+            valor={modelo || CLAVE}
+            opciones={[{ valor: CLAVE, texto: "Automático" }, ...modelos.map((m) => ({ valor: m, texto: m }))]}
+            alElegir={(nuevo) => alElegir(nuevo === CLAVE ? AUTOMATICO : nuevo)}
+          />
+          <p className="suave">
+            Automático usa el primero de la lista y, si falla, pasa a los demás. Si eliges uno, va primero y los demás
+            quedan de reserva. Todos son gratuitos; cada proveedor tiene su propio cupo de preguntas.
+          </p>
+        </DisclosurePanel>
+      </Disclosure>
+    </div>
   );
 }

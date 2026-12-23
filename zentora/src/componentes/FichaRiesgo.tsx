@@ -1,122 +1,99 @@
 "use client";
 
-import { useEffect, useState } from "react";
+// La ficha de la operación: cuánto se pierde y se gana, sus costes y los campos para escribirla.
+import { Button, Input, Label, NumberField } from "react-aria-components";
 
-import { pedir, type Ficha, type Operacion } from "@/lib/api";
-
-const CAMPOS = [
-  ["entrada", "Entrada"],
-  ["stop", "Stop"],
-  ["objetivo", "Objetivo (opcional)"],
-  ["lote", "Lote"],
-  ["saldo", "Saldo actual en USD (para los límites)"],
-  ["riesgo", "Riesgo % del saldo (0,5 si se deja vacío; máximo 1)"],
-] as const;
+import { Ganas, Pierdes } from "@/componentes/Cifras";
+import type { Operacion } from "@/lib/api";
+import type { EstadoFicha } from "@/lib/ficha";
+import { precio, usd } from "@/lib/formato";
 
 type Props = {
-  mercado: string;
   operacion: Operacion | undefined;
+  estado: EstadoFicha;
+  decimales: number;
   alCambiar: (operacion: Operacion | undefined) => void;
   alColocar: () => void;
 };
 
-const usd = (valor: number) => `${valor.toFixed(2)} USD`;
-
-export default function FichaRiesgo({ mercado, operacion, alCambiar, alColocar }: Props) {
-  const [ficha, setFicha] = useState<Ficha>();
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    setFicha(undefined);
-    setError("");
-    if (!operacion?.entrada || !operacion.stop) return;
-    const control = new AbortController();
-    // Pequeña espera: al arrastrar una línea no se pide un cálculo por cada píxel.
-    const espera = setTimeout(async () => {
-      const consulta = new URLSearchParams({ mercado, ...operacion });
-      try {
-        setFicha(await pedir<Ficha>(`/api/ficha?${consulta}`, control.signal));
-      } catch (fallo) {
-        if (!control.signal.aborted) setError((fallo as Error).message);
-      }
-    }, 200);
-    return () => {
-      control.abort();
-      clearTimeout(espera);
-    };
-  }, [mercado, operacion]);
+export default function FichaRiesgo({ operacion, estado, decimales, alCambiar, alColocar }: Props) {
+  const { ficha, error, alDia } = estado;
 
   if (!operacion) {
     return (
-      <aside aria-label="Mi operación">
+      <div className="vacio">
         <h2>Mi operación</h2>
         <p>Coloca tu entrada, stop y objetivo, y arrastra las líneas sobre el gráfico.</p>
-        <button type="button" onClick={alColocar}>
+        <Button className="control principal" onPress={alColocar}>
           Colocar operación
-        </button>
-      </aside>
+        </Button>
+      </div>
     );
   }
 
-  return (
-    <aside aria-label="Mi operación">
-      <h2>Mi operación</h2>
-      <form onSubmit={(evento) => evento.preventDefault()}>
-        {CAMPOS.map(([campo, etiqueta]) => (
-          <label key={campo}>
-            {etiqueta}
-            <input
-              type="number"
-              inputMode="decimal"
-              step="any"
-              min="0"
-              required={campo === "entrada" || campo === "stop"}
-              value={operacion[campo]}
-              onChange={(e) => alCambiar({ ...operacion, [campo]: e.target.value })}
-            />
-          </label>
-        ))}
-      </form>
-      <button type="button" onClick={() => alCambiar(undefined)}>
-        Quitar
-      </button>
+  const campo = (clave: keyof Operacion, etiqueta: string, minimo: number, maximo: number, ayuda?: string) => (
+    <NumberField
+      className="campo"
+      name={clave}
+      value={operacion[clave] === "" ? NaN : Number(operacion[clave])}
+      onChange={(valor) => alCambiar({ ...operacion, [clave]: Number.isNaN(valor) ? "" : String(valor) })}
+      minValue={0}
+      formatOptions={{ minimumFractionDigits: minimo, maximumFractionDigits: maximo, useGrouping: "always" }}
+    >
+      <Label>{etiqueta}</Label>
+      <Input placeholder={ayuda} autoComplete="off" />
+    </NumberField>
+  );
 
-      <div aria-live="polite">
+  return (
+    <div className="ficha">
+      <div className="titulo">
+        <h2>
+          {ficha ? `${ficha.direccion === "compra" ? "Compra" : "Venta"} de ${precio(ficha.lote, 2)} lotes` : "Mi operación"}
+        </h2>
+        <Button className="discreto" onPress={() => alCambiar(undefined)}>
+          Quitar
+        </Button>
+      </div>
+
+      <div aria-live="polite" aria-busy={!alDia} className="resultado">
         {error && <p className="error">{error}</p>}
+        {!ficha && !error && <p className="suave">Calculando el riesgo…</p>}
         {ficha && (
           <>
-            <h3>
-              {ficha.direccion === "compra" ? "Compra" : "Venta"} de {ficha.lote} lotes
-            </h3>
+            <div className="par">
+              <Pierdes ficha={ficha} etiqueta="Si salta el stop pierdes" />
+              <Ganas ficha={ficha} etiqueta="Si llega al objetivo ganas" />
+            </div>
             <dl>
-              <dt>Si salta el stop pierdes</dt>
-              <dd>{usd(ficha.perdida)}</dd>
-              {ficha.ganancia !== null && (
-                <>
-                  <dt>Si llega al objetivo ganas</dt>
-                  <dd>
-                    {usd(ficha.ganancia)} ({ficha.relacion} por cada 1)
-                  </dd>
-                </>
+              {ficha.relacion !== null && (
+                <div>
+                  <dt>Ganancia por cada 1 arriesgado</dt>
+                  <dd>{precio(ficha.relacion, 2)}</dd>
+                </div>
               )}
-              <dt>Spread mínimo (ya incluido)</dt>
-              <dd>{usd(ficha.spread)}</dd>
-              <dt>Swap por cada noche</dt>
-              <dd>{ficha.swap_noche < 0 ? `cobras ${usd(-ficha.swap_noche)}` : `pagas ${usd(ficha.swap_noche)}`}</dd>
+              <div>
+                <dt>Spread mínimo (ya incluido)</dt>
+                <dd>{usd(ficha.spread)}</dd>
+              </div>
+              <div>
+                <dt>Swap por cada noche</dt>
+                <dd>{ficha.swap_noche < 0 ? `cobras ${usd(-ficha.swap_noche)}` : `pagas ${usd(ficha.swap_noche)}`}</dd>
+              </div>
               {ficha.riesgo_usd !== null && (
-                <>
+                <div>
                   <dt>Lote para arriesgar como mucho {usd(ficha.riesgo_usd)}</dt>
                   <dd>{ficha.lote_por_riesgo ?? `ni el mínimo (${ficha.lote_minimo}) cabe`}</dd>
-                </>
+                </div>
               )}
               {ficha.limite !== null && (
-                <>
+                <div>
                   <dt>Lote máximo sin pasar de {usd(ficha.limite)}</dt>
                   <dd>{ficha.lote_maximo_permitido ?? `ni el mínimo (${ficha.lote_minimo}) cabe`}</dd>
-                </>
+                </div>
               )}
             </dl>
-            <ul>
+            <ul className="avisos">
               {ficha.avisos.map((aviso) => (
                 <li key={aviso}>{aviso}</li>
               ))}
@@ -124,6 +101,15 @@ export default function FichaRiesgo({ mercado, operacion, alCambiar, alColocar }
           </>
         )}
       </div>
-    </aside>
+
+      <form className="campos" onSubmit={(evento) => evento.preventDefault()}>
+        {campo("entrada", "Entrada", decimales, decimales)}
+        {campo("stop", "Stop", decimales, decimales)}
+        {campo("objetivo", "Objetivo (opcional)", decimales, decimales)}
+        {campo("lote", "Lote", 2, 3)}
+        {campo("saldo", "Saldo en USD", 2, 2, "Para los límites")}
+        {campo("riesgo", "Riesgo % (máx. 1)", 0, 2, "0,5")}
+      </form>
+    </div>
   );
 }

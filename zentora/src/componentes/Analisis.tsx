@@ -1,7 +1,10 @@
 "use client";
 
+// Lo que Nexa marca en el gráfico: se pide aquí, se pinta y se explica en el botón «Capas».
 import type { ISeriesApi } from "lightweight-charts";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { ArrowUpDown, Layers, Minus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Button, Dialog, DialogTrigger, Popover, Switch } from "react-aria-components";
 
 import { crearDibujos } from "@/componentes/dibujos";
 import { pedir, type Analisis as Datos, type Capas, type Seleccion, type Tendencia } from "@/lib/api";
@@ -14,19 +17,15 @@ const resumen = ({ temporalidad, direccion, fuerza }: Tendencia) =>
     ? `${temporalidad} ${direccion} (${fuerza!.toLocaleString("es", { signDisplay: "exceptZero" })})`
     : `${temporalidad} sin datos`;
 
-export default function Analisis({
-  seleccion,
-  serie,
-}: {
-  seleccion: Seleccion | undefined;
-  serie: RefObject<ISeriesApi<"Candlestick"> | null>;
-}) {
+export function useAnalisis(seleccion: Seleccion | undefined, serie: RefObject<ISeriesApi<"Candlestick"> | null>) {
   const [datos, setDatos] = useState<Datos>();
+  const [fallo, setFallo] = useState(false);
   const [capas, setCapas] = useState<Capas>({ zonas: true, barridas: true });
-  const dibujos = useRef<ReturnType<typeof crearDibujos>>(null);
+  const dibujos = useRef<{ serie: ISeriesApi<"Candlestick">; capa: ReturnType<typeof crearDibujos> }>(null);
 
   useEffect(() => {
     setDatos(undefined); // Nunca se dejan los dibujos de otro mercado o temporalidad.
+    setFallo(false);
     if (!seleccion) return;
     let espera: ReturnType<typeof setTimeout>;
     const control = new AbortController();
@@ -35,9 +34,11 @@ export default function Analisis({
         const nuevos = await pedir<Datos>(`/api/dibujos?${new URLSearchParams(seleccion)}`, control.signal);
         if (control.signal.aborted) return;
         setDatos(nuevos);
+        setFallo(false);
       } catch {
         if (control.signal.aborted) return;
-        setDatos(undefined); // El estado del gráfico ya dice que Nexa o Deriv no responden.
+        setDatos(undefined);
+        setFallo(true);
       }
       espera = setTimeout(actualizar, REFRESCO_MS);
     };
@@ -48,32 +49,56 @@ export default function Analisis({
     };
   }, [seleccion]);
 
-  // El efecto del gráfico (en el padre) crea la serie después de montar este componente.
   useEffect(() => {
     if (!serie.current) return;
-    dibujos.current ??= crearDibujos(serie.current);
-    dibujos.current.pintar(datos?.dibujos ?? [], capas);
+    // Si el gráfico se ha vuelto a crear, la capa anterior apunta a una serie que ya no está.
+    if (dibujos.current?.serie !== serie.current) dibujos.current = { serie: serie.current, capa: crearDibujos(serie.current) };
+    dibujos.current.capa.pintar(datos?.dibujos ?? [], capas);
   }, [datos, capas, serie]);
 
-  const casilla = (clave: keyof Capas, etiqueta: string) => (
-    <label>
-      <input
-        type="checkbox"
-        checked={capas[clave]}
-        onChange={(e) => setCapas({ ...capas, [clave]: e.target.checked })}
-      />{" "}
+  const tendencia = datos ? datos.tendencia.map(resumen).join(" · ") : fallo ? "sin datos" : "calculando…";
+  const barridas = useMemo(
+    () => (capas.barridas ? (datos?.dibujos ?? []).flatMap((d) => (d.tipo === "barrida" ? [d] : [])) : []),
+    [datos, capas.barridas],
+  );
+  return { tendencia: `Tendencia: ${tendencia}`, barridas, capas, setCapas };
+}
+
+export function BotonCapas({ tendencia, capas, setCapas }: ReturnType<typeof useAnalisis>) {
+  const interruptor = (clave: keyof Capas, etiqueta: string) => (
+    <Switch className="interruptor" isSelected={capas[clave]} onChange={(si) => setCapas({ ...capas, [clave]: si })}>
+      <span className="riel" aria-hidden />
       {etiqueta}
-    </label>
+    </Switch>
   );
 
   return (
-    <div className="analisis">
-      {casilla("zonas", "Zonas")}
-      {casilla("barridas", "Barridas")}
-      <span>Tendencia: {datos ? datos.tendencia.map(resumen).join(" · ") : "…"}</span>
-      <small>
-        Describe lo ocurrido, no predice. Los ajustes de tendencia y de zonas no se han comprobado en estos mercados.
-      </small>
-    </div>
+    <DialogTrigger>
+      <Button className="control">
+        <Layers size={16} aria-hidden />
+        Capas
+      </Button>
+      <Popover className="flotante capas" placement="bottom end">
+        <Dialog aria-label="Capas y leyenda">
+          {interruptor("zonas", "Zonas")}
+          {interruptor("barridas", "Barridas")}
+          <ul className="leyenda">
+            <li>
+              <Minus size={16} className="de-zona" aria-hidden />
+              Zona: precio donde suele haber órdenes acumuladas.
+            </li>
+            <li>
+              <ArrowUpDown size={16} aria-hidden />
+              Barrida (flecha): el precio pasó una zona y volvió. Señálala para ver su precio.
+            </li>
+          </ul>
+          <p>{tendencia}</p>
+          <p className="suave">
+            Describe lo ocurrido, no predice. Los ajustes de tendencia y de zonas no se han comprobado en estos mercados.
+          </p>
+          <p className="suave">Horas en UTC. Nexa no predice entradas. Zentora no opera.</p>
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
   );
 }

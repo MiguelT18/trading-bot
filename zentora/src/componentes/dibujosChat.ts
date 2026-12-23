@@ -8,8 +8,7 @@ import {
 } from "lightweight-charts";
 
 import type { DibujoChat } from "@/lib/api";
-
-const COLOR = "#d946ef";
+import { color } from "@/lib/tema";
 
 export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
   const flechas = createSeriesMarkers(serie, []);
@@ -24,7 +23,7 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
           serie.createPriceLine({
             price: d.precio,
             title: d.etiqueta,
-            color: COLOR,
+            color: color("acento"),
             lineWidth: 2,
             lineStyle: LineStyle.SparseDotted,
             lineVisible: d.tipo === "linea", // «texto» es solo la nota, sin línea.
@@ -38,7 +37,7 @@ export function crearDibujosChat(serie: ISeriesApi<"Candlestick">) {
             time: d.hora as UTCTimestamp,
             position: d.lado === "abajo" ? ("belowBar" as const) : ("aboveBar" as const),
             shape: d.lado === "abajo" ? ("arrowUp" as const) : ("arrowDown" as const),
-            color: COLOR,
+            color: color("acento"),
             text: d.etiqueta,
           })),
       );
