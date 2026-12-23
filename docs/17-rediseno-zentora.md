@@ -50,7 +50,7 @@ Medidos en 390×844, 768×1024, 1440×900 y 844×390 (2026-12-22).
 | Barras de desplazamiento | Panel lateral, `textarea` y lista de los selects | Estilizadas |
 | Foco | El del navegador en todo | Anillo propio de 2 px del color de acento |
 | Autocompletado | Sin declarar en los campos numéricos y el chat | `autocomplete="off"` y `name` en cada uno |
-| Arrastre y cursor | Líneas de la operación, `ns-resize` (`lineas.ts`) | Se mantiene; los campos son la alternativa de teclado |
+| Arrastre y cursor | Líneas de la operación, `ns-resize` (`capa/lineas.ts`) | Se mantiene; los campos son la alternativa de teclado |
 
 ## Diseño aprobado
 La disposición de la dirección A («Paneles») desde 1024 px de ancho y la de la B («Lienzo») por debajo. Es **una sola

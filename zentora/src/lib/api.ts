@@ -1,7 +1,5 @@
 // Comunicación con Nexa: tipos de sus respuestas y cómo pedirlas.
-import type { UTCTimestamp } from "lightweight-charts";
-
-export type Vela = { time: UTCTimestamp; open: number; high: number; low: number; close: number };
+export type Vela = { time: number; open: number; high: number; low: number; close: number };
 export type Mercado = { nombre: string; decimales: number; lote_minimo: number };
 export type Opciones = { mercados: Mercado[]; temporalidades: string[]; modelos_chat?: string[] };
 export type Seleccion = { mercado: string; temporalidad: string };

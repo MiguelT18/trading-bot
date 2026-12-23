@@ -1,7 +1,6 @@
 "use client";
 
 // El chat con Nexa: la conversación arriba (tus mensajes a la derecha, los suyos a la izquierda) y el campo abajo.
-import type { ISeriesApi } from "lightweight-charts";
 import {
   ChartCandlestick,
   ChevronLeft,
@@ -18,8 +17,8 @@ import {
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Button } from "react-aria-components";
 
+import type { Capa } from "@/capa/grafico";
 import BotonIcono from "@/componentes/BotonIcono";
-import { crearDibujosChat } from "@/componentes/dibujosChat";
 import { useDictado } from "@/componentes/dictado";
 import { type Operacion, type PasoChat, type RespuestaChat, type Seleccion } from "@/lib/api";
 import {
@@ -75,12 +74,12 @@ export default function Chat({
   seleccion,
   operacion,
   modelo,
-  serie,
+  capa,
 }: {
   seleccion: Seleccion | undefined;
   operacion: Operacion | undefined;
   modelo: string;
-  serie: RefObject<ISeriesApi<"Candlestick"> | null>;
+  capa: RefObject<Capa | null>;
 }) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [recorrido, setRecorrido] = useState(RECORRIDO); // Por dónde va la última respuesta.
@@ -88,7 +87,6 @@ export default function Chat({
   const [pendiente, setPendiente] = useState(""); // La pregunta enviada que aún no tiene respuesta.
   const [error, setError] = useState<Fallo>();
   const [porAvisar, setPorAvisar] = useState(false); // Antes del primer dictado se dice a dónde va el audio.
-  const dibujos = useRef<{ serie: ISeriesApi<"Candlestick">; capa: ReturnType<typeof crearDibujosChat> }>(null);
   const control = useRef<AbortController>(null);
   const conversacion = useRef<HTMLDivElement>(null);
   const redactar = useRef<HTMLDivElement>(null);
@@ -133,13 +131,10 @@ export default function Chat({
     [],
   );
 
-  // La serie la crea el efecto del gráfico (en el padre), después de montar este componente.
   useEffect(() => {
-    if (!serie.current) return;
-    if (dibujos.current?.serie !== serie.current) dibujos.current = { serie: serie.current, capa: crearDibujosChat(serie.current) };
-    dibujos.current.capa.pintar(trazos, recorrido.vuelta, ultimo?.pasos[recorrido.paso - 1]?.dibujos.length ?? 0);
+    capa.current?.nexa.pintar(trazos, recorrido.vuelta, ultimo?.pasos[recorrido.paso - 1]?.dibujos.length ?? 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `clave` ya representa a `trazos`.
-  }, [clave, serie]);
+  }, [clave, capa]);
 
   useEffect(() => {
     const lista = conversacion.current;

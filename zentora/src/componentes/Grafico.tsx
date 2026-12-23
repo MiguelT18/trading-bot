@@ -1,10 +1,10 @@
 "use client";
 
-import { CandlestickSeries, createChart, type IChartApi, type ISeriesApi } from "lightweight-charts";
 import { CircleAlert, LoaderCircle, WifiOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, I18nProvider, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 
+import { crearCapa, type Arrastre, type Capa } from "@/capa/grafico";
 import Ajustes, { AUTOMATICO } from "@/componentes/Ajustes";
 import { BotonCapas, useAnalisis } from "@/componentes/Analisis";
 import Barridas from "@/componentes/Barridas";
@@ -12,26 +12,22 @@ import Chat from "@/componentes/Chat";
 import { Ganas, Pierdes } from "@/componentes/Cifras";
 import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
-import { crearLineas, type Arrastre } from "@/componentes/lineas";
 import Panel, { type Pestana } from "@/componentes/Panel";
 import Selector from "@/componentes/Selector";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
 import { useFicha } from "@/lib/ficha";
 import { siNo, useGuardado } from "@/lib/guardado";
-import { describirOperacion, precio as cifra } from "@/lib/formato";
-import { color } from "@/lib/tema";
+import { describirOperacion } from "@/lib/formato";
 
 const REFRESCO_MS = 5000;
-const FUENTE = '"Figtree Variable", system-ui, sans-serif';
 
 type Estado = { tipo: "carga" | "vivo" | "vacio" | "error"; texto: string };
 const CARGANDO: Estado = { tipo: "carga", texto: "Cargando velas…" };
 
 export default function Grafico() {
   const contenedor = useRef<HTMLElement>(null);
-  const grafico = useRef<IChartApi>(null);
-  const serie = useRef<ISeriesApi<"Candlestick">>(null);
+  const capa = useRef<Capa>(null);
   const [opciones, setOpciones] = useState<Opciones>();
   const [seleccion, setSeleccion] = useState<Seleccion>();
   const [estado, setEstado] = useState<Estado>(CARGANDO);
@@ -47,7 +43,6 @@ export default function Grafico() {
   const [modelo, setModelo] = useState(AUTOMATICO);
   const [arrastre, setArrastre] = useState<Arrastre>();
   const [moviendo, setMoviendo] = useState(false); // Al arrastrar el gráfico, los controles se apartan.
-  const lineas = useRef<ReturnType<typeof crearLineas>>(null);
   const mercado = opciones?.mercados.find((m) => m.nombre === seleccion?.mercado);
   const decimales = useRef(2); // Para las líneas, que se crean una sola vez.
   const amplia = useAmplia();
@@ -55,44 +50,19 @@ export default function Grafico() {
   const ficha = useFicha(seleccion?.mercado ?? "", operacion);
 
   useEffect(() => {
-    const api = createChart(contenedor.current!, {
-      autoSize: true,
-      layout: { background: { color: color("fondo-grafico") }, textColor: color("suave"), fontSize: 12 },
-      grid: { vertLines: { visible: false }, horzLines: { color: color("rejilla") } },
-      rightPriceScale: { borderVisible: false },
-      timeScale: { timeVisible: true, secondsVisible: false, borderVisible: false, rightOffset: 14 }, // Sitio para «Entrada» y «Objetivo» sin tapar la última vela.
-      localization: { locale: "es-ES" },
-    });
-    grafico.current = api;
-    // Alcistas huecas y bajistas rellenas: se distinguen sin el color.
-    serie.current = api.addSeries(CandlestickSeries, {
-      upColor: color("fondo-grafico"),
-      borderUpColor: color("sube"),
-      wickUpColor: color("sube"),
-      downColor: color("baja"),
-      borderDownColor: color("baja"),
-      wickDownColor: color("baja"),
-      priceLineColor: color("suave"),
-    });
-    lineas.current = crearLineas(
-      api,
-      serie.current,
+    const nueva = crearCapa(
       contenedor.current!,
       (campo, precio) => setOperacion((antes) => antes && { ...antes, [campo]: precio.toFixed(decimales.current) }),
       setArrastre,
     );
-    // El lienzo no se repinta solo cuando llega la tipografía.
-    document.fonts.load(`12px ${FUENTE}`).then(() => grafico.current?.applyOptions({ layout: { fontFamily: FUENTE } }));
+    capa.current = nueva;
     return () => {
-      lineas.current?.quitar();
-      lineas.current = null;
-      serie.current = null;
-      grafico.current = null;
-      api.remove();
+      capa.current = null;
+      nueva.quitar();
     };
   }, []);
 
-  const analisis = useAnalisis(seleccion, serie); // Después del efecto que crea la serie.
+  const analisis = useAnalisis(seleccion, capa); // Después del efecto que crea la capa.
 
   // Las opciones se piden hasta que el servicio de Python esté arriba.
   useEffect(() => {
@@ -128,7 +98,7 @@ export default function Grafico() {
     let espera: ReturnType<typeof setTimeout>;
     let cargada = false;
     const control = new AbortController(); // Al cambiar de selección se descarta lo anterior.
-    serie.current?.setData([]);
+    capa.current?.ponerVelas([]);
     setHayVelas(false);
     setEstado(CARGANDO);
     localStorage.setItem("zentora", JSON.stringify([seleccion.mercado, seleccion.temporalidad]));
@@ -139,13 +109,13 @@ export default function Grafico() {
           `/api/velas?${new URLSearchParams(seleccion)}`,
           control.signal,
         );
-        if (control.signal.aborted || !serie.current) return;
+        if (control.signal.aborted || !capa.current) return;
         if (cargada) {
           // Solo las nuevas: así no se pierde el zoom ni el desplazamiento del usuario.
-          const ultima = (serie.current.data().at(-1)?.time ?? 0) as number;
-          for (const vela of velas) if (vela.time >= ultima) serie.current.update(vela);
+          const ultima = capa.current.velas().at(-1)?.time ?? 0;
+          for (const vela of velas) if (vela.time >= ultima) capa.current.actualizarVela(vela);
         } else if (velas.length > 0) {
-          serie.current.setData(velas);
+          capa.current.ponerVelas(velas);
           cargada = true;
           setHayVelas(true);
         }
@@ -171,14 +141,11 @@ export default function Grafico() {
   useEffect(() => {
     if (!mercado) return;
     decimales.current = mercado.decimales;
-    serie.current?.applyOptions({
-      priceFormat: { type: "price", precision: mercado.decimales, minMove: 10 ** -mercado.decimales },
-    });
-    grafico.current?.applyOptions({ localization: { priceFormatter: (p: number) => cifra(p, mercado.decimales) } });
+    capa.current?.formato(mercado.decimales);
   }, [mercado]);
 
   useEffect(() => {
-    lineas.current?.pintar(
+    capa.current?.lineas.pintar(
       operacion && {
         entrada: Number(operacion.entrada),
         stop: Number(operacion.stop),
@@ -205,7 +172,7 @@ export default function Grafico() {
 
   // Punto de partida: compra al último precio, con el stop a dos velas típicas y el objetivo al doble.
   function colocar() {
-    const velas = ((serie.current?.data() ?? []) as Vela[]).slice(-50);
+    const velas = (capa.current?.velas() ?? []).slice(-50);
     const ultima = velas.at(-1);
     if (!ultima || !mercado) return;
     const rangos = velas.map((v) => v.high - v.low).sort((a, b) => a - b);
@@ -294,8 +261,7 @@ export default function Grafico() {
           <div className="grafico">
             <main ref={contenedor} aria-label="Gráfico de velas. Horas en UTC." onPointerDown={mover} />
             <Barridas
-              grafico={grafico}
-              serie={serie}
+              capa={capa}
               barridas={analisis.barridas}
               decimales={mercado?.decimales ?? 2}
             />
@@ -348,7 +314,7 @@ export default function Grafico() {
                 recienQuitada={retirada}
               />
             ),
-            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} serie={serie} />,
+            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} />,
             ajustes: (
               <Ajustes
                 modelos={opciones?.modelos_chat ?? []}

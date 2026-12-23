@@ -75,7 +75,7 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   no vale, se muestra solo el texto. Hasta 5 pasos y 6 dibujos por paso.
 - **La app** (`zentora/src/componentes/Chat.tsx`) pinta la respuesta como texto, nunca como HTML. El chat es una pestaña
   junto a «Operación», con estados de carga, error, sin conexión y cupo agotado. La última respuesta se ve paso a paso, y cada paso
-  dibuja sus líneas, flechas y notas (`dibujosChat.ts`), que se pueden borrar y recuperar. De la operación solo envía precios
+  dibuja sus líneas, flechas y notas (`capa/nexa.ts`), que se pueden borrar y recuperar. De la operación solo envía precios
   y lote: nunca el saldo ni el riesgo. Bajo el campo avisa de no escribir datos personales. Cómo se ve y el dictado:
   [Rediseño](17-rediseno-zentora.md).
 
@@ -93,10 +93,11 @@ enlace a <https://www.tradingview.com/>. Comprobado el 2026-12-22 leyendo el có
 El texto es: «TradingView Lightweight Charts™ Copyright (с) 2025 TradingView, Inc. https://www.tradingview.com/».
 
 ### Orden
-Antes va el rediseño de la interfaz (E7.14): hasta que Miguel lo apruebe, las cinco siguientes están bloqueadas.
+Antes iba el rediseño de la interfaz (E7.14). El 2026-12-23 Miguel pidió empezar las herramientas de dibujo; los
+indicadores (E7.17) quedan para después.
 
-1. **Capa propia (E7.15):** la app habla con una interfaz de Zentora y solo esa capa importa la librería. No cambia nada
-   de lo que ve el usuario.
+1. **Capa propia (E7.15), hecha:** la app habla con una interfaz de Zentora (`zentora/src/capa/`) y solo esa carpeta
+   importa la librería; `pruebas/capa.test.mjs` falla si otro módulo lo hace.
 2. **Dibujo (E7.16):** línea horizontal, línea de tendencia y zona. Seleccionar, mover, editar, borrar, deshacer y
    guardar por mercado, con ratón y con el dedo.
 3. **Indicadores (E7.17):** primero medias y RSI; después MACD y Bollinger. Solo para ver y explicar: **nunca son señal de

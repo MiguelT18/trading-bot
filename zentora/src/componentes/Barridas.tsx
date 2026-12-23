@@ -1,9 +1,9 @@
 "use client";
 
 // Qué es cada flecha de barrida: se ve al señalarla con el ratón, al tocarla o al llegar con el teclado.
-import type { IChartApi, ISeriesApi, MouseEventParams, UTCTimestamp } from "lightweight-charts";
 import { useEffect, useState, type RefObject } from "react";
 
+import type { Capa } from "@/capa/grafico";
 import type { Dibujo } from "@/lib/api";
 import { precio } from "@/lib/formato";
 
@@ -13,13 +13,11 @@ const RADIO_PX = 22;
 const BAJO_LA_VELA_PX = 14; // La flecha queda a esta distancia del extremo de la vela.
 
 export default function Barridas({
-  grafico,
-  serie,
+  capa,
   barridas,
   decimales,
 }: {
-  grafico: RefObject<IChartApi | null>;
-  serie: RefObject<ISeriesApi<"Candlestick"> | null>;
+  capa: RefObject<Capa | null>;
   barridas: Barrida[];
   decimales: number;
 }) {
@@ -27,43 +25,31 @@ export default function Barridas({
   const [, setVista] = useState(0); // Al desplazar o ampliar, las flechas cambian de sitio.
 
   const punto = (b: Barrida) => {
-    const x = grafico.current?.timeScale().timeToCoordinate(b.hora as UTCTimestamp);
-    const y = serie.current?.priceToCoordinate(b.precio);
     // Las que quedan fuera de la vista no se enfocan: no se vería cuál es.
-    if (x == null || y == null || x < 0 || x > grafico.current!.timeScale().width()) return undefined;
-    return { x, y: y + (b.lado === "abajo" ? BAJO_LA_VELA_PX : -BAJO_LA_VELA_PX) };
+    const suyo = capa.current?.sitio(b.hora, b.precio);
+    return suyo && { x: suyo.x, y: suyo.y + (b.lado === "abajo" ? BAJO_LA_VELA_PX : -BAJO_LA_VELA_PX) };
   };
 
   useEffect(() => {
-    const api = grafico.current;
-    if (!api) return;
-    const bajoElPuntero = ({ point }: MouseEventParams) =>
-      setActiva(
-        point &&
-          barridas.find((b) => {
-            const suyo = punto(b);
-            return suyo && Math.hypot(suyo.x - point.x, suyo.y - point.y) <= RADIO_PX;
-          }),
-      );
-    const moverse = () => {
-      setActiva(undefined);
-      setVista((n) => n + 1);
-    };
-    api.subscribeCrosshairMove(bajoElPuntero);
-    api.subscribeClick(bajoElPuntero);
-    api.timeScale().subscribeVisibleLogicalRangeChange(moverse);
-    moverse();
-    return () => {
-      try {
-        api.unsubscribeCrosshairMove(bajoElPuntero);
-        api.unsubscribeClick(bajoElPuntero);
-        api.timeScale().unsubscribeVisibleLogicalRangeChange(moverse);
-      } catch {
-        // El gráfico ya se había quitado.
-      }
-    };
+    const dejar = capa.current?.escuchar(
+      (puntero) =>
+        setActiva(
+          puntero &&
+            barridas.find((b) => {
+              const suyo = punto(b);
+              return suyo && Math.hypot(suyo.x - puntero.x, suyo.y - puntero.y) <= RADIO_PX;
+            }),
+        ),
+      () => {
+        setActiva(undefined);
+        setVista((n) => n + 1);
+      },
+    );
+    setActiva(undefined);
+    setVista((n) => n + 1);
+    return dejar;
     // `punto` solo lee referencias.
-  }, [grafico, barridas]);
+  }, [capa, barridas]);
 
   const texto = (b: Barrida) =>
     `Barrida ${b.lado === "abajo" ? "por abajo" : "por arriba"}: llegó a ${precio(b.precio, decimales)} ` +

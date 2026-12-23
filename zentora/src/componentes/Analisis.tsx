@@ -1,7 +1,6 @@
 "use client";
 
 // Lo que Nexa marca en el gráfico: se pide aquí, se pinta y se explica en el botón «Capas».
-import type { ISeriesApi } from "lightweight-charts";
 import {
   AlignJustify,
   ArrowUpDown,
@@ -13,11 +12,11 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { Button, Dialog, DialogTrigger, Popover, Switch } from "react-aria-components";
 
 import Ayuda from "@/componentes/Ayuda";
-import { crearDibujos } from "@/componentes/dibujos";
+import type { Capa } from "@/capa/grafico";
 import { pedir, type Analisis as Datos, type Capas, type Seleccion, type Tendencia } from "@/lib/api";
 import { siNo, useGuardado } from "@/lib/guardado";
 
@@ -29,14 +28,13 @@ const resumen = ({ temporalidad, direccion, fuerza }: Tendencia) =>
     ? `${temporalidad} ${direccion} (${fuerza!.toLocaleString("es", { signDisplay: "exceptZero" })})`
     : `${temporalidad} sin datos`;
 
-export function useAnalisis(seleccion: Seleccion | undefined, serie: RefObject<ISeriesApi<"Candlestick"> | null>) {
+export function useAnalisis(seleccion: Seleccion | undefined, capa: RefObject<Capa | null>) {
   const [datos, setDatos] = useState<Datos>();
   const [fallo, setFallo] = useState(false);
   const [capas, setCapas] = useGuardado<Capas>("zentora-capas", { zonas: true, barridas: true }, (c) => {
     const { zonas, barridas } = c as Partial<Capas>;
     return siNo(zonas) && siNo(barridas);
   });
-  const dibujos = useRef<{ serie: ISeriesApi<"Candlestick">; capa: ReturnType<typeof crearDibujos> }>(null);
 
   useEffect(() => {
     setDatos(undefined); // Nunca se dejan los dibujos de otro mercado o temporalidad.
@@ -65,11 +63,8 @@ export function useAnalisis(seleccion: Seleccion | undefined, serie: RefObject<I
   }, [seleccion]);
 
   useEffect(() => {
-    if (!serie.current) return;
-    // Si el gráfico se ha vuelto a crear, la capa anterior apunta a una serie que ya no está.
-    if (dibujos.current?.serie !== serie.current) dibujos.current = { serie: serie.current, capa: crearDibujos(serie.current) };
-    dibujos.current.capa.pintar(datos?.dibujos ?? [], capas);
-  }, [datos, capas, serie]);
+    capa.current?.zonas.pintar(datos?.dibujos ?? [], capas);
+  }, [datos, capas, capa]);
 
   const tendencia = datos ? datos.tendencia.map(resumen).join(" · ") : fallo ? "sin datos" : "calculando…";
   const barridas = useMemo(
