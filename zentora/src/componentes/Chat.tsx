@@ -539,11 +539,10 @@ export default function Chat({
             <SendHorizontal size={20} aria-hidden />
           </Button>
         </form>
-        <p className="suave">
+        <p className="suave legal">
           {texto.length >= AVISAR_DESDE && `${texto.length} de ${PREGUNTA_MAXIMA}. `}
           {AVISO_PRIVACIDAD}
-          {cuenta && " Zentora guarda tus preguntas y respuestas."}
-          {!dictado.disponible && " Este navegador no permite dictar."}
+          {cuenta && " El chat se guarda."}
         </p>
       </div>
     </div>

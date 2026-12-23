@@ -1277,6 +1277,11 @@ button {
   color: var(--zona);
 }
 
+.redactar .legal {
+  font-size: var(--t12);
+  text-align: center;
+}
+
 .campos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

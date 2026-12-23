@@ -3,7 +3,7 @@ import type { DibujoChat, Operacion, PasoChat, RespuestaChat, Seleccion } from "
 import type { Punto, TipoTrazo, Trazo } from "@/lib/trazos";
 
 export const PREGUNTA_MAXIMA = 500;
-export const AVISO_PRIVACIDAD = "No escribas datos personales: el proveedor gratuito puede usar lo que escribas.";
+export const AVISO_PRIVACIDAD = "No escribas datos personales.";
 // Los mismos límites que aplica la API: si la interfaz se pasa, la API rechaza la petición.
 const HISTORIAL_MENSAJES = 8;
 const HISTORIAL_TEXTO = 1500;
