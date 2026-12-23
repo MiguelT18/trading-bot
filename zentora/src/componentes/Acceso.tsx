@@ -73,6 +73,7 @@ function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Us
       const { usuario } = await enviar<{ usuario: Usuario }>("/api/sesion", {
         usuario: datos.get("usuario"),
         contrasena: datos.get("contrasena"),
+        recordar: datos.has("recordar"),
       });
       alEntrar(usuario);
     } catch (fallo) {
@@ -122,6 +123,10 @@ function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Us
             {ver ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
           </button>
         </div>
+        <label className="recordar">
+          <input type="checkbox" name="recordar" />
+          Recordarme en este equipo durante 30 días
+        </label>
         {error && (
           <p className="error" role="alert">
             {error}

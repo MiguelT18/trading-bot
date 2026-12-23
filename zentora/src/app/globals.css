@@ -1943,6 +1943,25 @@ button {
   text-align: center;
 }
 
+.acceso .recordar {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--toque);
+  color: var(--texto);
+  font-size: var(--t14);
+  cursor: pointer;
+}
+
+.acceso .recordar input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  flex: none;
+}
+
 .acceso .principal:disabled {
   opacity: 0.5;
   cursor: default;

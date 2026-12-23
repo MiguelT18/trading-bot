@@ -7,6 +7,7 @@ import urllib.error
 import pytest
 
 from nexa.cuenta import perfil
+from nexa.cuenta.recordadas import Recordadas
 from nexa.cuenta.registro import Registro, leer_operacion
 from nexa.cuenta.sesiones import DURACION, Sesiones
 from nexa.cuenta.supabase import ErrorCuenta, Supabase
@@ -156,3 +157,24 @@ def test_sin_las_tablas_se_dice_que_falta_la_migracion():
     with pytest.raises(ErrorCuenta, match="0003_perfil.sql") as fallo:
         Supabase(URL, CLAVE_PUBLICA, sin_tabla).leer("chats", "token")
     assert fallo.value.estado == 503
+
+
+def test_la_sesion_recordada_sigue_tras_reiniciar_y_salir_la_olvida(falso, ahora, tmp_path):
+    archivo = tmp_path / "sesiones.json"
+    nuevas = lambda: Sesiones(Supabase(URL, CLAVE_PUBLICA, falso), lambda: ahora[0], Recordadas(archivo))
+    recordada, _ = nuevas().entrar("e000001", "Abcd-111", recordar=True)
+    otra, _ = nuevas().entrar("e000002", "Efgh-222")
+    guardado = archivo.read_text(encoding="utf-8")
+    assert recordada not in guardado and "Abcd" not in guardado and "tk-" not in guardado
+
+    reiniciada = nuevas()
+    assert reiniciada.de(recordada).usuario == "e000001" and reiniciada.de(otra) is None
+    reiniciada.salir(recordada)
+    assert nuevas().de(recordada) is None
+
+
+def test_la_sesion_recordada_tambien_caduca(falso, ahora, tmp_path):
+    nuevas = lambda: Sesiones(Supabase(URL, CLAVE_PUBLICA, falso), lambda: ahora[0], Recordadas(tmp_path / "s.json"))
+    identificador, _ = nuevas().entrar("e000001", "Abcd-111", recordar=True)
+    ahora[0] += DURACION
+    assert nuevas().de(identificador) is None

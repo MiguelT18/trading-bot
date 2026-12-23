@@ -25,8 +25,9 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     respuesta.py                  Lo que contesta el modelo, validado: pasos con texto y dibujos que citan niveles que Nexa calculó (E7.4, E7.3-d).
   cuenta/                         Acceso con Supabase, registro de chats y operaciones de cada trader y su perfil (E7.8 y E12.1, DEC-072).
     perfil.py                     El perfil del trader: cuentas sencillas sobre lo que ha guardado y preguntado. Describe, no predice (E12.1).
+    recordadas.py                 Las sesiones que se pidió recordar, en un archivo fuera del proyecto para que sigan tras reiniciar la API.
     registro.py                   Lo que se guarda de cada persona: sus preguntas al chat y las operaciones que decide apuntar (E12.1).
-    sesiones.py                   Las sesiones abiertas, en memoria: al navegador solo va un identificador, nunca los tokens de Supabase.
+    sesiones.py                   Las sesiones abiertas: al navegador solo va un identificador, nunca los tokens de Supabase.
     supabase.py                   La API de Supabase con la clave pública y el token de cada persona: nunca con la clave de servicio (DEC-072).
   laboratorio/                    Laboratorio: backtest, calibración y medidas de ventaja.
     azar.py                       Referencia al azar: las mismas operaciones, con la misma frecuencia, stop, objetivo y costes.

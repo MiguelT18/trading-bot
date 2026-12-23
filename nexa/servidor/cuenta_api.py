@@ -6,6 +6,7 @@ from http import HTTPStatus
 from http.cookies import CookieError, SimpleCookie
 from pathlib import Path
 
+from nexa.cuenta.recordadas import Recordadas, archivo_de_sesiones
 from nexa.cuenta.registro import Registro, leer_operacion
 from nexa.cuenta.sesiones import DURACION, Sesion, Sesiones
 from nexa.cuenta.supabase import ErrorCuenta, Supabase
@@ -20,8 +21,10 @@ RUTAS_POST = (
 )
 
 
-def galleta(identificador: str, segundos: int = DURACION) -> str:
-    return f"{COOKIE}={identificador}; HttpOnly; SameSite=Strict; Path=/api; Max-Age={segundos}"
+def galleta(identificador: str, segundos: int | None = DURACION) -> str:
+    """Sin segundos, el navegador la borra al cerrarse."""
+    duracion = "" if segundos is None else f"; Max-Age={segundos}"
+    return f"{COOKIE}={identificador}; HttpOnly; SameSite=Strict; Path=/api{duracion}"
 
 
 def identificador(cabecera: str | None) -> str | None:
@@ -33,8 +36,8 @@ def identificador(cabecera: str | None) -> str | None:
 
 
 class Cuenta:
-    def __init__(self, supabase: Supabase):
-        self.sesiones, self.registro = Sesiones(supabase), Registro(supabase)
+    def __init__(self, supabase: Supabase, recordadas: Recordadas | None = None):
+        self.sesiones, self.registro = Sesiones(supabase, recordadas=recordadas), Registro(supabase)
 
     @classmethod
     def de_env(cls, archivo: Path = Path(".env")) -> "Cuenta | None":
@@ -42,7 +45,7 @@ class Cuenta:
         valores = leer_env(archivo, VARIABLES, entorno=False)
         if not all(valores.get(v) for v in VARIABLES):
             return None
-        return cls(Supabase(*(valores[v] for v in VARIABLES)))
+        return cls(Supabase(*(valores[v] for v in VARIABLES)), Recordadas(archivo_de_sesiones()))
 
     def sesion(self, cabecera: str | None) -> Sesion:
         sesion = self.sesiones.de(identificador(cabecera))
@@ -72,8 +75,10 @@ def atender(
             if not isinstance(datos, dict):
                 raise ErrorCuenta("El cuerpo debe ser un objeto JSON.", 400)
         if ruta == "/api/sesion":
-            nuevo, sesion = cuenta.sesiones.entrar(datos.get("usuario"), datos.get("contrasena"))
-            return HTTPStatus.OK, {"usuario": {"usuario": sesion.usuario, "nombre": sesion.nombre}}, galleta(nuevo)
+            recordar = datos.get("recordar") is True
+            nuevo, sesion = cuenta.sesiones.entrar(datos.get("usuario"), datos.get("contrasena"), recordar)
+            cuerpo_nuevo = {"usuario": {"usuario": sesion.usuario, "nombre": sesion.nombre}}
+            return HTTPStatus.OK, cuerpo_nuevo, galleta(nuevo, DURACION if recordar else None)
         if ruta == "/api/sesion/salir":
             cuenta.sesiones.salir(identificador(cookie))
             return HTTPStatus.OK, {}, galleta("", 0)

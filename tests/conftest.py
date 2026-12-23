@@ -10,6 +10,12 @@ CUPO_REAL = (Path(__file__).parents[1] / "datos" / "chat" / "cupo.json").resolve
 
 
 @pytest.fixture(autouse=True)
+def sesiones_temporales(tmp_path, monkeypatch):
+    """Ninguna prueba toca las sesiones recordadas del equipo."""
+    monkeypatch.setenv("NEXA_SESIONES", str(tmp_path / "sesiones_de_prueba.json"))
+
+
+@pytest.fixture(autouse=True)
 def cupo_temporal(tmp_path, monkeypatch):
     """Desvía el cupo y falla si algo de la prueba intenta escribir el real.
 

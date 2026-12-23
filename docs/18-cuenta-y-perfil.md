@@ -24,8 +24,12 @@ es antes de spread, swap y comisiones.
 la API en marcha es anterior a las cuentas, la pantalla de acceso lo dice y no deja entrar; `POST /api/chat` responde 503.
 
 ## Seguridad
-- La app solo habla con la API de Nexa. Los tokens de Supabase se quedan en la memoria de Python; el navegador recibe una
-  cookie `HttpOnly` y `SameSite=Strict` con un identificador al azar. Al reiniciar la API hay que volver a entrar.
+- La app solo habla con la API de Nexa. El navegador recibe una cookie `HttpOnly` y `SameSite=Strict` con un
+  identificador al azar, nunca los tokens de Supabase.
+- **Sin «Recordarme»**, la cookie se borra al cerrar el navegador y al reiniciar la API hay que volver a entrar.
+- **Con «Recordarme»** se dura 30 días **(supuesto)**, también tras reiniciar: Nexa guarda el token de renovación (no la
+  contraseña) en `%LOCALAPPDATA%\Zentora\sesiones.json`, fuera del repositorio y de OneDrive. Quien pueda leer los
+  archivos de tu usuario de Windows podría usarlo: no la marques en un equipo compartido. «Cerrar sesión» lo borra.
 - Nexa usa la clave pública y el token de cada persona: las reglas por fila (RLS) solo dejan ver lo propio.
 - Tras 5 entradas fallidas en un minuto hay que esperar.
 - El chat, las operaciones y el perfil exigen sesión en la API. Las velas y la ficha no la exigen en la API, pero la app

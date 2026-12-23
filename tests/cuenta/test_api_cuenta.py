@@ -141,3 +141,10 @@ def test_las_cuentas_solo_se_activan_con_las_dos_variables_de_env(tmp_path, monk
     env.write_text(f"SUPABASE_URL={URL}\nSUPABASE_ANON_KEY=sb_secret_x\n", encoding="utf-8")
     with pytest.raises(ValueError, match="pública"):
         Cuenta.de_env(env)
+
+
+def test_solo_con_recordar_la_cookie_dura_mas_que_el_navegador(montar):
+    url, _, _ = montar()
+    datos = {"usuario": "e000001", "contrasena": "Abcd-111"}
+    assert "Max-Age" not in pedir(url, "/api/sesion", datos)[2]
+    assert "Max-Age=2592000" in pedir(url, "/api/sesion", {**datos, "recordar": True})[2]
