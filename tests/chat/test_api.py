@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from nexa.chat import contexto
 from nexa.chat.cupo import Cupo
 from nexa.chat.modelo import Ajustes, Chat
 from nexa.servidor import api as servidor
@@ -307,3 +308,11 @@ def test_los_dibujos_del_trader_llegan_al_modelo_y_los_mal_formados_no(montar):
                  [{"tipo": "horizontal", "puntos": [{"hora": 1, "precio": -2}]}], "x", [{**suyo, "tipo": []}],
                  [{"tipo": "horizontal", "puntos": [{"hora": 10**400, "precio": 1}]}]):
         assert publicar(url, pregunta(dibujos=malo))[0] == 400, malo
+
+
+def test_las_instrucciones_no_hacen_hablar_de_programas_al_trader():
+    reglas, peticion = contexto.mensajes("¿Qué ves?", [], "{}")
+    assert "no «el programa muestra" in reglas["content"]
+    assert reglas["content"].lower().count("programa") == 2  # La prohibición y su ejemplo.
+    assert "programa" not in peticion["content"]
+
