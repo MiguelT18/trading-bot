@@ -110,16 +110,13 @@ indicadores (E7.17) quedan para después.
    guardar por mercado, con ratón y con el dedo.
 3. **Indicadores (E7.17):** primero medias y RSI; después MACD y Bollinger. Solo para ver y explicar: **nunca son señal de
    entrada** (DEC-042).
-4. **Dibujos con Nexa (E7.18):** Nexa lee los dibujos del trader y los comenta en el chat, y el trader puede mover los de
-   Nexa.
+4. **Dibujos con Nexa (E7.18), hecha salvo mover los de Nexa, que se copian a los del trader:** Nexa lee los dibujos del trader y los comenta en el chat, y el trader puede mover los de
+   Nexa copiándolos a los suyos.
 5. **Otras herramientas (E7.19):** Fibonacci y las demás, solo si hacen falta.
 
 ### Por decidir
 - Los dibujos se guardan en el navegador **(provisional)**; guardarlos en Nexa queda por decidir.
-- Cómo se distingue un dibujo de Nexa que el trader ha movido: su precio ya no es el que calculó el programa **(supuesto)**:
-  pasa a ser del trader y Nexa lo comenta como tal.
-- E7.18 envía los dibujos al proveedor del chat: hay que ampliar la lista de campos que acepta `/api/chat` y el aviso de
-  [privacidad](#privacidad).
+- Un dibujo de Nexa que el trader copia y mueve pasa a ser suyo, y Nexa lo comenta como tal **(provisional)**.
 
 ## Cómo está hecho
 ```
@@ -175,7 +172,8 @@ Las claves las crea y las pone Miguel; basta una para que el chat funcione.
 tiene nivel gratuito: Nexa usa ese directamente. También se permite `gemini-3.8-flash`, el Flash más nuevo.
 
 ### Privacidad
-- Se envían el mercado, las medidas, la pregunta y el historial del chat; nunca claves, saldo ni datos de la cuenta.
+- Se envían el mercado, las medidas, la pregunta, el historial del chat y los dibujos del trader (tipo, precios y horas);
+  nunca claves, saldo ni datos de la cuenta.
 - Las claves solo se leen de `.env` (una variable del sistema no vale), en cada pregunta; no salen de Python ni se registran.
 - **Gemini gratuito** [usa lo que recibe para mejorar sus productos](https://ai.google.dev/gemini-api/terms) y puede leerlo
   una persona; un proveedor de OpenRouter gratuito puede guardarlo. Groq dice no conservarlo ni entrenar con ello. El chat

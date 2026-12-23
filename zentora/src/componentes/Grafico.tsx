@@ -319,7 +319,7 @@ export default function Grafico() {
                 recienQuitada={retirada}
               />
             ),
-            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} />,
+            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} decimales={mercado?.decimales ?? 2} />,
             ajustes: (
               <Ajustes
                 modelos={opciones?.modelos_chat ?? []}

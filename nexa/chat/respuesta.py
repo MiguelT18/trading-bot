@@ -114,6 +114,29 @@ def _de_los_precios(texto: str, citables: dict[str, dict], decimales: int, ultim
     return encontrados[:MAXIMO_DIBUJOS]
 
 
+def _sin_ids(texto: str, citables: dict[str, dict], decimales: int) -> str:
+    """Los ids son para el programa: si el modelo los escribe, se cambian por el precio o por «tu dibujo»."""
+    for id_, nivel in sorted(citables.items(), key=lambda par: -len(par[0])):
+        if "_" not in id_:  # «entrada» y «stop» son palabras corrientes.
+            continue
+        if id_.startswith("tuyo_"):
+            nombre = "tu dibujo"
+        elif id_.startswith("linea_"):
+            nombre = "la línea de " + id_.removeprefix("linea_").replace("maximos", "máximos").replace("minimos", "mínimos")
+        elif id_.startswith("tramo_"):
+            nombre = "la " + id_.removeprefix("tramo_")
+        elif id_ == "precio_actual":
+            nombre = "el precio actual"
+        else:
+            nombre = f"{nivel['precio']:,.{decimales}f}".translate(str.maketrans(",.", ".,"))
+        # «zona_abajo_1 (46920.15)» se queda en el precio entre paréntesis.
+        texto = re.sub(rf"\b{id_}\b\s*\(([\d.,]+)\)", r"\1", texto)
+        if id_.startswith("tuyo_"):
+            texto = re.sub(rf"\s*\({id_}\)", "", texto)  # «Tu zona (tuyo_1)» ya lo dice.
+        texto = re.sub(rf"\b{id_}\b", nombre, texto)
+    return texto
+
+
 def interpretar(texto: str, citables: dict[str, dict], decimales: int) -> dict:
     """Pasos válidos si el JSON lo es; si no, solo el texto, sin dibujos."""
     ultimo = citables["precio_actual"]["precio"]
@@ -128,7 +151,7 @@ def interpretar(texto: str, citables: dict[str, dict], decimales: int) -> dict:
         validos = [_dibujo(d, citables, decimales, ultimo) for d in dibujos[:MAXIMO_DIBUJOS]] if isinstance(
             dibujos, list) else []
         hechos = [d for d in validos if d] or _de_los_precios(escrito, citables, decimales, ultimo)
-        pasos.append({"texto": escrito, "dibujos": hechos})
+        pasos.append({"texto": _sin_ids(escrito, citables, decimales), "dibujos": hechos})
     if pasos:
         return {"formato": "json", "pasos": pasos}
     escrito = _limpio(VALLA.sub("", texto), MAXIMO_SIN_FORMATO) or "No pude leer la respuesta del modelo."

@@ -64,11 +64,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | Tarea | Desde | Agente |
 |---|---|---|
 | E7.14 · Rediseño de la interfaz ([propuesta](17-rediseno-zentora.md): pantalla principal aprobada; chat hecho, espera a Miguel) | 2026-12-22 | Claude |
-| E7.15, E7.16, E7.24 y E7.18 · Capa propia, herramientas de dibujo y Nexa dibujando (pedido por Miguel; sin E7.17) | 2026-12-23 | Claude |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.15, E7.16, E7.24 y E7.18 · Capa propia, herramientas de dibujo y Nexa dibujando (sin E7.17) | Pedido de Miguel (2026-12-23). Dibujar líneas y zonas; nueve tipos de dibujo de Nexa sin precios inventados; copiar y comentar dibujos. Commits `refactor(grafico)`, `feat(grafico)` y `feat(chat)` | Reiniciar `python -m nexa servir`; en `zentora/`, `npm run dev`: botón «Dibujar» y pestaña «Nexa»; `python -m pytest`, `npm test` |
 | E7.4-g · Una zona no es un punto de entrada | Petición de Miguel: la leyenda de «Capas» y las reglas del chat lo dicen. Commit `fix(grafico)` | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; abrir «Capas» |
 | E7.20 a E7.23 · Pasos, ayudas, «Capas» y confirmación al quitar | Petición de Miguel. Commits `afd13d6`, `8aee80d`, `03e2e55`, `64d11c1` | En `zentora/`, `npm test`, `typecheck` y `build`; en la app, recorrer una respuesta y deshacer (Ctrl+Z), abrir las ayudas con ratón, teclado y toque, y quitar una operación con y sin pregunta |
 

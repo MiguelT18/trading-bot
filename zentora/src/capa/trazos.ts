@@ -1,11 +1,11 @@
 // Pinta los dibujos del trader y los pone y mueve con el ratón o el dedo.
 import type { IChartApi, ISeriesApi, ISeriesPrimitive, Time } from "lightweight-charts";
 
+import { xDeHora } from "@/capa/posicion";
 import type { Vela } from "@/lib/api";
 import { color } from "@/lib/tema";
 import {
   horaDeIndice,
-  indiceDeHora,
   tocado,
   TIPOS_TRAZO,
   type EnPantalla,
@@ -38,14 +38,7 @@ export function crearTrazos(api: IChartApi, serie: ISeriesApi<"Candlestick">, co
 
   const horas = () => (serie.data() as readonly Vela[]).map((v) => v.time);
 
-  // La librería solo sitúa posiciones enteras: entre dos velas se interpola.
-  function x(hora: number, lista: number[]) {
-    const indice = indiceDeHora(lista, hora);
-    const suelo = Math.floor(indice);
-    const izquierda = api.timeScale().logicalToCoordinate(suelo as never);
-    const derecha = api.timeScale().logicalToCoordinate((suelo + 1) as never);
-    return izquierda === null || derecha === null ? null : izquierda + (indice - suelo) * (derecha - izquierda);
-  }
+  const x = (hora: number, lista: number[]) => xDeHora(api, lista, hora);
 
   function enPantalla(trazo: Trazo, lista: number[]): EnPantalla | undefined {
     const [a, b = a] = trazo.puntos.map((p) => {

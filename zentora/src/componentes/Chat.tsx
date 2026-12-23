@@ -11,6 +11,7 @@ import {
   SendHorizontal,
   Square,
   Trash2,
+  CopyPlus,
   Undo2,
   WifiOff,
 } from "lucide-react";
@@ -24,8 +25,10 @@ import { type Operacion, type PasoChat, type RespuestaChat, type Seleccion } fro
 import {
   armarPeticion,
   AVISO_PRIVACIDAD,
+  copiables,
   dibujosHasta,
   limpiarRespuesta,
+  partirPrecios,
   PREGUNTA_MAXIMA,
   textoDeNexa,
   unirDictado,
@@ -33,6 +36,7 @@ import {
 } from "@/lib/chat";
 import { useConectado } from "@/lib/disposicion";
 import { esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
+import type { Punto, TipoTrazo, Trazo } from "@/lib/trazos";
 
 const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
 const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
@@ -75,15 +79,22 @@ export default function Chat({
   operacion,
   modelo,
   capa,
+  trazosPropios,
+  alCopiar,
+  decimales,
 }: {
   seleccion: Seleccion | undefined;
   operacion: Operacion | undefined;
   modelo: string;
   capa: RefObject<Capa | null>;
+  trazosPropios: readonly Trazo[];
+  alCopiar: (nuevos: { tipo: TipoTrazo; puntos: Punto[] }[]) => void;
+  decimales: number;
 }) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [recorrido, setRecorrido] = useState(RECORRIDO); // Por dónde va la última respuesta.
   const [texto, setTexto] = useState("");
+  const [copiado, setCopiado] = useState(""); // El paso que ya se ha copiado.
   const [pendiente, setPendiente] = useState(""); // La pregunta enviada que aún no tiene respuesta.
   const [error, setError] = useState<Fallo>();
   const [porAvisar, setPorAvisar] = useState(false); // Antes del primer dictado se dice a dónde va el audio.
@@ -97,6 +108,10 @@ export default function Chat({
   const ultimo = turnos.at(-1);
   const trazos = ultimo && recorrido.dibujos === "puestos" ? dibujosHasta(ultimo.pasos, recorrido.paso) : [];
   const clave = JSON.stringify([recorrido.vuelta, trazos]); // Se repinta solo si cambian los dibujos, no con cada letra.
+  const delPaso = ultimo?.pasos[recorrido.paso - 1]?.dibujos ?? [];
+  const suyos = copiables(delPaso);
+  const paso = `${turnos.length}-${recorrido.paso}`;
+  const precios = trazos.flatMap((d) => [d.precio, d.precio2, d.precio3].filter((p) => p !== undefined));
   const mandar = (accion: Accion) => setRecorrido((antes) => recorrer(antes, accion, ultimo?.pasos.length ?? 0));
 
   // Los precios y las zonas de un mercado no sirven en otro: se empieza de cero.
@@ -132,7 +147,7 @@ export default function Chat({
   );
 
   useEffect(() => {
-    capa.current?.nexa.pintar(trazos, recorrido.vuelta, ultimo?.pasos[recorrido.paso - 1]?.dibujos.length ?? 0);
+    capa.current?.nexa.pintar(trazos, recorrido.vuelta, delPaso.length);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `clave` ya representa a `trazos`.
   }, [clave, capa]);
 
@@ -176,7 +191,7 @@ export default function Chat({
     if (!sugerida) setTexto("");
     setError(undefined);
     try {
-      const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion, modelo), actual.signal);
+      const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion, modelo, trazosPropios), actual.signal);
       if (actual.signal.aborted) return;
       setTurnos((antes) => [
         ...antes,
@@ -216,7 +231,7 @@ export default function Chat({
         {turnos.length === 0 && !pendiente && (
           <div className="bienvenida">
             <p>Explico lo que se ve en el gráfico. No predigo ni recomiendo comprar o vender: decides tú.</p>
-            <p className="suave">Si hay una operación colocada, veo sus precios (nunca tu saldo).</p>
+            <p className="suave">Veo los precios de tu operación y de tus dibujos (nunca tu saldo).</p>
             <ul>
               {SUGERENCIAS.map((s) => (
                 <li key={s}>
@@ -249,7 +264,20 @@ export default function Chat({
                   {/* La clave hace que cada paso entre con su transición y que el lector de pantalla lo lea. */}
                   <p key={`${recorrido.vuelta}-${recorrido.paso}`} className="burbuja suya paso">
                     <span className="solo-lector">Nexa: </span>
-                    {turno.pasos[recorrido.paso - 1].texto}
+                    {partirPrecios(turno.pasos[recorrido.paso - 1].texto, precios, decimales).map((trozo, i) =>
+                      trozo.precio === undefined ? (
+                        trozo.texto
+                      ) : (
+                        <Button
+                          key={i}
+                          className="cifra"
+                          aria-label={`Señalar ${trozo.texto} en el gráfico`}
+                          onPress={() => capa.current?.nexa.destacar(trozo.precio!)}
+                        >
+                          {trozo.texto}
+                        </Button>
+                      ),
+                    )}
                   </p>
                   <div className="mandos" role="group" aria-label="Pasos de la explicación">
                     {turno.pasos.length > 1 && (
@@ -292,6 +320,19 @@ export default function Chat({
                         ) : (
                           <Trash2 size={18} />
                         )}
+                      </BotonIcono>
+                    )}
+                    {suyos.length > 0 && recorrido.dibujos === "puestos" && (
+                      <BotonIcono
+                        nombre={copiado === paso ? "Copiado a tus dibujos" : "Copiar a mis dibujos"}
+                        data-tope={copiado === paso || undefined}
+                        onPress={() => {
+                          if (copiado === paso) return;
+                          alCopiar(suyos);
+                          setCopiado(paso);
+                        }}
+                      >
+                        <CopyPlus size={18} />
                       </BotonIcono>
                     )}
                     {trazos.length > 0 && (

@@ -46,10 +46,13 @@ export type Capas = { zonas: boolean; barridas: boolean };
 
 // Chat (E7.4): cada dibujo cita un nivel que Nexa calculó; la interfaz nunca inventa precios.
 export type DibujoChat = {
-  tipo: "linea" | "flecha" | "texto";
+  tipo: "linea" | "zona" | "tendencia" | "flecha" | "velas" | "barrida" | "rango" | "riesgo" | "texto";
   nivel: string;
   precio: number;
   hora: number;
+  precio2?: number; // Otro borde, el segundo punto, el extremo o el stop, según el tipo.
+  hora2?: number;
+  precio3?: number; // El objetivo, en la caja de riesgo.
   lado: Lado;
   etiqueta: string;
 };

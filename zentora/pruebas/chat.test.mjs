@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { armarPeticion, dibujosHasta, limpiarRespuesta, recortarHistorial, textoDeNexa } = await import("../src/lib/chat.ts");
+const { armarPeticion, copiables, dibujosHasta, limpiarRespuesta, partirPrecios, recortarHistorial, textoDeNexa } = await import("../src/lib/chat.ts");
 
 const seleccion = { mercado: "EURUSD", temporalidad: "15m" };
 const operacion = { entrada: "1.2", stop: "1.19", objetivo: "1.23", lote: "0.1", saldo: "5000", riesgo: "1" };
@@ -81,4 +81,33 @@ test("lo dictado se añade a lo escrito y no pasa del máximo", async () => {
   assert.equal(unirDictado("Mira ", "el stop"), "Mira el stop");
   assert.equal(unirDictado("Mira ", "  "), "Mira ");
   assert.equal(unirDictado("x".repeat(499), "abc").length, PREGUNTA_MAXIMA);
+});
+
+test("los dibujos nuevos sin su segundo dato se descartan", () => {
+  const zona = { ...dibujo, tipo: "zona", precio2: 1.195 };
+  const linea = { ...dibujo, tipo: "tendencia", precio2: 1.2, hora2: 200 };
+  const respuesta = limpiarRespuesta({
+    pasos: [{ texto: "a", dibujos: [zona, linea, { ...zona, precio2: undefined }, { ...linea, hora2: "x" }, { ...dibujo, tipo: "circulo" }] }],
+  });
+  assert.deepEqual(respuesta.pasos[0].dibujos.map((d) => d.tipo), ["zona", "tendencia"]);
+});
+
+test("de los dibujos del trader van tipo y puntos, los diez últimos", () => {
+  const trazos = Array.from({ length: 12 }, (_, i) => ({ id: String(i), tipo: "horizontal", puntos: [{ hora: 1, precio: i + 1 }] }));
+  const cuerpo = armarPeticion(seleccion, "hola", [], undefined, undefined, trazos);
+  assert.equal(cuerpo.dibujos.length, 10);
+  assert.deepEqual(cuerpo.dibujos[0], { tipo: "horizontal", puntos: [{ hora: 1, precio: 3 }] });
+  assert.ok(!("dibujos" in armarPeticion(seleccion, "hola", [], undefined)));
+});
+
+test("solo se pueden pulsar los precios que están dibujados", () => {
+  const trozos = partirPrecios("Zona en 46.920,15, no 12; en 15m.", [46920.15], 2);
+  assert.deepEqual(trozos, [{ texto: "Zona en " }, { texto: "46.920,15", precio: 46920.15 }, { texto: ", no 12; en 15m." }]);
+  assert.equal(partirPrecios("En 1,19000.", [1.19], 5)[1].precio, 1.19);
+  assert.equal(partirPrecios("En 46920.15", [46920.15], 2)[1].precio, 46920.15);
+});
+
+test("se copian líneas, zonas y tendencias, no lo demás", () => {
+  const copias = copiables([dibujo, { ...dibujo, tipo: "zona", precio2: 1.2 }, { ...dibujo, tipo: "flecha" }]);
+  assert.deepEqual(copias.map((c) => [c.tipo, c.puntos.length]), [["horizontal", 1], ["zona", 2]]);
 });

@@ -721,6 +721,23 @@ button {
   outline-offset: 2px;
 }
 
+/* Un precio del texto que se puede señalar en el gráfico. */
+.burbuja .cifra {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acento);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.burbuja .cifra[data-focus-visible] {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
 /* Dibujar */
 
 .herramienta {

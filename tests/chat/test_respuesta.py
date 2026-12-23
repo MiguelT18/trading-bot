@@ -137,3 +137,10 @@ def test_sin_dibujos_se_marcan_los_niveles_que_nombra_el_texto():
          "tendencia": []}, None, {**ULTIMO, "close": 47000.0}, 2)
     for escrito in ("En 46.920,15 hay una zona.", "En 46920.15 hay una zona."):
         assert dibujos_de(texto=escrito, niveles=miles)[0]["nivel"] == "zona_abajo_1", escrito
+
+
+def test_los_ids_que_escriba_el_modelo_no_llegan_al_usuario():
+    contestado = json.dumps({"pasos": [{"texto": "Mira zona_abajo_1 (99.50), zona_abajo_1, tuyo_1, linea_maximos y el stop."}]})
+    texto = respuesta.interpretar(contestado, AMPLIOS, 2)["pasos"][0]["texto"]
+    assert texto == "Mira 99.50, 99,50, tu dibujo, la línea de máximos y el stop."
+    assert AMPLIOS["linea_maximos"]["direccion"] == "baja"

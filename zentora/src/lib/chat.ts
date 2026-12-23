@@ -1,5 +1,6 @@
 // Lógica del chat sin React: qué se le envía a Nexa y qué se acepta de vuelta (E7.4).
 import type { DibujoChat, Operacion, PasoChat, RespuestaChat, Seleccion } from "@/lib/api";
+import type { Punto, TipoTrazo, Trazo } from "@/lib/trazos";
 
 export const PREGUNTA_MAXIMA = 500;
 export const AVISO_PRIVACIDAD = "No escribas datos personales: el proveedor gratuito puede usar lo que escribas.";
@@ -7,6 +8,7 @@ export const AVISO_PRIVACIDAD = "No escribas datos personales: el proveedor grat
 const HISTORIAL_MENSAJES = 8;
 const HISTORIAL_TEXTO = 1500;
 const HISTORIAL_TOTAL = 6000;
+const DIBUJOS_MAXIMOS = 10;
 
 export type Mensaje = { rol: "usuario" | "nexa"; texto: string };
 
@@ -33,6 +35,7 @@ export function armarPeticion(
   historial: Mensaje[],
   operacion?: Operacion,
   modelo?: string,
+  trazos: readonly Trazo[] = [],
 ) {
   const entrada = positivo(operacion?.entrada);
   const stop = positivo(operacion?.stop);
@@ -44,13 +47,16 @@ export function armarPeticion(
     pregunta: pregunta.trim(),
     historial: recortarHistorial(historial),
     ...(modelo ? { modelo } : {}), // Sin modelo, Nexa usa el automático.
+    // Los últimos dibujos del trader, para que Nexa pueda comentarlos.
+    ...(trazos.length ? { dibujos: trazos.slice(-DIBUJOS_MAXIMOS).map(({ tipo, puntos }) => ({ tipo, puntos })) } : {}),
     ...(entrada && stop
       ? { operacion: { entrada, stop, ...(objetivo ? { objetivo } : {}), ...(lote ? { lote } : {}) } }
       : {}),
   };
 }
 
-const TIPOS = ["linea", "flecha", "texto"];
+const TIPOS = ["linea", "zona", "tendencia", "flecha", "velas", "barrida", "rango", "riesgo", "texto"];
+const CON_SEGUNDO = ["zona", "tendencia", "velas", "barrida", "rango", "riesgo"]; // Sin su segundo dato no se pintan.
 const numero = (valor: unknown): valor is number => typeof valor === "number" && Number.isFinite(valor);
 
 function dibujoValido(crudo: unknown): crudo is DibujoChat {
@@ -63,8 +69,42 @@ function dibujoValido(crudo: unknown): crudo is DibujoChat {
     numero(d.precio) &&
     numero(d.hora) &&
     (d.lado === "abajo" || d.lado === "arriba") &&
-    typeof d.etiqueta === "string"
+    typeof d.etiqueta === "string" &&
+    (!CON_SEGUNDO.includes(d.tipo as string) || numero(d.precio2)) &&
+    (d.tipo !== "tendencia" || numero(d.hora2))
   );
+}
+
+/** El texto partido por los precios que coinciden con algo dibujado, para poder pulsarlos. */
+export function partirPrecios(texto: string, precios: readonly number[], decimales: number) {
+  const trozos: { texto: string; precio?: number }[] = [];
+  const igual = 10 ** -decimales / 2;
+  let desde = 0;
+  for (const cifra of texto.matchAll(/\d+(?:[.,]\d+)*/g)) {
+    let limpia = cifra[0];
+    // «46.920,15» o «46920.15»: con coma decimal, los puntos son de millar.
+    if (limpia.includes(",") || /^(\d{1,3}(\.\d{3}){2,}|\d{2,3}\.\d{3})$/.test(limpia)) {
+      limpia = limpia.replaceAll(".", "").replace(",", ".");
+    }
+    const precio = precios.find((p) => Math.abs(p - Number(limpia)) < igual);
+    if (precio === undefined) continue;
+    if (cifra.index > desde) trozos.push({ texto: texto.slice(desde, cifra.index) });
+    trozos.push({ texto: cifra[0], precio });
+    desde = cifra.index + cifra[0].length;
+  }
+  if (desde < texto.length) trozos.push({ texto: texto.slice(desde) });
+  return trozos;
+}
+
+/** Lo que el trader puede hacer suyo de un paso: líneas, zonas y líneas de tendencia. */
+export function copiables(dibujos: readonly DibujoChat[]): { tipo: TipoTrazo; puntos: Punto[] }[] {
+  return dibujos.flatMap((d): { tipo: TipoTrazo; puntos: Punto[] }[] => {
+    const primero = { hora: d.hora, precio: d.precio };
+    if (d.tipo === "linea") return [{ tipo: "horizontal", puntos: [primero] }];
+    if (d.tipo === "zona") return [{ tipo: "zona", puntos: [primero, { hora: d.hora, precio: d.precio2! }] }];
+    if (d.tipo === "tendencia") return [{ tipo: "tendencia", puntos: [primero, { hora: d.hora2!, precio: d.precio2! }] }];
+    return [];
+  });
 }
 
 /** Acepta solo la forma esperada; null si la respuesta no se puede mostrar. Los dibujos raros se descartan. */

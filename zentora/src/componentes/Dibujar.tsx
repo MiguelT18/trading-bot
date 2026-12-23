@@ -25,6 +25,7 @@ import {
 const ICONOS = { horizontal: Minus, tendencia: TrendingUp, zona: RectangleHorizontal };
 const VACIA: Historia = { trazos: [], pasados: [] };
 const clave = (mercado: string) => `zentora-dibujos:${mercado}`;
+const nuevoId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
 export function useDibujos(mercado: string | undefined, capa: RefObject<Capa | null>) {
   const [guardado, setGuardado] = useState<{ mercado?: string; historia: Historia }>({ historia: VACIA });
@@ -55,7 +56,7 @@ export function useDibujos(mercado: string | undefined, capa: RefObject<Capa | n
 
   const poner = (tipo: TipoTrazo, puntos: Punto[]) => {
     if (puntos.length !== TIPOS_TRAZO[tipo].puntos) return;
-    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const id = nuevoId();
     cambiar({ accion: "poner", trazo: { id, tipo, puntos } });
     setHerramienta(undefined);
     setElegido(id);
@@ -99,7 +100,8 @@ export function useDibujos(mercado: string | undefined, capa: RefObject<Capa | n
     elegir: setElegido,
     cambiar,
     ponerSinPuntero: () => herramienta && poner(herramienta, puntosDePartida(herramienta, capa.current?.velas() ?? [])),
-    copiar: (nuevos: { tipo: TipoTrazo; puntos: Punto[] }[]) => nuevos.forEach((t) => poner(t.tipo, t.puntos)),
+    copiar: (nuevos: { tipo: TipoTrazo; puntos: Punto[] }[]) =>
+      nuevos.forEach((t) => cambiar({ accion: "poner", trazo: { ...t, id: nuevoId() } })),
   };
 }
 

@@ -26,7 +26,10 @@ Cómo explicar:
 4) la operación, solo si hay una colocada, 5) qué vigilar.
 - En «qué vigilar» nombra niveles que mirar, sin decir hacia dónde irá el precio.
 - Si los datos no bastan para algo, dilo.
-- Los dibujos del trader (ids «tuyo_…») son suyos: coméntalos como tales, sin darlos por buenos ni por malos.
+- En "texto" y "etiqueta" no escribas ids (zona_abajo_1, tuyo_1…): di «la zona de abajo», «tu línea» o el precio.
+- linea_maximos y linea_minimos solo unen dos giros: di si suben o bajan según su "direccion". No son la tendencia.
+- Los dibujos del trader (ids «tuyo_…») son suyos: di dónde quedan respecto al precio y las zonas, sin suponer qué \
+  significan ni darlos por buenos o malos.
 
 Formato: responde SOLO con un objeto JSON, sin texto fuera de él y sin bloques de código:
 {"pasos": [{"texto": "...", "dibujos": [{"tipo": "zona", "nivel": "zona_abajo_1", "etiqueta": "..."}]}]}
@@ -89,7 +92,9 @@ def niveles(
             lista[f"tramo_{e['sentido']}"] = con_puntos("tramo", e["puntos"])
         else:
             id_ = "linea_maximos" if e["lado"] == "arriba" else "linea_minimos"
-            lista[id_] = con_puntos("tendencia", e["puntos"], lado=e["lado"])
+            antes, despues = (p["precio"] for p in e["puntos"])
+            direccion = "sube" if despues > antes else "baja" if despues < antes else "plana"
+            lista[id_] = con_puntos("tendencia", e["puntos"], lado=e["lado"], direccion=direccion)
     for n, d in enumerate(suyos, 1):
         puntos = sorted(d["puntos"], key=lambda p: p["hora"] if d["tipo"] == "tendencia" else p["precio"])
         if d["tipo"] == "tendencia":

@@ -98,6 +98,11 @@ Se mueven enteros o por un extremo; el elegido muestra sus precios para escribir
 Ctrl+Z y Escape). Se guardan en este navegador, por mercado **(provisional: falta que Miguel lo confirme)**; el deshacer
 dura hasta recargar o cambiar de mercado.
 
+### Lo que dibuja Nexa
+El paso que se lee se pinta entero; los anteriores quedan tenues y sin rótulos. Si lo que explica está fuera de la vista,
+el gráfico se desplaza hasta ello y vuelve después, igual al avanzar que al retroceder. Los precios del texto se pulsan
+para señalarlos, y «Copiar a mis dibujos» convierte en tuyos las líneas, zonas y tendencias del paso.
+
 ### Lo que se recuerda
 En el navegador quedan el mercado, la pregunta antes de quitar, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo
 del chat y si las opciones avanzadas están abiertas. La operación y la conversación no se guardan.
