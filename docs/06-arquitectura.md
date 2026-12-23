@@ -17,6 +17,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     medidas.py                    Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas.
     senales.py                    Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
   chat/                           El chat de Nexa: conexión con el modelo de lenguaje, contexto que se le envía y respuesta validada (E7.4).
+    cifras.py                     Los precios que un texto puede estar nombrando.
     contexto.py                   Lo que Nexa le cuenta al modelo: reglas fijas y números ya calculados por el programa (E7.4, E7.3-d).
     cupo.py                       Cupo gratuito de cada proveedor del chat: por minuto, por día y pausa tras un 429 (E7.4-e, DEC-067).
     modelo.py                     Conexión con el modelo de lenguaje del chat: tres proveedores gratuitos, en orden y con cupo propio (DEC-067).

@@ -6,6 +6,8 @@ Nunca van el saldo, las claves ni datos de la cuenta: solo mercado, medidas del 
 import json
 from datetime import UTC, datetime
 
+from nexa.chat.cifras import nombrados
+
 REGLAS = """Eres Nexa, el asistente de Zentora, una app de gráficos. Ayudas a entender lo que se ve en el gráfico.
 
 Reglas:
@@ -30,6 +32,9 @@ Cómo explicar:
 - linea_maximos y linea_minimos unen dos máximos o dos mínimos: di si suben o bajan según su "direccion". No son la \
 tendencia.
 - La tendencia es solo la que da el programa: no la confirmes, refuerces ni discutas combinando las líneas.
+- Los ids «dicho_…» son precios que nombra el trader y que están en una vela del gráfico: señálalos.
+- Si pregunta por un precio que no está en «niveles», di que no lo tienes marcado y que puede trazarlo con «Dibujar». \
+No hables de algoritmos ni de cómo se eligen los niveles.
 - Los dibujos del trader (ids «tuyo_…») son suyos: di dónde quedan respecto al precio y las zonas, sin suponer qué \
   significan ni darlos por buenos o malos.
 
@@ -54,6 +59,7 @@ Ejemplos de paso (los ids deben existir en DATOS):
 "zona_arriba_1"}]}
 {"texto": "La línea de los máximos baja.", "dibujos": [{"tipo": "tendencia", "nivel": "linea_maximos"}]}"""
 
+MAXIMO_DICHOS = 3
 ETIQUETAS = {"zona": "Zona", "barrida": "Barrida", "entrada": "Entrada", "stop": "Stop", "objetivo": "Objetivo",
              "precio": "Precio", "tendencia": "Línea", "tramo": "Tramo", "dibujo": "Tu dibujo"}
 
@@ -113,19 +119,33 @@ def niveles(
     return lista
 
 
+def dichos(pregunta: str, velas: list[dict], citables: dict[str, dict], decimales: int) -> dict[str, dict]:
+    """Los precios de la pregunta que son de una vela (apertura, máximo, mínimo o cierre) y aún no tienen id."""
+    buscados = nombrados(pregunta, decimales) - {round(n["precio"], decimales) for n in citables.values()}
+    encontrados = {}
+    for vela in reversed(velas):  # La vela más reciente que lo tocó.
+        for campo in ("high", "low", "close", "open"):
+            precio = round(vela[campo], decimales)
+            if precio in buscados and len(encontrados) < MAXIMO_DICHOS:
+                buscados.discard(precio)
+                encontrados[f"dicho_{len(encontrados) + 1}"] = {"tipo": "precio", "precio": precio, "hora": vela["time"]}
+    return encontrados
+
+
 def datos(
     mercado: str, temporalidad: str, decimales: int, ultimo: dict, analisis: dict, operacion: dict | None,
-    ficha: dict | None, suyos: tuple[dict, ...] = (),
+    ficha: dict | None, suyos: tuple[dict, ...] = (), pregunta: str = "", velas: tuple[dict, ...] = (),
 ) -> tuple[str, dict[str, dict]]:
     """El texto DATOS para el modelo y los niveles que se podrán dibujar."""
     citables = niveles(analisis, operacion, ultimo, decimales, suyos)
+    citables |= dichos(pregunta, velas, citables, decimales)
     visibles = []
     for id_, n in citables.items():
         fila = {"id": id_, **{k: v for k, v in n.items() if k not in ("hora", "puntos", "margen")}}
         if "puntos" in n:
             del fila["precio"]
             fila["puntos"] = [{"precio": p["precio"], "hora_utc": _hora(p["hora"])} for p in n["puntos"]]
-        elif n["tipo"] in ("zona", "barrida"):
+        elif n["tipo"] in ("zona", "barrida") or id_.startswith("dicho_"):
             fila["hora_utc"] = _hora(n["hora"])
         visibles.append(fila)
     cuerpo = {

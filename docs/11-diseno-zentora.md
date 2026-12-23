@@ -80,7 +80,7 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   los demás giros de su lado; si no hay ninguno detrás, los dos últimos; giro = 8 velas a cada lado, `giro_lineas`;
   supuesto), y la mayor subida o bajada de las
   últimas 96 velas. Describen lo ocurrido, no predicen. También se citan los dibujos del trader (`tuyo_1`…, 10 como
-  mucho), que la petición manda en «dibujos».
+  mucho), que la petición manda en «dibujos», y los precios de la pregunta que sean de una vela (`dicho_1`…, 3).
 - **Cómo explica:** una idea por paso y en este orden: contexto y tendencia, zonas, qué pasó en ellas, la operación si
   la hay y qué vigilar; sin predecir ni recomendar, y diciendo cuándo los datos no bastan.
 - **La app** (`zentora/src/componentes/Chat.tsx`) pinta la respuesta como texto, nunca como HTML. El chat es una pestaña

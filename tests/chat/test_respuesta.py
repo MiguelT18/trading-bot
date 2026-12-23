@@ -193,3 +193,19 @@ def test_el_articulo_concuerda_al_quitar_un_id():
 def test_una_nota_suelta_no_basta_para_un_paso_sobre_la_tendencia():
     hechos = dibujos_de({"tipo": "texto", "nivel": "precio_actual"}, texto="La tendencia de 15 minutos es bajista.")
     assert [d["tipo"] for d in hechos] == ["tendencia", "texto"]
+
+
+def test_un_precio_de_la_pregunta_que_es_de_una_vela_se_puede_senalar():
+    velas = [{"time": 10, "open": 45000.0, "high": 45100.0, "low": 44900.0, "close": 45019.85},
+             {"time": 20, "open": 45019.85, "high": 45200.0, "low": 45010.0, "close": 45150.0}]
+    analisis = {"dibujos": [], "tendencia": []}
+    texto, citables = contexto.datos(
+        "BTCUSD", "15m", 2, velas[-1], analisis, None, None,
+        pregunta="¿No sube desde 45 019,85? ¿Y desde 12 345,00?", velas=velas,
+    )
+    assert citables["dicho_1"] == {"tipo": "precio", "precio": 45019.85, "hora": 20}
+    assert "dicho_2" not in citables and '"dicho_1"' in texto  # El que no es de ninguna vela no se ofrece.
+    contestado = json.dumps({"pasos": [{"texto": "Desde 45 019,85 subió."}]})
+    paso = respuesta.interpretar(contestado, citables, 2)["pasos"][0]
+    assert paso["texto"] == "Desde 45 019,85 subió."
+    assert [(d["tipo"], d["precio"], d["hora"]) for d in paso["dibujos"]] == [("linea", 45019.85, 20)]

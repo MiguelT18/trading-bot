@@ -3,6 +3,7 @@
 import json
 import re
 
+from nexa.chat.cifras import nombrados
 from nexa.chat.contexto import ETIQUETAS
 
 TIPOS = ("linea", "zona", "tendencia", "flecha", "velas", "barrida", "rango", "riesgo", "texto")
@@ -11,7 +12,6 @@ MAXIMO_DIBUJOS = 6  # Por paso.
 MAXIMO_TEXTO = 600
 MAXIMO_ETIQUETA = 30
 MAXIMO_SIN_FORMATO = 2000
-CIFRA = re.compile(r"\d+(?:[.,]\d+)*")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 VALLA = re.compile(r"^\s*```[a-zA-Z]*\s*|\s*```\s*$")
 
@@ -96,31 +96,15 @@ def _dibujo(crudo, citables: dict[str, dict], decimales: int, ultimo: float) -> 
             "etiqueta": etiqueta, **mas}
 
 
-def _lecturas(cifra: str) -> list[float]:
-    """Lo que puede valer: «46.920,15», «46920.15» o «150.250», que es un precio en yenes o un millar. Una fecha, nada."""
-    posibles = [cifra.replace(".", "").replace(",", ".")]
-    if "," not in cifra:
-        posibles.append(cifra)
-    numeros = []
-    for posible in posibles:
-        try:
-            numeros.append(float(posible))
-        except ValueError:
-            pass
-    return numeros
-
-
 def _de_los_precios(texto: str, citables: dict[str, dict], decimales: int, ultimo: float) -> list[dict]:
     """Si el modelo no dibuja nada, se marcan los niveles cuyo precio nombra el texto."""
-    nombrados = set()
-    for cifra in CIFRA.findall(texto):
-        nombrados.update(round(n, decimales) for n in _lecturas(cifra))
+    quedan = nombrados(texto, decimales)
     encontrados = []
     for id_, nivel in citables.items():
         precio = round(nivel["precio"], decimales)
-        if "puntos" in nivel or precio not in nombrados:
+        if "puntos" in nivel or precio not in quedan:
             continue
-        nombrados.discard(precio)  # Un dibujo por precio, aunque lo compartan dos niveles.
+        quedan.discard(precio)  # Un dibujo por precio, aunque lo compartan dos niveles.
         tipo = {"zona": "zona", "barrida": "barrida"}.get(nivel["tipo"], "linea")
         dibujo = _dibujo({"tipo": tipo, "nivel": id_}, citables, decimales, ultimo)
         encontrados.append(dibujo or _dibujo({"tipo": "linea", "nivel": id_}, citables, decimales, ultimo))

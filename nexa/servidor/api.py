@@ -143,7 +143,7 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
                 return self._json(HTTPStatus.BAD_GATEWAY, {"error": "Deriv no responde."})
             texto, citables = contexto.datos(
                 pregunta.mercado, pregunta.temporalidad, datos["decimales"], recientes[-1], analisis,
-                pregunta.operacion, calculada, pregunta.dibujos,
+                pregunta.operacion, calculada, pregunta.dibujos, pregunta.pregunta, recientes,
             )
             try:
                 contestada = chat.preguntar(
