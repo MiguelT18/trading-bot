@@ -293,3 +293,14 @@ def test_si_el_navegador_corta_la_conexion_no_se_imprime_un_error(montar, monkey
         urllib.request.urlopen(url + "/api/opciones", timeout=5)
     time.sleep(0.2)  # El hilo del servidor escribiría la traza después de cerrar.
     assert cortadas and "Traceback" not in capsys.readouterr().err
+
+
+def test_los_dibujos_del_trader_llegan_al_modelo_y_los_mal_formados_no(montar):
+    url, modelo = montar()
+    suyo = {"tipo": "tendencia", "puntos": [{"hora": 100, "precio": 1.5}, {"hora": 200, "precio": 1.6}]}
+    assert publicar(url, pregunta(dibujos=[suyo]))[0] == 200
+    enviado = json.dumps(modelo.enviados[-1], ensure_ascii=False)
+    assert "tuyo_1" in enviado and "línea de tendencia" in enviado
+    for malo in ([{**suyo, "nota": "x"}], [{"tipo": "circulo", "puntos": []}], [suyo] * 11,
+                 [{"tipo": "horizontal", "puntos": [{"hora": 1, "precio": -2}]}], "x"):
+        assert publicar(url, pregunta(dibujos=malo))[0] == 400, malo

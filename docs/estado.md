@@ -66,11 +66,14 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   1024 px, hoja inferior por debajo, selector propio sobre React Aria). Chat nuevo con dictado del navegador (DEC-071),
   pendiente de su visto bueno y probado solo con respuestas y voz simuladas. Sin revisar.
 - **Mejoras de Zentora (E7.20 a E7.23, en revisión):** pasos de Nexa con iconos, progreso y deshacer; ayudas en la
-  ficha; «Capas» condensada; confirmación al quitar una operación, con ajuste guardado. **E7.24** (explicaciones más
-  visuales) sin programar: espera que Miguel apruebe un ejemplo.
-- **Gráfico (DEC-069):** sin motor propio; capa de Zentora sobre Lightweight Charts. Primero el rediseño de la
-  interfaz (E7.14, que aprueba Miguel); el dibujo, los indicadores y lo demás (E7.15 a E7.19) están bloqueados
-  hasta entonces. Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).
+  ficha; «Capas» condensada; confirmación al quitar una operación, con ajuste guardado.
+- **Dibujo (E7.15 y E7.16, pedidas por Miguel el 2026-12-23, sin revisar):** capa propia en `zentora/src/capa/` y
+  herramientas de línea horizontal, línea de tendencia y zona, guardadas en este navegador por mercado **(provisional)**.
+  Probadas con ratón y dedo en un navegador sin pantalla; falta un teléfono real.
+- **Nexa y los dibujos (E7.24 y E7.18, en curso):** la API ya da nueve tipos de dibujo, sin precios inventados, y acepta
+  los del trader; falta que la app los pinte y los envíe. Hay que reiniciar `python -m nexa servir` para que se note.
+- **Gráfico (DEC-069):** sin motor propio, sobre Lightweight Charts. Los indicadores (E7.17) quedan para después.
+  Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).
 - **Chat de Nexa (E7.4-e, DEC-067):** `nexa/chat/modelo.py` prueba Gemini, OpenRouter y Groq, en ese orden y solo en sus
   niveles gratuitos (`chat` en `config.yaml`; claves solo de `.env`), con cupo propio por proveedor (`nexa/chat/cupo.py`), pausa
   tras un 429 y 60 s como máximo por pregunta ([detalle](11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067)). Las

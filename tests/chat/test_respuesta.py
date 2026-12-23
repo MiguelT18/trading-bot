@@ -78,3 +78,62 @@ def test_el_texto_nunca_se_interpreta_como_html():
     texto = '<img src=x onerror="alert(1)">'
     assert interpretar({"pasos": [{"texto": texto}]})["pasos"][0]["texto"] == texto  # Se pinta como texto en la app.
     assert interpretar("")["pasos"][0]["texto"] == "No pude leer la respuesta del modelo."
+
+
+ANALISIS_AMPLIO = {
+    **ANALISIS,
+    "dibujos": [{**d, "margen": 0.2} if d["tipo"] == "zona" else d for d in ANALISIS["dibujos"]],
+    "estructuras": [
+        {"tipo": "tendencia", "lado": "arriba", "puntos": [{"hora": 10, "precio": 105.0}, {"hora": 40, "precio": 104.0}]},
+        {"tipo": "tramo", "sentido": "subida", "puntos": [{"hora": 5, "precio": 97.0}, {"hora": 35, "precio": 103.0}]},
+    ],
+}
+SUYOS = ({"tipo": "zona", "puntos": [{"hora": 1, "precio": 96.0}, {"hora": 2, "precio": 95.0}]},
+         {"tipo": "horizontal", "puntos": [{"hora": 1, "precio": 101.5}]})
+AMPLIOS = contexto.niveles(ANALISIS_AMPLIO, {"entrada": 100.0, "stop": 99.0, "objetivo": 102.0}, ULTIMO, 2, SUYOS)
+
+
+def dibujos_de(*pedidos, niveles=AMPLIOS, texto="Mira."):
+    contestado = json.dumps({"pasos": [{"texto": texto, "dibujos": list(pedidos)}]})
+    return respuesta.interpretar(contestado, niveles, 2)["pasos"][0]["dibujos"]
+
+
+def test_cada_dibujo_nuevo_sale_con_los_precios_del_programa():
+    zona, linea, velas, barrida, rango, riesgo = dibujos_de(
+        {"tipo": "zona", "nivel": "zona_abajo_1"}, {"tipo": "tendencia", "nivel": "linea_maximos"},
+        {"tipo": "velas", "nivel": "tramo_subida"}, {"tipo": "barrida", "nivel": "barrida_arriba_1"},
+        {"tipo": "rango", "desde": "zona_abajo_1", "hasta": "barrida_arriba_1"}, {"tipo": "riesgo", "precio2": 1},
+    )
+    assert (zona["precio"], zona["precio2"]) == (99.5, 99.7)
+    assert (linea["precio"], linea["hora"], linea["precio2"], linea["hora2"]) == (105.0, 10, 104.0, 40)
+    assert (velas["hora"], velas["hora2"]) == (5, 35)
+    assert (barrida["precio"], barrida["precio2"]) == (104.0, 104.2)
+    assert (rango["precio"], rango["precio2"]) == (99.5, 104.0)
+    assert (riesgo["precio"], riesgo["precio2"], riesgo["precio3"]) == (100.0, 99.0, 102.0)
+
+
+def test_descarta_lo_que_el_nivel_no_permite_o_no_existe():
+    assert dibujos_de(
+        {"tipo": "tendencia", "nivel": "zona_abajo_1"}, {"tipo": "linea", "nivel": "linea_maximos"},
+        {"tipo": "zona", "nivel": "stop"}, {"tipo": "velas", "nivel": "zona_abajo_1"},
+        {"tipo": "tendencia", "nivel": "linea_minimos"}, {"tipo": "velas", "nivel": "vela_3"},
+        {"tipo": "rango", "desde": "zona_abajo_1", "hasta": "zona_abajo_1"},
+    ) == []
+    sin_operacion = contexto.niveles(ANALISIS, None, ULTIMO, 2)
+    assert dibujos_de({"tipo": "riesgo"}, niveles=sin_operacion) == []
+
+
+def test_los_dibujos_del_trader_se_pueden_citar():
+    assert AMPLIOS["tuyo_1"]["precio"] == 95.0 and AMPLIOS["tuyo_1"]["margen"] == 1.0
+    zona, linea = dibujos_de({"tipo": "zona", "nivel": "tuyo_1"}, {"tipo": "linea", "nivel": "tuyo_2"})
+    assert (zona["precio"], zona["precio2"], linea["precio"]) == (95.0, 96.0, 101.5)
+
+
+def test_sin_dibujos_se_marcan_los_niveles_que_nombra_el_texto():
+    hechos = dibujos_de(texto="La zona de 99,50 aguanta, el stop está en 99,00 y 12,34 no es nada.")
+    assert [(d["tipo"], d["nivel"]) for d in hechos] == [("zona", "zona_abajo_1"), ("linea", "stop")]
+    miles = contexto.niveles(
+        {"dibujos": [{"tipo": "zona", "lado": "abajo", "desde": 1, "precio": 46920.15, "toques": 1, "margen": 60}],
+         "tendencia": []}, None, {**ULTIMO, "close": 47000.0}, 2)
+    for escrito in ("En 46.920,15 hay una zona.", "En 46920.15 hay una zona."):
+        assert dibujos_de(texto=escrito, niveles=miles)[0]["nivel"] == "zona_abajo_1", escrito

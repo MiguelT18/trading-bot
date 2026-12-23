@@ -1,6 +1,6 @@
 """Lo que Zentora dibuja sobre el gráfico: tendencia, zonas de liquidez y barridas, como datos (E7.3)."""
 
-from nexa.analisis.estructura import invertir
+from nexa.analisis.estructura import es_maximo_giro, es_minimo_giro, invertir
 from nexa.analisis.liquidez import recorrer
 from nexa.analisis.medidas import direccion, medir
 from nexa.mercado.velas import Vela
@@ -8,6 +8,7 @@ from nexa.mercado.velas import Vela
 TEMPORALIDADES_TENDENCIA = ("1H", "15m")  # DEC-024.
 ZONAS_POR_LADO = 3  # Las más cercanas al precio: con más, el gráfico no se lee.
 BARRIDAS = 10  # Las últimas.
+VELAS_TRAMO = 96  # Donde se busca la última subida o bajada fuerte (un día en 15m).
 
 
 def cerradas(velas: list[Vela]) -> list[Vela]:
@@ -45,8 +46,11 @@ def _de_un_lado(velas: list[Vela], parametros: dict, lado: str) -> list[dict]:
     if estado is None:
         return []
     zonas = sorted(estado.zonas, key=lambda z: -z[0])[:ZONAS_POR_LADO]  # La más alta es la más cercana.
+    # El margen con el que se juntan los giros casi iguales: el ancho con el que se sombrea la zona.
+    margen = parametros["tolerancia_iguales"] * (estado.rango or 0)
     return [
-        {"tipo": "zona", "lado": lado, "desde": vistas[indice].epoch, "precio": signo * nivel, "toques": toques}
+        {"tipo": "zona", "lado": lado, "desde": vistas[indice].epoch, "precio": signo * nivel, "toques": toques,
+         "margen": margen}
         for nivel, toques, indice, _ in zonas
     ] + [
         {
@@ -64,3 +68,37 @@ def _de_un_lado(velas: list[Vela], parametros: dict, lado: str) -> list[dict]:
 def dibujar(velas: list[Vela], parametros: dict) -> list[dict]:
     """Recibe solo velas cerradas."""
     return _de_un_lado(velas, parametros, "abajo") + _de_un_lado(velas, parametros, "arriba")
+
+
+def estructuras(velas: list[Vela], parametros: dict) -> list[dict]:
+    """Lo que Nexa puede señalar además de zonas y barridas: líneas entre los dos últimos giros y el último gran tramo.
+
+    Las líneas unen dos giros, sin ajustar ni comprobar nada: describen, no predicen. Recibe solo velas cerradas.
+    """
+    n = parametros["giro_bajas"]
+    encontradas = []
+    for lado, es_giro, extremo in (("arriba", es_maximo_giro, "high"), ("abajo", es_minimo_giro, "low")):
+        giros = [velas[k] for k in range(n, len(velas) - n) if es_giro(velas, k, n)][-2:]
+        if len(giros) == 2:
+            puntos = [{"hora": v.epoch, "precio": getattr(v, extremo)} for v in giros]
+            encontradas.append({"tipo": "tendencia", "lado": lado, "puntos": puntos})
+    if tramo := _mayor_tramo(velas[-VELAS_TRAMO:]):
+        encontradas.append(tramo)
+    return encontradas
+
+
+def _mayor_tramo(velas: list[Vela]) -> dict | None:
+    """La mayor subida (de un mínimo a un máximo posterior) o bajada, la que más precio recorra."""
+    mejor = None  # (recorrido, sentido, vela de salida, vela de llegada)
+    for sentido, salida, llegada, signo in (("subida", "low", "high", 1), ("bajada", "high", "low", -1)):
+        origen = None
+        for v in velas:
+            if origen is None or signo * getattr(v, salida) < signo * getattr(origen, salida):
+                origen = v
+            recorrido = signo * (getattr(v, llegada) - getattr(origen, salida))
+            if v is not origen and recorrido > 0 and (mejor is None or recorrido > mejor[0]):
+                mejor = (recorrido, sentido, {"hora": origen.epoch, "precio": getattr(origen, salida)},
+                         {"hora": v.epoch, "precio": getattr(v, llegada)})
+    if mejor is None:
+        return None
+    return {"tipo": "tramo", "sentido": mejor[1], "puntos": [mejor[2], mejor[3]]}

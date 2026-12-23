@@ -71,3 +71,21 @@ def test_tendencia():
     assert dibujos.tendencia(reflejo(sube), "1H", PARAMETROS)["direccion"] == "bajista"
     assert dibujos.tendencia(VELAS[:4], "1H", PARAMETROS)["direccion"] == "lateral"
     assert dibujos.tendencia(sube[:3], "1H", PARAMETROS) == {"temporalidad": "1H", "direccion": None, "fuerza": None}
+
+
+def test_las_zonas_llevan_el_margen_con_el_que_se_juntan_los_giros():
+    zonas = [d for d in dibujos.dibujar(VELAS, PARAMETROS) if d["tipo"] == "zona"]
+    assert zonas and all(z["margen"] == PARAMETROS["tolerancia_iguales"] * 2 for z in zonas)
+
+
+def test_las_lineas_unen_los_dos_ultimos_giros_y_el_tramo_es_el_mayor():
+    velas = [vela(i, *v) for i, v in enumerate(
+        [(10, 12), (15, 20), (11, 14), (13, 18), (8, 10), (30, 40), (25, 27), (28, 35), (26, 28)]
+    )]
+    por_tipo = {(e["tipo"], e.get("lado") or e.get("sentido")): e for e in dibujos.estructuras(velas, PARAMETROS)}
+    maximos = por_tipo["tendencia", "arriba"]["puntos"]
+    assert [p["precio"] for p in maximos] == [40, 35] and maximos[0]["hora"] == 5 * 60
+    assert [p["precio"] for p in por_tipo["tendencia", "abajo"]["puntos"]] == [8, 25]
+    assert [p["precio"] for p in por_tipo["tramo", "subida"]["puntos"]] == [8, 40]
+    assert dibujos.estructuras(velas[:2], PARAMETROS)[0]["tipo"] == "tramo"
+    assert dibujos.estructuras([], PARAMETROS) == []

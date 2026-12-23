@@ -9,9 +9,11 @@ PREGUNTA_MAXIMA = 500  # Caracteres.
 HISTORIAL_MENSAJES = 8
 HISTORIAL_TEXTO = 1500  # Por mensaje.
 HISTORIAL_TOTAL = 6000
-CAMPOS = {"mercado", "temporalidad", "pregunta", "historial", "operacion", "modelo"}
+CAMPOS = {"mercado", "temporalidad", "pregunta", "historial", "operacion", "modelo", "dibujos"}
 CAMPOS_OPERACION = {"entrada", "stop", "objetivo", "lote"}  # Nunca el saldo ni nada de la cuenta.
 ROLES = ("usuario", "nexa")
+DIBUJOS_MAXIMOS = 10  # Los del trader que se envían.
+PUNTOS_DE = {"horizontal": 1, "tendencia": 2, "zona": 2}
 
 
 @dataclass(frozen=True)
@@ -22,6 +24,7 @@ class Pregunta:
     historial: list[dict]
     operacion: dict | None
     modelo: str | None = None  # None: automático. El servidor comprueba que sea uno de config.yaml.
+    dibujos: tuple[dict, ...] = ()  # Los que el trader ha puesto en el gráfico.
 
 
 def _texto(valor, nombre: str, maximo: int, vacio: bool = False) -> str:
@@ -39,6 +42,21 @@ def _numero(valor, nombre: str) -> float:
     if isinstance(valor, bool) or not isinstance(valor, int | float) or not math.isfinite(valor) or valor <= 0:
         raise ValueError(f"El campo «{nombre}» debe ser un número mayor que 0.")
     return float(valor)
+
+
+def _dibujo(crudo) -> dict:
+    mal = ValueError("Cada dibujo lleva «tipo» (horizontal, tendencia o zona) y sus «puntos», con hora y precio.")
+    if not isinstance(crudo, dict) or set(crudo) != {"tipo", "puntos"} or crudo["tipo"] not in PUNTOS_DE:
+        raise mal
+    puntos = crudo["puntos"]
+    if not isinstance(puntos, list) or len(puntos) != PUNTOS_DE[crudo["tipo"]]:
+        raise mal
+    if not all(isinstance(p, dict) and set(p) == {"hora", "precio"} for p in puntos):
+        raise mal
+    limpios = [{"hora": _numero(p["hora"], "hora"), "precio": _numero(p["precio"], "precio")} for p in puntos]
+    if any(p["hora"] > 4_102_444_800 for p in limpios):  # Año 2100: más allá no es una hora.
+        raise mal
+    return {"tipo": crudo["tipo"], "puntos": [{"hora": int(p["hora"]), "precio": p["precio"]} for p in limpios]}
 
 
 def leer(cuerpo: bytes, mercados, temporalidades) -> Pregunta:
@@ -80,4 +98,7 @@ def leer(cuerpo: bytes, mercados, temporalidades) -> Pregunta:
     modelo = datos.get("modelo")
     if modelo is not None:
         modelo = _texto(modelo, "modelo", 100)
-    return Pregunta(mercado, temporalidad, pregunta, historial, operacion, modelo)
+    dibujos = datos.get("dibujos", [])
+    if not isinstance(dibujos, list) or len(dibujos) > DIBUJOS_MAXIMOS:
+        raise ValueError(f"«dibujos» debe ser una lista de {DIBUJOS_MAXIMOS} como mucho.")
+    return Pregunta(mercado, temporalidad, pregunta, historial, operacion, modelo, tuple(map(_dibujo, dibujos)))

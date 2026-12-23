@@ -70,9 +70,17 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   comprar ni vender, una zona no es un punto de entrada, usa solo los números recibidos) y un bloque DATOS calculado por el programa: mercado,
   temporalidad, último precio, tendencia de 1H y 15m, zonas, barridas y, si hay operación colocada, su ficha de riesgo
   **sin saldo**. Cada nivel lleva un id (`zona_abajo_1`, `barrida_arriba_2`, `entrada`…).
-- **Qué contesta** (`nexa/chat/respuesta.py`): un JSON con pasos (`texto` y `dibujos` opcionales: `linea`, `flecha` o
-  `texto`). Un dibujo cita un nivel por su id (o por un precio que coincide con uno); si no existe, se descarta. Si el JSON
-  no vale, se muestra solo el texto. Hasta 5 pasos y 6 dibujos por paso.
+- **Qué contesta** (`nexa/chat/respuesta.py`): un JSON con pasos (`texto` y `dibujos`), hasta 5 pasos y 6 dibujos por
+  paso. Tipos: `zona`, `linea`, `tendencia`, `flecha`, `velas`, `barrida`, `rango`, `riesgo` y `texto`. Un dibujo cita
+  niveles por su id (o por un precio que coincide con uno) y **los precios y las horas los pone el programa**; lo que no
+  existe o no encaja con el tipo se descarta. Si un paso llega sin dibujos, se marcan los niveles cuyo precio nombra el
+  texto. Si el JSON no vale, se muestra solo el texto.
+- **Qué puede señalar además** (`nexa/analisis/dibujos.py`): el ancho de cada zona (el margen con el que se juntan los
+  giros), la línea entre los dos últimos máximos y entre los dos últimos mínimos, y la mayor subida o bajada de las
+  últimas 96 velas. Describen lo ocurrido, no predicen. También se citan los dibujos del trader (`tuyo_1`…, 10 como
+  mucho), que la petición manda en «dibujos».
+- **Cómo explica:** una idea por paso y en este orden: contexto y tendencia, zonas, qué pasó en ellas, la operación si
+  la hay y qué vigilar; sin predecir ni recomendar, y diciendo cuándo los datos no bastan.
 - **La app** (`zentora/src/componentes/Chat.tsx`) pinta la respuesta como texto, nunca como HTML. El chat es una pestaña
   junto a «Operación», con estados de carga, error, sin conexión y cupo agotado. La última respuesta se ve paso a paso, y cada paso
   dibuja sus líneas, flechas y notas (`capa/nexa.ts`), que se pueden borrar y recuperar. De la operación solo envía precios

@@ -5,12 +5,13 @@ import re
 
 from nexa.chat.contexto import ETIQUETAS
 
-TIPOS = ("linea", "flecha", "texto")
+TIPOS = ("linea", "zona", "tendencia", "flecha", "velas", "barrida", "rango", "riesgo", "texto")
 MAXIMO_PASOS = 5
 MAXIMO_DIBUJOS = 6  # Por paso.
 MAXIMO_TEXTO = 600
 MAXIMO_ETIQUETA = 30
 MAXIMO_SIN_FORMATO = 2000
+CIFRA = re.compile(r"\d+(?:[.,]\d+)*")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 VALLA = re.compile(r"^\s*```[a-zA-Z]*\s*|\s*```\s*$")
 
@@ -30,23 +31,87 @@ def _objeto(texto: str):
     return None
 
 
+def _citado(crudo: dict, clave: str, citables: dict[str, dict], decimales: int) -> tuple[str, dict] | None:
+    """El nivel que nombra `clave`: por su id, o por un precio que coincide con uno."""
+    id_ = crudo.get(clave)
+    if isinstance(id_, str) and id_ in citables:
+        return id_, citables[id_]
+    precio = crudo.get("precio")
+    if clave == "nivel" and isinstance(precio, int | float) and not isinstance(precio, bool):
+        por_precio = {round(n["precio"], decimales): k for k, n in reversed(citables.items()) if "puntos" not in n}
+        if id_ := por_precio.get(round(float(precio), decimales)):
+            return id_, citables[id_]
+    return None
+
+
+def _trazado(tipo: str, crudo: dict, citables: dict[str, dict], decimales: int) -> tuple[str, dict, dict] | None:
+    """El id, el nivel y lo que hace falta además para pintar `tipo`; nada si ese nivel no lo permite."""
+    if tipo == "riesgo":
+        if "entrada" not in citables or "stop" not in citables:
+            return None
+        mas = {"precio2": citables["stop"]["precio"]}
+        if "objetivo" in citables:
+            mas["precio3"] = citables["objetivo"]["precio"]
+        return "entrada", citables["entrada"], mas
+    if tipo == "rango":
+        desde, hasta = (_citado(crudo, c, citables, decimales) for c in ("desde", "hasta"))
+        if not desde or not hasta or "puntos" in desde[1] or "puntos" in hasta[1] or desde[0] == hasta[0]:
+            return None
+        return desde[0], desde[1], {"precio2": hasta[1]["precio"]}
+    if not (citado := _citado(crudo, "nivel", citables, decimales)):
+        return None
+    id_, nivel = citado
+    if tipo == "tendencia" or tipo == "velas" and nivel["tipo"] == "tramo":
+        if nivel["tipo"] != ("tendencia" if tipo == "tendencia" else "tramo"):
+            return None
+        fin = nivel["puntos"][1]
+        return id_, nivel, {"precio2": fin["precio"], "hora2": fin["hora"]}
+    if "puntos" in nivel:  # Una línea inclinada o un tramo no son un precio.
+        return None
+    if tipo == "zona":
+        if nivel["tipo"] != "zona" or not nivel.get("margen"):
+            return None
+        hacia = 1 if nivel["lado"] == "abajo" else -1
+        return id_, nivel, {"precio2": round(nivel["precio"] + hacia * nivel["margen"], decimales)}
+    if tipo in ("velas", "barrida"):
+        if nivel["tipo"] != "barrida":
+            return None
+        return id_, nivel, {"precio2": nivel.get("extremo", nivel["precio"]), "hora2": nivel["hora"]}
+    return id_, nivel, {}
+
+
 def _dibujo(crudo, citables: dict[str, dict], decimales: int, ultimo: float) -> dict | None:
-    """Un dibujo solo existe si cita un nivel calculado: por su id o por un precio que coincide con uno."""
+    """Un dibujo solo existe si cita niveles calculados: ningún precio ni vela sale del modelo."""
     if not isinstance(crudo, dict) or crudo.get("tipo") not in TIPOS:
         return None
-    id_ = crudo.get("nivel")
-    nivel = citables.get(id_) if isinstance(id_, str) else None
-    precio = crudo.get("precio")
-    if nivel is None and isinstance(precio, int | float) and not isinstance(precio, bool):
-        por_precio = {round(n["precio"], decimales): k for k, n in reversed(citables.items())}
-        id_ = por_precio.get(round(float(precio), decimales))
-        nivel = citables.get(id_) if id_ else None
-    if nivel is None:
+    if not (trazado := _trazado(crudo["tipo"], crudo, citables, decimales)):
         return None
-    etiqueta = _limpio(crudo.get("etiqueta"), MAXIMO_ETIQUETA) or ETIQUETAS[nivel["tipo"]]
+    id_, nivel, mas = trazado
+    por_defecto = "Riesgo y beneficio" if crudo["tipo"] == "riesgo" else ETIQUETAS[nivel["tipo"]]
+    etiqueta = _limpio(crudo.get("etiqueta"), MAXIMO_ETIQUETA) or por_defecto
     lado = nivel.get("lado") or ("abajo" if nivel["precio"] < ultimo else "arriba")
     return {"tipo": crudo["tipo"], "nivel": id_, "precio": nivel["precio"], "hora": nivel["hora"], "lado": lado,
-            "etiqueta": etiqueta}
+            "etiqueta": etiqueta, **mas}
+
+
+def _de_los_precios(texto: str, citables: dict[str, dict], decimales: int, ultimo: float) -> list[dict]:
+    """Si el modelo no dibuja nada, se marcan los niveles cuyo precio nombra el texto."""
+    nombrados = set()
+    for cifra in CIFRA.findall(texto):
+        # «46.920,15» o «46920.15»: con coma decimal, los puntos son de millar.
+        if "," in cifra or re.fullmatch(r"\d{1,3}(\.\d{3}){2,}|\d{2,3}\.\d{3}", cifra):
+            cifra = cifra.replace(".", "").replace(",", ".")
+        nombrados.add(round(float(cifra), decimales))
+    encontrados = []
+    for id_, nivel in citables.items():
+        precio = round(nivel["precio"], decimales)
+        if "puntos" in nivel or precio not in nombrados:
+            continue
+        nombrados.discard(precio)  # Un dibujo por precio, aunque lo compartan dos niveles.
+        tipo = {"zona": "zona", "barrida": "barrida"}.get(nivel["tipo"], "linea")
+        dibujo = _dibujo({"tipo": tipo, "nivel": id_}, citables, decimales, ultimo)
+        encontrados.append(dibujo or _dibujo({"tipo": "linea", "nivel": id_}, citables, decimales, ultimo))
+    return encontrados[:MAXIMO_DIBUJOS]
 
 
 def interpretar(texto: str, citables: dict[str, dict], decimales: int) -> dict:
@@ -62,7 +127,8 @@ def interpretar(texto: str, citables: dict[str, dict], decimales: int) -> dict:
         dibujos = crudo.get("dibujos")
         validos = [_dibujo(d, citables, decimales, ultimo) for d in dibujos[:MAXIMO_DIBUJOS]] if isinstance(
             dibujos, list) else []
-        pasos.append({"texto": escrito, "dibujos": [d for d in validos if d]})
+        hechos = [d for d in validos if d] or _de_los_precios(escrito, citables, decimales, ultimo)
+        pasos.append({"texto": escrito, "dibujos": hechos})
     if pasos:
         return {"formato": "json", "pasos": pasos}
     escrito = _limpio(VALLA.sub("", texto), MAXIMO_SIN_FORMATO) or "No pude leer la respuesta del modelo."
