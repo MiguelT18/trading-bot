@@ -76,7 +76,7 @@ export function BotonCapas({ tendencia, capas, setCapas }: ReturnType<typeof use
     <DialogTrigger>
       <Button className="control">
         <Layers size={16} aria-hidden />
-        Capas
+        <span className="texto-capas">Capas</span>
       </Button>
       <Popover className="flotante capas" placement="bottom end">
         <Dialog aria-label="Capas y leyenda">

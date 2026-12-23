@@ -18,6 +18,7 @@ type Alto = "cerrado" | "medio" | "entero";
 const ALTOS: Alto[] = ["cerrado", "medio", "entero"];
 const ANCHO = { minimo: 320, maximo: 560, inicial: 368, paso: 16 };
 const GRAFICO_MINIMO_PX = 560;
+const MARGEN_ARRIBA_PX = 8; // Lo mismo que deja la hoja abierta del todo en globals.css.
 
 export default function Panel({
   pestana,
@@ -36,6 +37,11 @@ export default function Panel({
   const [alto, setAlto] = useState<Alto>("cerrado");
   const hoja = useRef<HTMLElement>(null);
   const tirando = useRef<{ y: number; alto: number; movido: boolean }>(null);
+  const altoCerrado = useRef(0); // El tope de abajo al arrastrar.
+
+  useEffect(() => {
+    if (!amplia && alto === "cerrado") altoCerrado.current = hoja.current!.offsetHeight;
+  });
 
   useEffect(() => {
     const guardado = Number(localStorage.getItem("zentora-ancho"));
@@ -49,9 +55,10 @@ export default function Panel({
     localStorage.setItem("zentora-ancho", String(valido));
   }
 
-  const abrir = () => {
+  // La conversación necesita toda la pantalla; los otros paneles se ven con el gráfico encima.
+  const abrir = (clave: Pestana) => {
     setPlegado(false);
-    setAlto((antes) => (antes === "cerrado" ? "medio" : antes));
+    setAlto((antes) => (clave === "chat" ? "entero" : antes === "cerrado" ? "medio" : antes));
   };
 
   const teclasAncho = (e: KeyboardEvent) => {
@@ -69,8 +76,12 @@ export default function Panel({
   const arrastrar = (e: PointerEvent) => {
     const inicio = tirando.current;
     if (!inicio || (!inicio.movido && Math.abs(e.clientY - inicio.y) < 6)) return;
+    if (!inicio.movido && alto === "cerrado") setAlto("medio"); // Para que se vea el contenido al subir.
     inicio.movido = true;
-    hoja.current!.style.height = `${inicio.alto + inicio.y - e.clientY}px`;
+    // Ni por debajo de cerrado ni por encima de abierto del todo.
+    const nuevo = Math.min(innerHeight - MARGEN_ARRIBA_PX, Math.max(altoCerrado.current, inicio.alto + inicio.y - e.clientY));
+    hoja.current!.style.height = `${nuevo}px`;
+    hoja.current!.dataset.tirando = ""; // Anclada abajo mientras dura: si no, se saldría por abajo.
   };
   const soltar = () => {
     const inicio = tirando.current;
@@ -78,6 +89,7 @@ export default function Panel({
     if (!inicio.movido) return void (tirando.current = null); // Un toque: lo resuelve onClick.
     const parte = hoja.current!.offsetHeight / innerHeight;
     hoja.current!.style.height = "";
+    delete hoja.current!.dataset.tirando;
     setAlto(parte < 0.35 ? "cerrado" : parte < 0.75 ? "medio" : "entero");
     setTimeout(() => (tirando.current = null)); // Para que el clic que sigue no vuelva a cambiarlo.
   };
@@ -92,12 +104,15 @@ export default function Panel({
   };
 
   const lista = (
-    <div className="barra-pestanas" onClick={(e) => (e.target as Element).closest('[role="tab"]') && abrir()}>
+    <div className="barra-pestanas" onClickCapture={(e) => {
+      const pulsada = (e.target as Element).closest('[role="tab"]')?.querySelector<HTMLElement>("[data-clave]");
+      if (pulsada) abrir(pulsada.dataset.clave as Pestana);
+    }}>
       <TabList aria-label="Paneles" className="pestanas">
         {PESTANAS.map(([clave, texto, Icono]) => (
           <Tab key={clave} id={clave} className="pestana">
             <Icono size={18} aria-hidden />
-            <span>{texto}</span>
+            <span data-clave={clave}>{texto}</span>
           </Tab>
         ))}
       </TabList>
@@ -167,7 +182,14 @@ export default function Panel({
           {alto === "cerrado" && <div className="resumen">{resumen}</div>}
         </>
       )}
-      <Tabs className="pestanas-y-paneles" selectedKey={pestana} onSelectionChange={(clave) => alElegir(clave as Pestana)}>
+      <Tabs
+        className="pestanas-y-paneles"
+        selectedKey={pestana}
+        onSelectionChange={(clave) => {
+          alElegir(clave as Pestana);
+          if (clave === "chat") abrir("chat"); // También al llegar con el teclado.
+        }}
+      >
         {/* React Aria pide las pestañas antes que los paneles; en compacta, el CSS las baja. */}
         {lista}
         {contenido}

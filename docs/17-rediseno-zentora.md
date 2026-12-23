@@ -70,6 +70,12 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 9. Estados diseñados: barridas, carga, vacío, error, sin conexión y cupo del chat agotado.
 10. Las tipografías van incluidas en la app: no se piden a Google.
 
+### Panel inferior (ajustes de Miguel, 2026-12-23)
+- Cerrado muestra las tres pestañas (solo iconos en móviles estrechos) y, con una operación colocada, lo que se
+  pierde y se gana. En tableta, además, «Colocar operación»; en el móvil ese botón está dentro de «Operación».
+- Tocar cualquier pestaña lo abre; la de Nexa, del todo.
+- Se arrastra entre el alto cerrado y el de pantalla completa, sin pasar de ninguno.
+
 ### Chat (pedido por Miguel el 2026-12-22, sin programar)
 Va en la tanda de «resto de pantallas», la primera.
 

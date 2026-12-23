@@ -301,7 +301,7 @@ export default function Grafico() {
           alElegir={setPestana}
           resumen={
             !operacion ? (
-              <Button className="control principal" onPress={colocar} isDisabled={!hayVelas}>
+              <Button className="control principal colocar" onPress={colocar} isDisabled={!hayVelas}>
                 Colocar operación
               </Button>
             ) : ficha.ficha ? (
