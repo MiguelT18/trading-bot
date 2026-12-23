@@ -134,21 +134,22 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.
 
 ## Modelo de lenguaje (DEC-066 y DEC-067)
-0 USD de gasto: tres proveedores, **solo en sus niveles gratuitos**, en este orden (el de `config.yaml`):
+0 USD de gasto: tres proveedores, **solo en sus niveles gratuitos**, en este orden (el de `config.yaml`; DEC-074 puso a Groq
+primero porque era el que contestaba):
 
 | Orden | Proveedor | Modelos | Clave en `.env` | El cupo del día se renueva |
 |---|---|---|---|---|
-| 1 | Gemini ([API compatible con OpenAI](https://ai.google.dev/gemini-api/docs/openai)) | `gemini-3.6-flash` | `GEMINI_API_KEY` | A medianoche del Pacífico |
-| 2 | OpenRouter | `google/gemma-4-31b-it:free` y, en la misma petición, `z-ai/glm-5.3:free` | `OPENROUTER_API_KEY` | A las 00:00 UTC |
-| 3 | [Groq](https://console.groq.com/docs/openai) | `openai/gpt-oss-120b` | `GROQ_API_KEY` | No lo dice: se cuentan las últimas 24 h |
+| 1 | [Groq](https://console.groq.com/docs/openai) | `openai/gpt-oss-120b` | `GROQ_API_KEY` | No lo dice: se cuentan las últimas 24 h |
+| 2 | Gemini ([API compatible con OpenAI](https://ai.google.dev/gemini-api/docs/openai)) | `gemini-3.6-flash` | `GEMINI_API_KEY` | A medianoche del Pacífico |
+| 3 | OpenRouter | `google/gemma-4-31b-it:free` y, en la misma petición, `z-ai/glm-5.3:free` | `OPENROUTER_API_KEY` | A las 00:00 UTC |
 
 Las claves las crea y las pone Miguel; basta una para que el chat funcione.
 
 ### Cambio automático
 - Cualquier fallo pasa al siguiente: 429, cupo agotado, error 5xx u otro, tiempo agotado, sin conexión, falta la clave o la
   clave se rechaza.
-- **Un intento por proveedor y pregunta**, sin reintentos. Cada uno tiene su `espera_s` (22, 22 y 15 s) y la pregunta entera,
-  `tiempo_total_s` (60 s). Las esperas deben caber en el total, para que Groq tenga turno aunque los otros dos se cuelguen.
+- **Un intento por proveedor y pregunta**, sin reintentos. Cada uno tiene su `espera_s` (15, 22 y 22 s) y la pregunta entera,
+  `tiempo_total_s` (60 s). Las esperas deben caber en el total, para que el último tenga turno aunque los otros dos se cuelguen.
 - Un proveedor que no responde o tarda demasiado pasa al final de la cola durante `pausa_429_s`: las preguntas
   siguientes no vuelven a esperarlo. Se le sigue preguntando si fallan los demás, y con un modelo elegido va primero.
 - Repetir la misma pregunta, con la misma conversación, operación y dibujos, sin que haya cerrado otra vela y en

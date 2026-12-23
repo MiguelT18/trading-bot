@@ -16,6 +16,8 @@ from nexa.servidor import api as servidor
 from tests.servidor.test_servidor import crear_velas
 
 CONFIG = yaml.safe_load((Path(__file__).parents[2] / "config.yaml").read_text(encoding="utf-8"))
+# Las pruebas fijan su propio orden: comprueban el cambio entre proveedores, no cuál va primero en config.yaml.
+CONFIG["chat"]["proveedores"].sort(key=lambda p: ("gemini", "openrouter", "groq").index(p["nombre"]))
 GEMINI, OPENROUTER, GROQ = (p["modelos"] for p in CONFIG["chat"]["proveedores"])
 PRINCIPAL, RESERVA = OPENROUTER
 ORIGEN = {"Origin": "http://127.0.0.1:3000", "Content-Type": "application/json"}

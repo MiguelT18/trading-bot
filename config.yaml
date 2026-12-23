@@ -130,12 +130,21 @@ multiactivo:
 
 # Chat de Nexa (E7.4, DEC-066 y DEC-067; docs/11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067). Las claves
 # van en .env, no aquí. Solo niveles gratuitos, con la facturación desactivada en Google y en Groq. Los proveedores se
-# prueban en este orden y cada uno admite solo los modelos de la lista cerrada de nexa/chat/modelo.py.
+# prueban en este orden y cada uno admite solo los modelos de la lista cerrada de nexa/chat/modelo.py. Groq va primero
+# (DEC-074): era el que contestaba antes.
 # Los cupos van por debajo del gratuito y cuentan las peticiones fallidas.
 chat:
   tiempo_total_s: 60        # tiempo máximo por pregunta; las esperas de los proveedores deben caber en él
   pausa_429_s: 300          # pausa de un proveedor tras un 429 que no diga cuánto esperar (Retry-After)
   proveedores:
+    - nombre: groq
+      modelos: [openai/gpt-oss-120b]
+      espera_s: 15
+      max_tokens: 1500
+      razonamiento: low
+      limite_minuto: 2      # su límite que más aprieta: 8.000 tokens por minuto (unos 4.000 por pregunta)
+      limite_dia: 50        # y 200.000 tokens al día
+      reinicio: 24h         # no dice cuándo reinicia: se cuentan las últimas 24 horas
     - nombre: gemini
       modelos: [gemini-3.6-flash]
       espera_s: 22
@@ -151,14 +160,6 @@ chat:
       limite_minuto: 18     # su límite: 20 por minuto y 50 al día
       limite_dia: 45
       reinicio: UTC
-    - nombre: groq
-      modelos: [openai/gpt-oss-120b]
-      espera_s: 15
-      max_tokens: 1500
-      razonamiento: low
-      limite_minuto: 2      # su límite que más aprieta: 8.000 tokens por minuto (unos 4.000 por pregunta)
-      limite_dia: 50        # y 200.000 tokens al día
-      reinicio: 24h         # no dice cuándo reinicia: se cuentan las últimas 24 horas
 
 # Automático en cuentas de práctica (etapa 11, DEC-062; docs/15-automatico.md). Aquí no van claves: van en .env.
 # Nexa se niega a arrancar si una dirección o un puerto no es de práctica.

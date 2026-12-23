@@ -13,6 +13,8 @@ from nexa.chat.cupo import Cupo
 from nexa.chat.modelo import Ajustes, Chat, ErrorChat
 
 CONFIG = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
+# Las pruebas fijan su propio orden: comprueban el cambio entre proveedores, no cuál va primero en config.yaml.
+CONFIG["chat"]["proveedores"].sort(key=lambda p: ("gemini", "openrouter", "groq").index(p["nombre"]))
 GEMINI, OPENROUTER, GROQ = (p["modelos"] for p in CONFIG["chat"]["proveedores"])
 CLAVES = {"GEMINI_API_KEY": "secreta-gemini", "OPENROUTER_API_KEY": "secreta-or", "GROQ_API_KEY": "secreta-groq"}
 DIA = 1_800_000_000.0
@@ -323,3 +325,8 @@ def test_la_conexion_de_verdad_no_sigue_redirecciones():
         servidor.shutdown()
         servidor.server_close()
     assert estado == 302 and visitas == ["/chat"] and cabeceras["Retry-After"] == "9"
+
+
+def test_en_config_groq_va_primero():  # DEC-074
+    config = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
+    assert [p.nombre for p in Ajustes.de(config).proveedores] == ["groq", "gemini", "openrouter"]
