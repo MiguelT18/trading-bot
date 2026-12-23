@@ -144,11 +144,12 @@ def crear(
             def cerradas(marco: str) -> list[Vela]:
                 lista = [
                     Vela(v["time"], v["open"], v["high"], v["low"], v["close"])
-                    for v in velas.ultimas(mercado, marco)
+                    for v in velas.al_dia(mercado, marco)
                 ]
                 return dibujos.cerradas(lista)
 
             estrategia = config["estrategia"]
+            velas.preparar(mercado, (temporalidad, *dibujos.TEMPORALIDADES_TENDENCIA))
             return {
                 "dibujos": dibujos.dibujar(cerradas(temporalidad), estrategia),
                 "estructuras": dibujos.estructuras(cerradas(temporalidad), estrategia),
@@ -180,7 +181,9 @@ def crear(
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": "Ese modelo no está entre los permitidos."})
             datos = ficha.datos_de(config, pregunta.mercado)
             try:
-                recientes = velas.ultimas(pregunta.mercado, pregunta.temporalidad)
+                marcos = (pregunta.temporalidad, *dibujos.TEMPORALIDADES_TENDENCIA)
+                velas.preparar(pregunta.mercado, marcos, actual=pregunta.temporalidad)  # Todo de una vez.
+                recientes = velas.ultimas(pregunta.mercado, pregunta.temporalidad, edad=10)
                 if not recientes:
                     raise ErrorDeriv(f"{pregunta.mercado}: sin velas")
                 analisis = self._dibujos(pregunta.mercado, pregunta.temporalidad)
@@ -312,7 +315,9 @@ def servir(puerto: int, config: dict) -> None:
         raise SystemExit(f".env: {error}") from None
     print("Cuentas activas: se pide iniciar sesión." if cuenta else
           "Sin cuentas: faltan SUPABASE_URL o SUPABASE_ANON_KEY en .env. La app no deja entrar y el chat no responde.", flush=True)
-    servidor = crear(Velas(simbolos), puerto, config, chat, cuenta)
+    velas = Velas(simbolos)
+    velas.precios()  # Se piden ya, para que la lista de mercados salga llena.
+    servidor = crear(velas, puerto, config, chat, cuenta)
     print(
         f"API de Nexa en http://127.0.0.1:{servidor.server_address[1]}/api (Ctrl+C para cerrar)",
         flush=True,
