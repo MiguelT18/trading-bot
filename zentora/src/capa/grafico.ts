@@ -3,6 +3,7 @@ import { CandlestickSeries, createChart, type MouseEventParams, type UTCTimestam
 
 import { crearLineas, type Arrastre } from "@/capa/lineas";
 import { crearDibujosChat } from "@/capa/nexa";
+import { crearTrazos } from "@/capa/trazos";
 import { crearDibujos } from "@/capa/zonas";
 import type { Campo, Vela } from "@/lib/api";
 import { precio as cifra } from "@/lib/formato";
@@ -40,6 +41,7 @@ export function crearCapa(
   const lineas = crearLineas(api, serie, contenedor, alArrastrar, alSeguir);
   const zonas = crearDibujos(serie);
   const nexa = crearDibujosChat(serie);
+  const trazos = crearTrazos(api, serie, contenedor); // Después de las líneas: ellas cogen primero.
   // El lienzo no se repinta solo cuando llega la tipografía.
   let quitada = false;
   document.fonts.load(`12px ${FUENTE}`).then(() => !quitada && api.applyOptions({ layout: { fontFamily: FUENTE } }));
@@ -50,6 +52,7 @@ export function crearCapa(
     lineas,
     zonas,
     nexa,
+    trazos,
     velas,
     ponerVelas(nuevas: readonly Vela[]) {
       serie.setData(nuevas as never);
@@ -83,6 +86,7 @@ export function crearCapa(
     quitar() {
       quitada = true;
       lineas.quitar();
+      trazos.quitar();
       api.remove();
     },
   };

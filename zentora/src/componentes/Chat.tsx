@@ -116,12 +116,12 @@ export default function Chat({
   useEffect(() => {
     if (recorrido.dibujos !== "borrados") return;
     const alTeclear = (e: globalThis.KeyboardEvent) => {
-      if (!esDeshacer(e)) return;
+      if (!esDeshacer(e) || e.defaultPrevented) return;
       e.preventDefault();
       mandar("deshacer");
     };
-    addEventListener("keydown", alTeclear);
-    return () => removeEventListener("keydown", alTeclear);
+    addEventListener("keydown", alTeclear, true); // Antes que los dibujos del trader.
+    return () => removeEventListener("keydown", alTeclear, true);
   }, [recorrido.dibujos]);
 
   useEffect(

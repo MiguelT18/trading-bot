@@ -1,0 +1,224 @@
+"use client";
+
+// Las herramientas de dibujo del trader: el botón «Dibujar», la barra de la herramienta o del dibujo elegido y
+// lo que se guarda en el navegador, por mercado.
+import { Minus, PencilLine, RectangleHorizontal, Trash2, TrendingUp, Undo2, X } from "lucide-react";
+import { useEffect, useState, type RefObject } from "react";
+import { Button, Dialog, DialogTrigger, Input, Label, NumberField, Popover } from "react-aria-components";
+
+import type { Capa } from "@/capa/grafico";
+import BotonIcono from "@/componentes/BotonIcono";
+import { precio } from "@/lib/formato";
+import { esDeshacer } from "@/lib/pasos";
+import {
+  aplicar,
+  leerTrazos,
+  puntosDePartida,
+  TIPOS_TRAZO,
+  type Cambio,
+  type Historia,
+  type Punto,
+  type TipoTrazo,
+  type Trazo,
+} from "@/lib/trazos";
+
+const ICONOS = { horizontal: Minus, tendencia: TrendingUp, zona: RectangleHorizontal };
+const VACIA: Historia = { trazos: [], pasados: [] };
+const clave = (mercado: string) => `zentora-dibujos:${mercado}`;
+
+export function useDibujos(mercado: string | undefined, capa: RefObject<Capa | null>) {
+  const [guardado, setGuardado] = useState<{ mercado?: string; historia: Historia }>({ historia: VACIA });
+  const [herramienta, setHerramienta] = useState<TipoTrazo>();
+  const [elegido, setElegido] = useState<string>();
+  const historia = guardado.mercado === mercado ? guardado.historia : VACIA; // Nunca los de otro mercado.
+
+  useEffect(() => {
+    if (!mercado) return;
+    let trazos: Trazo[] = [];
+    try {
+      trazos = leerTrazos(JSON.parse(localStorage.getItem(clave(mercado)) ?? "[]"));
+    } catch {
+      // Guardado estropeado: se empieza sin dibujos.
+    }
+    setGuardado({ mercado, historia: { trazos, pasados: [] } });
+    setElegido(undefined);
+    setHerramienta(undefined);
+  }, [mercado]);
+
+  const cambiar = (cambio: Cambio) =>
+    setGuardado((antes) => {
+      if (!antes.mercado) return antes;
+      const historia = aplicar(antes.historia, cambio);
+      localStorage.setItem(clave(antes.mercado), JSON.stringify(historia.trazos));
+      return { mercado: antes.mercado, historia };
+    });
+
+  const poner = (tipo: TipoTrazo, puntos: Punto[]) => {
+    if (puntos.length !== TIPOS_TRAZO[tipo].puntos) return;
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    cambiar({ accion: "poner", trazo: { id, tipo, puntos } });
+    setHerramienta(undefined);
+    setElegido(id);
+  };
+
+  useEffect(() => {
+    capa.current?.trazos.pintar(historia.trazos, elegido, herramienta, {
+      alPoner: (puntos) => herramienta && poner(herramienta, puntos),
+      alCambiar: (trazo) => cambiar({ accion: "cambiar", trazo }),
+      alElegir: setElegido,
+    });
+  });
+
+  useEffect(() => {
+    const alTeclear = (e: KeyboardEvent) => {
+      const escribiendo = (e.target as Element).closest?.("input, textarea");
+      if (e.key === "Escape") {
+        setHerramienta(undefined);
+        setElegido(undefined);
+      } else if ((e.key === "Delete" || e.key === "Backspace") && elegido && !escribiendo) {
+        cambiar({ accion: "borrar", id: elegido });
+        setElegido(undefined);
+      } else if (esDeshacer(e) && !e.defaultPrevented && historia.pasados.length > 0) {
+        e.preventDefault(); // Si Nexa también tiene algo que deshacer, va antes y ya lo ha marcado.
+        cambiar({ accion: "deshacer" });
+      }
+    };
+    addEventListener("keydown", alTeclear);
+    return () => removeEventListener("keydown", alTeclear);
+  }, [elegido, historia.pasados.length]);
+
+  return {
+    trazos: historia.trazos,
+    hayDeshacer: historia.pasados.length > 0,
+    herramienta,
+    elegido: historia.trazos.find((t) => t.id === elegido),
+    elegirHerramienta: (tipo: TipoTrazo | undefined) => {
+      setElegido(undefined);
+      setHerramienta(tipo);
+    },
+    elegir: setElegido,
+    cambiar,
+    ponerSinPuntero: () => herramienta && poner(herramienta, puntosDePartida(herramienta, capa.current?.velas() ?? [])),
+    copiar: (nuevos: { tipo: TipoTrazo; puntos: Punto[] }[]) => nuevos.forEach((t) => poner(t.tipo, t.puntos)),
+  };
+}
+
+type Dibujos = ReturnType<typeof useDibujos>;
+
+const cifras = (trazo: Trazo, decimales: number) => trazo.puntos.map((p) => precio(p.precio, decimales)).join(" → ");
+
+export function BotonDibujar({ dibujos, decimales }: { dibujos: Dibujos; decimales: number }) {
+  const [abierto, setAbierto] = useState(false);
+  const usar = (tipo: TipoTrazo) => {
+    setAbierto(false);
+    dibujos.elegirHerramienta(tipo);
+  };
+
+  return (
+    <DialogTrigger isOpen={abierto} onOpenChange={setAbierto}>
+      <Button className="control" aria-label="Dibujar">
+        <PencilLine size={16} aria-hidden />
+        <span className="texto-dibujar">Dibujar</span>
+      </Button>
+      <Popover className="flotante capas" placement="bottom end">
+        <Dialog aria-label="Herramientas de dibujo">
+          <div className="grupo-titulo">
+            <h2>Dibujar</h2>
+          </div>
+          {(Object.keys(TIPOS_TRAZO) as TipoTrazo[]).map((tipo) => {
+            const Icono = ICONOS[tipo];
+            return (
+              <Button key={tipo} className="control herramienta" onPress={() => usar(tipo)}>
+                <Icono size={16} aria-hidden />
+                {TIPOS_TRAZO[tipo].nombre}
+              </Button>
+            );
+          })}
+          <div className="grupo-titulo">
+            <h2>Tus dibujos</h2>
+            <span>
+              <BotonIcono nombre="Deshacer" isDisabled={!dibujos.hayDeshacer} onPress={() => dibujos.cambiar({ accion: "deshacer" })}>
+                <Undo2 size={16} />
+              </BotonIcono>
+              <BotonIcono nombre="Borrar todos" isDisabled={dibujos.trazos.length === 0} onPress={() => dibujos.cambiar({ accion: "borrarTodos" })}>
+                <Trash2 size={16} />
+              </BotonIcono>
+            </span>
+          </div>
+          {dibujos.trazos.length === 0 && <p className="suave">Aún no hay ninguno en este mercado. Se guardan en este navegador.</p>}
+          <ul className="trazos">
+            {dibujos.trazos.map((trazo) => (
+              <li key={trazo.id}>
+                <Button
+                  className="discreto"
+                  onPress={() => {
+                    setAbierto(false);
+                    dibujos.elegirHerramienta(undefined);
+                    dibujos.elegir(trazo.id);
+                  }}
+                >
+                  <strong>{TIPOS_TRAZO[trazo.tipo].nombre}</strong> {cifras(trazo, decimales)}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  );
+}
+
+/** Sobre el gráfico: qué hacer con la herramienta elegida, o editar y borrar el dibujo elegido. */
+export function BarraDibujo({ dibujos, decimales }: { dibujos: Dibujos; decimales: number }) {
+  const { herramienta, elegido } = dibujos;
+  if (herramienta) {
+    return (
+      <div className="barra-dibujo" role="group" aria-label={TIPOS_TRAZO[herramienta].nombre}>
+        <p role="status">{TIPOS_TRAZO[herramienta].ayuda}</p>
+        <Button className="control" onPress={dibujos.ponerSinPuntero}>
+          Ponerlo en el último precio
+        </Button>
+        <BotonIcono nombre="Cancelar" onPress={() => dibujos.elegirHerramienta(undefined)}>
+          <X size={18} />
+        </BotonIcono>
+      </div>
+    );
+  }
+  if (!elegido) return null;
+  return (
+    <div className="barra-dibujo" role="group" aria-label={`${TIPOS_TRAZO[elegido.tipo].nombre} elegida`}>
+      {elegido.puntos.map((punto, i) => (
+        <NumberField
+          key={`${elegido.id}-${i}`}
+          className="campo"
+          value={punto.precio}
+          minValue={0}
+          formatOptions={{ minimumFractionDigits: decimales, maximumFractionDigits: decimales, useGrouping: "always" }}
+          onChange={(valor) => {
+            if (!(valor > 0)) return;
+            const puntos = elegido.puntos.map((p, n) => (n === i ? { ...p, precio: valor } : p));
+            dibujos.cambiar({ accion: "cambiar", trazo: { ...elegido, puntos } });
+          }}
+        >
+          <Label>{elegido.puntos.length === 1 ? "Precio" : `Precio ${i + 1}`}</Label>
+          <Input autoComplete="off" />
+        </NumberField>
+      ))}
+      <BotonIcono
+        nombre="Borrar este dibujo"
+        onPress={() => {
+          dibujos.cambiar({ accion: "borrar", id: elegido.id });
+          dibujos.elegir(undefined);
+        }}
+      >
+        <Trash2 size={18} />
+      </BotonIcono>
+      <BotonIcono nombre="Deshacer" isDisabled={!dibujos.hayDeshacer} onPress={() => dibujos.cambiar({ accion: "deshacer" })}>
+        <Undo2 size={18} />
+      </BotonIcono>
+      <BotonIcono nombre="Cerrar" onPress={() => dibujos.elegir(undefined)}>
+        <X size={18} />
+      </BotonIcono>
+    </div>
+  );
+}

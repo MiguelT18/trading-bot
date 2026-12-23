@@ -721,6 +721,73 @@ button {
   outline-offset: 2px;
 }
 
+/* Dibujar */
+
+.herramienta {
+  justify-content: flex-start;
+}
+
+.grupo-titulo > span {
+  display: flex;
+}
+
+.trazos {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.trazos button {
+  width: 100%;
+  text-align: start;
+  font-weight: 400;
+}
+
+.trazos strong {
+  color: var(--texto);
+}
+
+.barra-dibujo {
+  position: absolute;
+  z-index: 4;
+  inset-inline: var(--e2);
+  bottom: 32px; /* Sobre la escala de horas. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--e1);
+  width: max-content;
+  max-width: calc(100% - var(--e4));
+  margin-inline: auto;
+  padding: var(--e2);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio-panel);
+  background: var(--superficie-1);
+  box-shadow: var(--sombra);
+}
+
+.barra-dibujo p {
+  align-self: center;
+  padding-inline: var(--e2);
+}
+
+.barra-dibujo .campo {
+  flex: 0 1 6.25rem;
+  min-width: 6rem;
+}
+
+/* Sin sitio para su texto, «Dibujar» queda en el icono. */
+@media not all and (min-width: 64rem) and (min-height: 31.25rem) {
+  .barra .texto-dibujar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* Quitar una operación */
 
 .dialogo {

@@ -91,6 +91,13 @@ Un diálogo propio dice qué operación se quita, con «Cancelar» (con el foco)
 preguntar». La pregunta está activada por defecto y se cambia en «Ajustes». Sin ella, un aviso ofrece «Deshacer»
 durante 6 segundos (no se va mientras se señala o se enfoca).
 
+### Dibujar
+El botón «Dibujar» (solo el icono por debajo de 1024 px) ofrece línea horizontal, línea de tendencia y zona, y lista los
+dibujos del mercado. Se ponen tocando el gráfico (arrastrando se sigue desplazando) o con «Ponerlo en el último precio».
+Se mueven enteros o por un extremo; el elegido muestra sus precios para escribirlos, borrar y deshacer (también Supr,
+Ctrl+Z y Escape). Se guardan en este navegador, por mercado **(provisional: falta que Miguel lo confirme)**; el deshacer
+dura hasta recargar o cambiar de mercado.
+
 ### Lo que se recuerda
 En el navegador quedan el mercado, la pregunta antes de quitar, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo
 del chat y si las opciones avanzadas están abiertas. La operación y la conversación no se guardan.

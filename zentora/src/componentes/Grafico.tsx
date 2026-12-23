@@ -9,6 +9,7 @@ import Ajustes, { AUTOMATICO } from "@/componentes/Ajustes";
 import { BotonCapas, useAnalisis } from "@/componentes/Analisis";
 import Barridas from "@/componentes/Barridas";
 import Chat from "@/componentes/Chat";
+import { BarraDibujo, BotonDibujar, useDibujos } from "@/componentes/Dibujar";
 import { Ganas, Pierdes } from "@/componentes/Cifras";
 import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
@@ -63,6 +64,8 @@ export default function Grafico() {
   }, []);
 
   const analisis = useAnalisis(seleccion, capa); // Después del efecto que crea la capa.
+
+  const dibujos = useDibujos(seleccion?.mercado, capa);
 
   // Las opciones se piden hasta que el servicio de Python esté arriba.
   useEffect(() => {
@@ -250,6 +253,7 @@ export default function Grafico() {
           <p className="vivo" data-tipo={estado.tipo}>
             {estado.tipo === "vivo" ? estado.texto : ""}
           </p>
+          <BotonDibujar dibujos={dibujos} decimales={mercado?.decimales ?? 2} />
           <BotonCapas {...analisis} />
         </header>
 
@@ -265,6 +269,7 @@ export default function Grafico() {
               barridas={analisis.barridas}
               decimales={mercado?.decimales ?? 2}
             />
+            <BarraDibujo dibujos={dibujos} decimales={mercado?.decimales ?? 2} />
             {aviso && (
               <p className="aviso" role="alert">
                 {aviso.icono}

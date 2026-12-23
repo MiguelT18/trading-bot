@@ -98,7 +98,7 @@ indicadores (E7.17) quedan para después.
 
 1. **Capa propia (E7.15), hecha:** la app habla con una interfaz de Zentora (`zentora/src/capa/`) y solo esa carpeta
    importa la librería; `pruebas/capa.test.mjs` falla si otro módulo lo hace.
-2. **Dibujo (E7.16):** línea horizontal, línea de tendencia y zona. Seleccionar, mover, editar, borrar, deshacer y
+2. **Dibujo (E7.16), hecha:** línea horizontal, línea de tendencia y zona. Seleccionar, mover, editar, borrar, deshacer y
    guardar por mercado, con ratón y con el dedo.
 3. **Indicadores (E7.17):** primero medias y RSI; después MACD y Bollinger. Solo para ver y explicar: **nunca son señal de
    entrada** (DEC-042).
@@ -107,7 +107,7 @@ indicadores (E7.17) quedan para después.
 5. **Otras herramientas (E7.19):** Fibonacci y las demás, solo si hacen falta.
 
 ### Por decidir
-- Dónde se guardan los dibujos: en el navegador o en Nexa. Se propone en E7.14.
+- Los dibujos se guardan en el navegador **(provisional)**; guardarlos en Nexa queda por decidir.
 - Cómo se distingue un dibujo de Nexa que el trader ha movido: su precio ya no es el que calculó el programa **(supuesto)**:
   pasa a ser del trader y Nexa lo comenta como tal.
 - E7.18 envía los dibujos al proveedor del chat: hay que ampliar la lista de campos que acepta `/api/chat` y el aviso de
