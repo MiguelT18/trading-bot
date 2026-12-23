@@ -11,7 +11,7 @@ import yaml
 
 from nexa.mercado.deriv import ErrorDeriv
 from nexa.servidor import api as servidor
-from nexa.servidor.velas_vivo import CADUCIDAD, ESPACIADO, Velas
+from nexa.servidor.velas_vivo import CADUCIDAD, CADUCIDAD_PRECIO, ESPACIADO, Velas
 
 VELA = {"epoch": "60", "open": "1", "high": "3", "low": "0.5", "close": "2"}
 
@@ -71,6 +71,30 @@ def test_rechaza_lo_desconocido_y_los_errores_de_deriv():
     con_error, _, _ = crear_velas({"error": {"message": "no"}})
     with pytest.raises(ErrorDeriv):
         con_error.ultimas("EURUSD", "1m")
+
+
+def test_los_precios_se_llenan_de_uno_en_uno_y_respetan_el_ritmo():
+    velas, reloj, pedidos = crear_velas({"candles": [VELA, {**VELA, "close": "2.5"}]})
+    primera = velas.precios()
+    assert len(pedidos) == 1 and pedidos[0]["count"] == 2 and pedidos[0]["granularity"] == 86400
+    assert primera[0] == {"mercado": "EURUSD", "precio": 2.5, "anterior": 2.0, "pendiente": False}
+    assert [p["pendiente"] for p in primera[1:]] == [True, True, True]
+    for _ in SIMBOLOS:
+        ultima = velas.precios()
+    assert len(pedidos) == len(SIMBOLOS)  # Con todos frescos no se pide nada más.
+    assert not any(p["pendiente"] for p in ultima)
+    assert reloj.esperas[-1] == pytest.approx(ESPACIADO)
+    reloj.ahora += CADUCIDAD_PRECIO
+    velas.precios()
+    assert pedidos[-1]["ticks_history"] == "frxEURUSD"  # Primero el más antiguo.
+
+
+def test_un_mercado_que_falla_no_bloquea_a_los_demas():
+    velas, _, pedidos = crear_velas({"error": {"message": "no"}})
+    velas.precios()
+    segunda = velas.precios()
+    assert [p["ticks_history"] for p in pedidos] == ["frxEURUSD", "frxXAUUSD"]
+    assert segunda[0] == {"mercado": "EURUSD", "precio": None, "anterior": None, "pendiente": False}
 
 
 @pytest.fixture

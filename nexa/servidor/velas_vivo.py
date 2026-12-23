@@ -22,6 +22,8 @@ TEMPORALIDADES = {
 CANTIDAD = 1000
 CADUCIDAD = 4.0  # Segundos que vale una respuesta: varias pestañas comparten la petición.
 ESPACIADO = 2.0  # Segundos mínimos entre peticiones: como mucho 30 por minuto, el límite de Deriv.
+CADUCIDAD_PRECIO = 60.0  # La lista de mercados: con 12, son como mucho 12 peticiones por minuto.
+FALLOS = (ErrorDeriv, OSError, TimeoutError, websockets.WebSocketException, ValueError, KeyError)
 
 
 def consultar(mensaje: dict) -> dict:
@@ -51,6 +53,7 @@ class Velas:
         self.simbolos = simbolos
         self._pedir, self._reloj, self._dormir = pedir, reloj, dormir
         self._cache: dict[tuple[str, str], tuple[float, list[dict]]] = {}
+        self._precios: dict[str, tuple[float, dict | None]] = {}
         self._ultima = float("-inf")
         self._turno = threading.Lock()
 
@@ -62,22 +65,57 @@ class Velas:
             guardada = self._cache.get(clave)
             if guardada and self._reloj() - guardada[0] < CADUCIDAD:
                 return guardada[1]
-            self._dormir(max(0.0, self._ultima + ESPACIADO - self._reloj()))
-            self._ultima = self._reloj()
-            respuesta = self._pedir(
-                {
-                    "ticks_history": self.simbolos[mercado],
-                    "style": "candles",
-                    "granularity": TEMPORALIDADES[temporalidad],
-                    "end": "latest",
-                    "count": CANTIDAD,
-                }
-            )
-            if "error" in respuesta:
-                raise ErrorDeriv(f"{mercado}: {respuesta['error'].get('message')}")
-            velas = [
-                {"time": int(v["epoch"]), **{c: float(v[c]) for c in ("open", "high", "low", "close")}}
-                for v in respuesta.get("candles", [])
-            ]
+            velas = self._descargar(mercado, TEMPORALIDADES[temporalidad], CANTIDAD)
             self._cache[clave] = (self._reloj(), velas)
             return velas
+
+    def precios(self) -> list[dict]:
+        """El último precio y el cierre del día anterior de cada mercado.
+
+        Cada llamada renueva como mucho uno, el que más lo necesita: así la lista se llena poco a poco sin pasar del
+        ritmo ni hacer esperar al gráfico. `pendiente` dice que ese mercado todavía no se ha pedido.
+        """
+        with self._turno:
+            ahora = self._reloj()
+            caducados = [
+                m for m in self.simbolos
+                if m not in self._precios or ahora - self._precios[m][0] >= CADUCIDAD_PRECIO
+            ]
+            if caducados:
+                mercado = min(caducados, key=lambda m: self._precios.get(m, (float("-inf"),))[0])
+                dato = self._precios.get(mercado, (0, None))[1]  # Si falla, se queda el que había.
+                try:
+                    dias = self._descargar(mercado, TEMPORALIDADES["1D"], 2)
+                    if len(dias) == 2:
+                        dato = {"precio": dias[1]["close"], "anterior": dias[0]["close"]}
+                except FALLOS:
+                    pass  # Se reintenta cuando caduque, para no dejar sin turno a los demás.
+                self._precios[mercado] = (self._reloj(), dato)
+            return [
+                {
+                    "mercado": m,
+                    **(self._precios.get(m, (0, None))[1] or {"precio": None, "anterior": None}),
+                    "pendiente": m not in self._precios,
+                }
+                for m in self.simbolos
+            ]
+
+    def _descargar(self, mercado: str, segundos: int, cantidad: int) -> list[dict]:
+        """Una petición a Deriv, respetando el ritmo. Solo se llama con el turno cogido."""
+        self._dormir(max(0.0, self._ultima + ESPACIADO - self._reloj()))
+        self._ultima = self._reloj()
+        respuesta = self._pedir(
+            {
+                "ticks_history": self.simbolos[mercado],
+                "style": "candles",
+                "granularity": segundos,
+                "end": "latest",
+                "count": cantidad,
+            }
+        )
+        if "error" in respuesta:
+            raise ErrorDeriv(f"{mercado}: {respuesta['error'].get('message')}")
+        return [
+            {"time": int(v["epoch"]), **{c: float(v[c]) for c in ("open", "high", "low", "close")}}
+            for v in respuesta.get("candles", [])
+        ]

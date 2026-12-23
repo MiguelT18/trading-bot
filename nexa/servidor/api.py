@@ -85,6 +85,8 @@ def crear(
                     "temporalidades": list(TEMPORALIDADES),
                     "modelos_chat": list(chat.ajustes.modelos) if chat else [],
                 })
+            if url.path == "/api/precios":
+                return self._json(HTTPStatus.OK, {"precios": velas.precios()})
             if url.path in ("/api/velas", "/api/dibujos"):
                 parametros = parse_qs(url.query)
                 mercado = parametros.get("mercado", [""])[0]
