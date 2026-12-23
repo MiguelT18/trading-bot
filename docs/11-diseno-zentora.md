@@ -76,7 +76,8 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   existe o no encaja con el tipo se descarta. Si un paso llega sin dibujos, se marcan los niveles cuyo precio nombra el
   texto y, si no nombra ninguno, lo que menciona (tendencia, zonas, barridas u operación). Si el JSON no vale, se muestra solo el texto.
 - **Qué puede señalar además** (`nexa/analisis/dibujos.py`): el ancho de cada zona (el margen con el que se juntan los
-  giros), la línea entre los dos últimos máximos y entre los dos últimos mínimos, y la mayor subida o bajada de las
+  giros), la línea entre los dos últimos máximos y entre los dos últimos mínimos de giro grandes (8 velas a cada lado,
+  `giro_lineas`; supuesto), y la mayor subida o bajada de las
   últimas 96 velas. Describen lo ocurrido, no predicen. También se citan los dibujos del trader (`tuyo_1`…, 10 como
   mucho), que la petición manda en «dibujos».
 - **Cómo explica:** una idea por paso y en este orden: contexto y tendencia, zonas, qué pasó en ellas, la operación si

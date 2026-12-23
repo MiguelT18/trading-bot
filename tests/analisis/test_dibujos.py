@@ -4,7 +4,7 @@ from nexa.analisis import dibujos
 from nexa.mercado.velas import Vela
 
 PARAMETROS = {
-    "giro_bajas": 1, "velas_rango": 3, "vida_zona": 100,
+    "giro_bajas": 1, "giro_lineas": 1, "velas_rango": 3, "vida_zona": 100,
     "tolerancia_iguales": 0.25, "tendencia": {"1H": {"n": 4, "umbral": 0.5}},
 }
 
@@ -89,3 +89,15 @@ def test_las_lineas_unen_los_dos_ultimos_giros_y_el_tramo_es_el_mayor():
     assert [p["precio"] for p in por_tipo["tramo", "subida"]["puntos"]] == [8, 40]
     assert dibujos.estructuras(velas[:2], PARAMETROS)[0]["tipo"] == "tramo"
     assert dibujos.estructuras([], PARAMETROS) == []
+
+
+def test_las_lineas_saltan_los_giros_pequenos():
+    altos = [10, 11, 12, 13, 20, 12, 11, 10, 11, 18, 11, 10, 13, 10, 9, 8, 7, 6]  # El 13 solo es giro de cerca.
+    velas = [vela(i, alto - 5, alto) for i, alto in enumerate(altos)]
+
+    def maximos(giro):
+        lineas = dibujos.estructuras(velas, {**PARAMETROS, "giro_lineas": giro})
+        return next([p["precio"] for p in e["puntos"]] for e in lineas if e.get("lado") == "arriba")
+
+    assert maximos(1) == [18, 13]
+    assert maximos(4) == [20, 18]

@@ -71,11 +71,11 @@ def dibujar(velas: list[Vela], parametros: dict) -> list[dict]:
 
 
 def estructuras(velas: list[Vela], parametros: dict) -> list[dict]:
-    """Lo que Nexa puede señalar además de zonas y barridas: líneas entre los dos últimos giros y el último gran tramo.
+    """Lo que Nexa puede señalar además de zonas y barridas: líneas entre los dos últimos giros grandes y el mayor tramo.
 
     Las líneas unen dos giros, sin ajustar ni comprobar nada: describen, no predicen. Recibe solo velas cerradas.
     """
-    n = parametros["giro_bajas"]
+    n = parametros["giro_lineas"]
     encontradas = []
     for lado, es_giro, extremo in (("arriba", es_maximo_giro, "high"), ("abajo", es_minimo_giro, "low")):
         giros = [velas[k] for k in range(n, len(velas) - n) if es_giro(velas, k, n)][-2:]
