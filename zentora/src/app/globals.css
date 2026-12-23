@@ -1183,6 +1183,58 @@ button {
   font-size: var(--t12);
 }
 
+.eventos {
+  margin-block-start: var(--e4);
+  padding-block-start: var(--e3);
+  border-block-start: 1px solid var(--superficie-3);
+  font-size: var(--t14);
+}
+
+.eventos h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0 0 var(--e2);
+  color: var(--suave);
+  font-size: var(--t14);
+}
+
+.eventos ul {
+  display: grid;
+  gap: var(--e1);
+  padding: 0;
+  list-style: none;
+}
+
+.eventos li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--e3);
+}
+
+.eventos time {
+  color: var(--suave);
+}
+
+.eventos .inminente {
+  font-weight: 600;
+}
+
+.eventos .inminente time {
+  color: var(--zona);
+}
+
+.eventos p {
+  margin-block-start: var(--e2);
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.proximo {
+  color: var(--zona);
+}
+
 .campos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

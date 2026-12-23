@@ -15,6 +15,7 @@ import Chat from "@/componentes/Chat";
 import { BarraDibujo, BotonDibujar, useDibujos } from "@/componentes/Dibujar";
 import { Ganas, Pierdes } from "@/componentes/Cifras";
 import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
+import Eventos, { useEventos } from "@/componentes/Eventos";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import MenuCuenta from "@/componentes/MenuCuenta";
 import Panel, { type Pestana } from "@/componentes/Panel";
@@ -23,6 +24,7 @@ import Selector from "@/componentes/Selector";
 import SelectorMercado from "@/componentes/SelectorMercado";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
+import { cuando } from "@/lib/eventos";
 import { useFicha } from "@/lib/ficha";
 import { SESION_TERMINADA } from "@/lib/cuenta";
 import { siNo, useGuardado } from "@/lib/guardado";
@@ -61,6 +63,7 @@ export default function Grafico() {
   const [pedida, setPedida] = useState<{ clave: Pestana }>(); // El panel que se abre desde el menú de la cuenta.
   const [verPerfil, setVerPerfil] = useState(false);
   const ficha = useFicha(seleccion?.mercado ?? "", operacion);
+  const eventos = useEventos();
 
   useEffect(() => {
     const nueva = crearCapa(
@@ -299,6 +302,11 @@ export default function Grafico() {
         <div className="lienzo">
           <p className="tendencia">
             <span>{analisis.tendencia}</span>
+            {eventos[0] && (
+              <span className="proximo">
+                {eventos[0].nombre}: {cuando(eventos[0].hora, Date.now())}
+              </span>
+            )}
             <span className="suave">Describe lo ocurrido, no predice.</span>
           </p>
           <div className="grafico">
@@ -362,6 +370,7 @@ export default function Grafico() {
               {cuenta && operacion && seleccion && ficha.ficha && !ficha.error && (
                 <Apuntar operacion={operacion} seleccion={seleccion} />
               )}
+              <Eventos eventos={eventos} />
               </>
             ),
             chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
