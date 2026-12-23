@@ -78,7 +78,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Nexa» del panel
   lateral (en pantallas estrechas, la hoja inferior), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
 - **Prueba real del chat (2026-12-22):** una pregunta por `POST /api/chat` la contestó Gemini (`gemini-3.6-flash`), con JSON
-  y dibujos válidos, y una llamada directa validó la clave de Groq. E7.4-e está revisada (0.50.0). La leyenda y el chat aclaran que una zona no es un punto de entrada (E7.4-g, en revisión).
+  y dibujos válidos, y una llamada directa validó la clave de Groq. E7.4-e está revisada (0.50.0). La leyenda y el chat aclaran que una zona no es un punto de entrada (E7.4-g, en revisión). La API ya no imprime una
+  traza cuando el navegador cancela una petición.
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la
   ficha calcula el lote (0,5 % si no se escribe otro porcentaje). Está en la app (la opción, desde la 0.42.0).
   Los aportes de dinero y la regla de parada están escritos, sin programar (E4.9).

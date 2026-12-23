@@ -17,6 +17,7 @@ import Selector from "@/componentes/Selector";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
 import { useFicha } from "@/lib/ficha";
+import { useGuardado } from "@/lib/guardado";
 import { precio as cifra } from "@/lib/formato";
 import { color } from "@/lib/tema";
 
@@ -35,7 +36,9 @@ export default function Grafico() {
   const [estado, setEstado] = useState<Estado>(CARGANDO);
   const [hayVelas, setHayVelas] = useState(false);
   const [operacion, setOperacion] = useState<Operacion>();
-  const [pestana, setPestana] = useState<Pestana>("ficha");
+  const [pestana, setPestana] = useGuardado<Pestana>("zentora-pestana", "ficha", (p) =>
+    ["ficha", "chat", "ajustes"].includes(p as string),
+  );
   const [modelo, setModelo] = useState(AUTOMATICO);
   const [arrastre, setArrastre] = useState<Arrastre>();
   const [moviendo, setMoviendo] = useState(false); // Al arrastrar el gráfico, los controles se apartan.

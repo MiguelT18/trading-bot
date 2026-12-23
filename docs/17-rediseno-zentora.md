@@ -76,7 +76,12 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 - Tocar cualquier pestaña lo abre; la de Nexa, del todo.
 - Se arrastra entre el alto cerrado y el de pantalla completa, sin pasar de ninguno.
 
+### Lo que se recuerda
+En el navegador quedan el mercado, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo
+del chat y si las opciones avanzadas están abiertas. La operación y la conversación no se guardan.
+
 ### Chat (hecho el 2026-12-23)
+- El botón de enviar solo aparece cuando hay texto, con una transición; el micrófono va dentro del campo.
 - Conversación con tus mensajes a la derecha y los de Nexa a la izquierda, y el campo fijo abajo, que crece con el texto.
   Con ratón, Intro envía y Mayús+Intro salta de línea; en pantallas táctiles se envía con el botón.
 - Estados: bienvenida con preguntas sugeridas (tocar una la envía), escribiendo, error, sin conexión y cupo agotado (la pregunta vuelve al

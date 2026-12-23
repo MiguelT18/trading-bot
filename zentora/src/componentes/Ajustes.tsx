@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { Button, Disclosure, DisclosurePanel, Heading } from "react-aria-components";
 
 import Selector from "@/componentes/Selector";
+import { siNo, useGuardado } from "@/lib/guardado";
 
 export const AUTOMATICO = "";
 const CLAVE = "automatico"; // El selector no admite una clave vacía.
@@ -18,10 +19,12 @@ export default function Ajustes({
   modelo: string;
   alElegir: (modelo: string) => void;
 }) {
+  const [abierto, setAbierto] = useGuardado("zentora-avanzadas", false, siNo);
+
   return (
     <div className="ajustes">
       <h2>Ajustes</h2>
-      <Disclosure className="desplegable">
+      <Disclosure className="desplegable" isExpanded={abierto} onExpandedChange={setAbierto}>
         <Heading level={3}>
           <Button slot="trigger" className="control">
             Opciones avanzadas

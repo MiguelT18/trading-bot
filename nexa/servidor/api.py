@@ -200,13 +200,16 @@ def crear(velas: Velas, puerto: int, config: dict | None = None, chat: Chat | No
             self._enviar(estado, "application/json; charset=utf-8", json.dumps(cuerpo).encode())
 
         def _enviar(self, estado: HTTPStatus, tipo: str, cuerpo: bytes) -> None:
-            self.send_response(estado)
-            self.send_header("Content-Type", tipo)
-            self.send_header("Content-Length", str(len(cuerpo)))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.end_headers()
-            self.wfile.write(cuerpo)
+            try:
+                self.send_response(estado)
+                self.send_header("Content-Type", tipo)
+                self.send_header("Content-Length", str(len(cuerpo)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(cuerpo)
+            except ConnectionError:  # El navegador dejó de esperar (cambió de mercado o recargó): no es un fallo.
+                self.close_connection = True
 
         def log_message(self, *args) -> None:  # Sin una línea por petición en la terminal.
             pass

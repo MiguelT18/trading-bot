@@ -2,6 +2,7 @@
 
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -277,3 +278,18 @@ def test_las_claves_del_chat_salen_solo_de_env(tmp_path, monkeypatch):
     assert servidor.clave_de_env("GEMINI_API_KEY") is None
     (tmp_path / ".env").write_text("GEMINI_API_KEY=de-env\n", encoding="utf-8")
     assert servidor.clave_de_env("GEMINI_API_KEY") == "de-env"
+
+
+def test_si_el_navegador_corta_la_conexion_no_se_imprime_un_error(montar, monkeypatch, capsys):
+    url, _ = montar()
+    cortadas = []
+
+    def cortar(self):
+        cortadas.append(True)
+        raise ConnectionAbortedError(10053, "cortada")
+
+    monkeypatch.setattr(servidor.BaseHTTPRequestHandler, "end_headers", cortar)
+    with pytest.raises(OSError):
+        urllib.request.urlopen(url + "/api/opciones", timeout=5)
+    time.sleep(0.2)  # El hilo del servidor escribiría la traza después de cerrar.
+    assert cortadas and "Traceback" not in capsys.readouterr().err

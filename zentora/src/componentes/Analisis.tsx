@@ -8,6 +8,7 @@ import { Button, Dialog, DialogTrigger, Popover, Switch } from "react-aria-compo
 
 import { crearDibujos } from "@/componentes/dibujos";
 import { pedir, type Analisis as Datos, type Capas, type Seleccion, type Tendencia } from "@/lib/api";
+import { siNo, useGuardado } from "@/lib/guardado";
 
 // Más lento que las velas: cada petición puede costar tres a Deriv.
 const REFRESCO_MS = 30000;
@@ -20,7 +21,10 @@ const resumen = ({ temporalidad, direccion, fuerza }: Tendencia) =>
 export function useAnalisis(seleccion: Seleccion | undefined, serie: RefObject<ISeriesApi<"Candlestick"> | null>) {
   const [datos, setDatos] = useState<Datos>();
   const [fallo, setFallo] = useState(false);
-  const [capas, setCapas] = useState<Capas>({ zonas: true, barridas: true });
+  const [capas, setCapas] = useGuardado<Capas>("zentora-capas", { zonas: true, barridas: true }, (c) => {
+    const { zonas, barridas } = c as Partial<Capas>;
+    return siNo(zonas) && siNo(barridas);
+  });
   const dibujos = useRef<{ serie: ISeriesApi<"Candlestick">; capa: ReturnType<typeof crearDibujos> }>(null);
 
   useEffect(() => {

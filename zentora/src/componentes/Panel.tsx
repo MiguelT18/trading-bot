@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { Button, Tab, TabList, TabPanel, TabPanels, Tabs } from "react-aria-components";
 
 import { useAmplia } from "@/lib/disposicion";
+import { siNo, useGuardado } from "@/lib/guardado";
 
 const PESTANAS = [
   ["ficha", "Operación", Target],
@@ -33,7 +34,7 @@ export default function Panel({
 }) {
   const amplia = useAmplia();
   const [ancho, setAncho] = useState(ANCHO.inicial);
-  const [plegado, setPlegado] = useState(false);
+  const [plegado, setPlegado] = useGuardado("zentora-plegado", false, siNo);
   const [alto, setAlto] = useState<Alto>("cerrado");
   const hoja = useRef<HTMLElement>(null);
   const tirando = useRef<{ y: number; alto: number; movido: boolean }>(null);
@@ -57,7 +58,7 @@ export default function Panel({
 
   // La conversación necesita toda la pantalla; los otros paneles se ven con el gráfico encima.
   const abrir = (clave: Pestana) => {
-    setPlegado(false);
+    if (plegado) setPlegado(false);
     setAlto((antes) => (clave === "chat" ? "entero" : antes === "cerrado" ? "medio" : antes));
   };
 

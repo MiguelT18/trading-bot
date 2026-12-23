@@ -361,6 +361,7 @@ export default function Chat({
           <Button
             type="submit"
             className="redondo enviar"
+            data-oculto={!texto.trim() || undefined}
             aria-label="Enviar"
             isDisabled={!texto.trim() || !seleccion || Boolean(pendiente) || !conectado}
           >
