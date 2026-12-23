@@ -73,7 +73,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Nexa y los dibujos (E7.24 y E7.18; el revisor pidió arreglos en estas y en E7.16, hechos y por revisar):** nueve tipos de dibujo sin precios inventados, el paso actual
   resaltado y con desplazamiento, precios que se pulsan, tus dibujos enviados a Nexa y «Copiar a mis dibujos». Dos
   preguntas reales (contestó Groq) siguieron el formato; falta probarlo con Gemini y OpenRouter. Tras actualizar hay que
-  reiniciar `python -m nexa servir`. La línea de tendencia probada con el modelo real (Groq) el 2026-12-23; desde entonces une giros más grandes (8 velas a cada lado). El chat tiene «Limpiar dibujos», con deshacer. Los de Nexa
+  reiniciar `python -m nexa servir`. La línea de tendencia probada con el modelo real (Groq) el 2026-12-23; desde entonces la línea sale del máximo o mínimo del último tramo de 96 velas (giros de 8 velas a cada lado). El chat tiene «Limpiar dibujos», con deshacer. Los de Nexa
   siguen al cambiar de temporalidad.
 - **Gráfico (DEC-069):** sin motor propio, sobre Lightweight Charts. Los indicadores (E7.17) quedan para después.
   Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).

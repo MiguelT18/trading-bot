@@ -26,7 +26,7 @@ historico:
 # Valores que la documentación no fija: son supuestos y se ajustarán con el backtest.
 estrategia:
   giro_bajas: 2            # velas a cada lado de un giro en 30m, 15m, 5m y 1m
-  giro_lineas: 8           # velas a cada lado de los giros que unen las líneas de tendencia de Zentora (supuesto)
+  giro_lineas: 8           # velas a cada lado de los giros en que se apoyan las líneas de tendencia de Zentora (supuesto)
   # Tendencia por fuerza (DEC-024): N velas medidas y |F| mínimo para no ser lateral.
   # Se ajustaron con un índice sintético (DEC-024): en mercados reales son un supuesto.
   tendencia:

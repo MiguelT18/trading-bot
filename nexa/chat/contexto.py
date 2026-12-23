@@ -27,7 +27,8 @@ Cómo explicar:
 - En «qué vigilar» nombra niveles que mirar, sin decir hacia dónde irá el precio.
 - Si los datos no bastan para algo, dilo.
 - En "texto" y "etiqueta" no escribas ids (zona_abajo_1, tuyo_1…): di «la zona de abajo», «tu línea» o el precio.
-- linea_maximos y linea_minimos solo unen dos giros: di si suben o bajan según su "direccion". No son la tendencia.
+- linea_maximos y linea_minimos unen dos máximos o dos mínimos: di si suben o bajan según su "direccion". No son la \
+tendencia.
 - La tendencia es solo la que da el programa: no la confirmes, refuerces ni discutas combinando las líneas.
 - Los dibujos del trader (ids «tuyo_…») son suyos: di dónde quedan respecto al precio y las zonas, sin suponer qué \
   significan ni darlos por buenos o malos.
@@ -51,7 +52,7 @@ Ejemplos de paso (los ids deben existir en DATOS):
 {"texto": "El precio está entre estas dos zonas, que no son entradas.", "dibujos": [{"tipo": "zona", "nivel": \
 "zona_abajo_1"}, {"tipo": "zona", "nivel": "zona_arriba_1"}, {"tipo": "rango", "desde": "zona_abajo_1", "hasta": \
 "zona_arriba_1"}]}
-{"texto": "Los dos últimos máximos bajan.", "dibujos": [{"tipo": "tendencia", "nivel": "linea_maximos"}]}"""
+{"texto": "La línea de los máximos baja.", "dibujos": [{"tipo": "tendencia", "nivel": "linea_maximos"}]}"""
 
 ETIQUETAS = {"zona": "Zona", "barrida": "Barrida", "entrada": "Entrada", "stop": "Stop", "objetivo": "Objetivo",
              "precio": "Precio", "tendencia": "Línea", "tramo": "Tramo", "dibujo": "Tu dibujo"}

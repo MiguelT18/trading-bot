@@ -78,7 +78,7 @@ def test_las_zonas_llevan_el_margen_con_el_que_se_juntan_los_giros():
     assert zonas and all(z["margen"] == PARAMETROS["tolerancia_iguales"] * 2 for z in zonas)
 
 
-def test_las_lineas_unen_los_dos_ultimos_giros_y_el_tramo_es_el_mayor():
+def test_las_lineas_salen_del_extremo_y_el_tramo_es_el_mayor():
     velas = [vela(i, *v) for i, v in enumerate(
         [(10, 12), (15, 20), (11, 14), (13, 18), (8, 10), (30, 40), (25, 27), (28, 35), (26, 28)]
     )]
@@ -91,13 +91,22 @@ def test_las_lineas_unen_los_dos_ultimos_giros_y_el_tramo_es_el_mayor():
     assert dibujos.estructuras([], PARAMETROS) == []
 
 
-def test_las_lineas_saltan_los_giros_pequenos():
-    altos = [10, 11, 12, 13, 20, 12, 11, 10, 11, 18, 11, 10, 13, 10, 9, 8, 7, 6]  # El 13 solo es giro de cerca.
+def linea_de_maximos(altos, giro=1):
     velas = [vela(i, alto - 5, alto) for i, alto in enumerate(altos)]
+    lineas = dibujos.estructuras(velas, {**PARAMETROS, "giro_lineas": giro})
+    return next([p["precio"] for p in e["puntos"]] for e in lineas if e.get("lado") == "arriba")
 
-    def maximos(giro):
-        lineas = dibujos.estructuras(velas, {**PARAMETROS, "giro_lineas": giro})
-        return next([p["precio"] for p in e["puntos"]] for e in lineas if e.get("lado") == "arriba")
 
-    assert maximos(1) == [18, 13]
-    assert maximos(4) == [20, 18]
+def test_la_linea_sale_del_maximo_y_deja_los_giros_debajo():
+    altos = [10, 30, 12, 15, 12, 20, 12, 14, 12]  # Del 30 al 20 la línea pasa por encima del 14; al 14, no del 20.
+    assert linea_de_maximos(altos) == [30, 20]
+
+
+def test_sin_giro_tras_el_maximo_une_los_dos_ultimos_giros():
+    assert linea_de_maximos([10, 15, 10, 18, 10, 25, 40]) == [15, 18]
+
+
+def test_las_lineas_saltan_los_giros_pequenos():
+    altos = [10, 30, 12, 11, 10, 11, 20, 11, 10, 9, 8, 14, 8, 7]  # El 14 solo es giro de cerca, y el más tendido.
+    assert linea_de_maximos(altos) == [30, 14]
+    assert linea_de_maximos(altos, 4) == [30, 20]

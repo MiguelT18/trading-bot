@@ -8,7 +8,7 @@ from nexa.mercado.velas import Vela
 TEMPORALIDADES_TENDENCIA = ("1H", "15m")  # DEC-024.
 ZONAS_POR_LADO = 3  # Las más cercanas al precio: con más, el gráfico no se lee.
 BARRIDAS = 10  # Las últimas.
-VELAS_TRAMO = 96  # Donde se busca la última subida o bajada fuerte (un día en 15m).
+VELAS_TRAMO = 96  # Donde se busca el mayor tramo y el extremo del que salen las líneas (un día en 15m).
 
 
 def cerradas(velas: list[Vela]) -> list[Vela]:
@@ -71,20 +71,33 @@ def dibujar(velas: list[Vela], parametros: dict) -> list[dict]:
 
 
 def estructuras(velas: list[Vela], parametros: dict) -> list[dict]:
-    """Lo que Nexa puede señalar además de zonas y barridas: líneas entre los dos últimos giros grandes y el mayor tramo.
+    """Lo que Nexa puede señalar además de zonas y barridas: las líneas de tendencia y el mayor tramo.
 
-    Las líneas unen dos giros, sin ajustar ni comprobar nada: describen, no predicen. Recibe solo velas cerradas.
+    Las líneas salen del máximo o mínimo reciente como se trazan a ojo: describen, no predicen. Recibe solo velas
+    cerradas.
     """
     n = parametros["giro_lineas"]
     encontradas = []
-    for lado, es_giro, extremo in (("arriba", es_maximo_giro, "high"), ("abajo", es_minimo_giro, "low")):
-        giros = [velas[k] for k in range(n, len(velas) - n) if es_giro(velas, k, n)][-2:]
-        if len(giros) == 2:
-            puntos = [{"hora": v.epoch, "precio": getattr(v, extremo)} for v in giros]
+    lados = (("arriba", es_maximo_giro, "high", max), ("abajo", es_minimo_giro, "low", min))
+    for lado, es_giro, extremo, mas in lados:
+        giros = [k for k in range(n, len(velas) - n) if es_giro(velas, k, n)]
+        if par := _linea(velas, giros, extremo, mas):
+            puntos = [{"hora": velas[k].epoch, "precio": getattr(velas[k], extremo)} for k in par]
             encontradas.append({"tipo": "tendencia", "lado": lado, "puntos": puntos})
     if tramo := _mayor_tramo(velas[-VELAS_TRAMO:]):
         encontradas.append(tramo)
     return encontradas
+
+
+def _linea(velas: list[Vela], giros: list[int], extremo: str, mas) -> list[int] | None:
+    """Las dos velas que une la línea: la del máximo (o mínimo) reciente y el giro posterior que deja a los demás
+    giros de su mismo lado. Si el extremo es tan nuevo que no hay giro detrás, los dos últimos giros."""
+    precio = lambda k: getattr(velas[k], extremo)
+    if velas:
+        ancla = mas(range(max(0, len(velas) - VELAS_TRAMO), len(velas)), key=precio)
+        if despues := [k for k in giros if k > ancla]:
+            return [ancla, mas(despues, key=lambda k: (precio(k) - precio(ancla)) / (k - ancla))]
+    return giros[-2:] if len(giros) >= 2 else None
 
 
 def _mayor_tramo(velas: list[Vela]) -> dict | None:
