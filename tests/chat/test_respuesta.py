@@ -188,3 +188,8 @@ def test_el_articulo_concuerda_al_quitar_un_id():
     contestado = json.dumps({"pasos": [{"texto": "Mira el tramo_subida, después del tramo_subida y junto al precio_actual."}]})
     texto = respuesta.interpretar(contestado, AMPLIOS, 2)["pasos"][0]["texto"]
     assert texto == "Mira la subida, después de la subida y junto al precio actual."
+
+
+def test_una_nota_suelta_no_basta_para_un_paso_sobre_la_tendencia():
+    hechos = dibujos_de({"tipo": "texto", "nivel": "precio_actual"}, texto="La tendencia de 15 minutos es bajista.")
+    assert [d["tipo"] for d in hechos] == ["tendencia", "texto"]

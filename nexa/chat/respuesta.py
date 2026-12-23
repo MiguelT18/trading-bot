@@ -210,7 +210,8 @@ def interpretar(texto: str, citables: dict[str, dict], decimales: int) -> dict:
         validos = [_dibujo(d, citables, decimales, ultimo) for d in dibujos[:MAXIMO_DIBUJOS]] if isinstance(
             dibujos, list) else []
         hechos = [d for d in validos if d] or _de_los_precios(escrito, citables, decimales, ultimo)
-        hechos = hechos or _de_las_palabras(escrito, citables, decimales, ultimo)
+        if all(d["tipo"] == "texto" for d in hechos):  # Una nota suelta no señala de qué habla el paso.
+            hechos = (_de_las_palabras(escrito, citables, decimales, ultimo) + hechos)[:MAXIMO_DIBUJOS]
         pasos.append({"texto": _sin_ids(escrito, citables, decimales), "dibujos": hechos})
     if pasos:
         return {"formato": "json", "pasos": pasos}

@@ -28,6 +28,7 @@ Cómo explicar:
 - Si los datos no bastan para algo, dilo.
 - En "texto" y "etiqueta" no escribas ids (zona_abajo_1, tuyo_1…): di «la zona de abajo», «tu línea» o el precio.
 - linea_maximos y linea_minimos solo unen dos giros: di si suben o bajan según su "direccion". No son la tendencia.
+- La tendencia es solo la que da el programa: no la confirmes, refuerces ni discutas combinando las líneas.
 - Los dibujos del trader (ids «tuyo_…») son suyos: di dónde quedan respecto al precio y las zonas, sin suponer qué \
   significan ni darlos por buenos o malos.
 
