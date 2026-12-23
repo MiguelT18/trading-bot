@@ -21,7 +21,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Fase actual:** etapa 7, gráfico de Zentora y guía al trader. Sprints y tareas en el [Tablero](tablero.md); los
   agentes siguen el [Proceso de trabajo](10-proceso-de-trabajo.md).
 - **Sintéticos (E7.11, DEC-075, en revisión):** 45 índices de Deriv en `sinteticos` de `config.yaml`, con velas, ficha,
-  dibujos y chat sin noticias. El swap se toma como % anual **(supuesto, comprobado solo en Boom 500)**.
+  dibujos y chat sin noticias. La ventana de mercados tiene pestañas (Reales, Volatilidad, Boom, Crash y Otros),
+  busca en todos y pide precios solo de los que se ven; probada en un navegador sin pantalla. El swap se toma como % anual **(supuesto, comprobado solo en Boom 500)**.
 - **Mercados en Zentora:** 12 reales (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en
   vivo de la API pública de Deriv, de 1m a 1D (`python -m nexa servir` y `npm run dev` en `zentora/`). El petróleo no
   está: esa API no lo da. Contrato, lote, spread y swap de cada uno en `config.yaml` (`mercados`), leídos de la web

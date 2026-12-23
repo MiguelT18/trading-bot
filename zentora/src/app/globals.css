@@ -287,6 +287,36 @@ button {
   font-size: var(--t16); /* Con menos, iOS amplía la página al enfocar. */
 }
 
+/* Si no caben, la fila se desliza: ninguna pestaña se parte ni se recorta su texto. */
+.pestanas-mercado {
+  display: flex;
+  flex: none;
+  gap: var(--e1);
+  margin-block-end: var(--e1);
+  overflow-x: auto;
+}
+
+.pestanas-mercado button {
+  flex: 1 0 auto;
+  min-height: var(--toque);
+  padding: 0 var(--e3);
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--fondo);
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.pestanas-mercado button[data-selected] {
+  background: var(--superficie-3);
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.pestanas-mercado button[data-focus-visible] {
+  outline-offset: -2px;
+}
+
 .velo {
   position: fixed;
   inset: 0;
@@ -329,6 +359,7 @@ button {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0; /* Sin esto, las pestañas ensanchan la ventana. */
   min-height: 0;
   outline: none;
 }
@@ -476,6 +507,17 @@ button {
 
 .hueco {
   flex: 1;
+}
+
+/* Un nombre largo («Volatility 100 (1s)») se recorta antes que sacar botones de la pantalla. */
+.barra .elegir-mercado {
+  min-width: 0;
+}
+
+.elegir-mercado .valor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .vivo {

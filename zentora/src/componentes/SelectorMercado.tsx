@@ -17,21 +17,36 @@ import {
   Modal,
   ModalOverlay,
   SearchField,
+  ToggleButton,
+  ToggleButtonGroup,
   useFilter,
 } from "react-aria-components";
 
 import { pedir, type Mercado } from "@/lib/api";
 import { useAmplia } from "@/lib/disposicion";
 import { precio, variacion } from "@/lib/formato";
-import { fichaMercado, GRUPOS, guardarPrecios, preciosGuardados, type PrecioMercado } from "@/lib/mercados";
+import {
+  fichaMercado,
+  GRUPOS,
+  guardarPrecios,
+  MAXIMO_PEDIDOS,
+  nombreCorto,
+  PESTANAS,
+  pestanaDe,
+  preciosGuardados,
+  type PrecioMercado,
+} from "@/lib/mercados";
 
 const RELLENAR_MS = 300; // Mientras Nexa los está trayendo.
 const REFRESCO_MS = 5000;
 const FLECHAS = { sube: ArrowUpRight, baja: ArrowDownRight, igual: Minus };
 const DICHO = { sube: "sube", baja: "baja", igual: "sin cambios" };
 
-/** Los precios: se piden al cargar la app, para que la lista salga llena, y se refrescan mientras está abierta. */
-function usePrecios(abierta: boolean) {
+/**
+ * Los precios de `nombres` (uno por línea): se piden al cargar la app, para que la lista salga llena, y se refrescan
+ * mientras está abierta. Espera un momento: al escribir en el buscador no se pide por cada letra.
+ */
+function usePrecios(abierta: boolean, nombres: string) {
   const [precios, setPrecios] = useState<Record<string, PrecioMercado>>({});
   const [fallo, setFallo] = useState<string>();
   // Se leen después de montar: la primera pintura no tiene el almacén del navegador.
@@ -39,10 +54,11 @@ function usePrecios(abierta: boolean) {
   useEffect(() => {
     let espera: ReturnType<typeof setTimeout>;
     const control = new AbortController();
+    const consulta = new URLSearchParams(nombres.split("\n").map((n) => ["mercado", n]));
     const cargar = async () => {
       let pendientes = false;
       try {
-        const { precios: nuevos } = await pedir<{ precios: PrecioMercado[] }>("/api/precios", control.signal);
+        const { precios: nuevos } = await pedir<{ precios: PrecioMercado[] }>(`/api/precios?${consulta}`, control.signal);
         if (control.signal.aborted) return;
         // Uno aún sin pedir no borra lo que ya se veía (por ejemplo, tras reiniciar Nexa).
         setPrecios((antes) => {
@@ -68,12 +84,12 @@ function usePrecios(abierta: boolean) {
       if (pendientes) espera = setTimeout(cargar, RELLENAR_MS);
       else if (abierta) espera = setTimeout(cargar, REFRESCO_MS);
     };
-    cargar();
+    if (nombres) espera = setTimeout(cargar, RELLENAR_MS);
     return () => {
       control.abort();
       clearTimeout(espera);
     };
-  }, [abierta]);
+  }, [abierta, nombres]);
   return { precios, fallo };
 }
 
@@ -107,16 +123,33 @@ export default function SelectorMercado({
   const amplia = useAmplia();
   const { contains } = useFilter({ sensitivity: "base" });
   const [abierta, setAbierta] = useState(false);
-  const { precios, fallo } = usePrecios(abierta);
+  const [busqueda, setBusqueda] = useState("");
+  const [elegida, setElegida] = useState<string>(); // La pestaña; sin tocar, la del mercado del gráfico.
+  const pestana = elegida ?? pestanaDe(mercados.find((m) => m.nombre === valor));
+  const haySinteticos = mercados.some((m) => m.grupo);
+  // Al buscar se mira en todos; si no, solo en la pestaña.
+  const vistos = mercados.filter((m) => {
+    const { descripcion, grupo } = fichaMercado(m.nombre);
+    return busqueda ? contains(`${m.nombre} ${descripcion} ${grupo}`, busqueda) : pestanaDe(m) === pestana;
+  });
+  const pedidos = vistos.slice(0, MAXIMO_PEDIDOS).map((m) => m.nombre);
+  const { precios, fallo } = usePrecios(abierta, pedidos.join("\n"));
   const grupos = GRUPOS.map((grupo) => ({
     grupo,
-    suyos: mercados.filter((m) => fichaMercado(m.nombre).grupo === grupo),
+    suyos: vistos.filter((m) => fichaMercado(m.nombre).grupo === grupo),
   })).filter((g) => g.suyos.length > 0);
+  const abrir = (si: boolean) => {
+    setAbierta(si);
+    if (!si) {
+      setBusqueda("");
+      setElegida(undefined);
+    }
+  };
 
   return (
-    <DialogTrigger isOpen={abierta} onOpenChange={setAbierta}>
-      <Button className="control" aria-label={`Mercado: ${valor ?? "sin elegir"}`} isDisabled={mercados.length === 0}>
-        <span className="valor">{valor ?? "Mercado"}</span>
+    <DialogTrigger isOpen={abierta} onOpenChange={abrir}>
+      <Button className="control elegir-mercado" aria-label={`Mercado: ${valor ?? "sin elegir"}`} isDisabled={mercados.length === 0}>
+        <span className="valor">{valor === undefined ? "Mercado" : amplia ? valor : nombreCorto(valor)}</span>
         <ChevronDown size={16} aria-hidden />
       </Button>
       <ModalOverlay className="velo" isDismissable>
@@ -130,11 +163,27 @@ export default function SelectorMercado({
                     <X size={18} aria-hidden />
                   </Button>
                 </div>
-                <Autocomplete filter={contains}>
+                <Autocomplete inputValue={busqueda} onInputChange={setBusqueda}>
                   {/* Sin foco automático en compacta: el teclado del móvil taparía la lista. */}
                   <SearchField className="buscador" aria-label="Buscar mercado" autoFocus={amplia}>
                     <Input placeholder="Buscar por nombre o tipo…" autoComplete="off" />
                   </SearchField>
+                  {haySinteticos && !busqueda && (
+                    <ToggleButtonGroup
+                      className="pestanas-mercado"
+                      aria-label="Tipo de mercado"
+                      selectionMode="single"
+                      disallowEmptySelection
+                      selectedKeys={[pestana]}
+                      onSelectionChange={(claves) => setElegida(String([...claves][0]))}
+                    >
+                      {PESTANAS.map(([id, texto]) => (
+                        <ToggleButton key={id} id={id}>
+                          {texto}
+                        </ToggleButton>
+                      ))}
+                    </ToggleButtonGroup>
+                  )}
                   <p className="aviso-precios" role="status">
                     {fallo ?? "Cambio desde el cierre del día anterior."}
                   </p>
@@ -148,7 +197,7 @@ export default function SelectorMercado({
                       // Tocar lo ya elegido deja el conjunto vacío: solo se cierra.
                       const [clave] = claves;
                       if (clave !== undefined) alElegir(String(clave));
-                      close();
+                      abrir(false);
                     }}
                   >
                     {grupos.map(({ grupo, suyos }) => (
@@ -167,7 +216,9 @@ export default function SelectorMercado({
                                 <strong>{nombre}</strong>
                                 <small>{descripcion}</small>
                               </span>
-                              <Cotizacion dato={precios[nombre]} decimales={decimales} />
+                              {(precios[nombre] || pedidos.includes(nombre)) && (
+                                <Cotizacion dato={precios[nombre]} decimales={decimales} />
+                              )}
                             </ListBoxItem>
                           );
                         })}

@@ -1,6 +1,6 @@
 // Comunicación con Nexa: tipos de sus respuestas y cómo pedirlas.
 export type Vela = { time: number; open: number; high: number; low: number; close: number };
-export type Mercado = { nombre: string; decimales: number; lote_minimo: number };
+export type Mercado = { nombre: string; decimales: number; lote_minimo: number; grupo?: string }; // `grupo`: sintéticos.
 export type Opciones = { mercados: Mercado[]; temporalidades: string[]; modelos_chat?: string[] };
 export type Seleccion = { mercado: string; temporalidad: string };
 

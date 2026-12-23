@@ -1,5 +1,7 @@
 // Cómo se presenta cada mercado en la lista: su nombre corriente y su grupo. La lista la manda la API.
-export const GRUPOS = ["Criptomonedas", "Metales", "Divisas", "Índices", "Otros"] as const;
+export const GRUPOS = [
+  "Criptomonedas", "Metales", "Divisas", "Índices", "Volatilidad", "Boom", "Crash", "Jump", "Range Break", "Step", "Otros",
+] as const;
 export type Grupo = (typeof GRUPOS)[number];
 export type PrecioMercado = { mercado: string; precio: number | null; anterior: number | null; pendiente: boolean };
 
@@ -47,7 +49,31 @@ export const guardarPrecios = (precios: Record<string, PrecioMercado>) => {
   }
 };
 
+// Los sintéticos de Deriv se describen por su nombre: la familia y su número.
+const SINTETICOS: [RegExp, Grupo, (n: number, rapido: boolean) => string][] = [
+  [/^Volatility (\d+)( \(1s\))?$/, "Volatilidad", (n, rapido) => `Volatilidad fija del ${n} %${rapido ? ", cada segundo" : ""}`],
+  [/^Boom (\d+)$/, "Boom", (n) => `Salta hacia arriba cada ${n} ticks de media`],
+  [/^Crash (\d+)$/, "Crash", (n) => `Cae de golpe cada ${n} ticks de media`],
+  [/^Jump (\d+)$/, "Jump", (n) => `Saltos, con volatilidad del ${n} %`],
+  [/^Range Break (\d+)$/, "Range Break", (n) => `Rompe el rango tras unos ${n} intentos`],
+  [/^Step (\d+)$/, "Step", (n) => `Avanza a pasos de ${(n / 1000).toLocaleString("es-ES")}`],
+];
+
+/** El nombre del botón en pantallas estrechas: recortado, «Volatility 100» se confundiría con «Volatility 10». */
+export const nombreCorto = (nombre: string) => nombre.replace("Volatility", "Vol").replace("Range Break", "Range");
+
 export const fichaMercado = (nombre: string): { descripcion: string; grupo: Grupo } => {
+  for (const [forma, grupo, describe] of SINTETICOS) {
+    const partes = forma.exec(nombre);
+    if (partes) return { descripcion: describe(Number(partes[1]), Boolean(partes[2])), grupo };
+  }
   const [descripcion, grupo] = FICHAS[nombre] ?? ["", "Otros"];
   return { descripcion, grupo };
 };
+
+// Las pestañas de la lista: ninguna pasa de 13, para que sus precios quepan en el límite de Deriv.
+export const PESTANAS = [
+  ["reales", "Reales"], ["volatilidad", "Volatilidad"], ["boom", "Boom"], ["crash", "Crash"], ["otros", "Otros"],
+] as const;
+export const pestanaDe = (mercado: { grupo?: string } | undefined) => mercado?.grupo ?? "reales";
+export const MAXIMO_PEDIDOS = 13;

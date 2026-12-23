@@ -30,3 +30,18 @@ test("los precios guardados solo valen si son de hace poco", async () => {
   assert.deepEqual(leerPrecios("roto", 2000), {});
   assert.deepEqual(leerPrecios(null, 2000), {});
 });
+
+test("cada sintético tiene su familia y su descripción, y cabe en una pestaña", async () => {
+  const { fichaMercado, pestanaDe } = await import("../src/lib/mercados.ts");
+  assert.deepEqual(fichaMercado("Volatility 75 (1s)"), {
+    descripcion: "Volatilidad fija del 75 %, cada segundo",
+    grupo: "Volatilidad",
+  });
+  assert.equal(fichaMercado("Step 100").descripcion, "Avanza a pasos de 0,1");
+  assert.equal(fichaMercado("Boom 500").grupo, "Boom");
+  assert.equal(fichaMercado("EURUSD").grupo, "Divisas");
+  assert.equal(pestanaDe({ grupo: "crash" }), "crash");
+  const { nombreCorto } = await import("../src/lib/mercados.ts");
+  assert.equal(nombreCorto("Volatility 100 (1s)"), "Vol 100 (1s)");
+  assert.equal(pestanaDe({}), "reales");
+});

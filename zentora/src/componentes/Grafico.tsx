@@ -63,7 +63,8 @@ export default function Grafico() {
   const [pedida, setPedida] = useState<{ clave: Pestana }>(); // El panel que se abre desde el menú de la cuenta.
   const [verPerfil, setVerPerfil] = useState(false);
   const ficha = useFicha(seleccion?.mercado ?? "", operacion);
-  const eventos = useEventos();
+  const todos = useEventos();
+  const eventos = mercado?.grupo ? [] : todos; // A los sintéticos no los mueven las noticias.
 
   useEffect(() => {
     const nueva = crearCapa(
