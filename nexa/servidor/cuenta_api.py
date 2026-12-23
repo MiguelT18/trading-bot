@@ -1,0 +1,103 @@
+"""Las rutas de cuenta de la API: iniciar sesión, guardar operaciones y ver el perfil (DEC-072)."""
+
+import json
+from collections.abc import Callable
+from http import HTTPStatus
+from http.cookies import CookieError, SimpleCookie
+from pathlib import Path
+
+from nexa.cuenta.registro import Registro, leer_operacion
+from nexa.cuenta.sesiones import DURACION, Sesion, Sesiones
+from nexa.cuenta.supabase import ErrorCuenta, Supabase
+from nexa.operar.seguridad import leer_env
+
+COOKIE = "nexa_sesion"
+VARIABLES = ("SUPABASE_URL", "SUPABASE_ANON_KEY")
+RUTAS_GET = ("/api/sesion", "/api/operaciones", "/api/perfil")
+RUTAS_POST = (
+    "/api/sesion", "/api/sesion/salir", "/api/operaciones", "/api/operaciones/cerrar", "/api/operaciones/borrar",
+    "/api/registro/borrar",
+)
+
+
+def galleta(identificador: str, segundos: int = DURACION) -> str:
+    return f"{COOKIE}={identificador}; HttpOnly; SameSite=Strict; Path=/api; Max-Age={segundos}"
+
+
+def identificador(cabecera: str | None) -> str | None:
+    try:
+        valor = SimpleCookie(cabecera or "").get(COOKIE)
+    except CookieError:
+        return None
+    return valor.value if valor else None
+
+
+class Cuenta:
+    def __init__(self, supabase: Supabase):
+        self.sesiones, self.registro = Sesiones(supabase), Registro(supabase)
+
+    @classmethod
+    def de_env(cls, archivo: Path = Path(".env")) -> "Cuenta | None":
+        """None si faltan las variables: la app funciona entonces sin cuentas. Se leen solo de .env."""
+        valores = leer_env(archivo, VARIABLES, entorno=False)
+        if not all(valores.get(v) for v in VARIABLES):
+            return None
+        return cls(Supabase(*(valores[v] for v in VARIABLES)))
+
+    def sesion(self, cabecera: str | None) -> Sesion:
+        sesion = self.sesiones.de(identificador(cabecera))
+        if sesion is None:
+            raise ErrorCuenta("Tu sesión terminó. Recarga la página para iniciar sesión.", 401)
+        return sesion
+
+
+def atender(
+    cuenta: Cuenta | None, metodo: str, ruta: str, cuerpo: bytes, cookie: str | None,
+    completar: Callable[[dict], dict],
+) -> tuple[int, dict, str | None]:
+    """(estado, respuesta, cookie nueva o None). `completar` añade a la operación lo que calcula Nexa."""
+    try:
+        if ruta == "/api/sesion" and metodo == "GET":
+            sesion = cuenta.sesiones.de(identificador(cookie)) if cuenta else None
+            usuario = sesion and {"usuario": sesion.usuario, "nombre": sesion.nombre}
+            return HTTPStatus.OK, {"activa": cuenta is not None, "usuario": usuario}, None
+        if cuenta is None:
+            raise ErrorCuenta("Las cuentas no están configuradas.", 503)
+        datos = {}
+        if metodo == "POST":
+            try:
+                datos = json.loads(cuerpo)
+            except (ValueError, RecursionError):
+                raise ErrorCuenta("El cuerpo no es JSON.", 400) from None
+            if not isinstance(datos, dict):
+                raise ErrorCuenta("El cuerpo debe ser un objeto JSON.", 400)
+        if ruta == "/api/sesion":
+            nuevo, sesion = cuenta.sesiones.entrar(datos.get("usuario"), datos.get("contrasena"))
+            return HTTPStatus.OK, {"usuario": {"usuario": sesion.usuario, "nombre": sesion.nombre}}, galleta(nuevo)
+        if ruta == "/api/sesion/salir":
+            cuenta.sesiones.salir(identificador(cookie))
+            return HTTPStatus.OK, {}, galleta("", 0)
+        sesion, registro = cuenta.sesion(cookie), cuenta.registro
+        if ruta == "/api/perfil":
+            return HTTPStatus.OK, registro.perfil(sesion), None
+        if ruta == "/api/operaciones" and metodo == "GET":
+            return HTTPStatus.OK, {"operaciones": registro.operaciones(sesion)[:50]}, None
+        if ruta == "/api/operaciones":
+            registro.guardar_operacion(sesion, completar(datos))
+        elif ruta == "/api/operaciones/cerrar":
+            registro.cerrar(sesion, datos.get("id"), datos.get("salida"))
+        elif ruta == "/api/operaciones/borrar":
+            registro.borrar_operacion(sesion, datos.get("id"))
+        elif datos.get("confirmar") is True:
+            registro.borrar_todo(sesion)
+        else:
+            raise ErrorCuenta("Falta confirmar el borrado.", 400)
+        return HTTPStatus.OK, {}, None
+    except ErrorCuenta as error:
+        # Un 4xx de Supabase sobre los datos es un fallo nuestro, no de la sesión del navegador.
+        estado = error.estado if error.estado in (400, 401, 404, 429, 503) else HTTPStatus.BAD_GATEWAY
+        return estado, {"error": str(error), **({"codigo": "sesion"} if estado == 401 else {})}, None
+
+
+def leer_nueva(datos: dict, config: dict, temporalidades) -> dict:
+    return leer_operacion(datos, config["mercados"], temporalidades)

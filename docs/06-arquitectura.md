@@ -76,6 +76,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     reglas.py                     Límites de riesgo de docs/03: cuánto arriesgar y si una señal se puede operar.
   servidor/                       API local con la que la app Zentora habla con Nexa.
     api.py                        API local de Nexa: entrega velas, dibujos, fichas de riesgo y respuestas del chat a la app (zentora/), solo aquí.
+    cuenta_api.py                 Las rutas de cuenta de la API: iniciar sesión, guardar operaciones y ver el perfil (DEC-072).
     velas_vivo.py                 Velas recientes de Deriv para el gráfico, con la vela en formación y una caché corta.
 scripts/
   alta_usuario.py                 Da de alta en Supabase a una persona aceptada en Zentora, con usuario y contraseña al azar.
@@ -98,6 +99,7 @@ tests/                            Pruebas del servicio de Python.
     test_respuesta.py             Pruebas de la validación de lo que contesta el modelo: solo cuenta lo que Nexa calculó.
   cuenta/
     falso.py                      Un Supabase de mentira, en memoria, con las reglas por fila: cada token solo ve lo de su usuario.
+    test_api_cuenta.py            Pruebas de las rutas de cuenta: sesión por cookie, guardar chats y operaciones y aislamiento entre personas.
     test_cuenta.py                Pruebas del acceso, del registro y del perfil, con un Supabase de mentira.
   laboratorio/                    Pruebas de laboratorio.
     test_azar.py                  Pruebas de la referencia al azar.
