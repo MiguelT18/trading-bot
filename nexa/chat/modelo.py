@@ -272,6 +272,7 @@ class Chat:
         reloj: Callable[[], float] = time.monotonic,
     ):
         self.ajustes, self._clave, self.cupo, self._enviar, self._reloj = ajustes, clave, cupo, enviar_a, reloj
+        self._fallando: dict[str, float] = {}  # Proveedor → hasta cuándo pasa al final de la cola.
 
     def orden(self, elegido: str | None = None) -> list[tuple[Proveedor, list[str]]]:
         """El orden de config.yaml o, con un modelo elegido, su proveedor y ese modelo primero."""
@@ -290,6 +291,10 @@ class Chat:
         Cada intento enviado, también el fallido, gasta el cupo de su proveedor.
         """
         orden = self.orden(elegido)  # Antes que nada: un modelo no permitido no gasta cupo.
+        previsto = orden[0][0]
+        if elegido is None:  # Quien acaba de fallar o colgarse no hace esperar otra vez: se pregunta el último.
+            ahora = self._reloj()
+            orden.sort(key=lambda par: self._fallando.get(par[0].nombre, ahora) > ahora)
         fin = self._reloj() + self.ajustes.tiempo_total_s
         fallos: list[tuple[str, str]] = []
         for proveedor, modelos in orden:
@@ -299,11 +304,14 @@ class Chat:
                 continue
             motivo, datos = self._intentar(proveedor, modelos, mensajes, min(proveedor.espera_s, restante))
             if motivo:
+                if motivo in ("tiempo", "caidos"):
+                    self._fallando[proveedor.nombre] = self._reloj() + self.ajustes.pausa_429_s
                 fallos.append((proveedor.nombre, motivo))
                 continue
+            self._fallando.pop(proveedor.nombre, None)
             modelo = datos.get("model")
             modelo = modelo.removeprefix("models/") if isinstance(modelo, str) and modelo else modelos[0]
-            de_reserva = proveedor != orden[0][0] or (
+            de_reserva = proveedor != previsto or (
                 proveedor.nombre == "openrouter" and modelo.removesuffix(":free") != modelos[0].removesuffix(":free")
             )
             self.cupo.anotar(proveedor.nombre, modelo)

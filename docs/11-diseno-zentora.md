@@ -149,6 +149,8 @@ Las claves las crea y las pone Miguel; basta una para que el chat funcione.
   clave se rechaza.
 - **Un intento por proveedor y pregunta**, sin reintentos. Cada uno tiene su `espera_s` (22, 22 y 15 s) y la pregunta entera,
   `tiempo_total_s` (60 s). Las esperas deben caber en el total, para que Groq tenga turno aunque los otros dos se cuelguen.
+- Un proveedor que no responde o tarda demasiado pasa al final de la cola durante `pausa_429_s`: las preguntas
+  siguientes no vuelven a esperarlo. Se le sigue preguntando si fallan los demás, y con un modelo elegido va primero.
 - Tras un 429 el proveedor queda en pausa lo que diga `Retry-After` (como mucho un día) o `pausa_429_s` (5 minutos).
 - Si fallan los tres, el chat dice por qué falló cada uno y el resto de Zentora sigue funcionando.
 - Con la respuesta, el chat muestra qué proveedor y modelo contestó, y Nexa lo guarda en `datos/chat/cupo.json`.

@@ -108,6 +108,27 @@ def test_fallan_los_tres_una_sola_vez_cada_uno(crear):
     assert "Gemini: no responde" in mensaje and "Groq: tardó demasiado" in mensaje and "sigue funcionando" in mensaje
 
 
+@pytest.mark.parametrize("fallo", [TimeoutError(), mal(503)])
+def test_quien_acaba_de_fallar_no_hace_esperar_otra_vez(crear, ahora, fallo):
+    red = Red(gemini=fallo)
+    chat = crear(red, reloj=lambda: ahora[0])
+    preguntar(chat)
+    r = preguntar(chat)
+    assert red.llamados == ["generativelanguage", "openrouter", "openrouter"] and r.de_reserva
+    ahora[0] += 301  # Pasada la pausa vuelve a ser el primero.
+    preguntar(chat)
+    assert red.llamados[3] == "generativelanguage"
+
+
+def test_el_que_fallaba_sigue_en_la_cola_y_el_elegido_va_primero(crear):
+    red = Red(gemini=mal(503), openrouter=mal(503), groq=mal(503))
+    chat = crear(red)
+    for elegido in (None, None, GEMINI[0]):
+        with pytest.raises(ErrorChat):
+            preguntar(chat, elegido)
+    assert len(red.llamados) == 9 and red.llamados[6] == "generativelanguage"
+
+
 @pytest.mark.parametrize("fallo, motivo", [
     (mal(429), "cupo_remoto"), (mal(500), "caidos"), (mal(502), "caidos"), (mal(404), "caidos"),
     (TimeoutError(), "tiempo"), (OSError("x"), "sin_conexion"), (ValueError("x"), "sin_conexion"),
