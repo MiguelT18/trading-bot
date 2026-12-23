@@ -31,7 +31,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   de Deriv el 2026-12-20; el spread es el mínimo publicado. `/api/precios` da el último precio y el cierre del día anterior de cada uno sin esperar a
   Deriv: los renueva por detrás cada minuto como mucho y pide los de todos al arrancar. Las velas del análisis se
   guardan hasta que cierra la siguiente. Todo va por **una sola conexión** y dos cupos por minuto (E7.28, en revisión):
-  los 57 precios están en 1,4 a 3 s (antes, 20 en 20 s) y una temporalidad nueva en 0,4 a 0,8 s (antes, 1,3 a 2,1 s). En la app, el mercado se elige en una
+  los 57 precios están en 1,4 a 3 s (antes, 20 en 20 s) y una temporalidad nueva en 0,4 a 0,8 s (antes, 1,3 a 2,1 s).
+  Las velas se guardan en Nexa y en el navegador, que precarga las 7 temporalidades (E7.29, en revisión). En la app, el mercado se elige en una
   ventana con buscador que los muestra (E7.25, en revisión); los pide al cargar y recuerda los últimos 10 minutos. Con una API anterior avisa de que hay que reiniciarla.
 - **Carpetas (DEC-048):** `nexa/` (el agente, en Python), `zentora/` (la app, Next.js) y `tests/`; los
   comandos son `python -m nexa ...` desde la raíz.

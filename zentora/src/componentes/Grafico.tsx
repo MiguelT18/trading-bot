@@ -19,7 +19,6 @@ import Eventos, { useEventos } from "@/componentes/Eventos";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
 import MenuCuenta from "@/componentes/MenuCuenta";
 import Panel, { type Pestana } from "@/componentes/Panel";
-import VentanaPerfil from "@/componentes/VentanaPerfil";
 import Selector from "@/componentes/Selector";
 import SelectorMercado from "@/componentes/SelectorMercado";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
@@ -30,8 +29,10 @@ import { SESION_TERMINADA } from "@/lib/cuenta";
 import { siNo, useGuardado } from "@/lib/guardado";
 import { describirOperacion } from "@/lib/formato";
 import { colorDelNavegador, ponerTema, useTema } from "@/lib/tema";
+import { consulta, guardar, juntar, leer, type RespuestaVelas } from "@/lib/velas";
 
-const REFRESCO_MS = 5000;
+const REFRESCO_MS = 1000; // Solo llegan las velas nuevas o cambiadas.
+const REINTENTO_MS = 5000;
 
 type Estado = { tipo: "carga" | "vivo" | "vacio" | "error"; texto: string };
 const CARGANDO: Estado = { tipo: "carga", texto: "Cargando velas…" };
@@ -61,7 +62,7 @@ export default function Grafico() {
   const conectado = useConectado();
   const tema = useTema();
   const [pedida, setPedida] = useState<{ clave: Pestana }>(); // El panel que se abre desde el menú de la cuenta.
-  const [verPerfil, setVerPerfil] = useState(false);
+  const router = useRouter();
   const ficha = useFicha(seleccion?.mercado ?? "", operacion);
   const todos = useEventos();
   const eventos = mercado?.grupo ? [] : todos; // A los sintéticos no los mueven las noticias.
@@ -107,7 +108,7 @@ export default function Grafico() {
       } catch (error) {
         if (control.signal.aborted) return;
         setEstado({ tipo: "error", texto: `${(error as Error).message} Reintentando…` });
-        espera = setTimeout(cargar, REFRESCO_MS);
+        espera = setTimeout(cargar, REINTENTO_MS);
       }
     };
     cargar();
@@ -120,44 +121,79 @@ export default function Grafico() {
   useEffect(() => {
     if (!seleccion) return;
     let espera: ReturnType<typeof setTimeout>;
-    let cargada = false;
+    let pintadas: Vela[] | undefined;
+    let precargado = false;
     const control = new AbortController(); // Al cambiar de selección se descarta lo anterior.
+
+    const pintar = (velas: Vela[], entera: boolean) => {
+      if (velas.length === 0 || !capa.current) return;
+      if (!pintadas || entera) {
+        capa.current.ponerVelas(velas);
+        setHayVelas(true);
+      } else {
+        // Solo lo cambiado: así no se pierde el zoom ni el desplazamiento del usuario.
+        const ultima = pintadas.at(-1)!.time;
+        const anterior = pintadas.at(-2);
+        for (const vela of velas) {
+          if (vela.time >= ultima) capa.current.actualizarVela(vela);
+          else if (anterior && vela.time === anterior.time && vela.close !== anterior.close) {
+            capa.current.actualizarVela(vela, true); // La oficial, al cerrar.
+          }
+        }
+      }
+      pintadas = velas;
+    };
+
     capa.current?.ponerVelas([]);
     setHayVelas(false);
-    setEstado(CARGANDO);
+    const guardadas = leer(seleccion);
+    if (guardadas) {
+      pintar(guardadas, true); // Al momento; «En vivo» solo cuando Nexa lo confirme.
+      setEstado({ tipo: "carga", texto: "Actualizando…" });
+    } else {
+      setEstado(CARGANDO);
+    }
     try {
       localStorage.setItem("zentora", JSON.stringify([seleccion.mercado, seleccion.temporalidad]));
     } catch {
       // Almacén lleno o bloqueado: solo no se recuerda el mercado.
     }
 
+    // Las demás temporalidades, por detrás, para que cambiar sea inmediato.
+    const precargar = () => {
+      for (const temporalidad of opciones?.temporalidades ?? []) {
+        const otra = { mercado: seleccion.mercado, temporalidad };
+        if (temporalidad === seleccion.temporalidad || leer(otra)) continue;
+        pedir<RespuestaVelas>(`/api/velas?${consulta(otra, undefined)}&precarga=1`, control.signal)
+          .then(({ velas }) => guardar(otra, velas))
+          .catch(() => {}); // Se pedirá al elegirla.
+      }
+    };
+
     const actualizar = async () => {
       try {
-        const { velas } = await pedir<{ velas: Vela[] }>(
-          `/api/velas?${new URLSearchParams(seleccion)}`,
-          control.signal,
-        );
+        const antes = leer(seleccion);
+        const respuesta = await pedir<RespuestaVelas>(`/api/velas?${consulta(seleccion, antes)}`, control.signal);
         if (control.signal.aborted || !capa.current) return;
-        if (cargada) {
-          // Solo las nuevas: así no se pierde el zoom ni el desplazamiento del usuario.
-          const ultima = capa.current.velas().at(-1)?.time ?? 0;
-          for (const vela of velas) if (vela.time >= ultima) capa.current.actualizarVela(vela);
-        } else if (velas.length > 0) {
-          capa.current.ponerVelas(velas);
-          cargada = true;
-          setHayVelas(true);
-        }
+        const velas = juntar(antes, respuesta);
+        guardar(seleccion, velas);
+        pintar(velas, !respuesta.parcial);
         const hora = new Date().toLocaleTimeString("es", { timeZone: "UTC", hour: "2-digit", minute: "2-digit" });
         setEstado(
-          cargada
+          velas.length > 0
             ? { tipo: "vivo", texto: `En vivo · ${hora} UTC` }
             : { tipo: "vacio", texto: "No hay velas de este mercado en esta temporalidad. Prueba con otra." },
         );
+        if (!precargado) {
+          precargado = true;
+          precargar();
+        }
+        espera = setTimeout(actualizar, REFRESCO_MS);
       } catch (error) {
         if (control.signal.aborted) return;
         setEstado({ tipo: "error", texto: `${(error as Error).message} Reintentando…` });
+        espera = setTimeout(actualizar, REINTENTO_MS);
       }
-      espera = setTimeout(actualizar, REFRESCO_MS);
     };
     actualizar();
     return () => {
@@ -198,12 +234,14 @@ export default function Grafico() {
     setOperacion(undefined);
   }
 
+  const puedeColocar = hayVelas && estado.tipo === "vivo";
+
   // Punto de partida: compra al último precio, con el stop a dos velas típicas y el objetivo al doble.
   function colocar() {
     dispatchEvent(new Event(SESION_TERMINADA)); // Si la sesión ya no vale, se vuelve a la entrada.
     const velas = (capa.current?.velas() ?? []).slice(-50);
     const ultima = velas.at(-1);
-    if (!ultima || !mercado) return;
+    if (!ultima || !mercado || !puedeColocar) return; // Nunca con un precio sin confirmar.
     const rangos = velas.map((v) => v.high - v.low).sort((a, b) => a - b);
     const distancia = 2 * rangos[Math.floor(rangos.length / 2)];
     const precio = (valor: number) => valor.toFixed(mercado.decimales);
@@ -232,9 +270,9 @@ export default function Grafico() {
     addEventListener("pointercancel", fin);
   }
 
-  // El perfil va en su ventana; los ajustes, en su pestaña del panel.
+  // El perfil tiene su página; los ajustes, su pestaña del panel.
   const abrirDeLaCuenta = (clave: "perfil" | "ajustes") => {
-    if (clave === "perfil") return setVerPerfil(true);
+    if (clave === "perfil") return router.push("/perfil");
     setPestana(clave);
     setPedida({ clave });
   };
@@ -344,7 +382,7 @@ export default function Grafico() {
           alElegir={setPestana}
           resumen={
             !operacion ? (
-              <Button className="control principal colocar" onPress={colocar} isDisabled={!hayVelas}>
+              <Button className="control principal colocar" onPress={colocar} isDisabled={!puedeColocar}>
                 Colocar operación
               </Button>
             ) : ficha.ficha ? (
@@ -365,6 +403,7 @@ export default function Grafico() {
                 decimales={mercado?.decimales ?? 2}
                 alCambiar={setOperacion}
                 alColocar={colocar}
+                puedeColocar={puedeColocar}
                 alQuitar={() => quitar(confirmar)}
                 recienQuitada={retirada}
               />
@@ -390,7 +429,6 @@ export default function Grafico() {
           }}
         />
 
-        <VentanaPerfil abierta={verPerfil} alCambiar={setVerPerfil} />
         {preguntando && operacion && seleccion && mercado && (
           <ConfirmarQuitar
             descripcion={describirOperacion(operacion, seleccion.mercado, mercado.decimales)}

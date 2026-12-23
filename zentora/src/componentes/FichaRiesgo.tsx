@@ -15,6 +15,7 @@ type Props = {
   decimales: number;
   alCambiar: (operacion: Operacion | undefined) => void;
   alColocar: () => void;
+  puedeColocar: boolean; // Falso hasta que el precio está confirmado.
   alQuitar: () => void;
   recienQuitada: boolean; // Para no dejar el foco perdido al desaparecer «Quitar».
 };
@@ -25,6 +26,7 @@ export default function FichaRiesgo({
   decimales,
   alCambiar,
   alColocar,
+  puedeColocar,
   alQuitar,
   recienQuitada,
 }: Props) {
@@ -35,7 +37,7 @@ export default function FichaRiesgo({
       <div className="vacio">
         <h2>Mi operación</h2>
         <p>Coloca tu entrada, stop y objetivo, y arrastra las líneas sobre el gráfico.</p>
-        <Button className="control principal" autoFocus={recienQuitada} onPress={alColocar}>
+        <Button className="control principal" autoFocus={recienQuitada} onPress={alColocar} isDisabled={!puedeColocar}>
           Colocar operación
         </Button>
       </div>

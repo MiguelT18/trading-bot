@@ -2,6 +2,7 @@
 
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable, Iterable
 from concurrent.futures import Future
 
@@ -21,6 +22,8 @@ TEMPORALIDADES = {
     "1D": 86400,
 }
 CANTIDAD = 1000
+MAXIMO_GUARDADAS = 60  # Combinaciones de mercado y temporalidad en memoria.
+RESERVA_HISTORICO = 10  # Huecos del cupo de historial que la precarga deja para lo que se está mirando.
 CADUCIDAD = 4.0  # Segundos que vale una respuesta: varias pestañas comparten la petición.
 CADUCIDAD_PRECIO = 60.0  # La lista de mercados.
 REINTENTO_PRECIO = 5.0  # Un precio que falla se vuelve a pedir pronto.
@@ -52,16 +55,25 @@ class Velas:
         self.simbolos = simbolos
         self._reloj, self._dormir, self._hora, self._lanzar = reloj, dormir, hora, lanzar
         self._pedir_varias = Conexion().pedir_varias if pedir is None else lambda m: [pedir(x) for x in m]
-        self._cache: dict[tuple[str, str], tuple[float, list[dict]]] = {}
+        self._cache: OrderedDict[tuple[str, str], tuple[float, list[dict]]] = OrderedDict()
         self._precios: dict[str, tuple[float, dict | None]] = {}
         self._cupos = Cupos()
         self._turno = threading.Lock()  # Solo para las cuentas: nunca se tiene cogido mientras se espera a Deriv.
         self._en_vuelo: dict[tuple[str, str], Future] = {}  # Lo pedido y sin contestar, para compartirlo.
         self._renovando = 0  # Bloques de precios que faltan por llegar.
 
-    def ultimas(self, mercado: str, temporalidad: str, edad: float = CADUCIDAD) -> list[dict]:
-        """Las velas, con la que está en formación. `edad`: segundos que puede tener lo guardado."""
+    def ultimas(
+        self, mercado: str, temporalidad: str, edad: float = CADUCIDAD, precarga: bool = False
+    ) -> list[dict]:
+        """Las velas, con la que está en formación. `edad`: segundos que puede tener lo guardado.
+
+        `precarga`: se piden por si acaso; vacío si gastaría lo que queda para lo que sí se mira.
+        """
         clave = self._clave(mercado, temporalidad)
+        if precarga and clave not in self._cache and cubo_de(self._mensaje(mercado, temporalidad, CANTIDAD)) == "historico":
+            with self._turno:
+                if self._cupos.libres("historico", self._reloj()) <= RESERVA_HISTORICO:
+                    return []
         return self._traer([clave], lambda c: self._reciente(c, edad))[clave]
 
     def al_dia(self, mercado: str, temporalidad: str) -> list[dict]:
@@ -145,8 +157,32 @@ class Velas:
         return bool(guardada and guardada[1]) and self._hora() < guardada[1][-1]["time"] + TEMPORALIDADES[clave[1]]
 
     def _guardar(self, clave: tuple[str, str], velas: list[dict]) -> list[dict]:
-        self._cache[clave] = (self._reloj(), velas)
+        with self._turno:
+            self._cache[clave] = (self._reloj(), velas)
+            self._cache.move_to_end(clave)
+            while len(self._cache) > MAXIMO_GUARDADAS:  # La que lleva más tiempo sin usarse.
+                self._cache.popitem(last=False)
         return velas
+
+    def _faltan(self, clave: tuple[str, str]) -> int:
+        """Cuántas velas pedir: desde la última guardada (que se vuelve a comprobar) hasta ahora."""
+        guardada = self._cache.get(clave)
+        if not guardada or not guardada[1]:
+            return CANTIDAD
+        pasadas = int((self._hora() - guardada[1][-1]["time"]) // TEMPORALIDADES[clave[1]])
+        return min(CANTIDAD, max(0, pasadas) + 2)
+
+    def _juntar(self, clave: tuple[str, str], nuevas: list[dict], pedidas: int) -> list[dict] | None:
+        """Las guardadas más las recién llegadas; None si entre ambas queda un hueco y hay que pedirlo todo."""
+        guardada = self._cache.get(clave)
+        if pedidas >= CANTIDAD or not guardada:
+            return nuevas
+        antes = guardada[1]
+        if not nuevas:
+            return antes
+        if nuevas[0]["time"] > antes[-1]["time"]:
+            return None
+        return ([v for v in antes if v["time"] < nuevas[0]["time"]] + nuevas)[-CANTIDAD:]
 
     def _mensaje(self, mercado: str, temporalidad: str, cantidad: int) -> dict:
         return {
@@ -165,6 +201,7 @@ class Velas:
         with self._turno:
             for clave in claves:
                 if sirve(clave):
+                    self._cache.move_to_end(clave)
                     listas[clave] = self._cache[clave][1]
                     continue
                 if clave not in self._en_vuelo:
@@ -173,12 +210,21 @@ class Velas:
                 esperas[clave] = self._en_vuelo[clave]
         if mias:
             try:
-                respuestas = self._a_deriv([self._mensaje(m, t, CANTIDAD) for m, t in mias])
-                for clave, respuesta in zip(mias, respuestas, strict=True):
-                    try:
-                        esperas[clave].set_result(self._guardar(clave, self._velas(clave[0], respuesta)))
-                    except FALLOS as error:
-                        esperas[clave].set_exception(error)
+                pedir = {clave: self._faltan(clave) for clave in mias}
+                while pedir:  # La segunda vuelta, rara, es para los que dejaron un hueco.
+                    claves_ = list(pedir)
+                    respuestas = self._a_deriv([self._mensaje(m, t, pedir[m, t]) for m, t in claves_])
+                    huecos = {}
+                    for clave, respuesta in zip(claves_, respuestas, strict=True):
+                        try:
+                            juntas = self._juntar(clave, self._velas(clave[0], respuesta), pedir[clave])
+                            if juntas is None:
+                                huecos[clave] = CANTIDAD
+                            else:
+                                esperas[clave].set_result(self._guardar(clave, juntas))
+                        except FALLOS as error:
+                            esperas[clave].set_exception(error)
+                    pedir = huecos
             except BaseException as error:  # Nadie puede quedarse esperando una petición abandonada.
                 for clave in mias:
                     if not esperas[clave].done():

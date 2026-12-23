@@ -71,8 +71,8 @@ export function crearCapa(
       serie.setData(nuevas as never);
       nexa.otrasVelas();
     },
-    actualizarVela(vela: Vela) {
-      serie.update({ ...vela, time: vela.time as UTCTimestamp });
+    actualizarVela(vela: Vela, anterior = false) {
+      serie.update({ ...vela, time: vela.time as UTCTimestamp }, anterior);
     },
     formato(decimales: number) {
       serie.applyOptions({ priceFormat: { type: "price", precision: decimales, minMove: 10 ** -decimales } });

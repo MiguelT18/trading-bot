@@ -76,6 +76,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | E7.4-g · Una zona no es un punto de entrada | Petición de Miguel: la leyenda de «Capas» y las reglas del chat lo dicen. Commit `fix(grafico)` | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; abrir «Capas» |
 | E7.20 a E7.23 · Pasos, ayudas, «Capas» y confirmación al quitar | Petición de Miguel. Commits `afd13d6`, `8aee80d`, `03e2e55`, `64d11c1` | En `zentora/`, `npm test`, `typecheck` y `build`; en la app, recorrer una respuesta y deshacer (Ctrl+Z), abrir las ayudas con ratón, teclado y toque, y quitar una operación con y sin pregunta |
 | E7.28 · Conexión única con Deriv y cupos reales | Pedido de Miguel (2026-12-23, [plan](https://claude.ai/artifact/9yLgUemd2rUUitkAMFh4uu)). Una conexión que se reconecta sola, cupos de 180 y 30, peticiones compartidas y precios de todos al arrancar. Medido: 57 precios en 1,4 a 3 s (antes 20 en 20 s); temporalidad nueva 0,4 a 0,8 s (antes 1,3 a 2,1 s). Commits `feat(api)` (conexión y cupos) | `python -m pytest`; `python -m nexa servir` y abrir la ventana de mercados |
+| E7.29 · Caché y precarga de velas | Solo se piden las que faltan, caché en el navegador y precarga de las 7 temporalidades. Commit `feat(zentora): guardar y precargar las velas` | `python -m pytest`; en `zentora/`, `npm test`; cambiar de temporalidad es inmediato |
 
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |

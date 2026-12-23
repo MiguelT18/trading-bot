@@ -79,10 +79,11 @@ def test_las_velas_recientes_tienen_un_cupo_amplio():
 def test_el_historial_largo_tiene_su_propio_cupo():
     velas, reloj, _ = crear_velas()
     for _ in range(HISTORICO):
-        velas.ultimas("EURUSD", "1H", edad=0)
+        velas.ultimas("EURUSD", "1H")
+        velas._cache.clear()  # Cada una entera: las incrementales van al cupo general.
     velas.ultimas("EURUSD", "15m")  # El otro cupo sigue libre.
     assert not reloj.esperas
-    velas.ultimas("EURUSD", "4H", edad=0)
+    velas.ultimas("EURUSD", "4H")
     assert reloj.esperas == [pytest.approx(VENTANA)]
 
 
@@ -323,3 +324,64 @@ def test_los_sinteticos_se_juntan_con_los_mercados_solo_en_la_api():
     config = {"mercados": {"EURUSD": {}}, "sinteticos": {"Boom 500": {"grupo": "boom"}}}
     assert list(servidor.con_sinteticos(config)["mercados"]) == ["EURUSD", "Boom 500"]
     assert list(config["mercados"]) == ["EURUSD"]
+
+
+def vela(hora, cierre=2):
+    return {**VELA, "epoch": str(hora), "close": str(cierre)}
+
+
+def test_al_caducar_solo_pide_las_velas_que_faltan_y_las_junta():
+    lotes = [[vela(0), vela(60)], [vela(60, 2.5), vela(120, 3)]]
+    pedidos, reloj = [], Reloj()
+
+    def pedir(mensaje):
+        pedidos.append(mensaje["count"])
+        return {"candles": lotes.pop(0)}
+
+    velas = Velas(SIMBOLOS, pedir, reloj, reloj.dormir, hora=reloj)
+    velas.ultimas("EURUSD", "1m")
+    reloj.ahora = 130
+    juntas = velas.ultimas("EURUSD", "1m")
+    assert pedidos == [1000, 3]
+    assert [(v["time"], v["close"]) for v in juntas] == [(0, 2.0), (60, 2.5), (120, 3.0)]
+
+
+def test_si_queda_un_hueco_se_pide_todo_otra_vez():
+    lotes = [[vela(0)], [vela(600)], [vela(540), vela(600)]]
+    pedidos, reloj = [], Reloj()
+
+    def pedir(mensaje):
+        pedidos.append(mensaje["count"])
+        return {"candles": lotes.pop(0)}
+
+    velas = Velas(SIMBOLOS, pedir, reloj, reloj.dormir, hora=reloj)
+    velas.ultimas("EURUSD", "1m")
+    reloj.ahora = 610
+    assert [v["time"] for v in velas.ultimas("EURUSD", "1m")] == [540, 600]
+    assert pedidos == [1000, 12, 1000]
+
+
+def test_guarda_como_mucho_las_combinaciones_usadas_hace_poco(monkeypatch):
+    monkeypatch.setattr("nexa.servidor.velas_vivo.MAXIMO_GUARDADAS", 2)
+    velas, _, _ = crear_velas()
+    for marco in ("1m", "5m", "1m", "15m"):
+        velas.ultimas("EURUSD", marco, edad=10)
+    assert list(velas._cache) == [("EURUSD", "1m"), ("EURUSD", "15m")]
+
+
+def test_la_precarga_no_gasta_lo_que_queda_del_historial():
+    velas, _, _ = crear_velas()
+    for _ in range(HISTORICO - 10):
+        velas.ultimas("EURUSD", "1H")
+        velas._cache.clear()
+    assert velas.ultimas("XAUUSD", "4H", precarga=True) == []
+    assert velas.ultimas("XAUUSD", "15m", precarga=True)  # El otro cupo no se ve afectado.
+    assert velas.ultimas("XAUUSD", "4H")
+
+
+def test_la_api_manda_solo_lo_nuevo_si_se_le_dice_desde_donde(direccion):
+    base = direccion + "/api/velas?mercado=EURUSD&temporalidad=1m"
+    assert json.loads(leer(base + "&desde=60")[1]) == {
+        "velas": [{"time": 60, "open": 1.0, "high": 3.0, "low": 0.5, "close": 2.0}], "parcial": True
+    }
+    assert "parcial" not in json.loads(leer(base + "&desde=0")[1])  # Más antiguo que lo guardado.

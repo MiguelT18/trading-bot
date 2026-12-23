@@ -101,7 +101,7 @@ def crear(
                 temporalidad = parametros.get("temporalidad", [""])[0]
                 try:
                     if url.path == "/api/velas":
-                        cuerpo = {"velas": velas.ultimas(mercado, temporalidad)}
+                        cuerpo = self._velas(mercado, temporalidad, parametros)
                     else:
                         cuerpo = self._dibujos(mercado, temporalidad)
                 except ValueError as error:
@@ -112,6 +112,17 @@ def crear(
             if url.path == "/api/ficha":
                 return self._ficha(parse_qs(url.query))
             return self._json(HTTPStatus.NOT_FOUND, {"error": "No existe."})
+
+        def _velas(self, mercado: str, temporalidad: str, parametros: dict[str, list[str]]) -> dict:
+            """Todas, o solo las de `desde` en adelante (`parcial`) si la app ya tiene las anteriores."""
+            lista = velas.ultimas(mercado, temporalidad, precarga="precarga" in parametros)
+            try:
+                desde = int(parametros.get("desde", [""])[0])
+            except ValueError:
+                return {"velas": lista}
+            if not lista or lista[0]["time"] > desde:  # Faltan demasiadas: se manda entera.
+                return {"velas": lista}
+            return {"velas": [v for v in lista if v["time"] >= desde], "parcial": True}
 
         def _cuenta(self, metodo: str, ruta: str, cuerpo: bytes) -> None:
             estado, respuesta_, galleta = cuenta_api.atender(
