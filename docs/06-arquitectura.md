@@ -23,6 +23,11 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     modelo.py                     Conexión con el modelo de lenguaje del chat: tres proveedores gratuitos, en orden y con cupo propio (DEC-067).
     peticion.py                   Lo que el navegador puede pedirle al chat, con límites de tamaño. Todo lo demás se rechaza (E7.4).
     respuesta.py                  Lo que contesta el modelo, validado: pasos con texto y dibujos que citan niveles que Nexa calculó (E7.4, E7.3-d).
+  cuenta/                         Acceso con Supabase, registro de chats y operaciones de cada trader y su perfil (E7.8 y E12.1, DEC-072).
+    perfil.py                     El perfil del trader: cuentas sencillas sobre lo que ha guardado y preguntado. Describe, no predice (E12.1).
+    registro.py                   Lo que se guarda de cada persona: sus preguntas al chat y las operaciones que decide apuntar (E12.1).
+    sesiones.py                   Las sesiones abiertas, en memoria: al navegador solo va un identificador, nunca los tokens de Supabase.
+    supabase.py                   La API de Supabase con la clave pública y el token de cada persona: nunca con la clave de servicio (DEC-072).
   laboratorio/                    Laboratorio: backtest, calibración y medidas de ventaja.
     azar.py                       Referencia al azar: las mismas operaciones, con la misma frecuencia, stop, objetivo y costes.
     btc.py                        Medición base en BTC (E8.3): esperanza sin reglas y si la liquidez y la estructura cambian el movimiento.
@@ -91,6 +96,9 @@ tests/                            Pruebas del servicio de Python.
     test_cupo.py                  Pruebas del cupo por proveedor: minuto, día según su zona horaria, ventana de 24 h y pausa.
     test_modelo.py                Pruebas del chat con sus tres proveedores: todo simulado, sin gastar cupo ni red.
     test_respuesta.py             Pruebas de la validación de lo que contesta el modelo: solo cuenta lo que Nexa calculó.
+  cuenta/
+    falso.py                      Un Supabase de mentira, en memoria, con las reglas por fila: cada token solo ve lo de su usuario.
+    test_cuenta.py                Pruebas del acceso, del registro y del perfil, con un Supabase de mentira.
   laboratorio/                    Pruebas de laboratorio.
     test_azar.py                  Pruebas de la referencia al azar.
     test_btc.py                   Pruebas de la medición base en BTC (E8.3), con velas de 5m inventadas.

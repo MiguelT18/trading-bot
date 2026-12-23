@@ -24,6 +24,7 @@ nueva (como la del filtro de IA), sigue el mismo camino.
 15. [Automático en cuentas de práctica](15-automatico.md): etapa 11, reglas, límites y parada
 16. [Despliegue de práctica](16-despliegue-practica.md): Render y Supabase, límites y puesta en marcha
 17. [Rediseño de Zentora](17-rediseno-zentora.md): propuesta visual y de componentes (E7.14)
+- [18. Cuenta y perfil](18-cuenta-y-perfil.md): acceso, qué se guarda y el perfil del trader.
 - [Producto](../PRODUCT.md): para quién es Zentora y sus principios; base para diseñar la app
 - [Tablero](tablero.md): estado de cada tarea (Kanban)
 - [Ideas y propuestas](ideas-y-propuestas.md): lista viva de ideas

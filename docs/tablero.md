@@ -63,6 +63,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
+| E7.8 y E12.1 · Acceso, registro y perfil del trader (DEC-072), rama `feat/acceso-perfil` | 2026-12-23 | Desarrollador (Claude) |
 | E7.14 · Rediseño de la interfaz ([propuesta](17-rediseno-zentora.md): pantalla principal aprobada; chat hecho, espera a Miguel) | 2026-12-22 | Claude |
 
 ## En revisión
