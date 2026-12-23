@@ -722,6 +722,13 @@ button {
 }
 
 /* Un precio del texto que se puede señalar en el gráfico. */
+.burbuja .repasar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: -8px;
+}
+
 .burbuja .cifra {
   padding: 0;
   border: 0;

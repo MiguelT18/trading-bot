@@ -37,7 +37,7 @@ import {
   type Mensaje,
 } from "@/lib/chat";
 import { useConectado } from "@/lib/disposicion";
-import { esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
+import { abrir, esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
 import { TRAZOS_MAXIMOS, type Punto, type TipoTrazo, type Trazo } from "@/lib/trazos";
 
 const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
@@ -98,7 +98,8 @@ export default function Chat({
   decimales: number;
 }) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
-  const [recorrido, setRecorrido] = useState(RECORRIDO); // Por dónde va la última respuesta.
+  const [recorrido, setRecorrido] = useState(RECORRIDO); // Por dónde va la respuesta que se está viendo.
+  const [elegido, setElegido] = useState<number>(); // Una respuesta anterior que se repasa; sin ella, la última.
   const [limpiado, setLimpiado] = useState<{ suyos: boolean; nexa: boolean }>(); // Lo último que quitó «Limpiar».
   const [texto, setTexto] = useState("");
   const [pendiente, setPendiente] = useState(""); // La pregunta enviada que aún no tiene respuesta.
@@ -108,18 +109,27 @@ export default function Chat({
   const conversacion = useRef<HTMLDivElement>(null);
   const redactar = useRef<HTMLDivElement>(null);
   const antesDeDictar = useRef("");
+  const alPaso = useRef(false); // Al abrir una respuesta anterior, el foco va a su paso.
   const conectado = useConectado();
   const dictado = useDictado((oido) => setTexto(unirDictado(antesDeDictar.current, oido)));
 
-  const ultimo = turnos.at(-1);
-  const trazos = ultimo && recorrido.dibujos === "puestos" ? dibujosHasta(ultimo.pasos, recorrido.paso) : [];
+  const activo = elegido ?? turnos.length - 1;
+  const visto = turnos[activo];
+  const trazos = visto && recorrido.dibujos === "puestos" ? dibujosHasta(visto.pasos, recorrido.paso) : [];
   const clave = JSON.stringify([recorrido.vuelta, trazos]); // Se repinta solo si cambian los dibujos, no con cada letra.
-  const delPaso = ultimo?.pasos[recorrido.paso - 1]?.dibujos ?? [];
+  const delPaso = visto?.pasos[recorrido.paso - 1]?.dibujos ?? [];
   const suyos = copiables(delPaso);
   const porCopiar = sinCopiar(suyos, trazosPropios);
   const sinSitio = porCopiar.length > TRAZOS_MAXIMOS - trazosPropios.length;
   const precios = trazos.flatMap((d) => [d.precio, d.precio2, d.precio3].filter((p) => p !== undefined));
-  const mandar = (accion: Accion) => setRecorrido((antes) => recorrer(antes, accion, ultimo?.pasos.length ?? 0));
+  const mandar = (accion: Accion) => setRecorrido((antes) => recorrer(antes, accion, visto?.pasos.length ?? 0));
+
+  function repasar(turno: number, paso: number) {
+    alPaso.current = true;
+    setElegido(turno);
+    setRecorrido((antes) => abrir(antes, paso));
+    setLimpiado(undefined);
+  }
 
   const hayDibujos = trazos.length > 0 || trazosPropios.length > 0;
   function limpiar() {
@@ -141,6 +151,7 @@ export default function Chat({
   useEffect(() => {
     control.current?.abort();
     setTurnos([]);
+    setElegido(undefined);
     setRecorrido(RECORRIDO);
     setLimpiado(undefined);
     setError(undefined);
@@ -174,7 +185,23 @@ export default function Chat({
   useEffect(() => {
     const lista = conversacion.current;
     if (lista) lista.scrollTop = lista.scrollHeight;
-  }, [turnos, recorrido.paso, pendiente, error]);
+  }, [turnos, pendiente, error]);
+
+  // Al moverse por los pasos se ven el texto y sus mandos, sin saltar al final de la conversación.
+  useEffect(() => {
+    const lista = conversacion.current;
+    const turno = lista?.querySelector("[data-activo]");
+    const paso = turno?.querySelector<HTMLElement>(".paso");
+    const mandos = turno?.querySelector(".mandos");
+    if (!lista || !paso || !mandos) return;
+    const marco = lista.getBoundingClientRect();
+    const sobra = mandos.getBoundingClientRect().bottom - marco.bottom;
+    const falta = marco.top - paso.getBoundingClientRect().top;
+    if (falta > 0) lista.scrollTop -= falta;
+    else if (sobra > 0) lista.scrollTop += sobra;
+    if (alPaso.current) paso.focus({ preventScroll: true });
+    alPaso.current = false;
+  }, [activo, recorrido.paso, recorrido.vuelta]);
 
   // Si el chat deja de verse (otra pestaña o panel cerrado), el micrófono no se queda abierto.
   useEffect(() => {
@@ -225,6 +252,7 @@ export default function Chat({
           sinFormato: respuesta.formato === "texto",
         },
       ]);
+      setElegido(undefined);
       setRecorrido((antes) => ({ ...RECORRIDO, vuelta: antes.vuelta + 1 }));
       setLimpiado(undefined);
     } catch (fallo) {
@@ -273,25 +301,31 @@ export default function Chat({
           </div>
         )}
         {turnos.map((turno, n) => {
-          const esUltimo = n === turnos.length - 1;
+          const esActivo = n === activo;
           return (
-            <div key={n} className="turno">
+            <div key={n} className="turno" data-activo={esActivo || undefined}>
               <p className="burbuja mia">
                 <span className="solo-lector">Tú: </span>
                 {turno.pregunta}
               </p>
-              {!esUltimo ? (
+              {!esActivo ? (
                 turno.pasos.map((paso, i) => (
                   <p key={i} className="burbuja suya">
                     <span className="solo-lector">Nexa: </span>
                     {turno.pasos.length > 1 && <small>Paso {i + 1}. </small>}
                     {paso.texto}
+                    {!turno.sinFormato && (
+                      <Button className="discreto repasar" data-ver-grafico="" onPress={() => repasar(n, i + 1)}>
+                        <ChartCandlestick size={14} aria-hidden />
+                        {turno.pasos.length > 1 ? `Ver el paso ${i + 1} en el gráfico` : "Ver en el gráfico"}
+                      </Button>
+                    )}
                   </p>
                 ))
               ) : (
                 <>
                   {/* La clave hace que cada paso entre con su transición y que el lector de pantalla lo lea. */}
-                  <p key={`${recorrido.vuelta}-${recorrido.paso}`} className="burbuja suya paso">
+                  <p key={`${recorrido.vuelta}-${recorrido.paso}`} className="burbuja suya paso" tabIndex={-1}>
                     <span className="solo-lector">Nexa: </span>
                     {partirPrecios(turno.pasos[recorrido.paso - 1].texto, precios, decimales).map((trozo, i) =>
                       trozo.precio === undefined ? (
@@ -368,13 +402,13 @@ export default function Chat({
                   </div>
                 </>
               )}
-              {esUltimo && trazos.length > 0 && turno.temporalidad !== seleccion?.temporalidad && (
+              {esActivo && trazos.length > 0 && turno.temporalidad !== seleccion?.temporalidad && (
                 <small className="suave">Niveles calculados en {turno.temporalidad}.</small>
               )}
-              {esUltimo && sinSitio && suyos.length > 0 && (
+              {esActivo && sinSitio && suyos.length > 0 && (
                 <small className="suave">Para copiarlos, borra algún dibujo tuyo: caben {TRAZOS_MAXIMOS}.</small>
               )}
-              {esUltimo && turno.sinFormato && <small className="suave">Nexa no pudo dibujar esta respuesta.</small>}
+              {esActivo && turno.sinFormato && <small className="suave">Nexa no pudo dibujar esta respuesta.</small>}
               {turno.modelo && (
                 <small className="suave">
                   Contestó {turno.proveedor ? `${turno.proveedor} · ` : ""}

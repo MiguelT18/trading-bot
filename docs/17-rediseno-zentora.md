@@ -117,7 +117,9 @@ del chat y si las opciones avanzadas están abiertas. La operación y la convers
   Con ratón, Intro envía y Mayús+Intro salta de línea; en pantallas táctiles se envía con el botón.
 - Estados: bienvenida con preguntas sugeridas (tocar una la envía), escribiendo, error, sin conexión y cupo agotado (la pregunta vuelve al
   campo).
-- La última respuesta se recorre paso a paso: anterior, siguiente, repetir desde el primero, borrar dibujos y progreso
+- En una respuesta anterior, «Ver el paso N en el gráfico» la reabre en ese paso, con sus dibujos y sus mandos; la
+  que se veía queda como texto. La conversación se pierde al recargar o al cambiar de mercado.
+- La respuesta que se ve (la última, al llegar) se recorre paso a paso: anterior, siguiente, repetir desde el primero, borrar dibujos y progreso
   («2 de 5»). Cada vez que se enseña
   un paso, al avanzar, al retroceder o con «Ver en el gráfico», su texto entra con una transición corta y sus dibujos se
   vuelven a trazar; los de pasos anteriores se quedan quietos. Sin movimiento si el sistema lo pide.
