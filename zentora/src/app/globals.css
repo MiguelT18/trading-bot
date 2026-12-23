@@ -95,8 +95,7 @@ button {
   outline-offset: 2px;
 }
 
-.suave,
-.nexa small {
+.suave {
   color: var(--suave);
   font-size: var(--t12);
 }
@@ -107,8 +106,7 @@ button {
 
 /* Controles */
 
-.control,
-[aria-label="Chat con Nexa"] button {
+.control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -123,31 +121,20 @@ button {
   transition: background-color var(--rapido);
 }
 
-.control[data-hovered],
-[aria-label="Chat con Nexa"] button:hover {
+.control[data-hovered] {
   background: var(--superficie-3);
 }
 
-.control[data-pressed],
-[aria-label="Chat con Nexa"] button:active {
+.control[data-pressed] {
   transform: scale(0.98);
 }
 
-.control[data-disabled],
-[aria-label="Chat con Nexa"] button:disabled {
+.control[data-disabled] {
   opacity: 0.5;
   cursor: default;
 }
 
-/* Las preguntas sugeridas son frases: en pantallas estrechas pasan de línea. */
-[aria-label="Chat con Nexa"] button {
-  padding-block: var(--e2);
-  white-space: normal;
-  text-align: start;
-}
-
-.control.principal,
-[aria-label="Chat con Nexa"] button[type="submit"] {
+.control.principal {
   background: var(--acento);
   color: var(--sobre-acento);
 }
@@ -200,6 +187,11 @@ button {
 .segmentos button[data-selected] {
   background: var(--superficie-3);
   color: var(--texto);
+}
+
+/* Las pestañas marcan el foco que tienen dentro: el anillo va solo en lo enfocado. */
+.pestanas-y-paneles[data-focus-visible] {
+  outline: none;
 }
 
 /* Lista del selector y ventanas flotantes */
@@ -764,7 +756,7 @@ button {
 }
 
 .campo input,
-textarea {
+.redactar textarea {
   width: 100%;
   min-height: var(--toque);
   padding: var(--e2) var(--e3);
@@ -787,42 +779,231 @@ textarea {
   margin-block: var(--e3) var(--e2);
 }
 
-/* Chat: se rediseña con el resto de pantallas; aquí solo hereda el sistema. */
+/* Chat: la conversación se desplaza y el campo queda fijo abajo. */
 
+.hoja-panel:has(> .chat) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chat .titulo {
+  min-height: var(--toque);
+  padding: 0 var(--e2) 0 var(--e4);
+}
+
+.chat .discreto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+}
+
+.conversacion {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+  padding: var(--e2) var(--e4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bienvenida,
 .turno {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--e2);
-  margin-block-end: var(--e3);
 }
 
-.turno p,
-.conversacion p {
-  overflow-wrap: anywhere;
-}
-
-.tuyo {
-  padding: var(--e2) var(--e3);
-  border-radius: var(--radio);
-  background: var(--superficie-2);
-}
-
-.sugerencias {
+.bienvenida ul {
   display: grid;
   justify-items: start;
   gap: var(--e2);
-  margin-block: var(--e3);
   padding: 0;
   list-style: none;
 }
 
-[aria-label="Chat con Nexa"] form,
-[aria-label="Chat con Nexa"] form label {
-  display: grid;
+.sugerencia {
+  min-height: var(--toque);
+  padding: var(--e2) var(--e4);
+  border: 1px solid var(--superficie-3);
+  border-radius: calc(var(--toque) / 2);
+  background: none;
+  text-align: start;
+}
+
+.sugerencia[data-hovered] {
+  background: var(--superficie-2);
+}
+
+.burbuja {
+  max-width: 85%;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--radio-panel);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.burbuja.mia {
+  align-self: flex-end;
+  border-end-end-radius: var(--e1);
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+
+.burbuja.suya {
+  border-end-start-radius: var(--e1);
+  background: var(--superficie-2);
+}
+
+.burbuja small {
+  color: var(--suave);
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.escribiendo {
+  display: flex;
+  gap: var(--e1);
+  padding-block: var(--e3);
+}
+
+.escribiendo i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--suave);
+  animation: latir 1.2s ease-in-out infinite;
+}
+
+.escribiendo i:nth-of-type(2) {
+  animation-delay: 0.2s;
+}
+
+.escribiendo i:nth-of-type(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes latir {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--e2);
 }
 
-textarea {
-  resize: vertical;
+.fallo {
+  display: flex;
+  gap: var(--e3);
+  padding: var(--e3);
+  border: 1px solid var(--baja);
+  border-radius: var(--radio-panel);
+}
+
+.fallo > svg {
+  flex: none;
+  color: var(--baja);
+}
+
+.fallo[data-cupo] {
+  border-color: var(--zona);
+}
+
+.fallo[data-cupo] > svg {
+  color: var(--zona);
+}
+
+.redactar {
+  display: grid;
+  gap: var(--e2);
+  padding: var(--e2) var(--e3);
+  border-block-start: 1px solid var(--superficie-3);
+}
+
+.redactar form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e2);
+}
+
+.redactar textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 8rem;
+  padding-block: 0.6875rem;
+  border-radius: calc(var(--toque) / 2);
+  padding-inline: var(--e4);
+  field-sizing: content; /* Crece con lo escrito; donde no exista, se desplaza. */
+  resize: none;
+}
+
+.redondo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--toque);
+  height: var(--toque);
+  border: 0;
+  border-radius: 50%;
+  background: var(--superficie-2);
+}
+
+.redondo[data-hovered] {
+  background: var(--superficie-3);
+}
+
+.redondo.enviar {
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+
+.redondo[data-disabled] {
+  background: var(--superficie-2);
+  color: var(--suave);
+  cursor: default;
+}
+
+.redondo[data-escuchando] {
+  background: var(--baja);
+  color: var(--fondo);
+}
+
+.nota {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  font-size: var(--t12);
+}
+
+.permiso {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--e3);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio-panel);
+}
+
+@media (min-width: 64rem) and (min-height: 31.25rem) {
+  .ver-grafico {
+    display: none !important; /* El gráfico ya está al lado. */
+  }
 }
 
 /* Móviles estrechos: las pestañas van solo con su icono. */

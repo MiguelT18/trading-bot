@@ -1,7 +1,7 @@
 # 17. Rediseño de Zentora (E7.14)
 
-> **Aprobado por Miguel el 2026-12-22 (DEC-070).** Fase 2 en curso: colores, selector y pantalla principal; el resto de
-> pantallas espera su visto bueno. No toca la lógica de Nexa, la API ni la
+> **Aprobado por Miguel el 2026-12-22 (DEC-070).** Pantalla principal aprobada; el chat, hecho y pendiente de su visto
+> bueno. Faltan la ficha, los ajustes y los estados restantes. No toca la lógica de Nexa, la API ni la
 > [capa del gráfico](11-diseno-zentora.md#gráfico-dec-069) (E7.15).
 
 ## Objetivo
@@ -76,13 +76,15 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 - Tocar cualquier pestaña lo abre; la de Nexa, del todo.
 - Se arrastra entre el alto cerrado y el de pantalla completa, sin pasar de ninguno.
 
-### Chat (pedido por Miguel el 2026-12-22, sin programar)
-Va en la tanda de «resto de pantallas», la primera.
-
-- Conversación al estilo de WhatsApp o Claude, con el campo de escritura fijo abajo.
-- Los mensajes del usuario a la derecha y las respuestas de Nexa a la izquierda.
-- Dictado: convertir audio en texto en el campo, para revisarlo antes de enviar. **Por decidir** cómo se transcribe,
-  porque según la vía el audio sale del equipo.
+### Chat (hecho el 2026-12-23)
+- Conversación con tus mensajes a la derecha y los de Nexa a la izquierda, y el campo fijo abajo, que crece con el texto.
+  Con ratón, Intro envía y Mayús+Intro salta de línea; en pantallas táctiles se envía con el botón.
+- Estados: bienvenida con preguntas sugeridas, escribiendo, error, sin conexión y cupo agotado (la pregunta vuelve al
+  campo).
+- Por debajo de 1024 px, «Ver en el gráfico» baja la hoja para ver lo que Nexa ha dibujado.
+- **Dictado (DEC-071):** reconocimiento de voz del navegador. Antes del primer uso se avisa de que el audio sale del
+  equipo (en Chrome va a Google); el texto se revisa antes de enviarlo y el micrófono se cierra si el chat deja de
+  verse. Donde el navegador no lo tiene, no sale el botón y se dice.
 
 ### Sistema
 | Nombre | Color |

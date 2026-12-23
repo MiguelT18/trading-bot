@@ -63,7 +63,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En curso
 | Tarea | Desde | Agente |
 |---|---|---|
-| E7.14 · Rediseño de la interfaz ([propuesta](17-rediseno-zentora.md): pantalla principal hecha, espera el visto bueno de Miguel) | 2026-12-22 | Claude |
+| E7.14 · Rediseño de la interfaz ([propuesta](17-rediseno-zentora.md): pantalla principal aprobada; chat hecho, espera a Miguel) | 2026-12-22 | Claude |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |

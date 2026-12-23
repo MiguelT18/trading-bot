@@ -1,9 +1,13 @@
 "use client";
 
+// El chat con Nexa: la conversación arriba (tus mensajes a la derecha, los suyos a la izquierda) y el campo abajo.
 import type { ISeriesApi } from "lightweight-charts";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { ArrowUp, ChartCandlestick, ChevronRight, CircleAlert, Mic, Square, Trash2, WifiOff } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { Button } from "react-aria-components";
 
 import { crearDibujosChat } from "@/componentes/dibujosChat";
+import { useDictado } from "@/componentes/dictado";
 import { type Operacion, type PasoChat, type RespuestaChat, type Seleccion } from "@/lib/api";
 import {
   armarPeticion,
@@ -12,14 +16,26 @@ import {
   limpiarRespuesta,
   PREGUNTA_MAXIMA,
   textoDeNexa,
+  unirDictado,
   type Mensaje,
 } from "@/lib/chat";
+import { useConectado } from "@/lib/disposicion";
 
-// Una respuesta puede tardar: Nexa espera hasta un minuto al modelo.
 const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
+const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
 
 type Turno = { pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; sinFormato: boolean };
 
+class Fallo extends Error {
+  constructor(
+    mensaje: string,
+    readonly codigo?: string,
+  ) {
+    super(mensaje);
+  }
+}
+
+// Una respuesta puede tardar: Nexa espera hasta un minuto al modelo.
 async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<RespuestaChat> {
   let respuesta: Response;
   try {
@@ -32,12 +48,12 @@ async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<Res
     });
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new Error("Nexa no responde.");
+    throw new Fallo("Nexa no responde.");
   }
   const datos = await respuesta.json().catch(() => null);
-  if (!respuesta.ok) throw new Error(datos?.error ?? "Nexa no responde.");
+  if (!respuesta.ok) throw new Fallo(datos?.error ?? "Nexa no responde.", datos?.codigo);
   const limpia = limpiarRespuesta(datos);
-  if (!limpia) throw new Error("Nexa devolvió una respuesta que no se puede mostrar.");
+  if (!limpia) throw new Fallo("Nexa devolvió una respuesta que no se puede mostrar.");
   return limpia;
 }
 
@@ -55,12 +71,17 @@ export default function Chat({
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [visibles, setVisibles] = useState(0); // Pasos mostrados de la última respuesta.
   const [texto, setTexto] = useState("");
-  const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState("");
+  const [pendiente, setPendiente] = useState(""); // La pregunta enviada que aún no tiene respuesta.
+  const [error, setError] = useState<Fallo>();
   const [borrados, setBorrados] = useState(false);
-  const dibujos = useRef<ReturnType<typeof crearDibujosChat>>(null);
+  const [porAvisar, setPorAvisar] = useState(false); // Antes del primer dictado se dice a dónde va el audio.
+  const dibujos = useRef<{ serie: ISeriesApi<"Candlestick">; capa: ReturnType<typeof crearDibujosChat> }>(null);
   const control = useRef<AbortController>(null);
-  const fin = useRef<HTMLDivElement>(null);
+  const conversacion = useRef<HTMLDivElement>(null);
+  const redactar = useRef<HTMLDivElement>(null);
+  const antesDeDictar = useRef("");
+  const conectado = useConectado();
+  const dictado = useDictado((oido) => setTexto(unirDictado(antesDeDictar.current, oido)));
 
   const ultimo = turnos.at(-1);
   const trazos = ultimo && !borrados ? dibujosHasta(ultimo.pasos, visibles) : [];
@@ -71,8 +92,8 @@ export default function Chat({
     control.current?.abort();
     setTurnos([]);
     setVisibles(0);
-    setError("");
-    setCargando(false);
+    setError(undefined);
+    setPendiente("");
     setBorrados(false);
   }, [seleccion?.mercado]);
 
@@ -91,17 +112,39 @@ export default function Chat({
   // La serie la crea el efecto del gráfico (en el padre), después de montar este componente.
   useEffect(() => {
     if (!serie.current) return;
-    dibujos.current ??= crearDibujosChat(serie.current);
-    dibujos.current.pintar(trazos);
+    if (dibujos.current?.serie !== serie.current) dibujos.current = { serie: serie.current, capa: crearDibujosChat(serie.current) };
+    dibujos.current.capa.pintar(trazos);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `clave` ya representa a `trazos`.
   }, [clave, serie]);
 
   useEffect(() => {
-    fin.current?.scrollIntoView?.({ block: "nearest" });
-  }, [turnos, visibles, cargando, error]);
+    const lista = conversacion.current;
+    if (lista) lista.scrollTop = lista.scrollHeight;
+  }, [turnos, visibles, pendiente, error]);
 
-  async function enviar(pregunta: string) {
-    if (!seleccion || cargando || !pregunta.trim()) return;
+  // Si el chat deja de verse (otra pestaña o panel cerrado), el micrófono no se queda abierto.
+  useEffect(() => {
+    if (!dictado.escuchando) return;
+    const vigia = new IntersectionObserver(([entrada]) => !entrada.isIntersecting && dictado.cortar());
+    vigia.observe(redactar.current!);
+    return () => vigia.disconnect();
+  }, [dictado.escuchando]);
+
+  function dictar() {
+    antesDeDictar.current = texto;
+    dictado.empezar();
+  }
+
+  function pulsarMicro() {
+    if (dictado.escuchando) return dictado.parar();
+    if (localStorage.getItem("zentora-dictado")) return dictar();
+    setPorAvisar(true);
+  }
+
+  async function enviar() {
+    const pregunta = texto.trim();
+    if (!seleccion || pendiente || !pregunta || !conectado) return;
+    dictado.cortar();
     const historial: Mensaje[] = turnos.flatMap((t) => [
       { rol: "usuario" as const, texto: t.pregunta },
       { rol: "nexa" as const, texto: textoDeNexa(t.pasos) },
@@ -109,15 +152,16 @@ export default function Chat({
     control.current?.abort();
     const actual = new AbortController();
     control.current = actual;
-    setCargando(true);
-    setError("");
+    setPendiente(pregunta);
+    setTexto("");
+    setError(undefined);
     try {
       const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion, modelo), actual.signal);
       if (actual.signal.aborted) return;
       setTurnos((antes) => [
         ...antes,
         {
-          pregunta: pregunta.trim(),
+          pregunta,
           pasos: respuesta.pasos,
           proveedor: respuesta.proveedor,
           modelo: respuesta.modelo,
@@ -127,49 +171,80 @@ export default function Chat({
       ]);
       setVisibles(1);
       setBorrados(false);
-      setTexto("");
     } catch (fallo) {
       if (actual.signal.aborted) return;
-      setError((fallo as Error).message);
+      setError(fallo as Fallo);
+      setTexto((escrito) => escrito || pregunta); // Para reintentar sin volver a escribirla.
     }
-    setCargando(false);
+    setPendiente("");
+  }
+
+  function teclear(e: KeyboardEvent<HTMLTextAreaElement>) {
+    // En pantallas táctiles Intro hace un salto de línea: se envía con el botón.
+    if (e.key !== "Enter" || e.shiftKey || matchMedia("(pointer: coarse)").matches) return;
+    e.preventDefault();
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return; // Teclados que componen caracteres.
+    void enviar();
   }
 
   return (
-    <aside aria-label="Chat con Nexa">
-      <h2>Chat con Nexa</h2>
-      <p className="suave">
-        Nexa explica lo que se ve en el gráfico. No predice ni recomienda comprar o vender: decides tú.
-      </p>
+    <div className="chat">
+      <div className="titulo">
+        <h2>Nexa</h2>
+        {trazos.length > 0 && (
+          <Button className="discreto" onPress={() => setBorrados(true)}>
+            <Trash2 size={16} aria-hidden /> Borrar dibujos
+          </Button>
+        )}
+      </div>
 
-      <div className="conversacion" aria-live="polite">
-        {turnos.length === 0 && !cargando && !error && (
-          <ul className="sugerencias">
-            {SUGERENCIAS.map((s) => (
-              <li key={s}>
-                <button type="button" onClick={() => setTexto(s)}>
-                  {s}
-                </button>
-              </li>
-            ))}
-          </ul>
+      <div ref={conversacion} className="conversacion" role="log" aria-label="Conversación con Nexa">
+        {turnos.length === 0 && !pendiente && (
+          <div className="bienvenida">
+            <p>Explico lo que se ve en el gráfico. No predigo ni recomiendo comprar o vender: decides tú.</p>
+            <p className="suave">Si hay una operación colocada, veo sus precios (nunca tu saldo).</p>
+            <ul>
+              {SUGERENCIAS.map((s) => (
+                <li key={s}>
+                  <Button className="sugerencia" onPress={() => setTexto(s)}>
+                    {s}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {turnos.map((turno, n) => {
           const esUltimo = n === turnos.length - 1;
           const pasos = esUltimo ? turno.pasos.slice(0, visibles) : turno.pasos;
           return (
-            <section key={n} className="turno">
-              <p className="tuyo">{turno.pregunta}</p>
+            <div key={n} className="turno">
+              <p className="burbuja mia">
+                <span className="solo-lector">Tú: </span>
+                {turno.pregunta}
+              </p>
               {pasos.map((paso, i) => (
-                <p key={i} className="nexa">
+                <p key={i} className="burbuja suya">
+                  <span className="solo-lector">Nexa: </span>
                   {turno.pasos.length > 1 && <small>Paso {i + 1}. </small>}
                   {paso.texto}
                 </p>
               ))}
-              {esUltimo && visibles < turno.pasos.length && (
-                <button type="button" onClick={() => setVisibles(visibles + 1)}>
-                  Siguiente paso ({visibles} de {turno.pasos.length})
-                </button>
+              {esUltimo && (
+                <div className="acciones">
+                  {visibles < turno.pasos.length && (
+                    <Button className="control" onPress={() => setVisibles(visibles + 1)}>
+                      Siguiente paso ({visibles} de {turno.pasos.length})
+                      <ChevronRight size={16} aria-hidden />
+                    </Button>
+                  )}
+                  {trazos.length > 0 && (
+                    <Button className="control ver-grafico" data-ver-grafico="">
+                      <ChartCandlestick size={16} aria-hidden />
+                      Ver en el gráfico
+                    </Button>
+                  )}
+                </div>
               )}
               {esUltimo && turno.sinFormato && <small className="suave">Nexa no pudo dibujar esta respuesta.</small>}
               {turno.modelo && (
@@ -179,48 +254,122 @@ export default function Chat({
                   {turno.deReserva ? " (de reserva)" : ""}
                 </small>
               )}
-            </section>
+            </div>
           );
         })}
-        {cargando && <p role="status">Nexa está pensando… puede tardar hasta un minuto.</p>}
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
+        {pendiente && (
+          <div className="turno">
+            <p className="burbuja mia">
+              <span className="solo-lector">Tú: </span>
+              {pendiente}
+            </p>
+            <p className="burbuja suya escribiendo">
+              <span className="solo-lector">Nexa está pensando</span>
+              <i aria-hidden />
+              <i aria-hidden />
+              <i aria-hidden />
+            </p>
+            <small className="suave">Puede tardar hasta un minuto.</small>
+          </div>
         )}
-        <div ref={fin} />
+        {error && (
+          <div className="fallo" data-cupo={error.codigo === "cupo" || undefined}>
+            <CircleAlert size={18} aria-hidden />
+            <div>
+              <strong>{error.codigo === "cupo" ? "Sin cupo gratuito por ahora" : "No ha llegado respuesta"}</strong>
+              <p>{error.message}</p>
+              <p className="suave">
+                {error.codigo === "cupo"
+                  ? "El gráfico y la ficha siguen funcionando. Tu pregunta está en el campo para enviarla más tarde."
+                  : "Tu pregunta sigue en el campo para volver a enviarla."}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
-      {trazos.length > 0 && (
-        <button type="button" onClick={() => setBorrados(true)}>
-          Borrar los dibujos del chat
-        </button>
-      )}
-
-      <form
-        onSubmit={(evento) => {
-          evento.preventDefault();
-          void enviar(texto);
-        }}
-      >
-        <label>
-          Tu pregunta
+      <div ref={redactar} className="redactar">
+        {!conectado && (
+          <p className="nota" role="status">
+            <WifiOff size={14} aria-hidden /> Sin conexión: podrás preguntar cuando vuelva.
+          </p>
+        )}
+        {porAvisar && (
+          <div className="nota permiso" role="alertdialog" aria-label="Antes de dictar">
+            <p>
+              El dictado lo hace tu navegador. En Chrome, el audio se envía a Google. Verás el texto antes de enviarlo.
+            </p>
+            <div className="acciones">
+              <Button
+                className="control principal"
+                autoFocus
+                onPress={() => {
+                  localStorage.setItem("zentora-dictado", "1");
+                  setPorAvisar(false);
+                  dictar();
+                }}
+              >
+                Dictar
+              </Button>
+              <Button className="discreto" onPress={() => setPorAvisar(false)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        )}
+        {dictado.escuchando && (
+          <p className="nota escuchando" role="status">
+            Escuchando… Pulsa el cuadrado para parar.
+          </p>
+        )}
+        {dictado.fallo && (
+          <p className="nota error" role="alert">
+            {dictado.fallo}
+          </p>
+        )}
+        <form
+          onSubmit={(evento) => {
+            evento.preventDefault();
+            void enviar();
+          }}
+        >
           <textarea
+            name="pregunta"
+            aria-label="Tu pregunta"
+            placeholder="Pregunta a Nexa"
+            autoComplete="off"
             value={texto}
             maxLength={PREGUNTA_MAXIMA}
-            rows={3}
-            disabled={cargando}
+            rows={1}
+            readOnly={dictado.escuchando}
             onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={teclear}
           />
-        </label>
-        <small className="suave">
-          {texto.length} de {PREGUNTA_MAXIMA}. Si hay una operación colocada, Nexa ve sus precios (nunca tu saldo).
-        </small>
-        <small className="suave">{AVISO_PRIVACIDAD}</small>
-        <button type="submit" disabled={cargando || !texto.trim() || !seleccion}>
-          Preguntar
-        </button>
-      </form>
-    </aside>
+          {dictado.disponible && (
+            <Button
+              className="redondo"
+              aria-label={dictado.escuchando ? "Parar el dictado" : "Dictar la pregunta"}
+              data-escuchando={dictado.escuchando || undefined}
+              onPress={pulsarMicro}
+            >
+              {dictado.escuchando ? <Square size={16} /> : <Mic size={18} />}
+            </Button>
+          )}
+          <Button
+            type="submit"
+            className="redondo enviar"
+            aria-label="Enviar"
+            isDisabled={!texto.trim() || !seleccion || Boolean(pendiente) || !conectado}
+          >
+            <ArrowUp size={18} />
+          </Button>
+        </form>
+        <p className="suave">
+          {texto.length >= AVISAR_DESDE && `${texto.length} de ${PREGUNTA_MAXIMA}. `}
+          {AVISO_PRIVACIDAD}
+          {!dictado.disponible && " Este navegador no permite dictar."}
+        </p>
+      </div>
+    </div>
   );
 }

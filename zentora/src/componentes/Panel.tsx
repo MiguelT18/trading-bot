@@ -143,6 +143,8 @@ export default function Panel({
       ref={hoja}
       className="panel"
       aria-label="Paneles"
+      // «Ver en el gráfico» baja la hoja para que se vea lo dibujado.
+      onClickCapture={(e) => !amplia && (e.target as Element).closest("[data-ver-grafico]") && setAlto("medio")}
       data-plegado={plegado || undefined}
       data-alto={alto}
       style={{ "--ancho": `${ancho}px` } as CSSProperties}

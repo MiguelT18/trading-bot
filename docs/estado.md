@@ -62,9 +62,10 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
 - **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora, el modelo del chat se
   elige en la pestaña «Ajustes», como opción avanzada (E7.4-b): «Automático» por defecto y solo los de `config.yaml`.
-- **Rediseño (E7.14, [diseño](17-rediseno-zentora.md), DEC-070):** hecha la pantalla principal (paneles desde 1024 px, hoja
-  inferior por debajo, selector propio sobre React Aria, barridas como flechas con su explicación). **Espera el visto
-  bueno de Miguel**; faltan el chat (conversación y dictado), la ficha, los ajustes y los estados restantes. Sin revisar.
+- **Rediseño (E7.14, [diseño](17-rediseno-zentora.md), DEC-070):** pantalla principal aprobada por Miguel (paneles desde
+  1024 px, hoja inferior por debajo, selector propio sobre React Aria). Chat nuevo con dictado del navegador (DEC-071),
+  **pendiente de su visto bueno** y probado solo con respuestas y voz simuladas. Faltan la ficha, los ajustes y los
+  estados restantes. Sin revisar.
 - **Gráfico (DEC-069):** sin motor propio; capa de Zentora sobre Lightweight Charts. Primero el rediseño de la
   interfaz (E7.14, que aprueba Miguel); el dibujo, los indicadores y lo demás (E7.15 a E7.19) están bloqueados
   hasta entonces. Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).
@@ -74,8 +75,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   pruebas usan un contador temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`: falla la que intente escribirlo. La app muestra quién contestó y el aviso
   de privacidad. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
   barridas y la ficha de la operación colocada (nunca el saldo ni datos de la cuenta); la respuesta son pasos con texto y
-  dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Chat con Nexa» a la derecha del
-  gráfico (en pantallas estrechas, debajo), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
+  dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Nexa» del panel
+  lateral (en pantallas estrechas, la hoja inferior), con pasos que se dibujan al mostrarse y botón para borrar los dibujos.
 - **Prueba real del chat (2026-12-22):** una pregunta por `POST /api/chat` la contestó Gemini (`gemini-3.6-flash`), con JSON
   y dibujos válidos, y una llamada directa validó la clave de Groq. E7.4-e está revisada (0.50.0). La leyenda y el chat aclaran que una zona no es un punto de entrada (E7.4-g, en revisión).
 - **Tamaño y capital (DEC-060, E4.8):** un % fijo del saldo actual (0,5 a 1, por defecto 0,5). Con el saldo, la

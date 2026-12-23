@@ -74,3 +74,11 @@ test("cada paso dibuja al mostrarse", () => {
   assert.deepEqual(dibujosHasta(pasos, 2).map((d) => d.nivel), ["stop", "entrada", "objetivo"]);
   assert.equal(textoDeNexa(pasos), "Uno. Dos.");
 });
+
+test("lo dictado se añade a lo escrito y no pasa del máximo", async () => {
+  const { unirDictado, PREGUNTA_MAXIMA } = await import("../src/lib/chat.ts");
+  assert.equal(unirDictado("", " hola "), "hola");
+  assert.equal(unirDictado("Mira ", "el stop"), "Mira el stop");
+  assert.equal(unirDictado("Mira ", "  "), "Mira ");
+  assert.equal(unirDictado("x".repeat(499), "abc").length, PREGUNTA_MAXIMA);
+});

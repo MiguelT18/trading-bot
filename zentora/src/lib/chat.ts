@@ -92,3 +92,11 @@ export const dibujosHasta = (pasos: PasoChat[], visibles: number): DibujoChat[] 
   pasos.slice(0, visibles).flatMap((paso) => paso.dibujos);
 
 export const textoDeNexa = (pasos: PasoChat[]) => pasos.map((paso) => paso.texto).join(" ");
+
+/** Lo dictado se añade a lo que ya había escrito, sin pasar del máximo. */
+export function unirDictado(escrito: string, oido: string) {
+  const nuevo = oido.trim();
+  if (!nuevo) return escrito;
+  const antes = escrito.trimEnd();
+  return (antes ? `${antes} ${nuevo}` : nuevo).slice(0, PREGUNTA_MAXIMA);
+}
