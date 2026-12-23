@@ -194,7 +194,7 @@ tiene nivel gratuito: Nexa usa ese directamente. También se permite `gemini-3.8
 - Las claves solo se leen de `.env` (una variable del sistema no vale), en cada pregunta; no salen de Python ni se registran.
 - **Gemini gratuito** [usa lo que recibe para mejorar sus productos](https://ai.google.dev/gemini-api/terms) y puede leerlo
   una persona; un proveedor de OpenRouter gratuito puede guardarlo. Groq dice no conservarlo ni entrenar con ello. El chat
-  avisa: «No escribas datos personales: el proveedor gratuito puede usar lo que escribas».
+  avisa: «No escribas datos personales» y que el chat se guarda.
 - Las condiciones de Gemini exigen el nivel **de pago** para ofrecer la app a usuarios del Espacio Económico Europeo, Suiza o
   el Reino Unido: antes de abrir Zentora a otras personas hay que mirarlo.
 
