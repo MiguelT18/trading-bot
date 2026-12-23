@@ -76,6 +76,11 @@ app**: mismos componentes, iconos, tipografía, radios y colores; solo cambia la
 - Tocar cualquier pestaña lo abre; la de Nexa, del todo.
 - Se arrastra entre el alto cerrado y el de pantalla completa, sin pasar de ninguno.
 
+### Ayudas
+Un botón «i» junto a lo que necesita explicación (en la ficha: ganancia por cada 1 arriesgado, spread y swap). Se abre
+al pasar el ratón, al enfocar con el teclado y al tocar; se cierra con Escape o fuera. Dice qué es y cómo afecta a la
+operación, con sus cifras.
+
 ### Lo que se recuerda
 En el navegador quedan el mercado, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo
 del chat y si las opciones avanzadas están abiertas. La operación y la conversación no se guardan.

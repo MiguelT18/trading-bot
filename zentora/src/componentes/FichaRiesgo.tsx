@@ -3,10 +3,11 @@
 // La ficha de la operación: cuánto se pierde y se gana, sus costes y los campos para escribirla.
 import { Button, Input, Label, NumberField } from "react-aria-components";
 
+import Ayuda from "@/componentes/Ayuda";
 import { Ganas, Pierdes } from "@/componentes/Cifras";
 import type { Operacion } from "@/lib/api";
 import type { EstadoFicha } from "@/lib/ficha";
-import { precio, usd } from "@/lib/formato";
+import { ayudaRelacion, ayudaSpread, ayudaSwap, precio, usd } from "@/lib/formato";
 
 type Props = {
   operacion: Operacion | undefined;
@@ -68,16 +69,25 @@ export default function FichaRiesgo({ operacion, estado, decimales, alCambiar, a
             <dl>
               {ficha.relacion !== null && (
                 <div>
-                  <dt>Ganancia por cada 1 arriesgado</dt>
+                  <dt>
+                    Ganancia por cada 1 arriesgado
+                    <Ayuda nombre="Qué es la ganancia por cada 1 arriesgado">{ayudaRelacion(ficha)}</Ayuda>
+                  </dt>
                   <dd>{precio(ficha.relacion, 2)}</dd>
                 </div>
               )}
               <div>
-                <dt>Spread mínimo (ya incluido)</dt>
+                <dt>
+                  Spread mínimo (ya incluido)
+                  <Ayuda nombre="Qué es el spread">{ayudaSpread(ficha)}</Ayuda>
+                </dt>
                 <dd>{usd(ficha.spread)}</dd>
               </div>
               <div>
-                <dt>Swap por cada noche</dt>
+                <dt>
+                  Swap por cada noche
+                  <Ayuda nombre="Qué es el swap">{ayudaSwap(ficha)}</Ayuda>
+                </dt>
                 <dd>{ficha.swap_noche < 0 ? `cobras ${usd(-ficha.swap_noche)}` : `pagas ${usd(ficha.swap_noche)}`}</dd>
               </div>
               {ficha.riesgo_usd !== null && (

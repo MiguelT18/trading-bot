@@ -1,4 +1,6 @@
 // El formato de las cifras de toda la app: español, con los decimales que tenga cada mercado.
+import type { Ficha } from "@/lib/api";
+
 const formatos = new Map<number, Intl.NumberFormat>();
 
 function formato(decimales: number) {
@@ -16,3 +18,18 @@ function formato(decimales: number) {
 
 export const precio = (valor: number, decimales: number) => formato(decimales).format(valor);
 export const usd = (valor: number) => `${formato(2).format(valor)} USD`;
+
+/** Las ayudas de la ficha (E7.21): qué es cada cosa y cómo afecta a esta operación, con sus cifras. */
+export const ayudaRelacion = ({ relacion, ganancia, perdida }: Ficha) =>
+  "Compara lo que ganarías en el objetivo con lo que perderías en el stop." +
+  (relacion === null || ganancia === null
+    ? ""
+    : ` Aquí, por cada 1 USD que arriesgas ganarías ${precio(relacion, 2)} (${usd(ganancia)} frente a ${usd(perdida)}).`);
+
+export const ayudaSpread = ({ spread }: Ficha) =>
+  "Es la diferencia entre el precio de compra y el de venta, y la pagas al abrir. " +
+  `Aquí son como mínimo ${usd(spread)}, ya contados en las cifras de arriba; puede ser mayor.`;
+
+export const ayudaSwap = ({ swap_noche }: Ficha) =>
+  "Es lo que el bróker cobra o abona por cada noche que la operación sigue abierta. " +
+  `Aquí ${swap_noche < 0 ? `cobrarías ${usd(-swap_noche)}` : `pagarías ${usd(swap_noche)}`} por noche, sin contar en las cifras de arriba.`;

@@ -728,6 +728,52 @@ button {
   color: var(--suave);
 }
 
+/* Botón de información: 44 px de toque sin hacer más alta la fila. El texto se abre bajo ella. */
+.ficha dl div,
+.fila {
+  position: relative;
+  align-items: center;
+}
+
+.info {
+  display: inline-grid;
+  place-items: center;
+  width: var(--toque);
+  height: var(--toque);
+  margin: -12px -10px -12px -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--suave);
+  vertical-align: middle;
+}
+
+.info:hover,
+.info[aria-expanded="true"] {
+  color: var(--acento);
+}
+
+.info:focus-visible {
+  outline-offset: -10px;
+}
+
+.info-texto {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  top: 100%;
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio);
+  background: var(--superficie-2);
+  box-shadow: var(--sombra);
+  color: var(--texto);
+  font-size: var(--t12);
+  font-weight: 400;
+  text-align: start;
+}
+
 .ficha dd {
   font-weight: 700;
   text-align: end;
