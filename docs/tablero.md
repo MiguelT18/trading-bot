@@ -64,6 +64,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | Tarea | Desde | Agente |
 |---|---|---|
 | E7.14 · Rediseño de la interfaz ([propuesta](17-rediseno-zentora.md): pantalla principal aprobada; chat hecho, espera a Miguel) | 2026-12-22 | Claude |
+| E7.20 a E7.23 · Pasos, ayudas, «Capas» y confirmación al quitar ([plan](08-plan-de-trabajo.md)) | 2026-12-23 | Claude |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
@@ -78,6 +79,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | E7.17 · Indicadores (medias y RSI; después MACD y Bollinger) | Orden fijado por Miguel (c) | E7.14 aprobada y E7.16 |
 | E7.18 · Nexa y los dibujos del trader | Orden fijado por Miguel (d) | E7.14 aprobada y E7.17 |
 | E7.19 · Fibonacci y otras herramientas | Orden fijado por Miguel (e); solo si hacen falta | E7.14 aprobada, E7.18 y que Miguel las pida |
+| E7.24 · Explicaciones de Nexa más visuales | Miguel quiere ver antes un ejemplo completo | Su visto bueno al ejemplo |
 
 ## Hecho
 | Tarea | Fecha | Revisada por |

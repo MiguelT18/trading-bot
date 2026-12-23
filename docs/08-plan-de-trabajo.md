@@ -116,6 +116,11 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.17 | **Indicadores:** medias y RSI; después MACD y Bollinger. Solo para ver y explicar, nunca como señal de entrada | Indicadores que se pueden ocultar, con pruebas de sus cálculos |
 | E7.18 | **Nexa y los dibujos:** lee los del trader y los comenta en el chat; el trader puede mover los de Nexa | Chat y app, con pruebas simuladas y el aviso de privacidad al día |
 | E7.19 | **Fibonacci y otras herramientas,** solo si hacen falta | Las que Miguel pida |
+| E7.20 | **Pasos de la explicación:** anterior, siguiente, repetir y borrar con iconos y ayuda, progreso, transición y deshacer | Recorrer una respuesta y deshacer el borrado, con teclado y en móvil |
+| E7.21 | **Ayudas en la ficha:** relación ganancia/pérdida, spread y swap, con los números de la operación | Se abren al pasar, enfocar o tocar y se cierran con Escape o fuera |
+| E7.22 | **«Capas» condensada:** filas con icono, muestra, nombre e interruptor, mostrar u ocultar todas y las explicaciones en la ayuda | No se pierde ninguna advertencia |
+| E7.23 | **Confirmar al quitar una operación:** diálogo propio, ajuste guardado y deshacer si no se pregunta | Foco en «Cancelar»; el ajuste sigue igual al volver |
+| E7.24 | **Explicaciones de Nexa más visuales:** más tipos de dibujo, uno por idea, sin precios inventados | Miguel aprueba antes un ejemplo completo |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de
