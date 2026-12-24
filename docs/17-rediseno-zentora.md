@@ -187,8 +187,10 @@ dibuja otro ni se escribe «Zentora» como texto donde va la marca. Los archivos
 - No se deforma, no se gira ni se cambian sus colores. Si cambia `--acento`, hay que rehacer los archivos de `marca/`.
 - El título de la página sigue siendo un `<h1>`: `<h1><Logo /></h1>`; el dibujo ya dice «Zentora» al lector de pantalla.
 
-**Pendiente (E7.38):** la app todavía muestra «Zentora» como texto en `Grafico.tsx`, `Acceso.tsx` y
-`app/inicio/Presentacion.tsx`, y no tiene icono de pestaña.
+En móvil, la pantalla principal no enseña la marca: su título está oculto para que los controles quepan en una fila.
+`/inicio` es oscura en los dos temas y por eso le da al logotipo su azul claro.
+
+**Pendiente (E7.38):** el icono de pestaña y de móvil.
 
 ## Base de componentes
 **[React Aria Components](https://react-spectrum.adobe.com/react-aria/)** (Adobe, Apache 2.0, versión 1.23.0,

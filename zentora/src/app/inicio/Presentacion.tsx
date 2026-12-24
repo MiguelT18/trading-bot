@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import Logo from "@/componentes/Logo";
+
 import { CAPITULOS } from "./capitulos";
 import css from "./inicio.module.css";
 import Video from "./Video";
@@ -66,7 +68,9 @@ export default function Presentacion() {
       <div className={css.avance} aria-hidden />
 
       <nav className={css.barra}>
-        <span className={css.logo}>Zentora</span>
+        <span className={css.logo}>
+          <Logo />
+        </span>
         <a href="#cuenta">Pedir cuenta</a>
         <Link href="/" className={css.entrar}>
           Iniciar sesión

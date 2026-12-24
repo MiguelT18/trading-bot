@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type FormE
 import { FieldError, Form, Input, Label, TextField } from "react-aria-components";
 
 import Casilla from "@/componentes/Casilla";
+import Logo from "@/componentes/Logo";
 import { olvidarCharlas } from "@/lib/conversaciones";
 import { enviar, leerSesion, SESION_TERMINADA, type Sesion, type Usuario } from "@/lib/cuenta";
 
@@ -91,7 +92,9 @@ function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Us
   return (
     <main className="acceso puerta">
       <header className="marca">
-        <h1>Zentora</h1>
+        <h1>
+          <Logo alto={44} />
+        </h1>
         <p>El gráfico en vivo y una guía que te explica lo que pasó. No predice ni opera.</p>
         <Link href="/inicio">Ver la presentación</Link>
       </header>

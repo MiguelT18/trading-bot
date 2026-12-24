@@ -276,6 +276,11 @@ button {
   visibility: visible;
 }
 
+/* El botón repite la opción elegida: sin su marca, la flecha queda junto al texto y el conjunto, centrado. */
+.control .marca-opcion {
+  display: none;
+}
+
 .buscador input {
   width: 100%;
   min-height: var(--toque);
@@ -2489,8 +2494,8 @@ button {
   }
 
   .barra-usuario h1 {
+    display: flex;
     margin: 0;
-    font-size: var(--t16);
   }
 
   .vivo {
@@ -2654,9 +2659,8 @@ button {
 }
 
 .puerta .marca h1 {
-  margin: 0 0 var(--e2);
-  font-size: var(--t26);
-  letter-spacing: -0.01em;
+  display: flex;
+  margin: 0 0 var(--e3);
 }
 
 .puerta .marca p {

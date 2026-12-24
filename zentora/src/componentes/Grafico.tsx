@@ -19,6 +19,7 @@ import { Ganas, Pierdes } from "@/componentes/Cifras";
 import ConfirmarQuitar, { Quitada } from "@/componentes/Quitar";
 import Eventos, { useEventos } from "@/componentes/Eventos";
 import FichaRiesgo from "@/componentes/FichaRiesgo";
+import Logo from "@/componentes/Logo";
 import MenuCuenta from "@/componentes/MenuCuenta";
 import Noticias from "@/componentes/Noticias";
 import Panel, { type Pestana } from "@/componentes/Panel";
@@ -309,7 +310,9 @@ export default function Grafico() {
         {/* Amplia, en mosaico: la barra del usuario arriba; debajo, el gráfico con sus controles y el panel al lado. */}
         {amplia && (
           <header className="barra-usuario">
-            <h1>Zentora</h1>
+            <h1>
+              <Logo />
+            </h1>
             <span className="hueco" />
             <p className="vivo" data-tipo={estado.tipo}>
               {estado.tipo === "vivo" ? estado.texto : ""}
@@ -363,7 +366,11 @@ export default function Grafico() {
 
         {/* Debajo del gráfico (E7.34): a mano del pulgar en el móvil y con los menús hacia arriba. */}
         <div className="barra" role="group" aria-label="Controles del gráfico">
-          {!amplia && <h1>Zentora</h1>}
+          {!amplia && (
+            <h1>
+              <Logo />
+            </h1>
+          )}
           <SelectorMercado valor={seleccion?.mercado} mercados={opciones?.mercados} alElegir={elegir("mercado")} />
           <Temporalidad valor={seleccion?.temporalidad} opciones={opciones?.temporalidades} alElegir={elegir("temporalidad")} />
           <span className="hueco" />
