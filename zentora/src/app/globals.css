@@ -2665,7 +2665,7 @@ button {
   text-wrap: pretty;
 }
 
-.puerta .tarjeta {
+.puerta .formulario {
   grid-area: entrar;
   display: grid;
   gap: var(--e4);
@@ -2675,7 +2675,7 @@ button {
   background: var(--superficie-1);
 }
 
-.puerta .tarjeta h2 {
+.puerta .formulario h2 {
   font-size: var(--t20);
 }
 

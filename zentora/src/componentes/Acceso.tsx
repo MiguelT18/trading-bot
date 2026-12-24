@@ -96,7 +96,7 @@ function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Us
         <Link href="/inicio">Ver la presentación</Link>
       </header>
 
-      <Form className="tarjeta" onSubmit={entrar} aria-labelledby="titulo-entrar">
+      <Form className="formulario" onSubmit={entrar} aria-labelledby="titulo-entrar">
         <h2 id="titulo-entrar">Iniciar sesión</h2>
         {!activa && (
           <p className="error" role="alert">

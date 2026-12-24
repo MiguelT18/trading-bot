@@ -11,7 +11,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   aplicada en el proyecto real (2026-12-23). **Falta probarlo entrando con una cuenta real**, en un teléfono, y revisarlo.
   **Sin iniciar sesión no se puede usar la app.**
 - **Pantalla de acceso rediseñada (2026-12-23, sin revisar):** casilla y avisos propios, el ojo dentro del campo, cómo
-  pedir una cuenta y página `/terminos` (borrador sin revisión legal). Probada con sesión simulada, sin teléfono real.
+  pedir una cuenta y página `/terminos` (borrador sin revisión legal). Probada con sesión simulada, sin teléfono real. Corregido: un estilo de las tarjetas le
+  encogía la letra y a 360 px el formulario se salía de su caja.
 - **Presentación en `/inicio` (DEC-077, sin revisar):** vídeo de 67 s (`zentora/public/vsl/`, provisional) que acompaña la
   lectura, enlazado desde el acceso. Probada en un navegador sin pantalla; falta teléfono real y oír la voz. La app solo
   atiende en este equipo, así que todavía no se puede enseñar a otros por internet.
