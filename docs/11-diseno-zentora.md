@@ -153,6 +153,11 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
 - Los dibujos viajan como datos (tipo, temporalidad, horas y precios), el formato de E4.2.
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.
 
+## Cómo habla Nexa
+Conversa: lo primero contesta lo que se pregunta (un saludo, sin análisis; un concepto, explicándolo) y solo recorre el
+gráfico en varios pasos cuando hace falta. Los dibujos son solo para lo que está en el gráfico. Ante lo imposible (cuándo
+vendrá un spike) lo dice claro y ofrece lo que sí puede. Las reglas están en `nexa/chat/contexto.py`.
+
 ## Planes de entrada (DEC-077)
 `nexa/analisis/planes.py` arma, sin el modelo, alternativas de compra y de venta a partir de la zona más cercana de cada
 lado. La holgura del stop es la mayor entre el margen de la zona y el rango de una vela normal.
