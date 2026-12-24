@@ -133,6 +133,9 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.37 | **Operación más clara:** pasos arriba, «Preparar operación» abajo y aviso para ajustar stop y objetivo | Se entiende que no se abre nada y qué hay que ajustar |
 | E7.38 | **Logotipo en la app (DEC-080):** `Logo.tsx` en la cabecera, el acceso y la presentación, e iconos de pestaña y de móvil | Se ve bien a 360 y 1440 px en los dos temas; ya no queda «Zentora» como texto en el sitio de la marca |
 | E7.40 | **Tu cuenta (DEC-081):** cambiar desde `/perfil` el nombre, el usuario, la contraseña y la foto | Se entra con el usuario y la contraseña nuevos; la foto se ve en el menú y en el perfil; se usa a 360 y 1440 px |
+| E7.41 | **Fundamental, fase 2 (DEC-051):** titulares recientes de cada mercado, en la app y en el chat | Con su fuente y enlace; Nexa no los da por causa ni anuncia dirección |
+| E7.42 | **Planes de entrada (DEC-077):** si se pregunta por una entrada, compra y venta según el riesgo elegido | Cuentas correctas, con el aviso visible; no está comprobado que ganen |
+| E7.43 | **Publicar Zentora en internet:** que se pueda usar fuera de este equipo. Sin empezar; antes, Miguel decide dónde y con qué coste | Por definir |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de

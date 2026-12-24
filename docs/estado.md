@@ -42,7 +42,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Sintéticos (E7.11, DEC-075, en revisión):** 45 índices de Deriv en `sinteticos` de `config.yaml`, con velas, ficha,
   dibujos y chat sin noticias. La ventana de mercados tiene pestañas (Sintéticos, Criptomonedas, Divisas, Metales e
   Índices bursátiles) con grupos y nombres en español (E7.31, en revisión), busca en todos y sigue en vivo los que se ven; probada en un navegador sin pantalla. El swap se toma como % anual **(supuesto, comprobado solo en Boom 500)**.
-- **Planes de entrada (DEC-077, E7.29 en revisión):** si se pregunta por una entrada, Nexa propone compra y venta con el
+- **Planes de entrada (DEC-077, E7.42 en revisión):** si se pregunta por una entrada, Nexa propone compra y venta con el
   riesgo elegido en «Ajustes» (conservador, prudente o agresivo). **No está comprobado que ganen**; reglas: **supuesto**.
 - **Tono de Nexa (en revisión):** contesta primero lo preguntado y conversa; solo recorre el gráfico cuando hace falta.
 - **Historial del chat (E7.39, en revisión):** «Historial» y «Nueva» en el chat; cada mensaje se copia, se cita, se reacciona,
@@ -139,7 +139,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   niveles gratuitos (`chat` en `config.yaml`; claves solo de `.env`), con cupo propio por proveedor (`nexa/chat/cupo.py`), pausa
   tras un 429, 60 s como máximo por pregunta y el que falla o se cuelga al final de la cola durante 5 minutos; una pregunta repetida en la misma vela sale de una caché en memoria (la prueba real de hoy: Gemini no contestó en 22 s, OpenRouter falló y Groq tardó 1,6 s) ([detalle](11-diseno-zentora.md#modelo-de-lenguaje-dec-066-y-dec-067)). Las
   pruebas usan un contador temporal (`NEXA_CUPO`), nunca `datos/chat/cupo.json`: falla la que intente escribirlo. Nexa habla al trader del mercado, sin mencionar programas ni de dónde salen las cifras. Sabe los próximos datos de
-  EE. UU. (Fed, inflación y empleo, fase 1 del fundamental, E7.27 en revisión), que la app también muestra sobre el gráfico y en «Operación». También recibe titulares recientes del mercado (fase 2, E7.28 en revisión), que se ven con su fuente y enlace bajo «Próximos datos» (fuentes: **supuesto**). La conversación de cada mercado sigue en pantalla al ir a «Mi perfil» y volver (se pierde al recargar). El chat no repite el título bajo las pestañas y el aviso bajo el campo ocupa una línea, sin quitar alto a la conversación. La app muestra quién contestó y el aviso corto
+  EE. UU. (Fed, inflación y empleo, fase 1 del fundamental, E7.27 en revisión), que la app también muestra sobre el gráfico y en «Operación». También recibe titulares recientes del mercado (fase 2, E7.41 en revisión), que se ven con su fuente y enlace bajo «Próximos datos» (fuentes: **supuesto**). La conversación de cada mercado sigue en pantalla al ir a «Mi perfil» y volver (se pierde al recargar). El chat no repite el título bajo las pestañas y el aviso bajo el campo ocupa una línea, sin quitar alto a la conversación. La app muestra quién contestó y el aviso corto
   de privacidad. **`POST /api/chat` (E7.4):** Nexa manda al modelo el mercado, el precio, la tendencia, las zonas, las
   barridas y la ficha de la operación colocada (nunca el saldo ni datos de la cuenta); la respuesta son pasos con texto y
   dibujos que solo pueden citar niveles que Nexa calculó. **El panel está en la app:** pestaña «Nexa» del panel
