@@ -92,7 +92,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   (Sharpe 0,17 tras costes y peor caída del 60 %). La reserva no se ha mirado. Cifras en
   [Tendencia en varios mercados](13-tendencia-multiactivo.md#resultado-en-el-descubrimiento-e91-2026-12-20).
 - **Siguiente paso:** que Miguel publique en Render la 0.48.0 («Manual Deploy», [guía](16-despliegue-practica.md)) y confirme las candidatas. En Zentora, el modelo del chat se
-  elige en la pestaña «Ajustes», como opción avanzada (E7.4-b): «Automático» por defecto y solo los de `config.yaml`.
+  elige en la pestaña «Ajustes» (E7.4-b): «Automático» por defecto y solo los de `config.yaml`.
 - **Rediseño (E7.14, [diseño](17-rediseno-zentora.md), DEC-070):** pantalla principal aprobada por Miguel (paneles desde
   1024 px, hoja inferior por debajo, selector propio sobre React Aria). Chat nuevo con dictado del navegador (DEC-071),
   pendiente de su visto bueno y probado solo con respuestas y voz simuladas. Sin revisar.
@@ -111,9 +111,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   siguen al cambiar de temporalidad.
 - **Barra abajo (E7.34, DEC-078, en revisión):** los controles van bajo el gráfico, con temporalidades favoritas en
   escritorio; en móvil, la cuenta en «Ajustes». Miguel aprobó el diseño junto con E7.33 (2026-12-23).
-- **Panel lateral (E7.36 y E7.37, en revisión):** Ajustes en tarjetas, flechas que giran y opciones avanzadas con
-  transición. «Operación» explica los pasos con «Preparar operación» abajo y pide ajustar stop y objetivo. Visto en
-  Edge sin pantalla a 360 y 1440 px; sin teléfono real.
+- **Panel lateral (E7.36 y E7.37, en revisión):** Ajustes en tarjetas y flechas que giran. «Operación» explica los pasos
+  con «Preparar operación» abajo y pide ajustar stop y objetivo. Las «opciones avanzadas» ya no existen: el modelo del
+  chat está a la vista. Visto en Edge sin pantalla a 360 y 1440 px, en los dos temas; sin teléfono real.
 - **Aspecto del gráfico (E7.35, DEC-079, en revisión):** botón para elegir velas, velas rellenas, barras, línea o área;
   se recuerda en este navegador. Visto en Edge sin pantalla a 360 y 1440 px; sin teléfono real.
 - **«Dibujar» y «Capas» (E7.33, en revisión):** tarjetas en columnas iguales, en hoja inferior por debajo de 1024 px.

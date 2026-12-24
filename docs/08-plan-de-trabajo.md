@@ -129,7 +129,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.33 | **«Dibujar» y «Capas» en cuadrícula,** en hoja inferior en móvil | Columnas iguales en los dos temas y zonas táctiles de 44 px; Miguel ve capturas |
 | E7.34 | **Barra abajo y temporalidades favoritas** (favoritas solo en escritorio) y espacios nuevos en móvil. Cambia DEC-070 y DEC-073: lleva decisión nueva | Las favoritas siguen al recargar; en móvil la barra cabe en una fila a 360 px; Miguel ve capturas |
 | E7.35 | **Aspecto del gráfico:** un botón para elegir velas, velas rellenas, barras, línea o área (DEC-079) | Las zonas, líneas y dibujos se ven en todos; la elección sigue al recargar |
-| E7.36 | **Ajustes del panel:** agrupados en tarjetas; las flechas giran y las opciones avanzadas se abren con transición | Sin saltos al abrir; una sola fila de flecha por desplegable, a 360 y 1440 px |
+| E7.36 | **Ajustes del panel:** agrupados en tarjetas; las flechas giran; las opciones avanzadas, que se abrían con transición, se quitaron en el rediseño posterior | Sin saltos al abrir; una sola fila de flecha por desplegable, a 360 y 1440 px |
 | E7.37 | **Operación más clara:** pasos arriba, «Preparar operación» abajo y aviso para ajustar stop y objetivo | Se entiende que no se abre nada y qué hay que ajustar |
 | E7.38 | **Logotipo en la app (DEC-080):** `Logo.tsx` en la cabecera, el acceso y la presentación, e iconos de pestaña y de móvil | Se ve bien a 360 y 1440 px en los dos temas; ya no queda «Zentora» como texto en el sitio de la marca |
 
