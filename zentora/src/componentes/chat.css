@@ -1,0 +1,210 @@
+/* Acciones de cada mensaje, cita e historial del chat. */
+.mensaje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+
+.mensaje.del-trader {
+  align-items: flex-end;
+}
+
+.mensaje > .burbuja {
+  max-width: 100%;
+}
+
+.acciones-mensaje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  color: var(--suave);
+  font-size: var(--t12);
+  opacity: 0; /* El sitio queda reservado: al aparecer no se mueve nada. */
+  transition: opacity 0.15s;
+}
+
+.mensaje:hover > .acciones-mensaje,
+.mensaje:focus-within > .acciones-mensaje,
+.acciones-mensaje:has([aria-expanded="true"]),
+.acciones-mensaje[data-abierto],
+.acciones-mensaje:has(.reaccion) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .acciones-mensaje {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acciones-mensaje {
+    transition: none;
+  }
+}
+
+.acciones-mensaje .icono {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+}
+
+@media (pointer: coarse) {
+  .acciones-mensaje .icono {
+    width: var(--toque);
+    height: var(--toque);
+  }
+}
+
+.reaccion {
+  padding: 2px 8px;
+  border: 1px solid var(--superficie-3);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.peligro {
+  color: #d64545;
+}
+
+.menu-reacciones {
+  padding: var(--e1);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio-panel);
+  background: var(--superficie-2, Canvas);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+}
+
+.menu-reacciones [role="menu"] {
+  display: flex;
+  gap: var(--e1);
+  outline: none;
+}
+
+.menu-reacciones [role="menuitem"] {
+  display: grid;
+  place-items: center;
+  width: var(--toque);
+  height: var(--toque);
+  border-radius: var(--radio-panel);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.menu-reacciones [data-focused] {
+  background: var(--superficie-3);
+}
+
+.cita {
+  max-width: 100%;
+  margin: 0;
+  padding-inline-start: var(--e2);
+  border-inline-start: 3px solid var(--superficie-3);
+  color: var(--suave);
+  font-size: var(--t12);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.redactar > * {
+  min-width: 0;
+}
+
+.sobre {
+  max-width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0 0 var(--e2);
+  font-size: var(--t12);
+}
+
+.sobre > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barra-chat {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e2);
+  padding: 0 var(--e2);
+}
+
+.barra-chat .discreto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--toque);
+}
+
+.historial {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--e2) var(--e4);
+}
+
+.historial h3 {
+  margin: 0 0 var(--e3);
+  font-size: var(--t16);
+}
+
+.historial ul {
+  display: grid;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historial li {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+
+.historial .abrir {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio-panel);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.historial .abrir[data-hovered] {
+  background: var(--superficie-3);
+}
+
+.historial .abrir strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historial .abrir span {
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.conversacion[hidden],
+.redactar[hidden] {
+  display: none;
+}

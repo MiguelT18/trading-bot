@@ -420,7 +420,7 @@ export default function Grafico() {
               {mercado && !mercado.grupo && <Noticias mercado={mercado.nombre} />}
               </>
             ),
-            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alPonerPlan={ponerPlan} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
+            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alPonerPlan={ponerPlan} alCambiarMercado={elegir("mercado")} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
             ajustes: (
               <Ajustes
                 modelos={opciones?.modelos_chat ?? []}
