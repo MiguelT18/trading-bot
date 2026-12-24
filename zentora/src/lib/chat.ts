@@ -36,6 +36,7 @@ export function armarPeticion(
   operacion?: Operacion,
   modelo?: string,
   trazos: readonly Trazo[] = [],
+  riesgoDeNexa?: string, // El de «Ajustes»; no es el porcentaje de la operación.
 ) {
   const entrada = positivo(operacion?.entrada);
   const stop = positivo(operacion?.stop);
@@ -47,6 +48,7 @@ export function armarPeticion(
     pregunta: pregunta.trim(),
     historial: recortarHistorial(historial),
     ...(modelo ? { modelo } : {}), // Sin modelo, Nexa usa el automático.
+    ...(riesgoDeNexa ? { riesgo: riesgoDeNexa } : {}),
     // Los últimos dibujos del trader, para que Nexa pueda comentarlos.
     ...(trazos.length ? { dibujos: trazos.slice(-DIBUJOS_MAXIMOS).map(({ tipo, puntos }) => ({ tipo, puntos })) } : {}),
     ...(entrada && stop

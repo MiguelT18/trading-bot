@@ -24,6 +24,7 @@ import { useCuenta } from "@/componentes/Acceso";
 import BotonIcono from "@/componentes/BotonIcono";
 import { useDictado } from "@/componentes/dictado";
 import Planes from "@/componentes/Planes";
+import { riesgoGuardado } from "@/componentes/AjusteRiesgo";
 import { type Operacion, type PasoChat, type RespuestaChat, type Seleccion } from "@/lib/api";
 import {
   armarPeticion,
@@ -261,7 +262,7 @@ export default function Chat({
     if (!sugerida) setTexto("");
     setError(undefined);
     try {
-      const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion, modelo, trazosPropios), actual.signal);
+      const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion, modelo, trazosPropios, riesgoGuardado()), actual.signal);
       if (actual.signal.aborted) return;
       setTurnos((antes) => [
         ...antes,
@@ -313,7 +314,7 @@ export default function Chat({
       <div ref={conversacion} className="conversacion" role="log" aria-label="Conversación con Nexa">
         {turnos.length === 0 && !pendiente && (
           <div className="bienvenida">
-            <p>Te explico el gráfico y te doy planes de entrada según el riesgo que quieras asumir. No predigo: decides tú.</p>
+            <p>Te explico el gráfico y te doy planes de entrada con el riesgo que elijas en «Ajustes». No predigo: decides tú.</p>
             <p className="suave">Veo los precios de tu operación y de tus dibujos (nunca tu saldo).</p>
             <ul>
               {SUGERENCIAS.map((s) => (

@@ -1,12 +1,11 @@
 "use client";
 
-// Al acabar la explicación de Nexa: primero se elige cuánto riesgo y solo entonces salen los planes.
+// Los planes de entrada al acabar la explicación de Nexa, con el riesgo elegido en «Ajustes».
 import { ChartCandlestick } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Button, ToggleButton, ToggleButtonGroup } from "react-aria-components";
+import { Button } from "react-aria-components";
 
 import { precio } from "@/lib/formato";
-import { esPerfil, PERFILES, type Plan, type Riesgo } from "@/lib/planes";
+import { PERFILES, type Plan } from "@/lib/planes";
 
 export default function Planes({
   planes,
@@ -15,39 +14,16 @@ export default function Planes({
   alPoner,
 }: {
   planes: Plan[];
-  oculto: boolean; // Sigue montado para no olvidar lo elegido al volver a un paso anterior.
   decimales: number;
+  oculto: boolean; // Salen al acabar la explicación.
   alPoner: (plan: Plan) => void;
 }) {
-  const [perfil, setPerfil] = useState<Riesgo | null>(null); // Sin preselección: elige el trader.
-  const vistos = planes.filter((p) => p.perfil === perfil);
-  const seccion = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (perfil && !oculto) seccion.current?.scrollIntoView({ block: "nearest" });
-  }, [perfil, oculto]);
+  const nivel = PERFILES.find((p) => p.valor === planes[0]?.perfil);
   return (
-    <section ref={seccion} className="planes" aria-label="Planes de entrada" hidden={oculto}>
-      <h3 className="pregunta-riesgo">¿Qué riesgo quieres asumir?</h3>
-      <ToggleButtonGroup
-        className="riesgos"
-        aria-label="Cuánto riesgo quieres asumir"
-        selectionMode="single"
-        selectedKeys={perfil ? [perfil] : []}
-        onSelectionChange={(claves) => {
-          const [clave] = claves;
-          setPerfil(esPerfil(clave) ? clave : null);
-        }}
-      >
-        {PERFILES.map((p) => (
-          <ToggleButton key={p.valor} id={p.valor} className="riesgo">
-            <strong>{p.texto}</strong>
-            <span>{p.cuando}</span>
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
-
-      {perfil && vistos.length === 0 && <p className="suave">Con este riesgo no hay ahora ningún plan que compense.</p>}
-      {vistos.map((plan) => (
+    <section className="planes" aria-label="Planes de entrada" hidden={oculto}>
+      <h3 className="pregunta-riesgo">Tus planes con riesgo {nivel?.texto.toLowerCase()}</h3>
+      <p className="suave nota-planes">El riesgo se cambia en «Ajustes».</p>
+      {planes.map((plan) => (
         <article key={plan.direccion} className="plan">
           <h3>
             {plan.direccion === "compra" ? "Compra" : "Venta"}
@@ -75,11 +51,9 @@ export default function Planes({
           </Button>
         </article>
       ))}
-      {perfil && (
-        <p className="suave nota-planes">
-          Salen de las zonas del gráfico. No está comprobado que ganen: decides tú y apuntar no abre nada en tu bróker.
-        </p>
-      )}
+      <p className="suave nota-planes">
+        Salen de las zonas del gráfico. No está comprobado que ganen: decides tú y apuntar no abre nada en tu bróker.
+      </p>
     </section>
   );
 }

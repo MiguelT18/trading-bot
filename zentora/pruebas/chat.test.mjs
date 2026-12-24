@@ -15,6 +15,12 @@ test("de la operación solo van los precios y el lote, nunca el saldo ni el ries
   assert.ok(!JSON.stringify(cuerpo).includes("saldo") && !JSON.stringify(cuerpo).includes("riesgo"));
 });
 
+test("el riesgo de Nexa va aparte y no es el de la operación", () => {
+  const cuerpo = armarPeticion(seleccion, "hola", [], operacion, undefined, [], "agresivo");
+  assert.equal(cuerpo.riesgo, "agresivo");
+  assert.ok(!("riesgo" in cuerpo.operacion));
+});
+
 test("el modelo solo va si se ha elegido uno", () => {
   assert.ok(!("modelo" in armarPeticion(seleccion, "hola", [], undefined)));
   assert.ok(!("modelo" in armarPeticion(seleccion, "hola", [], undefined, "")));

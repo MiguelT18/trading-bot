@@ -9,9 +9,10 @@ PREGUNTA_MAXIMA = 500  # Caracteres.
 HISTORIAL_MENSAJES = 8
 HISTORIAL_TEXTO = 1500  # Por mensaje.
 HISTORIAL_TOTAL = 6000
-CAMPOS = {"mercado", "temporalidad", "pregunta", "historial", "operacion", "modelo", "dibujos"}
+CAMPOS = {"mercado", "temporalidad", "pregunta", "historial", "operacion", "modelo", "dibujos", "riesgo"}
 CAMPOS_OPERACION = {"entrada", "stop", "objetivo", "lote"}  # Nunca el saldo ni nada de la cuenta.
 ROLES = ("usuario", "nexa")
+RIESGOS = ("conservador", "prudente", "agresivo")  # El que se elige en «Ajustes».
 DIBUJOS_MAXIMOS = 10  # Los del trader que se envían.
 PUNTOS_DE = {"horizontal": 1, "tendencia": 2, "zona": 2}
 
@@ -25,6 +26,7 @@ class Pregunta:
     operacion: dict | None
     modelo: str | None = None  # None: automático. El servidor comprueba que sea uno de config.yaml.
     dibujos: tuple[dict, ...] = ()  # Los que el trader ha puesto en el gráfico.
+    riesgo: str = RIESGOS[0]
 
 
 def _texto(valor, nombre: str, maximo: int, vacio: bool = False) -> str:
@@ -102,4 +104,7 @@ def leer(cuerpo: bytes, mercados, temporalidades) -> Pregunta:
     dibujos = datos.get("dibujos", [])
     if not isinstance(dibujos, list) or len(dibujos) > DIBUJOS_MAXIMOS:
         raise ValueError(f"«dibujos» debe ser una lista de {DIBUJOS_MAXIMOS} como mucho.")
-    return Pregunta(mercado, temporalidad, pregunta, historial, operacion, modelo, tuple(map(_dibujo, dibujos)))
+    riesgo = datos.get("riesgo", RIESGOS[0])
+    if riesgo not in RIESGOS:
+        raise ValueError("«riesgo» debe ser conservador, prudente o agresivo.")
+    return Pregunta(mercado, temporalidad, pregunta, historial, operacion, modelo, tuple(map(_dibujo, dibujos)), riesgo)

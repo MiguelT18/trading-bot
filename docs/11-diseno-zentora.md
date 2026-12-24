@@ -159,17 +159,20 @@ lado. La holgura del stop es la mayor entre el margen de la zona y el rango de u
 
 | Nivel | Cuándo entra | Stop | Riesgo sugerido |
 |---|---|---|---|
-| Prudente | La zona se perfora y una vela cierra de vuelta | A dos holguras de la zona | 0,5 % |
-| Equilibrado | El precio llega a la zona | A una holgura | 0,75 % |
+| Conservador (por defecto) | La zona se perfora y una vela cierra de vuelta | A dos holguras de la zona | 0,5 % |
+| Prudente | El precio llega a la zona | A una holgura | 0,75 % |
 | Agresivo | Ahora, al precio actual | A una holgura | 1 % |
 
 El objetivo es la primera zona del otro lado con la que se gane al menos lo que se arriesga, contando el spread (no el
 swap); si no hay ninguna, ese plan no se propone. Cada uno dice cuánto habría que acertar para no perder. **No está
 comprobado que ganen** y la app lo dice. Los tres niveles y sus reglas son **(supuesto)**: no se han probado con el
-laboratorio. En la app salen al llegar al **último paso** de la última respuesta: primero se elige el riesgo (sin nada
-preseleccionado) y entonces aparecen sus planes, con «Poner en el gráfico». El modelo los recibe, pero no da sus cifras
-hasta que el trader diga qué riesgo quiere.
-Para saber si alguno sirve habría que medirlo como en la etapa 12, con el criterio escrito antes.
+laboratorio. Para saber si alguno sirve habría que medirlo como en la etapa 12, con el criterio escrito antes.
+
+- **El nivel se elige en «Ajustes»**, se recuerda en el navegador y viaja con cada pregunta. Marca los planes y el tono
+  de Nexa; no cambia los datos.
+- **Solo hay planes si la pregunta busca una entrada** (`pide_entrada`: entrar, comprar, vender, stop, «qué hago»…;
+  preguntar por «mi stop» o «mi operación» no cuenta). Se decide por palabras, así que puede fallar con frases raras.
+- Salen bajo la última respuesta al llegar a su **último paso**, con «Poner en el gráfico».
 
 ## Análisis fundamental (DEC-051)
 **Fase 1, calendario:** las decisiones de tipos de la Fed y la inflación y el empleo de EE. UU., con la fecha y hora que

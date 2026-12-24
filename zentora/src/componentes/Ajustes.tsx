@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button, Disclosure, DisclosurePanel, Heading, Switch } from "react-aria-components";
 
 import { useCuenta } from "@/componentes/Acceso";
+import AjusteRiesgo from "@/componentes/AjusteRiesgo";
 import Selector from "@/componentes/Selector";
 import { useAmplia } from "@/lib/disposicion";
 import { siNo, useGuardado } from "@/lib/guardado";
@@ -66,6 +67,7 @@ export default function Ajustes({
       </section>
       <section className="grupo" aria-label="Chat de Nexa">
         <h3>Chat de Nexa</h3>
+        <AjusteRiesgo />
         <Disclosure className="desplegable" isExpanded={abierto} onExpandedChange={setAbierto}>
           <Heading level={4}>
             <Button slot="trigger" className="control avanzadas">

@@ -2,12 +2,16 @@
 import type { Operacion } from "./api";
 
 export const PERFILES = [
-  { valor: "prudente", texto: "Prudente", cuando: "Espero a que se confirme" },
-  { valor: "equilibrado", texto: "Equilibrado", cuando: "Entro al llegar a la zona" },
-  { valor: "agresivo", texto: "Agresivo", cuando: "Entro al precio actual" },
+  { valor: "conservador", texto: "Conservador", cuando: "Espera a que se confirme · arriesga 0,5 %" },
+  { valor: "prudente", texto: "Prudente", cuando: "Entra al llegar a la zona · arriesga 0,75 %" },
+  { valor: "agresivo", texto: "Agresivo", cuando: "Entra al precio actual · arriesga 1 %" },
 ] as const;
 export type Riesgo = (typeof PERFILES)[number]["valor"];
 export const esPerfil = (valor: unknown): valor is Riesgo => PERFILES.some((p) => p.valor === valor);
+
+// El que se elige en «Ajustes». Sin elegir, el más cuidadoso.
+export const CLAVE_RIESGO = "zentora-riesgo-nexa";
+export const RIESGO_INICIAL: Riesgo = "conservador";
 
 export type Plan = {
   perfil: Riesgo;

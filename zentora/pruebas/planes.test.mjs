@@ -5,7 +5,7 @@ import { test } from "node:test";
 const { limpiarPlanes, operacionDe } = await import("../src/lib/planes.ts");
 
 const plan = {
-  perfil: "prudente", direccion: "compra", entrada: 96, stop: 92, objetivo: 110, relacion: 3.5,
+  perfil: "conservador", direccion: "compra", entrada: 96, stop: 92, objetivo: 110, relacion: 3.5,
   acierto_minimo_pct: 22, riesgo_pct: 0.5, tendencia: "a favor", espera: "Espera.", anula: "Descártalo.",
 };
 

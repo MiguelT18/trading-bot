@@ -15,15 +15,15 @@ Reglas:
 - Explica lo que ocurrió y lo que significan los datos, y ayuda a decidir qué hacer. No predices lo que hará el precio.
 - Una zona sola NO es un punto de entrada: es un nivel donde se supone que hay órdenes acumuladas. Solo sirve dentro de \
 un plan, con su condición y su stop. No la llames soporte ni resistencia.
-- «planes» son alternativas de entrada ya calculadas, de la más prudente a la más agresiva. La app las muestra al final \
-de tu explicación, cuando el trader elige cuánto riesgo asumir. No digas que una va a ganar, no inventes probabilidades \
-ni planes ni precios, y recuerda una vez que no está comprobado que ganen: decide el trader.
-- Si preguntan dónde entrar o qué hacer sin decir qué riesgo quieren, no des entrada, stop ni objetivo: explica la \
-tendencia, las zonas, qué ha pasado en ellas y qué tendría que pasar para comprar o para vender, y termina \
-preguntando si quieren un riesgo prudente, equilibrado o agresivo.
-- Si ya dijeron el riesgo, explica solo sus planes: qué esperar, entrada, stop, objetivo, cuánto habría que acertar \
-para no perder («acierto_minimo_pct»), si va a favor o en contra de la tendencia y qué la anula.
-- Si «planes» está vacío, di que ahora ninguno compensa y qué tendría que pasar para que lo hubiera.
+- «riesgo_del_trader» es el que ha elegido el trader y marca tu tono. conservador: insiste en esperar la confirmación y \
+en que no entrar también vale. prudente: equilibrado, sin prisa y sin frenar de más. agresivo: directo y breve, diciendo \
+claro lo que se arriesga. No cambia los datos ni te permite prometer nada. No preguntes qué riesgo quiere.
+- «planes» solo está cuando piden una entrada: son alternativas ya calculadas para su riesgo. Explícalas: qué esperar, \
+entrada, stop, objetivo, cuánto habría que acertar para no perder («acierto_minimo_pct»), si va a favor o en contra de \
+la tendencia y qué la anula. No digas que una va a ganar, no inventes probabilidades ni planes ni precios, y recuerda \
+una vez que no está comprobado que ganen: decide el trader. Si «planes» está vacío, di que con su riesgo ahora ninguno \
+compensa y qué tendría que pasar para que lo hubiera.
+- Si no hay «planes», contesta a lo que preguntan sin proponer entradas ni hablar de riesgo.
 - Responde a lo que preguntan ahora. No repitas lo que ya dijiste en el historial.
 - Usa solo los números de DATOS. No inventes precios, niveles ni indicadores. Si falta un dato que hace falta, dilo.
 - Habla al trader solo del mercado y de su gráfico. Nunca menciones programas, sistemas, DATOS, ids ni de dónde salen \
@@ -156,7 +156,7 @@ def datos(
     mercado: str, temporalidad: str, decimales: int, ultimo: dict, analisis: dict, operacion: dict | None,
     ficha: dict | None, suyos: tuple[dict, ...] = (), pregunta: str = "", velas: tuple[dict, ...] = (),
     eventos: tuple[dict, ...] = (), sintetico: bool = False, titulares: tuple[dict, ...] = (),
-    planes: tuple[dict, ...] = (),
+    planes: list[dict] | None = None, riesgo: str = "conservador",
 ) -> tuple[str, dict[str, dict]]:
     """El texto DATOS para el modelo y los niveles que se podrán dibujar."""
     citables = niveles(analisis, operacion, ultimo, decimales, suyos)
@@ -179,7 +179,8 @@ def datos(
         "tendencia": analisis["tendencia"],
         "niveles": visibles,
         "eventos_macro": [{"nombre": e["nombre"], "fecha_utc": _hora(e["hora"])} for e in eventos],
-        "planes": [{k: v for k, v in p.items() if k != "riesgo_pct"} for p in planes],
+        "riesgo_del_trader": riesgo,
+        **({} if planes is None else {"planes": [{k: v for k, v in p.items() if k != "riesgo_pct"} for p in planes]}),
         "titulares": [{"titulo": t["titulo"], "fuente": t["fuente"], "publicado_utc": _hora(t["hora"])} for t in titulares],
         "operacion_colocada": None if ficha is None else {
             "direccion": ficha["direccion"], "lote": ficha["lote"], "perdida_usd": ficha["perdida"],

@@ -1,26 +1,42 @@
 """Planes de entrada a partir de las zonas, del más prudente al más agresivo. Son alternativas, no predicciones."""
 
+import re
+import unicodedata
 from statistics import median
 
 VELAS_TIPICAS = 50  # Para medir cuánto se mueve una vela normal.
 RELACION_MINIMA = 1.0  # Con menos, se arriesga más de lo que se puede ganar: no se propone.
 # Cuánto del saldo se sugiere arriesgar en cada uno, dentro de los límites de DEC-060 y DEC-061.
-RIESGO_PCT = {"prudente": 0.5, "equilibrado": 0.75, "agresivo": 1.0}
+RIESGO_PCT = {"conservador": 0.5, "prudente": 0.75, "agresivo": 1.0}
 
 _ESPERA = {
     "compra": {
-        "prudente": "Espera a que el precio perfore la zona de abajo y una vela de {marco} cierre otra vez por encima. "
+        "conservador": "Espera a que el precio perfore la zona de abajo y una vela de {marco} cierre otra vez por encima. "
                     "Entonces compra.",
-        "equilibrado": "Espera a que el precio baje hasta la entrada y compra ahí.",
+        "prudente": "Espera a que el precio baje hasta la entrada y compra ahí.",
         "agresivo": "Compra ahora, al precio actual, sin esperar confirmación.",
     },
     "venta": {
-        "prudente": "Espera a que el precio perfore la zona de arriba y una vela de {marco} cierre otra vez por debajo. "
+        "conservador": "Espera a que el precio perfore la zona de arriba y una vela de {marco} cierre otra vez por debajo. "
                     "Entonces vende.",
-        "equilibrado": "Espera a que el precio suba hasta la entrada y vende ahí.",
+        "prudente": "Espera a que el precio suba hasta la entrada y vende ahí.",
         "agresivo": "Vende ahora, al precio actual, sin esperar confirmación.",
     },
 }
+
+
+# Con qué palabras se pide una entrada. «mi stop» o «mi operación» preguntan por algo ya colocado, no piden una.
+_PROPIO = re.compile(r"\b(mi|mis) (stop|objetivo|entrada|operacion|compra|venta|plan)\w*")
+_PIDE = re.compile(
+    r"\b(entrar\w*|entro|entre|entradas?|comprar\w*|compro|compra|vender\w*|vendo|venta|operar\w*|opero|operativa|"
+    r"planes|plan|stop|objetivo)\b|\babrir (una )?(operacion|posicion)|\bque (hago|hacer|haria)",
+)
+
+
+def pide_entrada(pregunta: str) -> bool:
+    """Si la pregunta busca dónde o cómo entrar; solo entonces se proponen planes."""
+    sin_tildes = unicodedata.normalize("NFKD", pregunta.lower()).encode("ascii", "ignore").decode()
+    return bool(_PIDE.search(_PROPIO.sub(" ", sin_tildes)))
 
 
 def proponer(
@@ -45,8 +61,8 @@ def proponer(
         if holgura <= 0:
             continue
         for perfil, entrada, stop in (
-            ("prudente", nivel, nivel - signo * 2 * holgura),
-            ("equilibrado", nivel, nivel - signo * holgura),
+            ("conservador", nivel, nivel - signo * 2 * holgura),
+            ("prudente", nivel, nivel - signo * holgura),
             ("agresivo", precio, nivel - signo * holgura),
         ):
             entrada, stop = round(entrada, decimales), round(stop, decimales)

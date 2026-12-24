@@ -227,10 +227,12 @@ def crear(
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
             except ERRORES_DERIV:
                 return self._json(HTTPStatus.BAD_GATEWAY, {"error": "Deriv no responde."})
-            alternativas = planes.proponer(
-                analisis["dibujos"], recientes, analisis["tendencia"], pregunta.temporalidad, datos["spread"],
-                datos["decimales"],
-            )
+            alternativas = None  # Solo se proponen si la pregunta busca una entrada.
+            if planes.pide_entrada(pregunta.pregunta):
+                alternativas = [p for p in planes.proponer(
+                    analisis["dibujos"], recientes, analisis["tendencia"], pregunta.temporalidad, datos["spread"],
+                    datos["decimales"],
+                ) if p["perfil"] == pregunta.riesgo]
             clave = None
             if sesion is not None:  # Lo mismo, de la misma persona y sin vela nueva cerrada: ya está contestado.
                 cerrada = recientes[-2 if len(recientes) > 1 else -1]["time"]
@@ -244,6 +246,7 @@ def crear(
                 sintetico="grupo" in datos,
                 titulares=noticias.de(pregunta.mercado, 3) if noticias else (),
                 planes=alternativas,
+                riesgo=pregunta.riesgo,
             )
             try:
                 contestada = chat.preguntar(
@@ -256,7 +259,7 @@ def crear(
                 "proveedor": contestada.proveedor,
                 "modelo": contestada.modelo,
                 "de_reserva": contestada.de_reserva,
-                "planes": alternativas,
+                "planes": alternativas or [],
             }
             if sesion is not None:
                 try:
