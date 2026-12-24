@@ -52,7 +52,7 @@ export default function Grafico() {
   const [operacion, setOperacion] = useState<Operacion>();
   const [preguntando, setPreguntando] = useState(false); // El diálogo de quitar está abierto.
   const [quitada, setQuitada] = useState<Operacion>(); // Lo que aún se puede recuperar.
-  const [retirada, setRetirada] = useState(false); // Se acaba de quitar: el foco va a «Colocar».
+  const [retirada, setRetirada] = useState(false); // Se acaba de quitar: el foco va a «Preparar».
   const [confirmar, setConfirmar] = useGuardado("zentora-confirmar", true, siNo);
   const [pestana, setPestana] = useGuardado<Pestana>("zentora-pestana", "ficha", (p) =>
     ["ficha", "chat", "ajustes"].includes(p as string),
@@ -379,13 +379,16 @@ export default function Grafico() {
           resumen={
             !operacion ? (
               <Button className="control principal colocar" onPress={colocar} isDisabled={!puedeColocar}>
-                Colocar operación
+                Preparar operación
               </Button>
             ) : ficha.ficha ? (
-              <div className="par">
-                <Pierdes ficha={ficha.ficha} />
-                <Ganas ficha={ficha.ficha} />
-              </div>
+              <>
+                <div className="par">
+                  <Pierdes ficha={ficha.ficha} />
+                  <Ganas ficha={ficha.ficha} />
+                </div>
+                <p className="pista">Arrastra Stop y Objetivo en el gráfico.</p>
+              </>
             ) : (
               <p className="suave">{ficha.error || "Calculando el riesgo…"}</p>
             )

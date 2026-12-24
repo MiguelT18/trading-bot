@@ -66,7 +66,7 @@ export default function Selector({
       <DialogTrigger>
         <Button className="control" aria-label={`${etiqueta}: ${elegido}`} isDisabled={opciones.length === 0}>
           <span className="valor">{elegido}</span>
-          <ChevronDown size={16} aria-hidden />
+          <ChevronDown className="flecha" size={16} aria-hidden />
         </Button>
         <ModalOverlay className="velo" isDismissable>
           <Modal className="hoja">
@@ -110,7 +110,7 @@ export default function Selector({
     >
       <Button className="control">
         <SelectValue className="valor" />
-        <ChevronDown size={16} aria-hidden />
+        <ChevronDown className="flecha" size={16} aria-hidden />
       </Button>
       <Popover className="flotante">
         {conBusqueda(

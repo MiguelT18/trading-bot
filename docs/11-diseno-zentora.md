@@ -43,7 +43,7 @@ ni se mandan a Nexa). La ficha avisa en Boom y Crash de que no dieron ventaja tr
 - **Caché (E7.29):** Nexa guarda en memoria hasta 60 combinaciones de mercado y temporalidad y solo pide las velas que
   faltan desde la última, que se vuelve a comprobar. Si queda un hueco, o faltan más de 1.000, la recarga entera.
 - El navegador guarda las que ya vio y precarga las otras seis del mercado; la precarga deja 10 huecos del cupo de
-  historial. Lo guardado se pinta con «Actualizando…», y «Colocar operación» espera a «En vivo».
+  historial. Lo guardado se pinta con «Actualizando…», y «Preparar operación» espera a «En vivo».
 - Nada se guarda en disco, y las temporalidades altas no se calculan con las bajas.
 - **Precio en vivo (E7.30):** Nexa se suscribe al precio del mercado abierto y de los de la lista que se mira (se deja
   a los 15 s sin mirarlos). Cada precio mueve la vela en formación de las temporalidades guardadas, sin pedirlas; al

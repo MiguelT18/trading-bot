@@ -105,6 +105,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   siguen al cambiar de temporalidad.
 - **Barra abajo (E7.34, DEC-078, en revisión):** los controles van bajo el gráfico, con temporalidades favoritas en
   escritorio; en móvil, la cuenta en «Ajustes». Miguel aprobó el diseño junto con E7.33 (2026-12-23).
+- **Panel lateral (E7.36 y E7.37, en revisión):** Ajustes en tarjetas, flechas que giran y opciones avanzadas con
+  transición. «Operación» explica los pasos con «Preparar operación» abajo y pide ajustar stop y objetivo. Visto en
+  Edge sin pantalla a 360 y 1440 px; sin teléfono real.
 - **Aspecto del gráfico (E7.35, DEC-079, en revisión):** botón para elegir velas, velas rellenas, barras, línea o área;
   se recuerda en este navegador. Visto en Edge sin pantalla a 360 y 1440 px; sin teléfono real.
 - **«Dibujar» y «Capas» (E7.33, en revisión):** tarjetas en columnas iguales, en hoja inferior por debajo de 1024 px.

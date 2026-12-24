@@ -67,7 +67,7 @@ export default function Temporalidad({
       <DialogTrigger isOpen={abierto} onOpenChange={setAbierto}>
         <Button className="control" aria-label={`Temporalidad: ${valor ?? "sin elegir"}`} isDisabled={opciones.length === 0}>
           <span className="valor">{valor ?? "—"}</span>
-          <ChevronUp size={16} aria-hidden />
+          <ChevronUp className="flecha" size={16} aria-hidden />
         </Button>
         {amplia ? (
           <Popover className="flotante" placement="top start">

@@ -129,6 +129,8 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.33 | **«Dibujar» y «Capas» en cuadrícula,** en hoja inferior en móvil | Columnas iguales en los dos temas y zonas táctiles de 44 px; Miguel ve capturas |
 | E7.34 | **Barra abajo y temporalidades favoritas** (favoritas solo en escritorio) y espacios nuevos en móvil. Cambia DEC-070 y DEC-073: lleva decisión nueva | Las favoritas siguen al recargar; en móvil la barra cabe en una fila a 360 px; Miguel ve capturas |
 | E7.35 | **Aspecto del gráfico:** un botón para elegir velas, velas rellenas, barras, línea o área (DEC-079) | Las zonas, líneas y dibujos se ven en todos; la elección sigue al recargar |
+| E7.36 | **Ajustes del panel:** agrupados en tarjetas; las flechas giran y las opciones avanzadas se abren con transición | Sin saltos al abrir; una sola fila de flecha por desplegable, a 360 y 1440 px |
+| E7.37 | **Operación más clara:** pasos arriba, «Preparar operación» abajo y aviso para ajustar stop y objetivo | Se entiende que no se abre nada y qué hay que ajustar |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de

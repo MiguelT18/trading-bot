@@ -150,7 +150,7 @@ export default function SelectorMercado({
         <span className="valor">
           {valor === undefined ? "Mercado" : amplia ? fichaMercado(valor).titulo : nombreCorto(valor)}
         </span>
-        <ChevronUp size={16} aria-hidden />
+        <ChevronUp className="flecha" size={16} aria-hidden />
       </Button>
       <ModalOverlay className="velo" isDismissable>
         <Modal className="hoja mercados">

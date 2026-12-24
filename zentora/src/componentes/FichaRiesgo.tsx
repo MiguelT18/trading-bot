@@ -1,6 +1,7 @@
 "use client";
 
 // La ficha de la operación: cuánto se pierde y se gana, sus costes y los campos para escribirla.
+import { useState } from "react";
 import { Button, Input, Label, NumberField } from "react-aria-components";
 
 import Ayuda from "@/componentes/Ayuda";
@@ -31,14 +32,34 @@ export default function FichaRiesgo({
   recienQuitada,
 }: Props) {
   const { ficha, error, alDia } = estado;
+  // Con qué stop y objetivo se colocó: mientras no cambien, se pide ajustarlos.
+  const niveles = operacion && `${operacion.stop}|${operacion.objetivo}`;
+  const [partida, setPartida] = useState(niveles);
+  if (operacion ? partida === undefined : partida !== undefined) setPartida(niveles);
+  const ajustada = niveles !== partida;
 
   if (!operacion) {
     return (
       <div className="vacio">
         <h2>Mi operación</h2>
-        <p>Coloca tu entrada, stop y objetivo, y arrastra las líneas sobre el gráfico.</p>
-        <Button className="control principal" autoFocus={recienQuitada} onPress={alColocar} isDisabled={!puedeColocar}>
-          Colocar operación
+        <p>Calcula cuánto puedes ganar o perder antes de entrar. Zentora no abre nada en tu bróker.</p>
+        <ol className="pasos">
+          <li>Pulsa el botón: aparecen en el gráfico las líneas de Entrada, Stop y Objetivo.</li>
+          <li>
+            {/* En un solo span: cada paso es una rejilla y las negritas sueltas se repartirían en celdas. */}
+            <span>
+              Arrastra el <strong>Stop</strong> (stop-loss) y el <strong>Objetivo</strong> (take-profit) a tus precios.
+            </span>
+          </li>
+          <li>Mira el resultado y, si te convence, ábrela tú en tu bróker.</li>
+        </ol>
+        <Button
+          className="control principal colocar-abajo"
+          autoFocus={recienQuitada}
+          onPress={alColocar}
+          isDisabled={!puedeColocar}
+        >
+          Preparar operación
         </Button>
       </div>
     );
@@ -46,7 +67,7 @@ export default function FichaRiesgo({
 
   const campo = (clave: keyof Operacion, etiqueta: string, minimo: number, maximo: number, ayuda?: string) => (
     <NumberField
-      className="campo"
+      className={`campo nivel-${clave}`}
       name={clave}
       value={operacion[clave] === "" ? NaN : Number(operacion[clave])}
       onChange={(valor) => alCambiar({ ...operacion, [clave]: Number.isNaN(valor) ? "" : String(valor) })}
@@ -67,6 +88,19 @@ export default function FichaRiesgo({
         <Button className="discreto" onPress={alQuitar}>
           Quitar
         </Button>
+      </div>
+
+      <div className={ajustada ? "guia hecha" : "guia"} role="status">
+        {ajustada ? (
+          <p>Niveles ajustados. Zentora no abre nada: la operación la abres tú en tu bróker.</p>
+        ) : (
+          <>
+            <p>
+              <strong>Ahora ajusta tu Stop y tu Objetivo.</strong>
+            </p>
+            <p>Arrastra sus líneas en el gráfico o escribe los precios abajo. Los de ahora son solo un punto de partida.</p>
+          </>
+        )}
       </div>
 
       <div aria-live="polite" aria-busy={!alDia} className="resultado">
@@ -126,7 +160,7 @@ export default function FichaRiesgo({
 
       <form className="campos" onSubmit={(evento) => evento.preventDefault()}>
         {campo("entrada", "Entrada", decimales, decimales)}
-        {campo("stop", "Stop", decimales, decimales)}
+        {campo("stop", "Stop (stop-loss)", decimales, decimales)}
         {campo("objetivo", "Objetivo (opcional)", decimales, decimales)}
         {campo("lote", "Lote", 2, 3)}
         {campo("saldo", "Saldo en USD", 2, 2, "Para los límites")}

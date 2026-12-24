@@ -39,7 +39,8 @@ export default function Ajustes({
       <h2>Ajustes</h2>
       {/* En móvil la barra no lleva la cuenta: está aquí. */}
       {!amplia && cuenta && (
-        <section className="cuenta-ajustes" aria-label="Tu cuenta">
+        <section className="grupo" aria-label="Tu cuenta">
+          <h3>Tu cuenta</h3>
           <p>
             <strong>{cuenta.usuario.nombre}</strong> <span className="suave">{cuenta.usuario.usuario}</span>
           </p>
@@ -55,31 +56,40 @@ export default function Ajustes({
           </Button>
         </section>
       )}
-      <Switch className="interruptor entre" isSelected={confirmar} onChange={alConfirmar}>
-        Preguntar antes de quitar una operación
-        <span className="riel" aria-hidden />
-      </Switch>
-      <Disclosure className="desplegable" isExpanded={abierto} onExpandedChange={setAbierto}>
-        <Heading level={3}>
-          <Button slot="trigger" className="control">
-            Opciones avanzadas
-            <ChevronDown size={16} aria-hidden />
-          </Button>
-        </Heading>
-        <DisclosurePanel>
-          <p>Modelo del chat</p>
-          <Selector
-            etiqueta="Modelo del chat"
-            valor={modelo || CLAVE}
-            opciones={[{ valor: CLAVE, texto: "Automático" }, ...modelos.map((m) => ({ valor: m, texto: m }))]}
-            alElegir={(nuevo) => alElegir(nuevo === CLAVE ? AUTOMATICO : nuevo)}
-          />
-          <p className="suave">
-            Automático usa el primero de la lista y, si falla, pasa a los demás. Si eliges uno, va primero y los demás
-            quedan de reserva. Todos son gratuitos; cada proveedor tiene su propio cupo de preguntas.
-          </p>
-        </DisclosurePanel>
-      </Disclosure>
+      <section className="grupo" aria-label="Tus operaciones">
+        <h3>Tus operaciones</h3>
+        <Switch className="interruptor" isSelected={confirmar} onChange={alConfirmar}>
+          Preguntar antes de quitar una operación
+          <span className="riel" aria-hidden />
+        </Switch>
+        <p className="nota">Evita que la quites sin querer.</p>
+      </section>
+      <section className="grupo" aria-label="Chat de Nexa">
+        <h3>Chat de Nexa</h3>
+        <Disclosure className="desplegable" isExpanded={abierto} onExpandedChange={setAbierto}>
+          <Heading level={4}>
+            <Button slot="trigger" className="control avanzadas">
+              Opciones avanzadas
+              <ChevronDown className="flecha" size={16} aria-hidden />
+            </Button>
+          </Heading>
+          <DisclosurePanel>
+            <div className="dentro">
+              <p>Modelo del chat</p>
+              <Selector
+                etiqueta="Modelo del chat"
+                valor={modelo || CLAVE}
+                opciones={[{ valor: CLAVE, texto: "Automático" }, ...modelos.map((m) => ({ valor: m, texto: m }))]}
+                alElegir={(nuevo) => alElegir(nuevo === CLAVE ? AUTOMATICO : nuevo)}
+              />
+              <p className="nota">
+                Automático usa el primero de la lista y, si falla, pasa a los demás. Si eliges uno, va primero y los
+                demás quedan de reserva. Todos son gratuitos; cada proveedor tiene su propio cupo de preguntas.
+              </p>
+            </div>
+          </DisclosurePanel>
+        </Disclosure>
+      </section>
     </div>
   );
 }

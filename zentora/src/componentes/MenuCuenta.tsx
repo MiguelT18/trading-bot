@@ -18,7 +18,7 @@ export default function MenuCuenta({ alAbrir }: { alAbrir: (panel: "perfil" | "a
       <Button className="control cuenta" aria-label={`Tu cuenta: ${nombre}`}>
         <UserRound size={18} aria-hidden />
         <span className="nombre">{nombre}</span>
-        <ChevronDown size={16} aria-hidden />
+        <ChevronDown className="flecha" size={16} aria-hidden />
       </Button>
       <Popover className="flotante" placement="bottom end">
         <Menu className="lista menu" aria-label="Tu cuenta">

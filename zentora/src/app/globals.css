@@ -743,8 +743,9 @@ button {
   overscroll-behavior: contain;
 }
 
+/* Las pestañas inactivas siguen montadas: ninguna otra regla de `display` puede volver a mostrarlas. */
 .hoja-panel[data-inert] {
-  display: none;
+  display: none !important;
 }
 
 .barra-pestanas {
@@ -1231,10 +1232,6 @@ button {
   color: var(--acento);
 }
 
-.interruptor.entre {
-  justify-content: space-between;
-}
-
 /* Ficha */
 
 .par {
@@ -1566,13 +1563,185 @@ button {
   border-color: var(--baja);
 }
 
-.desplegable h3 {
+.desplegable h4 {
   margin: 0;
   font: inherit;
 }
 
-.desplegable [role="group"] p {
-  margin-block: var(--e3) var(--e2);
+.desplegable .dentro .control {
+  justify-content: space-between;
+}
+
+/* Flechas de los desplegables: giran al abrir y al cerrar. */
+.flecha {
+  flex: none;
+  transition: transform var(--medio) ease;
+}
+
+[aria-expanded="true"] > .flecha {
+  transform: rotate(180deg);
+}
+
+/* Ajustes: cada tema en su tarjeta (E7.36). */
+.grupo {
+  display: grid;
+  gap: var(--e2);
+  padding: var(--e3);
+  border-radius: var(--radio-panel);
+  background: var(--superficie-2);
+}
+
+.grupo > h3 {
+  margin: 0;
+  color: var(--suave);
+  font-size: var(--t12);
+  font-weight: 600;
+}
+
+.grupo p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.grupo .control {
+  justify-content: flex-start;
+  width: 100%;
+  background: var(--superficie-3);
+}
+
+.grupo .interruptor {
+  justify-content: space-between;
+}
+
+.grupo .nota {
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.desplegable .control.avanzadas {
+  justify-content: space-between;
+  padding-inline: 0;
+  background: none;
+}
+
+/* React Aria mide el panel y deja su alto en la variable: se abre y se cierra con transición. */
+.desplegable .react-aria-DisclosurePanel {
+  height: var(--disclosure-panel-height);
+  overflow: clip;
+  transition: height var(--medio) ease;
+}
+
+.desplegable .dentro {
+  display: grid;
+  gap: var(--e2);
+  padding: var(--e2) 3px 3px; /* Sitio para el anillo de foco. */
+}
+
+/* Operación sin colocar: la explicación arriba y el botón abajo del panel (E7.37). */
+.hoja-panel:has(> .vacio) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+
+.hoja-panel > .vacio {
+  display: contents;
+}
+
+.vacio h2,
+.vacio p {
+  margin: 0;
+}
+
+.vacio .colocar-abajo {
+  position: sticky;
+  bottom: 0;
+  order: 1;
+  flex: none;
+  margin-block-start: auto;
+  box-shadow: 0 0 0 var(--e2) var(--superficie-1);
+}
+
+.pasos {
+  display: grid;
+  gap: var(--e3);
+  margin: 0;
+  padding: 0;
+  counter-reset: paso;
+  list-style: none;
+}
+
+.pasos li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: var(--e2);
+  counter-increment: paso;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--superficie-3);
+  font-size: var(--t12);
+  font-weight: 700;
+}
+
+/* Qué falta por hacer tras colocar la operación. */
+.guia {
+  display: grid;
+  gap: var(--e1);
+  padding: var(--e3);
+  border: 1px solid var(--acento);
+  border-radius: var(--radio-panel);
+}
+
+.guia p,
+.pista {
+  margin: 0;
+}
+
+.guia.hecha {
+  border-color: var(--superficie-3);
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.pista {
+  margin-block-start: var(--e1);
+  color: var(--acento);
+  font-size: var(--t12);
+}
+
+/* La misma muestra de línea que en el gráfico: seguida, a puntos y a rayas. */
+.campo.nivel-entrada label::before,
+.campo.nivel-stop label::before,
+.campo.nivel-objetivo label::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  margin-inline-end: 6px;
+  border-block-start: 2px solid var(--acento);
+  vertical-align: middle;
+}
+
+.campo.nivel-stop label::before {
+  border-block-start: 2px dotted var(--baja);
+}
+
+.campo.nivel-objetivo label::before {
+  border-block-start: 2px dashed var(--sube);
+}
+
+.campo.nivel-stop input:not([data-invalid]) {
+  border-color: var(--baja);
+}
+
+.campo.nivel-objetivo input:not([data-invalid]) {
+  border-color: var(--sube);
 }
 
 /* Chat: la conversación se desplaza y el campo queda fijo abajo. */
@@ -2168,12 +2337,6 @@ button {
 
 .temporalidades.grandes .temporalidad[aria-current] {
   box-shadow: inset 0 0 0 2px var(--acento);
-}
-
-.cuenta-ajustes {
-  display: grid;
-  gap: var(--e2);
-  margin-block-end: var(--e6);
 }
 
 /* Móvil y tableta: solo mercado y temporalidad llevan caja; los iconos, sueltos y separados. */
