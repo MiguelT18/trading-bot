@@ -1,6 +1,7 @@
 "use client";
 
 // Cuánto riesgo asume Nexa al proponer entradas y con qué tono responde. Vale para las preguntas siguientes.
+import { Gauge } from "lucide-react";
 import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
 
 import { leerGuardado, useGuardado } from "@/lib/guardado";
@@ -13,7 +14,9 @@ export default function AjusteRiesgo() {
   const [riesgo, setRiesgo] = useGuardado<Riesgo>(CLAVE_RIESGO, RIESGO_INICIAL, esPerfil);
   return (
     <>
-      <p>Riesgo que asume Nexa</p>
+      <p className="titulo-ajuste">
+        <Gauge size={20} aria-hidden /> Riesgo que asume Nexa
+      </p>
       <ToggleButtonGroup
         className="riesgos"
         aria-label="Riesgo que asume Nexa"
@@ -25,14 +28,21 @@ export default function AjusteRiesgo() {
           if (esPerfil(clave)) setRiesgo(clave);
         }}
       >
-        {PERFILES.map((p) => (
+        {PERFILES.map((p, nivel) => (
           <ToggleButton key={p.valor} id={p.valor} className="riesgo">
-            <strong>{p.texto}</strong>
-            <span>{p.cuando}</span>
+            {/* El nivel se ve sin leer: una, dos o tres barras encendidas. */}
+            <span className="barras" aria-hidden>
+              {PERFILES.map((_, i) => (
+                <i key={i} data-llena={i <= nivel || undefined} />
+              ))}
+            </span>
+            {p.texto}
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
-      <p className="nota">Cambia el tono de Nexa y los planes que te propone desde la siguiente pregunta.</p>
+      <p className="nota" aria-live="polite">
+        {PERFILES.find((p) => p.valor === riesgo)!.cuando}
+      </p>
     </>
   );
 }

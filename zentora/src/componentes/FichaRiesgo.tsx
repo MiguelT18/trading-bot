@@ -1,6 +1,7 @@
 "use client";
 
 // La ficha de la operación: cuánto se pierde y se gana, sus costes y los campos para escribirla.
+import { CircleCheck, ExternalLink, MousePointerClick, MoveVertical } from "lucide-react";
 import { useState } from "react";
 import { Button, Input, Label, NumberField } from "react-aria-components";
 
@@ -42,16 +43,22 @@ export default function FichaRiesgo({
     return (
       <div className="vacio">
         <h2>Mi operación</h2>
-        <p>Calcula cuánto puedes ganar o perder antes de entrar. Zentora no abre nada en tu bróker.</p>
+        <p>Mira cuánto ganas o pierdes antes de entrar.</p>
         <ol className="pasos">
-          <li>Pulsa el botón: aparecen en el gráfico las líneas de Entrada, Stop y Objetivo.</li>
           <li>
-            {/* En un solo span: cada paso es una rejilla y las negritas sueltas se repartirían en celdas. */}
+            <MousePointerClick size={20} aria-hidden />
+            <span>Pulsa «Preparar»</span>
+          </li>
+          <li className="clave">
+            <MoveVertical size={20} aria-hidden />
             <span>
-              Arrastra el <strong>Stop</strong> (stop-loss) y el <strong>Objetivo</strong> (take-profit) a tus precios.
+              Ajusta tu <b className="ficha-nivel stop">Stop</b> y tu <b className="ficha-nivel objetivo">Objetivo</b>
             </span>
           </li>
-          <li>Mira el resultado y, si te convence, ábrela tú en tu bróker.</li>
+          <li>
+            <ExternalLink size={20} aria-hidden />
+            <span>Ábrela tú en tu bróker</span>
+          </li>
         </ol>
         <Button
           className="control principal colocar-abajo"
@@ -90,18 +97,17 @@ export default function FichaRiesgo({
         </Button>
       </div>
 
-      <div className={ajustada ? "guia hecha" : "guia"} role="status">
-        {ajustada ? (
-          <p>Niveles ajustados. Zentora no abre nada: la operación la abres tú en tu bróker.</p>
-        ) : (
-          <>
-            <p>
-              <strong>Ahora ajusta tu Stop y tu Objetivo.</strong>
-            </p>
-            <p>Arrastra sus líneas en el gráfico o escribe los precios abajo. Los de ahora son solo un punto de partida.</p>
-          </>
-        )}
-      </div>
+      <section className={ajustada ? "guia hecha" : "guia"} aria-labelledby="titulo-guia">
+        <h3 id="titulo-guia" role="status">
+          {ajustada ? <CircleCheck size={20} aria-hidden /> : <MoveVertical size={20} aria-hidden />}
+          {ajustada ? "Niveles ajustados" : "Ajusta tu Stop y tu Objetivo"}
+        </h3>
+        <div className="campos">
+          {campo("stop", "Stop", decimales, decimales)}
+          {campo("objetivo", "Objetivo", decimales, decimales, "Opcional")}
+        </div>
+        <p>{ajustada ? "Ábrela tú en tu bróker." : "Arrastra sus líneas o escribe el precio."}</p>
+      </section>
 
       <div aria-live="polite" aria-busy={!alDia} className="resultado">
         {error && <p className="error">{error}</p>}
@@ -109,14 +115,14 @@ export default function FichaRiesgo({
         {ficha && (
           <>
             <div className="par">
-              <Pierdes ficha={ficha} etiqueta="Si salta el stop pierdes" />
-              <Ganas ficha={ficha} etiqueta="Si llega al objetivo ganas" />
+              <Pierdes ficha={ficha} />
+              <Ganas ficha={ficha} />
             </div>
             <dl>
               {ficha.relacion !== null && (
                 <div>
                   <dt>
-                    Ganancia por cada 1 arriesgado
+                    Por cada 1 arriesgado
                     <Ayuda nombre="Qué es la ganancia por cada 1 arriesgado">{ayudaRelacion(ficha)}</Ayuda>
                   </dt>
                   <dd>{precio(ficha.relacion, 2)}</dd>
@@ -124,14 +130,14 @@ export default function FichaRiesgo({
               )}
               <div>
                 <dt>
-                  Spread mínimo (ya incluido)
+                  Spread (incluido)
                   <Ayuda nombre="Qué es el spread">{ayudaSpread(ficha)}</Ayuda>
                 </dt>
                 <dd>{usd(ficha.spread)}</dd>
               </div>
               <div>
                 <dt>
-                  Swap por cada noche
+                  Swap por noche
                   <Ayuda nombre="Qué es el swap">{ayudaSwap(ficha)}</Ayuda>
                 </dt>
                 <dd>{ficha.swap_noche < 0 ? `cobras ${usd(-ficha.swap_noche)}` : `pagas ${usd(ficha.swap_noche)}`}</dd>
@@ -160,8 +166,6 @@ export default function FichaRiesgo({
 
       <form className="campos" onSubmit={(evento) => evento.preventDefault()}>
         {campo("entrada", "Entrada", decimales, decimales)}
-        {campo("stop", "Stop (stop-loss)", decimales, decimales)}
-        {campo("objetivo", "Objetivo (opcional)", decimales, decimales)}
         {campo("lote", "Lote", 2, 3)}
         {campo("saldo", "Saldo en USD", 2, 2, "Para los límites")}
         {campo("riesgo", "Riesgo % (máx. 1)", 0, 2, "0,5")}

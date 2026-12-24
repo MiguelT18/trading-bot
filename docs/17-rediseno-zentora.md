@@ -132,7 +132,7 @@ devuelve. Las zonas y barridas automáticas no: se ocultan en «Capas».
 
 ### Lo que se recuerda
 En el navegador quedan el mercado, la pregunta antes de quitar, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo
-del chat y si las opciones avanzadas están abiertas. La operación y la conversación no se guardan.
+del chat. La operación y la conversación no se guardan.
 
 ### Chat (hecho el 2026-12-23)
 - El botón de enviar solo aparece cuando hay texto, con una transición; el micrófono va dentro del campo.
@@ -169,6 +169,26 @@ En el oscuro, todo el texto cumple AA (mínimo medido 5,6:1). El claro usa fondo
 - **Movimiento:** 120, 200 y 280 ms, solo con `transform` y `opacity`; con `prefers-reduced-motion`, sin desplazamientos.
 - **Ganancia y pérdida:** signo, icono y palabras además del color; velas alcistas huecas y bajistas rellenas.
 - **Iconos:** [Lucide](https://lucide.dev) (ISC).
+
+### Logotipo (DEC-080)
+Una Z de dos piezas que encajan (el trader y Nexa), con «Zentora» en Figtree. **Es el único logotipo de la app:** no se
+dibuja otro ni se escribe «Zentora» como texto donde va la marca. Los archivos están en `zentora/public/marca/`.
+
+| Dónde | Qué usar |
+|---|---|
+| Dentro de la app (cabecera, acceso, presentación) | `src/componentes/Logo.tsx`: `<Logo alto={28} />`, o `soloSimbolo` si no cabe la palabra. Toma `--texto` y `--acento`, así que sigue el tema elegido |
+| Pestaña del navegador | `favicon.svg` (sigue el tema del sistema) |
+| Icono de la app | `icono-180.png` (Apple), `icono-192.png` e `icono-512.png` (cuadrados, el sistema los redondea); `icono-app.svg`, ya redondeado |
+| Fuera de la app (correos, documentos) | `logotipo-claro.svg` sobre fondo claro, `logotipo-oscuro.svg` sobre fondo oscuro; los `simbolo-*`, sin la palabra |
+| Un solo color | `una-tinta.svg` |
+
+- «Claro» y «oscuro» son el fondo donde se pone. Dentro de la app no se eligen a mano: lo hace `Logo.tsx`.
+- Por debajo de 25 px, `Logo.tsx` usa un dibujo con el corte más ancho; el favicon ya lo lleva.
+- No se deforma, no se gira ni se cambian sus colores. Si cambia `--acento`, hay que rehacer los archivos de `marca/`.
+- El título de la página sigue siendo un `<h1>`: `<h1><Logo /></h1>`; el dibujo ya dice «Zentora» al lector de pantalla.
+
+**Pendiente (E7.38):** la app todavía muestra «Zentora» como texto en `Grafico.tsx`, `Acceso.tsx` y
+`app/inicio/Presentacion.tsx`, y no tiene icono de pestaña.
 
 ## Base de componentes
 **[React Aria Components](https://react-spectrum.adobe.com/react-aria/)** (Adobe, Apache 2.0, versión 1.23.0,

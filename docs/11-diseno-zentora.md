@@ -245,7 +245,7 @@ tiene nivel gratuito: Nexa usa ese directamente. También se permite `gemini-3.8
   el Reino Unido: antes de abrir Zentora a otras personas hay que mirarlo.
 
 ### Elegir modelo (E7.4-b)
-Solo en la pestaña «Ajustes», como opción avanzada, entre los de `config.yaml` (`/api/opciones` los lista). El elegido y su
+Solo en la pestaña «Ajustes», sin plegable y con su explicación en una ayuda, entre los de `config.yaml` (`/api/opciones` los lista). El elegido y su
 proveedor van primero y los demás quedan de reserva; «Automático» (el valor por defecto) no envía nada.
 
 - **Más adelante:** con el registro (E12.1) se puede ver cuál explica mejor y ponerlo primero.

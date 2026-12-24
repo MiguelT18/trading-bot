@@ -741,6 +741,7 @@ button {
   padding: var(--e2) var(--e4) var(--e4);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 /* Las pestañas inactivas siguen montadas: ninguna otra regla de `display` puede volver a mostrarlas. */
@@ -1442,38 +1443,57 @@ button {
 
 .riesgos {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--e2);
 }
 
 .riesgo {
   display: grid;
-  gap: var(--e1);
-  padding: var(--e2) var(--e3);
-  border: 1px solid var(--superficie-3);
+  justify-items: center;
+  gap: var(--e2);
+  min-height: 72px;
+  padding: var(--e3) 2px;
+  border: 2px solid transparent;
   border-radius: var(--radio-panel);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
+  background: var(--superficie-3);
+  font-size: var(--t12);
+  font-weight: 600;
   cursor: pointer;
 }
 
-.riesgo span {
-  color: var(--suave);
-  font-size: var(--t12);
+.riesgo .barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
 }
 
-.riesgo[data-hovered] {
-  background: var(--superficie-3);
+.riesgo .barras i {
+  width: 6px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--texto) 22%, transparent);
+}
+
+.riesgo .barras i:nth-child(2) {
+  height: 13px;
+}
+
+.riesgo .barras i:nth-child(3) {
+  height: 18px;
+}
+
+.riesgo .barras i[data-llena] {
+  background: var(--acento);
 }
 
 .riesgo[data-selected] {
-  border-color: currentcolor;
-  background: var(--superficie-3);
+  border-color: var(--acento);
+  background: color-mix(in oklab, var(--acento) 14%, var(--superficie-1));
 }
 
 .riesgo[data-focus-visible] {
-  outline: 2px solid currentcolor;
+  outline: 2px solid var(--acento);
   outline-offset: 2px;
 }
 
@@ -1563,15 +1583,6 @@ button {
   border-color: var(--baja);
 }
 
-.desplegable h4 {
-  margin: 0;
-  font: inherit;
-}
-
-.desplegable .dentro .control {
-  justify-content: space-between;
-}
-
 /* Flechas de los desplegables: giran al abrir y al cerrar. */
 .flecha {
   flex: none;
@@ -1582,20 +1593,14 @@ button {
   transform: rotate(180deg);
 }
 
-/* Ajustes: cada tema en su tarjeta (E7.36). */
+/* Ajustes: el riesgo arriba y, debajo, una fila por ajuste. */
 .grupo {
   display: grid;
-  gap: var(--e2);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e3);
   padding: var(--e3);
   border-radius: var(--radio-panel);
   background: var(--superficie-2);
-}
-
-.grupo > h3 {
-  margin: 0;
-  color: var(--suave);
-  font-size: var(--t12);
-  font-weight: 600;
 }
 
 .grupo p {
@@ -1604,37 +1609,43 @@ button {
 }
 
 .grupo .control {
-  justify-content: flex-start;
   width: 100%;
   background: var(--superficie-3);
-}
-
-.grupo .interruptor {
-  justify-content: space-between;
 }
 
 .grupo .nota {
   color: var(--suave);
   font-size: var(--t12);
+  text-align: center;
 }
 
-.desplegable .control.avanzadas {
-  justify-content: space-between;
-  padding-inline: 0;
-  background: none;
-}
-
-/* React Aria mide el panel y deja su alto en la variable: se abre y se cierra con transición. */
-.desplegable .react-aria-DisclosurePanel {
-  height: var(--disclosure-panel-height);
-  overflow: clip;
-  transition: height var(--medio) ease;
-}
-
-.desplegable .dentro {
-  display: grid;
+.titulo-ajuste,
+.fila-ajuste,
+.grupo .interruptor {
+  display: flex;
+  align-items: center;
   gap: var(--e2);
-  padding: var(--e2) 3px 3px; /* Sitio para el anillo de foco. */
+  font-weight: 600;
+}
+
+.grupo .nombre {
+  flex: 1;
+}
+
+.acciones-cuenta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+}
+
+.acciones-cuenta .control {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--e1);
+  min-height: 60px;
+  padding-inline: var(--e1);
+  font-size: var(--t12);
+  text-align: center;
 }
 
 /* Operación sin colocar: la explicación arriba y el botón abajo del panel (E7.37). */
@@ -1662,41 +1673,78 @@ button {
   box-shadow: 0 0 0 var(--e2) var(--superficie-1);
 }
 
+/* Flota sobre el contenido: desactivado tampoco puede transparentarse. */
+.vacio .colocar-abajo[data-disabled] {
+  opacity: 1;
+  background: var(--superficie-3);
+  color: var(--suave);
+}
+
 .pasos {
   display: grid;
-  gap: var(--e3);
+  gap: var(--e2);
   margin: 0;
   padding: 0;
-  counter-reset: paso;
   list-style: none;
 }
 
 .pasos li {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: var(--e2);
-  counter-increment: paso;
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 56px;
+  padding: var(--e2) var(--e3);
+  border: 2px solid transparent;
+  border-radius: var(--radio-panel);
+  background: var(--superficie-2);
+  font-weight: 600;
 }
 
-.pasos li::before {
-  content: counter(paso);
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--superficie-3);
-  font-size: var(--t12);
-  font-weight: 700;
+.pasos li > svg {
+  flex: none;
+  color: var(--suave);
 }
 
-/* Qué falta por hacer tras colocar la operación. */
+/* El paso que decide cuánto se arriesga: el único con borde de acento. */
+.pasos li.clave {
+  border-color: var(--acento);
+  font-size: var(--t16);
+}
+
+.pasos li.clave > svg {
+  color: var(--acento);
+}
+
+/* Stop y Objetivo, con la misma línea y color que en el gráfico. */
+.ficha-nivel.stop {
+  border-block-end: 3px dotted var(--baja);
+}
+
+.ficha-nivel.objetivo {
+  border-block-end: 3px dashed var(--sube);
+}
+
+/* Lo que toca hacer tras colocar la operación, con sus dos campos dentro. */
 .guia {
   display: grid;
-  gap: var(--e1);
+  gap: var(--e3);
   padding: var(--e3);
-  border: 1px solid var(--acento);
+  border: 2px solid var(--acento);
   border-radius: var(--radio-panel);
+  background: color-mix(in oklab, var(--acento) 14%, var(--superficie-1));
+}
+
+.guia h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+  font-size: var(--t16);
+}
+
+.guia h3 > svg {
+  flex: none;
+  color: var(--acento);
 }
 
 .guia p,
@@ -1704,10 +1752,22 @@ button {
   margin: 0;
 }
 
-.guia.hecha {
-  border-color: var(--superficie-3);
+.guia p {
   color: var(--suave);
   font-size: var(--t12);
+}
+
+.guia .campo input {
+  background: var(--superficie-1);
+  border-width: 2px;
+  padding-inline: var(--e2);
+  font-size: clamp(var(--t16), 5vw, var(--t20));
+  font-weight: 700;
+}
+
+.guia.hecha {
+  border-color: var(--superficie-3);
+  background: var(--superficie-2);
 }
 
 .pista {
@@ -1747,6 +1807,7 @@ button {
 /* Chat: la conversación se desplaza y el campo queda fijo abajo. */
 
 .hoja-panel:has(> .chat) {
+  scrollbar-gutter: auto;
   padding: 0;
   overflow: hidden;
 }
