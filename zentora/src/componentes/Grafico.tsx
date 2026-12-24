@@ -28,6 +28,7 @@ import { esAspecto, type Aspecto } from "@/lib/aspectos";
 import { pedir, type Operacion, type Opciones, type Seleccion, type Vela } from "@/lib/api";
 import { useAmplia, useConectado } from "@/lib/disposicion";
 import { cuando } from "@/lib/eventos";
+import { operacionDe, type Plan } from "@/lib/planes";
 import { useFicha } from "@/lib/ficha";
 import { SESION_TERMINADA } from "@/lib/cuenta";
 import { siNo, useGuardado } from "@/lib/guardado";
@@ -264,6 +265,16 @@ export default function Grafico() {
     });
   }
 
+  // Un plan de Nexa pasa a la ficha, que calcula el lote y el riesgo como en cualquier operación.
+  function ponerPlan(plan: Plan) {
+    if (!mercado) return;
+    setQuitada(undefined);
+    setRetirada(false);
+    setOperacion((antes) => operacionDe(plan, mercado.decimales, mercado.lote_minimo, antes?.saldo ?? ""));
+    setPestana("ficha");
+    setPedida({ clave: "ficha" });
+  }
+
   function mover() {
     const fin = () => {
       setMoviendo(false);
@@ -399,7 +410,7 @@ export default function Grafico() {
               {mercado && !mercado.grupo && <Noticias mercado={mercado.nombre} />}
               </>
             ),
-            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
+            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alPonerPlan={ponerPlan} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
             ajustes: (
               <Ajustes
                 modelos={opciones?.modelos_chat ?? []}

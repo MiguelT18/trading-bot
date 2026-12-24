@@ -15,6 +15,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     filtros.py                    Filtros de descarte de Miguel (E1.6): cada uno se puede activar o no.
     liquidez.py                   Zonas de liquidez y barridas (manipulación), en sentido de compra.
     medidas.py                    Medidas matemáticas de dirección, fuerza y limpieza de un tramo de velas.
+    planes.py                     Planes de entrada a partir de las zonas, del más prudente al más agresivo. Son alternativas, no predicciones.
     senales.py                    Señales de entrada: directa, tras pullback o anticipada, con stop y take profit.
   chat/                           El chat de Nexa: conexión con el modelo de lenguaje, contexto que se le envía y respuesta validada (E7.4).
     cifras.py                     Los precios que un texto puede estar nombrando.
@@ -96,6 +97,7 @@ tests/                            Pruebas del servicio de Python.
     test_filtros.py               Pruebas de los filtros de descarte.
     test_liquidez.py              Pruebas de las zonas de liquidez y las barridas.
     test_medidas.py               Pruebas de las medidas de tendencia.
+    test_planes.py                Pruebas de los planes de entrada: dónde quedan, cuándo no se propone nada y la tendencia.
     test_senales.py               Pruebas de las señales: no pueden usar información posterior.
   chat/
     test_api.py                   Pruebas de POST /api/chat: seguridad, contexto que se envía, dibujos validados y errores. Sin gastar cupo.

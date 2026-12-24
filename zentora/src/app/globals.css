@@ -1428,6 +1428,59 @@ button {
   white-space: nowrap;
 }
 
+/* Planes de entrada bajo la respuesta de Nexa. */
+.planes {
+  display: grid;
+  gap: var(--e3);
+}
+
+.plan {
+  display: grid;
+  gap: var(--e2);
+  padding: var(--e3);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio-panel);
+}
+
+.plan h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--e2);
+  margin: 0;
+  font-size: var(--t16);
+}
+
+.plan h3 span,
+.plan .suave,
+.nota-planes {
+  font-size: var(--t12);
+  font-weight: 400;
+}
+
+.plan p {
+  margin: 0;
+}
+
+.plan dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e2);
+  margin: 0;
+}
+
+.plan dt {
+  color: var(--suave);
+  font-size: var(--t12);
+  text-transform: capitalize;
+}
+
+.plan dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .proximo {
   color: var(--zona);
 }

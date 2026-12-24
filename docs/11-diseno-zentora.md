@@ -153,6 +153,22 @@ Deriv (API pública) ─> Nexa (Python, :8765, solo API) <─ /api ─ Zentora (
 - Los dibujos viajan como datos (tipo, temporalidad, horas y precios), el formato de E4.2.
 - La clave del modelo de lenguaje vive en `.env` del lado de Python, nunca en la interfaz.
 
+## Planes de entrada (DEC-077)
+`nexa/analisis/planes.py` arma, sin el modelo, alternativas de compra y de venta a partir de la zona más cercana de cada
+lado. La holgura del stop es la mayor entre el margen de la zona y el rango de una vela normal.
+
+| Nivel | Cuándo entra | Stop | Riesgo sugerido |
+|---|---|---|---|
+| Prudente | La zona se perfora y una vela cierra de vuelta | A dos holguras de la zona | 0,5 % |
+| Equilibrado | El precio llega a la zona | A una holgura | 0,75 % |
+| Agresivo | Ahora, al precio actual | A una holgura | 1 % |
+
+El objetivo es la primera zona del otro lado con la que se gane al menos lo que se arriesga, contando el spread (no el
+swap); si no hay ninguna, ese plan no se propone. Cada uno dice cuánto habría que acertar para no perder. **No está
+comprobado que ganen** y la app lo dice. Los tres niveles y sus reglas son **(supuesto)**: no se han probado con el
+laboratorio. Salen bajo la última respuesta de Nexa, con «Poner en el gráfico», y el modelo los recibe para explicarlos.
+Para saber si alguno sirve habría que medirlo como en la etapa 12, con el criterio escrito antes.
+
 ## Análisis fundamental (DEC-051)
 **Fase 1, calendario:** las decisiones de tipos de la Fed y la inflación y el empleo de EE. UU., con la fecha y hora que
 publican la Fed y el BLS (`nexa/mercado/calendario_macro.csv`). `GET /api/eventos` da los de los próximos 7 días o, si no

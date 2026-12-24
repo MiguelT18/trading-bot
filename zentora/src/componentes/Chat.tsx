@@ -23,6 +23,7 @@ import type { Capa } from "@/capa/grafico";
 import { useCuenta } from "@/componentes/Acceso";
 import BotonIcono from "@/componentes/BotonIcono";
 import { useDictado } from "@/componentes/dictado";
+import Planes from "@/componentes/Planes";
 import { type Operacion, type PasoChat, type RespuestaChat, type Seleccion } from "@/lib/api";
 import {
   armarPeticion,
@@ -40,13 +41,14 @@ import {
 import { claveCharla, guardarCharla, leerCharla } from "@/lib/conversaciones";
 import { SESION_TERMINADA } from "@/lib/cuenta";
 import { useConectado } from "@/lib/disposicion";
+import { limpiarPlanes, type Plan } from "@/lib/planes";
 import { abrir, esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
 import { TRAZOS_MAXIMOS, type Punto, type TipoTrazo, type Trazo } from "@/lib/trazos";
 
-const SUGERENCIAS = ["¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
+const SUGERENCIAS = ["¿Dónde podría entrar?", "¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
 const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
 
-type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; enCache: boolean; sinFormato: boolean; sinGuardar: boolean };
+type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; enCache: boolean; sinFormato: boolean; sinGuardar: boolean; planes: Plan[] };
 
 type Charla = { turnos: Turno[]; recorrido: typeof RECORRIDO; elegido?: number; texto: string };
 
@@ -81,7 +83,7 @@ async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<Res
   }
   const limpia = limpiarRespuesta(datos);
   if (!limpia) throw new Fallo("Nexa devolvió una respuesta que no se puede mostrar.");
-  return { ...limpia, sinGuardar: datos?.guardado === false };
+  return { ...limpia, planes: limpiarPlanes(datos?.planes), sinGuardar: datos?.guardado === false };
 }
 
 export default function Chat({
@@ -91,6 +93,7 @@ export default function Chat({
   capa,
   trazosPropios,
   alCopiar,
+  alPonerPlan,
   alLimpiar,
   alRestaurar,
   decimales,
@@ -101,6 +104,7 @@ export default function Chat({
   capa: RefObject<Capa | null>;
   trazosPropios: readonly Trazo[];
   alCopiar: (nuevos: { tipo: TipoTrazo; puntos: Punto[] }[]) => void;
+  alPonerPlan: (plan: Plan) => void;
   alLimpiar: () => void; // Quita los dibujos del trader en este mercado.
   alRestaurar: () => void;
   decimales: number;
@@ -271,6 +275,7 @@ export default function Chat({
           enCache: respuesta.en_cache === true,
           sinFormato: respuesta.formato === "texto",
           sinGuardar: respuesta.sinGuardar,
+          planes: respuesta.planes,
         },
       ]);
       setElegido(undefined);
@@ -308,7 +313,7 @@ export default function Chat({
       <div ref={conversacion} className="conversacion" role="log" aria-label="Conversación con Nexa">
         {turnos.length === 0 && !pendiente && (
           <div className="bienvenida">
-            <p>Explico lo que se ve en el gráfico. No predigo ni recomiendo comprar o vender: decides tú.</p>
+            <p>Te explico el gráfico y te doy planes de entrada según el riesgo que quieras asumir. No predigo: decides tú.</p>
             <p className="suave">Veo los precios de tu operación y de tus dibujos (nunca tu saldo).</p>
             <ul>
               {SUGERENCIAS.map((s) => (
@@ -422,6 +427,10 @@ export default function Chat({
                     )}
                   </div>
                 </>
+              )}
+              {/* Solo bajo la última respuesta: los precios de las anteriores ya quedaron atrás. */}
+              {n === turnos.length - 1 && turno.planes.length > 0 && (
+                <Planes planes={turno.planes} decimales={decimales} alPoner={alPonerPlan} />
               )}
               {esActivo && trazos.length > 0 && turno.temporalidad !== seleccion?.temporalidad && (
                 <small className="suave">Niveles calculados en {turno.temporalidad}.</small>

@@ -129,6 +129,7 @@ export function limpiarRespuesta(datos: unknown): RespuestaChat | null {
     modelo: typeof r.modelo === "string" ? r.modelo : "",
     de_reserva: r.de_reserva === true,
     en_cache: r.en_cache === true,
+    planes: [], // Los pone quien llama, ya revisados (lib/planes.ts).
   };
 }
 

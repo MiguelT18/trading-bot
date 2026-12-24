@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import websockets
 
-from nexa.analisis import dibujos
+from nexa.analisis import dibujos, planes
 from nexa.chat import contexto, peticion, respuesta
 from nexa.chat.cupo import Cupo
 from nexa.chat.guardadas import Guardadas
@@ -227,6 +227,10 @@ def crear(
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
             except ERRORES_DERIV:
                 return self._json(HTTPStatus.BAD_GATEWAY, {"error": "Deriv no responde."})
+            alternativas = planes.proponer(
+                analisis["dibujos"], recientes, analisis["tendencia"], pregunta.temporalidad, datos["spread"],
+                datos["decimales"],
+            )
             clave = None
             if sesion is not None:  # Lo mismo, de la misma persona y sin vela nueva cerrada: ya está contestado.
                 cerrada = recientes[-2 if len(recientes) > 1 else -1]["time"]
@@ -239,6 +243,7 @@ def crear(
                 () if "grupo" in datos else macro.proximos(macro.cargar(), time.time()),  # Sintéticos: sin noticias.
                 sintetico="grupo" in datos,
                 titulares=noticias.de(pregunta.mercado, 3) if noticias else (),
+                planes=alternativas,
             )
             try:
                 contestada = chat.preguntar(
@@ -251,6 +256,7 @@ def crear(
                 "proveedor": contestada.proveedor,
                 "modelo": contestada.modelo,
                 "de_reserva": contestada.de_reserva,
+                "planes": alternativas,
             }
             if sesion is not None:
                 try:

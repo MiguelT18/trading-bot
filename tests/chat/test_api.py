@@ -113,7 +113,7 @@ def test_el_modelo_recibe_las_reglas_y_los_numeros_pero_nada_de_la_cuenta(montar
     operacion = {"entrada": 1.2, "stop": 1.19, "objetivo": 1.23, "lote": 0.1}
     assert publicar(url, pregunta(historial=historial, operacion=operacion))[0] == 200
     sistema, *previos, ahora = modelo_falso.enviados[0]["messages"]
-    assert sistema["role"] == "system" and "No predices" in sistema["content"] and "recomiendes comprar" in sistema["content"]
+    assert sistema["role"] == "system" and "No predices" in sistema["content"] and "no está comprobado que ganen" in sistema["content"]
     assert "NO es un punto de entrada" in sistema["content"]
     assert [m["role"] for m in previos] == ["user", "assistant"]
     datos = json.loads(ahora["content"].split("\n", 1)[1].split("\n\nPregunta:")[0])

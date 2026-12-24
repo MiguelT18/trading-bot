@@ -12,6 +12,8 @@ export async function pedir<T>(url: string, signal?: AbortSignal): Promise<T> {
   }
   return datos as T;
 }
+import type { Plan } from "./planes";
+
 export type Campo = "entrada" | "stop" | "objetivo";
 export type Precios = Partial<Record<Campo, number>>;
 // Lo que escribe el usuario, como texto de los campos.
@@ -64,4 +66,5 @@ export type RespuestaChat = {
   modelo: string;
   de_reserva: boolean;
   en_cache?: boolean; // Repetida: no ha gastado cupo.
+  planes: Plan[];
 };
