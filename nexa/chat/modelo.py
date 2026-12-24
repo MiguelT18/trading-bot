@@ -71,11 +71,18 @@ class ErrorChat(Exception):
     def __init__(self, fallos: list[tuple[str, str]]):
         self.fallos = fallos  # (nombre del proveedor, motivo), en el orden en que se probaron.
         motivos = {motivo for _, motivo in fallos}
-        self.codigo = "cupo" if motivos <= _DE_CUPO else "configuracion" if motivos <= _DE_AJUSTES else "caidos"
-        detalle = "; ".join(
-            f"{SERVICIOS[n].titulo}: {MOTIVOS[m].format(clave=SERVICIOS[n].clave)}" for n, m in fallos
-        )
-        super().__init__(f"Nexa no pudo contestar. {detalle}. El resto de Zentora sigue funcionando.")
+        if motivos <= _DE_AJUSTES:  # Algo que arreglar: se dice qué, proveedor por proveedor.
+            self.codigo = "configuracion"
+            detalle = "; ".join(
+                f"{SERVICIOS[n].titulo}: {MOTIVOS[m].format(clave=SERVICIOS[n].clave)}" for n, m in fallos
+            )
+            super().__init__(f"Nexa no pudo contestar. {detalle}. El resto de Zentora sigue funcionando.")
+        elif motivos & _DE_CUPO:  # Con uno sin cupo basta: al trader solo le toca esperar.
+            self.codigo = "cupo"
+            super().__init__("Nexa se quedó sin cupo gratuito. Prueba más tarde.")
+        else:
+            self.codigo = "caidos"
+            super().__init__("Nexa no está disponible ahora. Prueba más tarde.")
 
 
 @dataclass(frozen=True)

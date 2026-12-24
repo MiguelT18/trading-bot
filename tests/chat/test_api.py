@@ -208,7 +208,10 @@ def test_si_fallan_los_tres_hay_un_mensaje_claro(montar, fallo, estado, codigo):
     url, modelo_falso = montar(Modelo(fallo))
     respuesta, cuerpo = publicar(url, pregunta())
     assert (respuesta, cuerpo["codigo"]) == (estado, codigo) and SECRETO not in json.dumps(cuerpo)
-    assert all(nombre in cuerpo["error"] for nombre in ("Gemini", "OpenRouter", "Groq", "sigue funcionando"))
+    if codigo != "configuracion":  # Corto: no hay nada que arreglar, solo esperar.
+        assert cuerpo["error"].endswith("Prueba más tarde.") and len(cuerpo["error"]) < 60
+    else:
+        assert all(nombre in cuerpo["error"] for nombre in ("Gemini", "OpenRouter", "Groq", "sigue funcionando"))
     assert len(modelo_falso.enviados) == 3
 
 
@@ -233,6 +236,7 @@ def test_el_cupo_agotado_responde_429_sin_llamar_al_modelo(montar):
         assert publicar(url, pregunta())[0] == 200
     estado, cuerpo = publicar(url, pregunta())
     assert (estado, cuerpo["codigo"]) == (429, "cupo") and len(modelo_falso.enviados) == preguntas
+    assert cuerpo["error"] == "Nexa se quedó sin cupo gratuito. Prueba más tarde."
 
 
 def test_si_deriv_falla_no_se_llama_al_modelo(montar):

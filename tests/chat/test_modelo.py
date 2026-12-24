@@ -107,7 +107,7 @@ def test_fallan_los_tres_una_sola_vez_cada_uno(crear):
     assert error.value.codigo == "caidos" and len(red.recibido) == 3
     assert error.value.fallos == [("gemini", "caidos"), ("openrouter", "sin_conexion"), ("groq", "tiempo")]
     mensaje = str(error.value)
-    assert "Gemini: no responde" in mensaje and "Groq: tardó demasiado" in mensaje and "sigue funcionando" in mensaje
+    assert mensaje == "Nexa no está disponible ahora. Prueba más tarde."  # Sin detalle: solo queda esperar.
 
 
 @pytest.mark.parametrize("fallo", [TimeoutError(), mal(503)])
