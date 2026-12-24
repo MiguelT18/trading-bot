@@ -2550,8 +2550,52 @@ button {
     width: calc(var(--toque) + var(--e4));
   }
 
+  /* Plegar y mostrar con rebote al final: un muelle que se pasa un 6 % y vuelve. */
+  .panel[data-animar] {
+    transition: width 520ms
+      linear(
+        0, 0.049, 0.168, 0.321, 0.481, 0.63, 0.76, 0.865, 0.945, 1, 1.036, 1.056, 1.063, 1.062, 1.055, 1.046, 1.036,
+        1.026, 1.018, 1.011, 1.005, 1.001, 0.998, 0.997, 0.996, 0.996, 0.996, 0.997, 1
+      );
+  }
+
+  .panel[data-animar] .pestanas-y-paneles,
+  .panel[data-plegado] .pestanas-y-paneles {
+    position: relative;
+    min-width: 0;
+    overflow: clip;
+  }
+
+  /* Mientras se mueve, lo de dentro conserva su ancho: asoma o se oculta, sin recolocarse. */
+  .panel[data-animar] .contenido,
+  .panel[data-animar]:not([data-plegado]) .barra-pestanas {
+    width: var(--ancho);
+  }
+
+  .panel[data-animar] .contenido {
+    transition:
+      opacity var(--medio),
+      translate var(--medio),
+      visibility var(--medio);
+  }
+
   .panel[data-plegado][data-alto] .contenido {
-    display: none;
+    position: absolute;
+    inset-block: 4rem 0;
+    inset-inline-start: 0;
+    width: var(--ancho);
+    opacity: 0;
+    visibility: hidden;
+    translate: 2rem 0;
+  }
+
+  /* Al plegar, primero se va el contenido y después entran los iconos: así no se pisan. */
+  .panel[data-plegado][data-animar] .contenido {
+    transition-duration: var(--rapido);
+  }
+
+  .panel[data-plegado][data-animar] .barra-pestanas {
+    animation: aparecer var(--medio) ease-out var(--rapido) backwards;
   }
 
   .panel[data-plegado] .barra-pestanas {

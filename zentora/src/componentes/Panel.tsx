@@ -38,6 +38,7 @@ export default function Panel({
   const [ancho, setAncho] = useState(ANCHO.inicial);
   const [plegado, setPlegado] = useGuardado("zentora-plegado", false, siNo);
   const [alto, setAlto] = useState<Alto>("cerrado");
+  const [animar, setAnimar] = useState(false); // Solo al plegar o mostrar: ni al cargar ni al arrastrar el ancho.
   const hoja = useRef<HTMLElement>(null);
   const tirando = useRef<{ y: number; alto: number; movido: boolean }>(null);
   const altoCerrado = useRef(0); // El tope de abajo al arrastrar.
@@ -58,9 +59,14 @@ export default function Panel({
     localStorage.setItem("zentora-ancho", String(valido));
   }
 
+  const plegar = (valor: boolean) => {
+    setAnimar(true);
+    setPlegado(valor);
+  };
+
   // La conversación necesita toda la pantalla; los otros paneles se ven con el gráfico encima.
   const abrir = (clave: Pestana) => {
-    if (plegado) setPlegado(false);
+    if (plegado) plegar(false);
     setAlto((antes) => (clave === "chat" ? "entero" : antes === "cerrado" ? "medio" : antes));
   };
 
@@ -127,7 +133,7 @@ export default function Panel({
         <Button
           className="icono"
           aria-label={plegado ? "Mostrar el panel" : "Plegar el panel"}
-          onPress={() => setPlegado(!plegado)}
+          onPress={() => plegar(!plegado)}
         >
           {plegado ? <PanelRightOpen size={18} /> : <PanelRightClose size={18} />}
         </Button>
@@ -154,6 +160,8 @@ export default function Panel({
       onClickCapture={(e) => !amplia && (e.target as Element).closest("[data-ver-grafico]") && setAlto("medio")}
       data-plegado={plegado || undefined}
       data-alto={alto}
+      data-animar={animar || undefined}
+      onTransitionEnd={(e) => e.target === e.currentTarget && e.propertyName === "width" && setAnimar(false)}
       style={{ "--ancho": `${ancho}px` } as CSSProperties}
     >
       {amplia ? (

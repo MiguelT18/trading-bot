@@ -118,6 +118,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Panel lateral (E7.36 y E7.37, en revisión):** Ajustes en tarjetas y flechas que giran. «Operación» explica los pasos
   con «Preparar operación» abajo y pide ajustar stop y objetivo. Las «opciones avanzadas» ya no existen: el modelo del
   chat está a la vista. Visto en Edge sin pantalla a 360 y 1440 px, en los dos temas; sin teléfono real.
+- **Plegar el panel lateral (sin revisar):** en escritorio se pliega y se muestra con un rebote corto; con «menos
+  movimiento» activado en el sistema, el cambio es inmediato. Visto en Edge sin pantalla a 1440 px.
 - **Aspecto del gráfico (E7.35, DEC-079, en revisión):** botón para elegir velas, velas rellenas, barras, línea o área;
   se recuerda en este navegador. Visto en Edge sin pantalla a 360 y 1440 px; sin teléfono real.
 - **«Dibujar» y «Capas» (E7.33, en revisión):** tarjetas en columnas iguales, en hoja inferior por debajo de 1024 px.
