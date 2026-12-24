@@ -5,6 +5,8 @@ import base64
 import pytest
 
 from nexa.cuenta import foto as fotos
+from nexa.cuenta.recordadas import Recordadas
+from nexa.cuenta.registro import leer_operacion
 from nexa.cuenta.sesiones import Sesiones
 from nexa.cuenta.supabase import ErrorCuenta, Supabase
 from nexa.servidor import cuenta_api
@@ -104,3 +106,41 @@ def test_sin_la_migracion_la_cuenta_se_ve_y_los_cambios_dicen_que_falta(falso):
     assert pedir("GET", "/api/cuenta") == (200, {"usuario": "e000001", "nombre": "Persona e000001", "foto": None})
     estado, respuesta = pedir("POST", "/api/cuenta/usuario", b'{"usuario": "miguel", "contrasena": "Abcd-111"}')
     assert estado == 503 and "0005_cuenta.sql" in respuesta["error"]
+
+
+def test_cambiar_la_contrasena_saca_tambien_de_aqui_a_las_otras_sesiones(falso, tmp_path):
+    recordadas = Recordadas(tmp_path / "sesiones.json")
+    sesiones = Sesiones(Supabase(URL, CLAVE_PUBLICA, falso), lambda: 1000.0, recordadas)
+    clave = sesiones.entrar("e000001", "Abcd-111", recordar=True)[0]
+    otra = sesiones.entrar("e000001", "Abcd-111")[0]
+    recordada = sesiones.entrar("e000001", "Abcd-111", recordar=True)[0]
+    ajena = sesiones.entrar("e000002", "Efgh-222", recordar=True)[0]
+    sesiones.cambiar_contrasena(clave, "Abcd-111", "Nueva-12345")
+    assert sesiones.de(clave) and sesiones.de(ajena)
+    assert sesiones.de(otra) is None and sesiones.de(recordada) is None
+    reiniciada = Sesiones(Supabase(URL, CLAVE_PUBLICA, falso), lambda: 1000.0, recordadas)
+    assert reiniciada.de(recordada) is None and reiniciada.de(clave) and reiniciada.de(ajena)
+
+
+def test_las_otras_sesiones_ven_el_usuario_y_el_nombre_nuevos(sesiones, clave):
+    otra = sesiones.entrar("e000001", "Abcd-111")[0]
+    sesiones.cambiar_nombre(clave, "Miguel")
+    sesiones.cambiar_usuario(clave, "miguel", "Abcd-111")
+    assert (sesiones.de(otra).usuario, sesiones.de(otra).nombre) == ("miguel", "Miguel")
+
+
+def test_el_freno_es_de_cada_usuario_y_tiene_un_tope_entre_todos(sesiones):
+    def probar(usuario, contrasena="mala"):
+        with pytest.raises(ErrorCuenta) as fallo:
+            sesiones.entrar(usuario, contrasena)
+        return fallo.value.estado
+
+    assert [probar("e000001") for _ in range(6)] == [401] * 5 + [429]
+    sesiones.entrar("e000002", "Efgh-222")  # Los fallos de otro no le frenan.
+    assert [probar(f"nadie{n}") for n in range(15)] == [401] * 15
+    assert probar("e000002", "Efgh-222") == 429
+
+
+def test_una_temporalidad_que_no_es_texto_se_rechaza():
+    with pytest.raises(ErrorCuenta, match="Temporalidad"):
+        leer_operacion({"mercado": "BTCUSD", "temporalidad": []}, {"BTCUSD": {}}, {"1H": 3600})

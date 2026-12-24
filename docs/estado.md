@@ -7,6 +7,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Tu cuenta (E7.40, DEC-081, en revisión):** en `/perfil`, pulsando tu nombre, se cambian foto, nombre, usuario y
   contraseña. Probado de punta a punta con un Supabase simulado, a 320-1440 px; sin teléfono real.
   La migración `0005` está aplicada en el proyecto real (2026-12-24); falta probarlo entrando con una cuenta real.
+- **Revisión de acceso (E7.8 y E12.1):** devuelta una vez porque las otras sesiones seguían dentro tras cambiar la
+  contraseña. Corregido, con tres fallos menores; pendiente de la segunda revisión.
 - **Cuenta y perfil (E7.8 y E12.1, DEC-072), en curso:** acceso con Supabase, chats y operaciones guardados y perfil del
   trader ([detalle](18-cuenta-y-perfil.md)). Módulo en `nexa/cuenta/` y rutas en `nexa/servidor/cuenta_api.py`. Pantallas de acceso,
   «Apuntar en mi registro» y la página «/perfil» (DEC-076: cifras, gráficos, calendario de días y operaciones, con ShadCN) hechas,

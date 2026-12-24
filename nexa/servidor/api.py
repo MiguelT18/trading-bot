@@ -76,15 +76,14 @@ def crear(
                 return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "La petición es demasiado grande."})
             if ruta == "/api/chat":
                 return self._chat(contenido)
-            if ruta == "/api/cuenta/usuario" and cuenta is not None:  # Quien herede el nombre no hereda respuestas.
-                sesion = cuenta.sesiones.de(cuenta_api.identificador(self.headers.get("Cookie")))
-                if sesion is not None:
-                    contestadas.olvidar(sesion.usuario)
             self._cuenta("POST", ruta, contenido)
             if ruta in ("/api/chats/borrar", "/api/registro/borrar") and cuenta is not None:
-                sesion = cuenta.sesiones.de(cuenta_api.identificador(self.headers.get("Cookie")))
+                try:
+                    sesion = cuenta.sesiones.de(cuenta_api.identificador(self.headers.get("Cookie")))
+                except ErrorCuenta:
+                    return  # Ya se contestó; lo guardado en memoria caduca solo.
                 if sesion is not None:
-                    contestadas.olvidar(sesion.usuario)
+                    contestadas.olvidar(sesion.id)
 
         def do_GET(self) -> None:
             if not self._anfitrion_valido():
@@ -245,7 +244,7 @@ def crear(
             clave = None
             if sesion is not None:  # Lo mismo, de la misma persona y sin vela nueva cerrada: ya está contestado.
                 cerrada = recientes[-2 if len(recientes) > 1 else -1]["time"]
-                clave = (sesion.usuario, cerrada, repr(pregunta))
+                clave = (sesion.id, cerrada, repr(pregunta))
                 if previa := contestadas.leer(clave):
                     return self._json(HTTPStatus.OK, {**previa, "en_cache": True})
             texto, citables = contexto.datos(

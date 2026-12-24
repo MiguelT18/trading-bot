@@ -15,6 +15,7 @@ class Falso:
         self.tablas = {"chats": [], "operaciones": [], "perfiles": []}
         self.usuarios, self.nombres, self.sin_migracion = dict(USUARIOS), {}, False
         self.pedidas, self.fallar, self.duracion, self.refrescos = [], None, 3600, 0
+        self.ids = {u: f"id-{u}" for u in USUARIOS}  # No cambia aunque cambie el usuario.
 
     def _error(self, peticion, codigo):
         raise urllib.error.HTTPError(peticion.full_url, codigo, "no", {}, None)
@@ -22,7 +23,7 @@ class Falso:
     def _sesion(self, usuario):
         return json.dumps({
             "access_token": f"tk-{usuario}", "refresh_token": f"rf-{usuario}", "expires_in": self.duracion,
-            "user": {"user_metadata": {"nombre": self.nombres.get(usuario, f"Persona {usuario}")}},
+            "user": {"id": self.ids.get(usuario, f"id-{usuario}"), "user_metadata": {"nombre": self.nombres.get(usuario, f"Persona {usuario}")}},
         }).encode()
 
     def __call__(self, peticion):
@@ -78,6 +79,7 @@ class Falso:
         if nuevo != dueno and nuevo in self.usuarios:
             self._error(peticion, 409)
         self.usuarios[nuevo] = self.usuarios.pop(dueno)
+        self.ids[nuevo] = self.ids.pop(dueno)
         self.nombres[nuevo] = self.nombres.pop(dueno, f"Persona {dueno}")
         for filas in self.tablas.values():  # En Supabase las filas cuelgan del identificador, que no cambia.
             for fila in filas:

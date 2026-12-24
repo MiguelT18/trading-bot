@@ -48,6 +48,17 @@ class Recordadas:
         vivas = {k: v for k, v in self._leer().items() if isinstance(v, dict) and v.get("fin", 0) > ahora}
         self._escribir({**vivas, self._clave(identificador): fila})
 
+    def de_otras(self, identificador: str, es_suya, cambios: dict | None) -> None:
+        """Cambia las demás filas de la misma persona o, sin cambios, las quita."""
+        datos, propia, nuevas = self._leer(), self._clave(identificador), {}
+        for clave, fila in datos.items():
+            if clave == propia or not isinstance(fila, dict) or not es_suya(fila):
+                nuevas[clave] = fila
+            elif cambios is not None:
+                nuevas[clave] = {**fila, **cambios}
+        if nuevas != datos:
+            self._escribir(nuevas)
+
     def olvidar(self, identificador: str) -> None:
         datos = self._leer()
         if datos.pop(self._clave(identificador), None) is not None:

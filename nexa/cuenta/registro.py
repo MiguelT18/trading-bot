@@ -35,7 +35,7 @@ def leer_operacion(datos: dict, mercados, temporalidades) -> dict:
     mercado, temporalidad = datos.get("mercado"), datos.get("temporalidad")
     if not isinstance(mercado, str) or mercado not in mercados:
         raise ErrorCuenta("Mercado desconocido.", 400)
-    if temporalidad not in temporalidades:
+    if not isinstance(temporalidad, str) or temporalidad not in temporalidades:
         raise ErrorCuenta("Temporalidad desconocida.", 400)
     entrada, stop = _numero(datos.get("entrada"), "entrada"), _numero(datos.get("stop"), "stop")
     objetivo = datos.get("objetivo")
