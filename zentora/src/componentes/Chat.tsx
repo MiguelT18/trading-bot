@@ -430,7 +430,12 @@ export default function Chat({
               )}
               {/* Solo bajo la última respuesta: los precios de las anteriores ya quedaron atrás. */}
               {n === turnos.length - 1 && turno.planes.length > 0 && (
-                <Planes planes={turno.planes} decimales={decimales} alPoner={alPonerPlan} />
+                <Planes
+                  planes={turno.planes}
+                  oculto={recorrido.paso < turno.pasos.length}
+                  decimales={decimales}
+                  alPoner={alPonerPlan}
+                />
               )}
               {esActivo && trazos.length > 0 && turno.temporalidad !== seleccion?.temporalidad && (
                 <small className="suave">Niveles calculados en {turno.temporalidad}.</small>

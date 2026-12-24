@@ -1434,6 +1434,52 @@ button {
   gap: var(--e3);
 }
 
+.planes[hidden] {
+  display: none;
+}
+
+.pregunta-riesgo {
+  margin: 0;
+  font-size: var(--t16);
+}
+
+.riesgos {
+  display: grid;
+  gap: var(--e2);
+}
+
+.riesgo {
+  display: grid;
+  gap: var(--e1);
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio-panel);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.riesgo span {
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.riesgo[data-hovered] {
+  background: var(--superficie-3);
+}
+
+.riesgo[data-selected] {
+  border-color: currentcolor;
+  background: var(--superficie-3);
+}
+
+.riesgo[data-focus-visible] {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
 .plan {
   display: grid;
   gap: var(--e2);

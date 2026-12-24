@@ -166,7 +166,9 @@ lado. La holgura del stop es la mayor entre el margen de la zona y el rango de u
 El objetivo es la primera zona del otro lado con la que se gane al menos lo que se arriesga, contando el spread (no el
 swap); si no hay ninguna, ese plan no se propone. Cada uno dice cuánto habría que acertar para no perder. **No está
 comprobado que ganen** y la app lo dice. Los tres niveles y sus reglas son **(supuesto)**: no se han probado con el
-laboratorio. Salen bajo la última respuesta de Nexa, con «Poner en el gráfico», y el modelo los recibe para explicarlos.
+laboratorio. En la app salen al llegar al **último paso** de la última respuesta: primero se elige el riesgo (sin nada
+preseleccionado) y entonces aparecen sus planes, con «Poner en el gráfico». El modelo los recibe, pero no da sus cifras
+hasta que el trader diga qué riesgo quiere.
 Para saber si alguno sirve habría que medirlo como en la etapa 12, con el criterio escrito antes.
 
 ## Análisis fundamental (DEC-051)

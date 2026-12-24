@@ -2,9 +2,9 @@
 import type { Operacion } from "./api";
 
 export const PERFILES = [
-  { valor: "prudente", texto: "Prudente" },
-  { valor: "equilibrado", texto: "Equilibrado" },
-  { valor: "agresivo", texto: "Agresivo" },
+  { valor: "prudente", texto: "Prudente", cuando: "Espero a que se confirme" },
+  { valor: "equilibrado", texto: "Equilibrado", cuando: "Entro al llegar a la zona" },
+  { valor: "agresivo", texto: "Agresivo", cuando: "Entro al precio actual" },
 ] as const;
 export type Riesgo = (typeof PERFILES)[number]["valor"];
 export const esPerfil = (valor: unknown): valor is Riesgo => PERFILES.some((p) => p.valor === valor);

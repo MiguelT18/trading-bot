@@ -32,7 +32,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   dibujos y chat sin noticias. La ventana de mercados tiene pestañas (Sintéticos, Criptomonedas, Divisas, Metales e
   Índices bursátiles) con grupos y nombres en español (E7.31, en revisión), busca en todos y sigue en vivo los que se ven; probada en un navegador sin pantalla. El swap se toma como % anual **(supuesto, comprobado solo en Boom 500)**.
 - **Planes de entrada (DEC-077, E7.29 en revisión):** Nexa propone compra y venta en tres niveles de riesgo desde las zonas,
-  con «Poner en el gráfico». **No está comprobado que ganen** y sus reglas son un **supuesto**.
+  al acabar los pasos y tras elegir el riesgo. **No está comprobado que ganen** y sus reglas son un **supuesto**.
 - **Mercados en Zentora:** 12 reales (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en
   vivo de la API pública de Deriv, de 1m a 1D (`python -m nexa servir` y `npm run dev` en `zentora/`). El petróleo no
   está: esa API no lo da. Contrato, lote, spread y swap de cada uno en `config.yaml` (`mercados`), leídos de la web
