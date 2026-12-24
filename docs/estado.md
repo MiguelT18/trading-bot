@@ -120,6 +120,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   chat está a la vista. Visto en Edge sin pantalla a 360 y 1440 px, en los dos temas; sin teléfono real.
 - **Plegar el panel lateral (sin revisar):** en escritorio se pliega y se muestra con un rebote corto; con «menos
   movimiento» activado en el sistema, el cambio es inmediato. Visto en Edge sin pantalla a 1440 px.
+- **Menú de la cuenta (sin revisar):** avatar con iniciales, una ficha de color por opción, filas que entran escalonadas
+  y «Cerrar sesión» en rojo. El tema se cambia solo desde este menú (en móvil, desde «Ajustes») y el menú sigue
+  abierto al cambiarlo. Visto en Edge sin pantalla a 1440 px.
 - **Aspecto del gráfico (E7.35, DEC-079, en revisión):** botón para elegir velas, velas rellenas, barras, línea o área;
   se recuerda en este navegador. Visto en Edge sin pantalla a 360 y 1440 px; sin teléfono real.
 - **«Dibujar» y «Capas» (E7.33, en revisión):** tarjetas en columnas iguales, en hoja inferior por debajo de 1024 px.

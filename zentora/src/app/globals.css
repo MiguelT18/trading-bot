@@ -13,6 +13,7 @@
   --sube: #3fbf9f;
   --baja: #ff7a72;
   --zona: #c9a86a;
+  --rojo-lleno: #c4302a; /* Fondo rojo con texto blanco: se lee en los dos temas. */
   --rejilla: #232630;
   --velo: #00000099;
   --sombra: 0 8px 24px #00000066;
@@ -2988,4 +2989,175 @@ button {
 
 .perfil li > button {
   justify-self: start;
+}
+
+/* Menú de la cuenta: cada cosa con su ficha de color, y las filas entran una detrás de otra. */
+.control.cuenta {
+  padding-inline: 6px var(--e3);
+  border-radius: 999px;
+}
+
+.control.cuenta[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px var(--acento);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--acento);
+  color: var(--sobre-acento);
+  font-size: var(--t12);
+  font-weight: 800;
+}
+
+.menu-cuenta {
+  width: 18rem;
+}
+
+.menu-cuenta .lista {
+  max-height: none;
+  padding: var(--e1);
+}
+
+.menu-cuenta .quien {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--e3);
+  margin-block-end: var(--e2);
+  padding: var(--e3);
+  border-radius: var(--radio);
+  background: var(--superficie-1);
+  overflow-wrap: anywhere;
+}
+
+.menu-cuenta .quien .avatar {
+  grid-row: span 2;
+  width: 44px;
+  height: 44px;
+  font-size: var(--t16);
+}
+
+.menu-cuenta .opcion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 0 var(--e3); /* Título y detalle, juntos. */
+  min-height: 56px;
+  padding: var(--e1) var(--e2);
+}
+
+.menu-cuenta [slot="label"] {
+  grid-column: 2;
+  align-self: end;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.menu-cuenta [slot="description"] {
+  grid-column: 2;
+  align-self: start;
+  line-height: 1.3;
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.ficha-icono {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radio);
+  background: color-mix(in srgb, currentcolor 16%, transparent);
+}
+
+.perfil .ficha-icono {
+  color: var(--acento);
+}
+
+.ajustar .ficha-icono {
+  color: var(--zona);
+}
+
+.tema .ficha-icono {
+  color: var(--sube);
+}
+
+.menu-cuenta .ir,
+.menu-cuenta .riel {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  align-self: center;
+}
+
+.menu-cuenta .ir {
+  color: var(--suave);
+  transition: translate var(--medio) ease-out;
+}
+
+.menu-cuenta .opcion[data-focused] .ir {
+  translate: 3px 0;
+}
+
+.menu-cuenta .riel[data-puesto] {
+  background: var(--acento);
+}
+
+.menu-cuenta .riel[data-puesto]::after {
+  background: var(--sobre-acento);
+  transform: translateX(16px);
+}
+
+.menu-cuenta .opcion.salir {
+  grid-template-rows: auto;
+  min-height: var(--toque);
+}
+
+.menu-cuenta .salir > svg {
+  grid-column: 1;
+  justify-self: center;
+  width: 36px;
+}
+
+.menu-cuenta .salir [slot="label"] {
+  align-self: center;
+  color: inherit;
+}
+
+/* Cerrar sesión: en rojo; al pasar por encima o enfocarlo, el fondo se llena y el texto pasa a blanco. */
+.salir,
+.menu-cuenta .opcion.salir {
+  color: var(--baja);
+  transition:
+    background-color var(--medio) ease,
+    color var(--medio) ease;
+}
+
+.menu-cuenta .opcion.salir[data-focused],
+.menu-cuenta .opcion.salir[data-hovered],
+.control.salir[data-hovered],
+.control.salir[data-focus-visible] {
+  background: var(--rojo-lleno);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-cuenta .quien,
+  .menu-cuenta .opcion {
+    animation: entrar-fila 260ms ease-out calc(var(--fila) * 55ms) backwards;
+  }
+}
+
+@keyframes entrar-fila {
+  from {
+    opacity: 0;
+    translate: 0.75rem 0;
+  }
 }

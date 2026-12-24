@@ -50,7 +50,7 @@ export default function Ajustes({
               {tema === "claro" ? <Moon size={20} aria-hidden /> : <Sun size={20} aria-hidden />}
               {tema === "claro" ? "Tema oscuro" : "Tema claro"}
             </Button>
-            <Button className="control" onPress={cuenta.salir}>
+            <Button className="control salir" onPress={cuenta.salir}>
               <LogOut size={20} aria-hidden /> Salir
             </Button>
           </div>

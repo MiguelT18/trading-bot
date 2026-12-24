@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, LoaderCircle, Moon, Sun, WifiOff } from "lucide-react";
+import { CircleAlert, LoaderCircle, WifiOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button, I18nProvider } from "react-aria-components";
@@ -12,7 +12,6 @@ import Apuntar from "@/componentes/Apuntar";
 import BotonAspecto from "@/componentes/Aspecto";
 import { BotonCapas, useAnalisis } from "@/componentes/Analisis";
 import Barridas from "@/componentes/Barridas";
-import BotonIcono from "@/componentes/BotonIcono";
 import Chat from "@/componentes/Chat";
 import { BarraDibujo, BotonDibujar, useDibujos } from "@/componentes/Dibujar";
 import { Ganas, Pierdes } from "@/componentes/Cifras";
@@ -34,7 +33,7 @@ import { useFicha } from "@/lib/ficha";
 import { SESION_TERMINADA } from "@/lib/cuenta";
 import { siNo, useGuardado } from "@/lib/guardado";
 import { describirOperacion } from "@/lib/formato";
-import { colorDelNavegador, ponerTema, useTema } from "@/lib/tema";
+import { colorDelNavegador, useTema } from "@/lib/tema";
 import { consulta, guardar, juntar, leer, type RespuestaVelas } from "@/lib/velas";
 
 const REFRESCO_MS = 1000; // Solo llegan las velas nuevas o cambiadas.
@@ -317,12 +316,6 @@ export default function Grafico() {
             <p className="vivo" data-tipo={estado.tipo}>
               {estado.tipo === "vivo" ? estado.texto : ""}
             </p>
-            <BotonIcono
-              nombre={tema === "claro" ? "Cambiar al tema oscuro" : "Cambiar al tema claro"}
-              onPress={() => ponerTema(tema === "claro" ? "oscuro" : "claro")}
-            >
-              {tema === "claro" ? <Moon size={18} /> : <Sun size={18} />}
-            </BotonIcono>
             <MenuCuenta alAbrir={abrirDeLaCuenta} />
           </header>
         )}
