@@ -1,0 +1,168 @@
+/* La foto de perfil y «Tu cuenta» (diálogo del perfil). */
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tu-cuenta {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-width: 0;
+  min-height: var(--toque);
+  margin-inline-end: auto;
+  padding: var(--e1) var(--e3) var(--e1) var(--e1);
+  border: 0;
+  border-radius: var(--radio-panel);
+  background: transparent;
+  color: var(--texto);
+  text-align: start;
+  cursor: pointer;
+}
+
+.tu-cuenta:hover {
+  background: var(--superficie-2);
+}
+
+.tu-cuenta > span:not(.avatar) {
+  display: grid;
+  min-width: 0;
+}
+
+.tu-cuenta strong {
+  overflow: hidden;
+  font-size: var(--t20);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tu-cuenta > svg {
+  flex: none;
+  color: var(--suave);
+}
+
+.tu-cuenta .avatar {
+  width: 48px;
+  height: 48px;
+  font-size: var(--t16);
+}
+
+.cuenta-dialogo {
+  max-height: calc(100dvh - var(--e6));
+  overflow-y: auto;
+}
+
+.cuenta-dialogo .segmentos {
+  justify-self: center;
+}
+
+.caras {
+  display: grid;
+}
+
+.caras > form {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto; /* El botón, siempre abajo. */
+  gap: var(--e3);
+}
+
+.caras > form[data-oculta] {
+  visibility: hidden;
+}
+
+.caras .foto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e3);
+}
+
+.caras .foto .avatar {
+  width: 80px;
+  height: 80px;
+  font-size: var(--t26);
+}
+
+.caras .dato {
+  display: grid;
+  align-content: start;
+  gap: var(--e1);
+}
+
+.caras label {
+  font-weight: 600;
+}
+
+.caras .dato > .suave {
+  font-size: var(--t12);
+}
+
+.hueco-dato {
+  position: relative;
+  display: flex;
+}
+
+.caras input {
+  width: 100%;
+  min-height: var(--toque);
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio);
+  background: var(--superficie-1);
+  font-size: var(--t16); /* Menos de 16 px hace que el iPhone amplíe la página. */
+}
+
+.caras input[type="password"],
+.caras .hueco-dato:has(.ojo) input {
+  padding-inline-end: var(--toque);
+}
+
+.caras input:user-invalid {
+  border-color: var(--baja);
+}
+
+/* Edge no añade un segundo ojo. */
+.caras input::-ms-reveal {
+  display: none;
+}
+
+.hueco-dato .ojo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--toque);
+  border: 0;
+  background: transparent;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.aviso-cuenta {
+  align-self: end;
+  min-height: 1.4em; /* Su sitio está guardado: avisar no mueve el botón. */
+  font-size: var(--t12);
+  text-align: center;
+}
+
+.aviso-cuenta svg {
+  vertical-align: middle;
+}
+
+/* Gana al fondo gris de los botones de un diálogo. */
+.cuenta-dialogo .control.principal {
+  width: 100%;
+  background: var(--acento);
+  color: var(--sobre-acento);
+}
+
+.cuenta-dialogo .principal:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

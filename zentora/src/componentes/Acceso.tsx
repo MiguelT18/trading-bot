@@ -8,12 +8,20 @@ import { FieldError, Form, Input, Label, TextField } from "react-aria-components
 
 import Casilla from "@/componentes/Casilla";
 import Logo from "@/componentes/Logo";
+import { pedir } from "@/lib/api";
 import { olvidarCharlas } from "@/lib/conversaciones";
 import { enviar, leerSesion, SESION_TERMINADA, type Sesion, type Usuario } from "@/lib/cuenta";
 
 const REINTENTO_MS = 3000;
 
-type Cuenta = { usuario: Usuario; salir: () => void };
+type Cuenta = {
+  usuario: Usuario;
+  salir: () => void;
+  foto: string | null;
+  ponerFoto: (foto: string | null) => void;
+  /** Tras cambiar el nombre o el usuario. */
+  actualizar: (usuario: Usuario) => void;
+};
 const Contexto = createContext<Cuenta | null>(null);
 /** null solo fuera de la puerta de entrada. */
 export const useCuenta = () => useContext(Contexto);
@@ -21,6 +29,14 @@ export const useCuenta = () => useContext(Contexto);
 export default function Acceso({ children, espera }: { children: ReactNode; espera?: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion>();
   const [fallo, setFallo] = useState("");
+  const [foto, setFoto] = useState<string | null>(null);
+  const quien = sesion?.usuario?.usuario;
+
+  // La foto aparte: la sesión se comprueba a menudo y no hace falta traerla cada vez.
+  useEffect(() => {
+    setFoto(null);
+    if (quien) pedir<{ foto: string | null }>("/api/cuenta").then((d) => setFoto(d.foto), () => {});
+  }, [quien]);
 
   const comprobar = useCallback(async () => {
     try {
@@ -63,7 +79,12 @@ export default function Acceso({ children, espera }: { children: ReactNode; espe
   if (!sesion.usuario) {
     return <Entrada activa={sesion.activa} alEntrar={(usuario) => setSesion({ activa: true, usuario })} />;
   }
-  return <Contexto.Provider value={{ usuario: sesion.usuario, salir }}>{children}</Contexto.Provider>;
+  const actualizar = ({ usuario, nombre }: Usuario) => setSesion({ activa: true, usuario: { usuario, nombre } });
+  return (
+    <Contexto.Provider value={{ usuario: sesion.usuario, salir, foto, ponerFoto: setFoto, actualizar }}>
+      {children}
+    </Contexto.Provider>
+  );
 }
 
 function Entrada({ activa, alEntrar }: { activa: boolean; alEntrar: (usuario: Usuario) => void }) {

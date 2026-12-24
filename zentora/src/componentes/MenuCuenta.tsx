@@ -6,15 +6,8 @@ import type { CSSProperties } from "react";
 import { Button, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover, Separator, Text } from "react-aria-components";
 
 import { useCuenta } from "@/componentes/Acceso";
+import Avatar from "@/componentes/Avatar";
 import { ponerTema, useTema } from "@/lib/tema";
-
-const iniciales = (nombre: string) =>
-  nombre
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((palabra) => palabra[0].toUpperCase())
-    .join("");
 
 // El turno de cada fila en la entrada escalonada.
 const fila = (turno: number) => ({ "--fila": turno }) as CSSProperties;
@@ -29,9 +22,7 @@ export default function MenuCuenta({ alAbrir }: { alAbrir: (panel: "perfil" | "a
   return (
     <MenuTrigger>
       <Button className="control cuenta" aria-label={`Tu cuenta: ${nombre}`}>
-        <span className="avatar" aria-hidden>
-          {iniciales(nombre)}
-        </span>
+        <Avatar nombre={nombre} foto={cuenta.foto} />
         <span className="nombre">{nombre}</span>
         <ChevronDown className="flecha" size={16} aria-hidden />
       </Button>
@@ -39,9 +30,7 @@ export default function MenuCuenta({ alAbrir }: { alAbrir: (panel: "perfil" | "a
         <Menu className="lista menu" aria-label="Tu cuenta">
           <MenuSection>
             <Header className="quien" style={fila(0)}>
-              <span className="avatar" aria-hidden>
-                {iniciales(nombre)}
-              </span>
+              <Avatar nombre={nombre} foto={cuenta.foto} />
               <strong>{nombre}</strong>
               <span className="suave">{usuario}</span>
             </Header>

@@ -9,6 +9,7 @@ import { Button, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { Card } from "@/components/ui/card";
 import { useCuenta } from "@/componentes/Acceso";
 import Calendario from "@/componentes/panel/Calendario";
+import BotonCuenta from "@/componentes/panel/Cuenta";
 import { Cifra, Seccion } from "@/componentes/panel/Cifra";
 import { Acumulado, PorDia, PorMercado } from "@/componentes/panel/Graficos";
 import Esqueleto from "@/componentes/panel/Esqueleto";
@@ -71,7 +72,8 @@ export default function Panel() {
           <Link href="/" className="control text-foreground no-underline">
             <ArrowLeft size={16} aria-hidden /> Gráfico
           </Link>
-          <h1 className="mr-auto text-2xl font-semibold">{cuenta.usuario.nombre}</h1>
+          <h1 className="solo-lectores">Tu perfil</h1>
+          <BotonCuenta />
           <ToggleButtonGroup
             className="segmentos"
             aria-label="Periodo"

@@ -14,7 +14,7 @@ export default function Terminos() {
           Volver a Zentora
         </Link>
         <h1>Términos y condiciones</h1>
-        <p className="fecha">Actualizados el 23 de diciembre de 2026. Al entrar en Zentora los aceptas.</p>
+        <p className="fecha">Actualizados el 24 de diciembre de 2026. Al entrar en Zentora los aceptas.</p>
 
         <h2>Qué es Zentora</h2>
         <p>
@@ -42,7 +42,7 @@ export default function Terminos() {
 
         <h2>Qué se guarda</h2>
         <ul>
-          <li>Tu nombre y tu correo, para identificar la cuenta.</li>
+          <li>Tu nombre y tu correo, para identificar la cuenta, y tu foto de perfil si pones una.</li>
           <li>Tus preguntas a Nexa, sus respuestas y las operaciones que decidas apuntar. No se guarda tu saldo.</li>
           <li>En tu navegador: una cookie de sesión, tus dibujos, tus ajustes y los últimos precios vistos.</li>
           <li>
