@@ -28,7 +28,8 @@ es antes de spread, swap y comisiones.
 3. Crear la cuenta: `python scripts/alta_usuario.py <correo> "<nombre>"` (usa `SUPABASE_SERVICE_ROLE_KEY`).
 4. Reiniciar `python -m nexa servir`.
 
-**Sin iniciar sesión no se puede usar Zentora** (petición de Miguel, 2026-12-23). Si faltan las dos variables del paso 2, o
+**Sin iniciar sesión no se puede usar Zentora** (petición de Miguel, 2026-12-23): `/app` y `/perfil` llevan a `/auth`
+(DEC-082). Si faltan las dos variables del paso 2, o
 la API en marcha es anterior a las cuentas, la pantalla de acceso lo dice y no deja entrar; `POST /api/chat` responde 503.
 
 ## Tu cuenta

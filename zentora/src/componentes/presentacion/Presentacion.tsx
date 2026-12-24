@@ -72,7 +72,7 @@ export default function Presentacion() {
           <Logo />
         </span>
         <a href="#cuenta">Pedir cuenta</a>
-        <Link href="/" className={css.entrar}>
+        <Link href="/auth" className={css.entrar}>
           Iniciar sesión
         </Link>
       </nav>
@@ -140,7 +140,7 @@ export default function Presentacion() {
             Envía tu nombre completo y tu correo a quien administra Zentora. Si te acepta, recibes un usuario y una
             contraseña.
           </p>
-          <Link href="/" className={css.accion}>
+          <Link href="/auth" className={css.accion}>
             Ya tengo cuenta: entrar
           </Link>
         </div>

@@ -16,10 +16,11 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Pantalla de acceso rediseñada (2026-12-23, sin revisar):** casilla y avisos propios, el ojo dentro del campo, cómo
   pedir una cuenta y página `/terminos` (borrador sin revisión legal). Probada con sesión simulada, sin teléfono real. Corregido: un estilo de las tarjetas le
   encogía la letra y a 360 px el formulario se salía de su caja.
-- **Presentación en `/inicio` (DEC-077, sin revisar):** vídeo de 67 s (`zentora/public/vsl/`, provisional) que acompaña la
+- **Rutas (DEC-082, sin revisar):** `/` presentación, `/auth` acceso y `/app` la app; `/inicio` ya no existe.
+- **Presentación en `/` (DEC-077, sin revisar):** vídeo de 67 s (`zentora/public/vsl/`, provisional) que acompaña la
   lectura, enlazado desde el acceso. Probada en un navegador sin pantalla; falta teléfono real y oír la voz. La app solo
   atiende en este equipo, así que todavía no se puede enseñar a otros por internet.
-- **Logotipo (DEC-080, E7.38):** en revisión. `Logo.tsx` en la cabecera, el acceso y `/inicio`, e iconos de pestaña y de
+- **Logotipo (DEC-080, E7.38):** en revisión. `Logo.tsx` en la cabecera, el acceso y la presentación, e iconos de pestaña y de
   móvil; sin teléfono real. [Cómo usarlo](17-rediseno-zentora.md#logotipo-dec-080). Es el «C · Relevo» del ZIP de Miguel adaptado a los
   colores de la app, con el trazo algo retocado: no es una copia exacta.
 - **Perfil en rejilla (sin revisar):** `/perfil` reordenado con el resultado total y su curva como pieza principal, y un

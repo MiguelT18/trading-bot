@@ -69,7 +69,7 @@ export default function Panel() {
     <main className="tablero-perfil">
       <div className="mx-auto grid max-w-6xl gap-4 p-4 pb-12">
         <header className="flex flex-wrap items-center gap-3">
-          <Link href="/" className="control text-foreground no-underline">
+          <Link href="/app" className="control text-foreground no-underline">
             <ArrowLeft size={16} aria-hidden /> Gráfico
           </Link>
           <h1 className="solo-lectores">Tu perfil</h1>

@@ -188,7 +188,7 @@ dibuja otro ni se escribe «Zentora» como texto donde va la marca. Los archivos
 - El título de la página sigue siendo un `<h1>`: `<h1><Logo /></h1>`; el dibujo ya dice «Zentora» al lector de pantalla.
 
 En móvil, la pantalla principal no enseña la marca: su título está oculto para que los controles quepan en una fila.
-`/inicio` es oscura en los dos temas y por eso le da al logotipo su azul claro.
+La presentación (`/`) es oscura en los dos temas y por eso le da al logotipo su azul claro.
 
 ## Base de componentes
 **[React Aria Components](https://react-spectrum.adobe.com/react-aria/)** (Adobe, Apache 2.0, versión 1.23.0,
