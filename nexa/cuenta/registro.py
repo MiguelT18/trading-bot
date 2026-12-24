@@ -4,12 +4,14 @@ import math
 import uuid
 from datetime import UTC, datetime
 
-from nexa.cuenta import perfil
+from nexa.cuenta import conversaciones, perfil
 from nexa.cuenta.sesiones import Sesion
 from nexa.cuenta.supabase import ErrorCuenta, Supabase
 
 MOTIVO_MAXIMO = 500
 MAXIMO_FILAS = 1000  # Las que entran en el perfil; las más recientes.
+MAXIMO_HISTORIAL = 300  # Preguntas que se enseñan en el historial.
+REACCIONES = ("", "👍", "👎", "❤️")
 
 
 def _numero(valor, nombre: str) -> float:
@@ -56,7 +58,29 @@ class Registro:
         self.supabase = supabase
 
     def guardar_chat(self, sesion: Sesion, fila: dict) -> None:
-        self.supabase.insertar("chats", sesion.token, fila)
+        try:
+            self.supabase.insertar("chats", sesion.token, fila)
+        except ErrorCuenta as error:
+            if error.estado != 400 or "conversacion" not in fila:
+                raise
+            # Sin la migración 0004 esa columna no existe: se guarda igual.
+            self.supabase.insertar("chats", sesion.token, {k: v for k, v in fila.items() if k != "conversacion"})
+
+    def conversaciones(self, sesion: Sesion) -> list[dict]:
+        return conversaciones.agrupar(self.supabase.leer(
+            "chats", sesion.token, select="*", order="momento.desc", limit=MAXIMO_HISTORIAL
+        ))
+
+    def borrar_chats(self, sesion: Sesion, identificadores) -> None:
+        if not isinstance(identificadores, list) or not 0 < len(identificadores) <= MAXIMO_HISTORIAL:
+            raise ErrorCuenta("Falta qué borrar.", 400)
+        ids = ",".join(_id(i) for i in identificadores)
+        self.supabase.borrar("chats", sesion.token, id=f"in.({ids})")
+
+    def reaccionar(self, sesion: Sesion, identificador, de, reaccion) -> None:
+        if de not in ("pregunta", "respuesta") or reaccion not in REACCIONES:
+            raise ErrorCuenta("Reacción no permitida.", 400)
+        self.supabase.cambiar("chats", sesion.token, {f"reaccion_{de}": reaccion}, id=f"eq.{_id(identificador)}")
 
     def operaciones(self, sesion: Sesion) -> list[dict]:
         return self.supabase.leer(

@@ -48,3 +48,9 @@ la API en marcha es anterior a las cuentas, la pantalla de acceso lo dice y no d
 ## Por hacer
 - Registrar el resultado sin escribirlo a mano (leer el historial de MT5 o IBKR) **(supuesto)**.
 - El criterio de la etapa 12 (E12.2) antes de usar estos datos para proponer nada.
+
+## Historial del chat
+Cada pregunta guardada pertenece a una conversación. La app las lista (`GET /api/chats`), borra preguntas o
+conversaciones enteras (`/api/chats/borrar`) y guarda reacciones (`/api/chats/reaccion`), siempre solo lo propio. La
+migración `0004_conversaciones.sql` añade la conversación y las reacciones; **sin aplicarla**, el historial agrupa por
+mercado y día, se puede borrar y las reacciones no se guardan.

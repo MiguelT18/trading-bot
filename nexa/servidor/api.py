@@ -3,6 +3,7 @@
 import json
 import os
 import time
+import uuid
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -76,6 +77,10 @@ def crear(
             if ruta == "/api/chat":
                 return self._chat(contenido)
             self._cuenta("POST", ruta, contenido)
+            if ruta in ("/api/chats/borrar", "/api/registro/borrar") and cuenta is not None:
+                sesion = cuenta.sesiones.de(cuenta_api.identificador(self.headers.get("Cookie")))
+                if sesion is not None:
+                    contestadas.olvidar(sesion.usuario)
 
         def do_GET(self) -> None:
             if not self._anfitrion_valido():
@@ -250,7 +255,7 @@ def crear(
             )
             try:
                 contestada = chat.preguntar(
-                    contexto.mensajes(pregunta.pregunta, pregunta.historial, texto), pregunta.modelo
+                    contexto.mensajes(pregunta.pregunta, pregunta.historial, texto, pregunta.cita), pregunta.modelo
                 )
             except ErrorChat as error:
                 return self._json(ESTADO_CHAT[error.codigo], {"error": str(error), "codigo": error.codigo})
@@ -262,13 +267,16 @@ def crear(
                 "planes": alternativas or [],
             }
             if sesion is not None:
+                identificador = str(uuid.uuid4())
+                cita = {"cita": pregunta.cita} if pregunta.cita else {}
                 try:
                     cuenta.registro.guardar_chat(sesion, {
-                        "mercado": pregunta.mercado, "temporalidad": pregunta.temporalidad,
-                        "pregunta": pregunta.pregunta, "respuesta": {"pasos": salida["pasos"]},
+                        "id": identificador, "mercado": pregunta.mercado, "temporalidad": pregunta.temporalidad,
+                        "pregunta": pregunta.pregunta, "respuesta": {"pasos": salida["pasos"], **cita},
                         "proveedor": contestada.proveedor, "modelo": contestada.modelo,
+                        **({"conversacion": pregunta.conversacion} if pregunta.conversacion else {}),
                     })
-                    salida["guardado"] = True
+                    salida["id"], salida["guardado"] = identificador, True
                     if salida["formato"] == "json":
                         contestadas.poner(clave, salida)
                 except ErrorCuenta as error:  # La respuesta ya está pagada con cupo: se entrega igual.

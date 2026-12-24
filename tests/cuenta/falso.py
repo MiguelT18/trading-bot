@@ -49,7 +49,8 @@ class Falso:
         metodo = peticion.get_method()
         if metodo == "POST":
             vacias = {"salida": None, "cerrada": None, "resultado_r": None} if "lote" in cuerpo else {}  # Como Postgres.
-            tabla.append({**vacias, "id": str(uuid.uuid4()), "usuario": dueno, "creada": "2026-12-23T00:00:00+00:00", **cuerpo})
+            tabla.append({**vacias, "id": str(uuid.uuid4()), "usuario": dueno, "creada": "2026-12-23T00:00:00+00:00",
+                          "momento": f"2026-12-23T00:00:{len(tabla):02d}+00:00", **cuerpo})
             return b""
         if metodo == "PATCH":
             for fila in propias:
@@ -63,4 +64,6 @@ class Falso:
     @staticmethod
     def _cumple(fila, filtros):
         identificador = filtros.get("id", "")
+        if identificador.startswith("in."):
+            return fila["id"] in identificador[4:-1].split(",")
         return not identificador.startswith("eq.") or fila["id"] == identificador[3:]

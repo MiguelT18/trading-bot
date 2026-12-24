@@ -26,6 +26,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
     peticion.py                   Lo que el navegador puede pedirle al chat, con límites de tamaño. Todo lo demás se rechaza (E7.4).
     respuesta.py                  Lo que contesta el modelo, validado: pasos con texto y dibujos que citan niveles que Nexa calculó (E7.4, E7.3-d).
   cuenta/                         Acceso con Supabase, registro de chats y operaciones de cada trader y su perfil (E7.8 y E12.1, DEC-072).
+    conversaciones.py             El historial del chat: agrupa las preguntas guardadas en conversaciones (E12.1).
     perfil.py                     El perfil del trader: cuentas sencillas sobre lo que ha guardado y preguntado. Describe, no predice (E12.1).
     recordadas.py                 Las sesiones que se pidió recordar, en un archivo fuera del proyecto para que sigan tras reiniciar la API.
     registro.py                   Lo que se guarda de cada persona: sus preguntas al chat y las operaciones que decide apuntar (E12.1).
@@ -108,6 +109,7 @@ tests/                            Pruebas del servicio de Python.
   cuenta/
     falso.py                      Un Supabase de mentira, en memoria, con las reglas por fila: cada token solo ve lo de su usuario.
     test_api_cuenta.py            Pruebas de las rutas de cuenta: sesión por cookie, guardar chats y operaciones y aislamiento entre personas.
+    test_conversaciones.py        Pruebas del historial: agrupar, borrar, reaccionar y que cada quien solo toque lo suyo.
     test_cuenta.py                Pruebas del acceso, del registro y del perfil, con un Supabase de mentira.
   laboratorio/                    Pruebas de laboratorio.
     test_azar.py                  Pruebas de la referencia al azar.

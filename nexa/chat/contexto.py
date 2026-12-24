@@ -217,8 +217,9 @@ def datos(
     return json.dumps(cuerpo, ensure_ascii=False), citables
 
 
-def mensajes(pregunta: str, historial: list[dict], texto_datos: str) -> list[dict]:
+def mensajes(pregunta: str, historial: list[dict], texto_datos: str, cita: str = "") -> list[dict]:
     """Las reglas, lo hablado antes y la pregunta de ahora con los datos de ahora."""
     previos = [{"role": "user" if h["rol"] == "usuario" else "assistant", "content": h["texto"]} for h in historial]
-    ahora = f"DATOS (de ahora):\n{texto_datos}\n\nPregunta: {pregunta}"
+    sobre = f"Responde a este mensaje anterior: «{cita}»\n" if cita else ""
+    ahora = f"DATOS (de ahora):\n{texto_datos}\n\n{sobre}Pregunta: {pregunta}"
     return [{"role": "system", "content": REGLAS}, *previos, {"role": "user", "content": ahora}]

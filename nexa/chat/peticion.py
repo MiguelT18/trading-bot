@@ -2,6 +2,7 @@
 
 import json
 import math
+import uuid
 from dataclasses import dataclass
 
 CUERPO_MAXIMO = 32_768  # Bytes de toda la petición.
@@ -9,7 +10,8 @@ PREGUNTA_MAXIMA = 500  # Caracteres.
 HISTORIAL_MENSAJES = 8
 HISTORIAL_TEXTO = 1500  # Por mensaje.
 HISTORIAL_TOTAL = 6000
-CAMPOS = {"mercado", "temporalidad", "pregunta", "historial", "operacion", "modelo", "dibujos", "riesgo"}
+CAMPOS = {"mercado", "temporalidad", "pregunta", "historial", "operacion", "modelo", "dibujos", "riesgo", "conversacion", "cita"}
+CITA_MAXIMA = 300  # Del mensaje al que se responde.
 CAMPOS_OPERACION = {"entrada", "stop", "objetivo", "lote"}  # Nunca el saldo ni nada de la cuenta.
 ROLES = ("usuario", "nexa")
 RIESGOS = ("conservador", "prudente", "agresivo")  # El que se elige en «Ajustes».
@@ -27,6 +29,8 @@ class Pregunta:
     modelo: str | None = None  # None: automático. El servidor comprueba que sea uno de config.yaml.
     dibujos: tuple[dict, ...] = ()  # Los que el trader ha puesto en el gráfico.
     riesgo: str = RIESGOS[0]
+    conversacion: str | None = None
+    cita: str = ""
 
 
 def _texto(valor, nombre: str, maximo: int, vacio: bool = False) -> str:
@@ -107,4 +111,14 @@ def leer(cuerpo: bytes, mercados, temporalidades) -> Pregunta:
     riesgo = datos.get("riesgo", RIESGOS[0])
     if riesgo not in RIESGOS:
         raise ValueError("«riesgo» debe ser conservador, prudente o agresivo.")
-    return Pregunta(mercado, temporalidad, pregunta, historial, operacion, modelo, tuple(map(_dibujo, dibujos)), riesgo)
+    conversacion = datos.get("conversacion")
+    if conversacion is not None:
+        try:
+            conversacion = str(uuid.UUID(conversacion))
+        except (ValueError, TypeError, AttributeError):
+            raise ValueError("«conversacion» no vale.") from None
+    cita = _texto(datos.get("cita", ""), "cita", CITA_MAXIMA, vacio=True)
+    return Pregunta(
+        mercado, temporalidad, pregunta, historial, operacion, modelo, tuple(map(_dibujo, dibujos)), riesgo,
+        conversacion, cita,
+    )

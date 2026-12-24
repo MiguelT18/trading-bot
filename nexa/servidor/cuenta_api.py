@@ -14,10 +14,10 @@ from nexa.operar.seguridad import leer_env
 
 COOKIE = "nexa_sesion"
 VARIABLES = ("SUPABASE_URL", "SUPABASE_ANON_KEY")
-RUTAS_GET = ("/api/sesion", "/api/operaciones", "/api/perfil")
+RUTAS_GET = ("/api/sesion", "/api/operaciones", "/api/perfil", "/api/chats")
 RUTAS_POST = (
     "/api/sesion", "/api/sesion/salir", "/api/operaciones", "/api/operaciones/cerrar", "/api/operaciones/borrar",
-    "/api/registro/borrar",
+    "/api/registro/borrar", "/api/chats/borrar", "/api/chats/reaccion",
 )
 
 
@@ -85,9 +85,15 @@ def atender(
         sesion, registro = cuenta.sesion(cookie), cuenta.registro
         if ruta == "/api/perfil":
             return HTTPStatus.OK, registro.perfil(sesion), None
+        if ruta == "/api/chats":
+            return HTTPStatus.OK, {"conversaciones": registro.conversaciones(sesion)}, None
         if ruta == "/api/operaciones" and metodo == "GET":
             return HTTPStatus.OK, {"operaciones": registro.operaciones(sesion)[:50]}, None
-        if ruta == "/api/operaciones":
+        if ruta == "/api/chats/borrar":
+            registro.borrar_chats(sesion, datos.get("ids"))
+        elif ruta == "/api/chats/reaccion":
+            registro.reaccionar(sesion, datos.get("id"), datos.get("de"), datos.get("reaccion"))
+        elif ruta == "/api/operaciones":
             registro.guardar_operacion(sesion, completar(datos))
         elif ruta == "/api/operaciones/cerrar":
             registro.cerrar(sesion, datos.get("id"), datos.get("salida"))

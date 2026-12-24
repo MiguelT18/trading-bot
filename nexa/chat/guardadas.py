@@ -23,6 +23,12 @@ class Guardadas:
                 return guardada[1]
             return None
 
+    def olvidar(self, usuario: str) -> None:
+        """Tras borrar del historial: repetir la pregunta debe volver a guardarla."""
+        with self._cerrojo:
+            for clave in [c for c in self._datos if c[0] == usuario]:
+                del self._datos[clave]
+
     def poner(self, clave: tuple, respuesta: dict) -> None:
         with self._cerrojo:
             self._datos.pop(clave, None)
