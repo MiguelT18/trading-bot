@@ -136,6 +136,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.41 | **Fundamental, fase 2 (DEC-051):** titulares recientes de cada mercado, en la app y en el chat | Con su fuente y enlace; Nexa no los da por causa ni anuncia dirección |
 | E7.42 | **Planes de entrada (DEC-077):** si se pregunta por una entrada, compra y venta según el riesgo elegido | Cuentas correctas, con el aviso visible; no está comprobado que ganen |
 | E7.43 | **Publicar Zentora en internet:** que se pueda usar fuera de este equipo. Sin empezar; antes, Miguel decide dónde y con qué coste | Por definir |
+| E7.44 | **Explicar velas elegidas:** pulsar una vela o seleccionar un tramo y que Nexa lo explique con los datos de esas velas. Mejora sin empezar; no bloquea E7.5 | La explicación usa las velas elegidas y no inventa precios |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de
