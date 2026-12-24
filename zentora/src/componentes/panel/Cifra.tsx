@@ -2,20 +2,24 @@
 import type { ReactNode } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
-export function Cifra({ nombre, valor, nota, tono }: { nombre: string; valor: string; nota: string; tono?: "sube" | "baja" }) {
+type Propias = { nombre: string; valor: string; nota: string; tono?: "sube" | "baja"; className?: string; children?: ReactNode };
+
+export function Cifra({ nombre, valor, nota, tono, className, children }: Propias) {
   return (
-    <Card className="gap-1 border-0 p-4 shadow-none">
-      <dt className="text-xs text-muted-foreground">{nombre}</dt>
-      <dd className={`text-2xl font-semibold ${tono === "sube" ? "text-sube" : tono === "baja" ? "text-baja" : ""}`}>{valor}</dd>
-      <dd className="text-xs text-muted-foreground">{nota}</dd>
+    <Card className={cn("min-w-0 justify-between gap-2 border-0 p-4 shadow-none", className)}>
+      <h2 className="text-sm text-muted-foreground">{nombre}</h2>
+      <p className={cn("text-3xl font-semibold tabular-nums", tono === "sube" && "text-sube", tono === "baja" && "text-baja")}>{valor}</p>
+      {children}
+      <p className="text-xs text-muted-foreground">{nota}</p>
     </Card>
   );
 }
 
-export function Seccion({ titulo, nota, children }: { titulo: string; nota?: string; children: ReactNode }) {
+export function Seccion({ titulo, nota, className, children }: { titulo: string; nota?: string; className?: string; children: ReactNode }) {
   return (
-    <Card className="min-w-0 gap-3 border-0 py-4 shadow-none">
+    <Card className={cn("min-w-0 gap-3 border-0 py-4 shadow-none", className)}>
       <CardHeader className="gap-1 px-4">
         <CardTitle>
           <h2 className="text-base">{titulo}</h2>

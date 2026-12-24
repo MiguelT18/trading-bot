@@ -7,7 +7,7 @@ import { usd } from "@/lib/formato";
 const lista = (pares: [string, number][]) => pares.map(([nombre, veces]) => `${nombre} (${veces})`).join(", ") || "—";
 const dato = (valor: number | null, texto: (v: number) => string) => (valor === null ? "—" : texto(valor));
 
-export default function Habitos({ habitos }: { habitos: Perfil }) {
+export default function Habitos({ habitos, className }: { habitos: Perfil; className?: string }) {
   const filas = [
     ["Operaciones apuntadas", `${habitos.operaciones} (${habitos.abiertas} abiertas)`],
     ["Compras / ventas", `${habitos.compras} / ${habitos.ventas}`],
@@ -20,7 +20,7 @@ export default function Habitos({ habitos }: { habitos: Perfil }) {
     ["Sobre qué preguntas", lista(habitos.preguntas_mercados)],
   ];
   return (
-    <Seccion titulo="Tus hábitos" nota="De todo lo guardado, sin mirar el periodo">
+    <Seccion titulo="Tus hábitos" nota="De todo lo guardado, sin mirar el periodo" className={className}>
       <Table>
         <TableBody>
           {filas.map(([nombre, valor]) => (

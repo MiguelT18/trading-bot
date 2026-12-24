@@ -9,7 +9,9 @@ import { resultado, type Guardada } from "@/lib/cuenta";
 
 const A_LA_VISTA = 8;
 
-export default function Operaciones({ operaciones, alMandar }: { operaciones: Guardada[]; alMandar: (ruta: string, cuerpo: unknown) => Promise<void> }) {
+type Propias = { operaciones: Guardada[]; alMandar: (ruta: string, cuerpo: unknown) => Promise<void>; className?: string };
+
+export default function Operaciones({ operaciones, alMandar, className }: Propias) {
   const [seguro, setSeguro] = useState(""); // Lo que se va a borrar, pendiente de confirmar.
   const [todas, setTodas] = useState(false);
   // Las abiertas salen siempre: son las que esperan su salida.
@@ -27,7 +29,7 @@ export default function Operaciones({ operaciones, alMandar }: { operaciones: Gu
   };
 
   return (
-    <Seccion titulo="Tus operaciones">
+    <Seccion titulo="Tus operaciones" className={className}>
       <div className="perfil">
         {operaciones.length === 0 && <p className="suave">Coloca una operación y pulsa «Apuntar en mi registro».</p>}
         <ul>

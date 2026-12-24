@@ -11,7 +11,7 @@ import { calendario, type Grupo } from "@/lib/estadisticas";
 
 const SEMANA = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
 
-export default function Calendario({ dias }: { dias: Grupo[] }) {
+export default function Calendario({ dias, className }: { dias: Grupo[]; className?: string }) {
   // Se abre en el mes del último día operado.
   const ultimo = dias.length ? new Date(`${dias[dias.length - 1].nombre}T12:00:00`) : new Date();
   const [salto, setSalto] = useState(0);
@@ -20,7 +20,7 @@ export default function Calendario({ dias }: { dias: Grupo[] }) {
   const mayor = Math.max(1, ...dias.map((d) => Math.abs(d.r)));
 
   return (
-    <Seccion titulo="Días en ganancia y en pérdida" nota="Más color, más resultado">
+    <Seccion titulo="Días en ganancia y en pérdida" nota="Más color, más resultado" className={className}>
       <div className="mb-2 flex items-center justify-between">
         <Button className="icono" aria-label="Mes anterior" onPress={() => setSalto(salto - 1)}>
           <ChevronLeft size={18} aria-hidden />

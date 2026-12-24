@@ -37,3 +37,34 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* Esqueleto de carga: barras donde irá el texto, sobre los elementos reales para que la altura no cambie. */
+.esqueleto :is(h2, p, .relleno) {
+  border-radius: 6px;
+  background-color: var(--superficie-3);
+  color: transparent;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .esqueleto :is(h2, p, .relleno) {
+    background-image: linear-gradient(110deg, transparent 40%, color-mix(in oklab, var(--texto) 9%, transparent) 50%, transparent 60%);
+    background-attachment: fixed;
+    background-size: 200vw 100%;
+    animation: brillo 1.8s linear infinite;
+  }
+}
+
+@keyframes brillo {
+  from {
+    background-position-x: -200vw;
+  }
+}
+
+@media (forced-colors: active) {
+  .esqueleto :is(h2, p, .relleno) {
+    forced-color-adjust: none;
+    background-color: GrayText;
+    background-image: none;
+  }
+}

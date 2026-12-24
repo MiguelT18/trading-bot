@@ -17,7 +17,7 @@ const Contexto = createContext<Cuenta | null>(null);
 /** null solo fuera de la puerta de entrada. */
 export const useCuenta = () => useContext(Contexto);
 
-export default function Acceso({ children }: { children: ReactNode }) {
+export default function Acceso({ children, espera }: { children: ReactNode; espera?: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion>();
   const [fallo, setFallo] = useState("");
 
@@ -50,6 +50,7 @@ export default function Acceso({ children }: { children: ReactNode }) {
   }
 
   if (!sesion) {
+    if (espera && !fallo) return espera;
     return (
       <main className="acceso">
         <p className="suave conectando" role="status">
