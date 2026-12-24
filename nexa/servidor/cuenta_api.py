@@ -6,6 +6,7 @@ from http import HTTPStatus
 from http.cookies import CookieError, SimpleCookie
 from pathlib import Path
 
+from nexa.cuenta import foto as fotos
 from nexa.cuenta.recordadas import Recordadas, archivo_de_sesiones
 from nexa.cuenta.registro import Registro, leer_operacion
 from nexa.cuenta.sesiones import DURACION, Sesion, Sesiones
@@ -14,10 +15,11 @@ from nexa.operar.seguridad import leer_env
 
 COOKIE = "nexa_sesion"
 VARIABLES = ("SUPABASE_URL", "SUPABASE_ANON_KEY")
-RUTAS_GET = ("/api/sesion", "/api/operaciones", "/api/perfil", "/api/chats")
+RUTAS_GET = ("/api/sesion", "/api/cuenta", "/api/operaciones", "/api/perfil", "/api/chats")
 RUTAS_POST = (
     "/api/sesion", "/api/sesion/salir", "/api/operaciones", "/api/operaciones/cerrar", "/api/operaciones/borrar",
     "/api/registro/borrar", "/api/chats/borrar", "/api/chats/reaccion",
+    "/api/cuenta/nombre", "/api/cuenta/usuario", "/api/cuenta/contrasena", "/api/cuenta/foto",
 )
 
 
@@ -83,6 +85,8 @@ def atender(
             cuenta.sesiones.salir(identificador(cookie))
             return HTTPStatus.OK, {}, galleta("", 0)
         sesion, registro = cuenta.sesion(cookie), cuenta.registro
+        if ruta.startswith("/api/cuenta"):
+            return HTTPStatus.OK, _de_la_cuenta(cuenta, identificador(cookie), sesion, ruta, datos), None
         if ruta == "/api/perfil":
             return HTTPStatus.OK, registro.perfil(sesion), None
         if ruta == "/api/chats":
@@ -106,8 +110,26 @@ def atender(
         return HTTPStatus.OK, {}, None
     except ErrorCuenta as error:
         # Un 4xx de Supabase sobre los datos es un fallo nuestro, no de la sesión del navegador.
-        estado = error.estado if error.estado in (400, 401, 404, 429, 503) else HTTPStatus.BAD_GATEWAY
+        estado = error.estado if error.estado in (400, 401, 404, 409, 429, 503) else HTTPStatus.BAD_GATEWAY
         return estado, {"error": str(error), **({"codigo": "sesion"} if estado == 401 else {})}, None
+
+
+def _de_la_cuenta(cuenta: Cuenta, clave: str, sesion: Sesion, ruta: str, datos: dict) -> dict:
+    """Las rutas de «Tu cuenta»: ver y cambiar el nombre, el usuario, la contraseña y la foto."""
+    sesiones = cuenta.sesiones
+    if ruta == "/api/cuenta/nombre":
+        sesion = sesiones.cambiar_nombre(clave, datos.get("nombre"))
+    elif ruta == "/api/cuenta/usuario":
+        sesion = sesiones.cambiar_usuario(clave, datos.get("usuario"), datos.get("contrasena"))
+    elif ruta == "/api/cuenta/contrasena":
+        sesiones.cambiar_contrasena(clave, datos.get("actual"), datos.get("nueva"))
+    elif ruta == "/api/cuenta/foto":
+        fotos.guardar(sesiones.supabase, sesion.token, datos.get("foto"))
+        return {"foto": datos.get("foto")}
+    respuesta = {"usuario": sesion.usuario, "nombre": sesion.nombre}
+    if ruta == "/api/cuenta":
+        respuesta["foto"] = fotos.leer(sesiones.supabase, sesion.token)
+    return respuesta
 
 
 def leer_nueva(datos: dict, config: dict, temporalidades) -> dict:

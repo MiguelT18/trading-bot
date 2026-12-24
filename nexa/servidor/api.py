@@ -76,6 +76,10 @@ def crear(
                 return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "La petición es demasiado grande."})
             if ruta == "/api/chat":
                 return self._chat(contenido)
+            if ruta == "/api/cuenta/usuario" and cuenta is not None:  # Quien herede el nombre no hereda respuestas.
+                sesion = cuenta.sesiones.de(cuenta_api.identificador(self.headers.get("Cookie")))
+                if sesion is not None:
+                    contestadas.olvidar(sesion.usuario)
             self._cuenta("POST", ruta, contenido)
             if ruta in ("/api/chats/borrar", "/api/registro/borrar") and cuenta is not None:
                 sesion = cuenta.sesiones.de(cuenta_api.identificador(self.headers.get("Cookie")))

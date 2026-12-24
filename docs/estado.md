@@ -4,6 +4,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
+- **Tu cuenta (E7.40, DEC-081, en revisión):** Nexa ya cambia nombre, usuario, contraseña y foto; falta la pantalla.
+  **Miguel debe ejecutar `0005_cuenta.sql` en Supabase** para la foto y el usuario. Sin probar contra el proyecto real.
 - **Cuenta y perfil (E7.8 y E12.1, DEC-072), en curso:** acceso con Supabase, chats y operaciones guardados y perfil del
   trader ([detalle](18-cuenta-y-perfil.md)). Módulo en `nexa/cuenta/` y rutas en `nexa/servidor/cuenta_api.py`. Pantallas de acceso,
   «Apuntar en mi registro» y la página «/perfil» (DEC-076: cifras, gráficos, calendario de días y operaciones, con ShadCN) hechas,

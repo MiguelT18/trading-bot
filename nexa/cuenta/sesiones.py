@@ -11,6 +11,8 @@ from nexa.cuenta.recordadas import Recordadas
 from nexa.cuenta.supabase import ErrorCuenta, Supabase
 
 USUARIO = re.compile(r"[a-z0-9._-]{1,60}")
+USUARIO_NUEVO = re.compile(r"[a-z0-9._-]{3,30}")  # La misma regla que la función de la migración 0005.
+CONTRASENA_MINIMA, CONTRASENA_MAXIMA = 8, 72  # Supabase no mira más allá de 72.
 DURACION = 30 * 86_400  # Segundos. Sin «Recordarme», reiniciar la API obliga a volver a entrar.
 INTENTOS = 5  # Entradas fallidas por minuto antes de hacer esperar.
 
@@ -70,20 +72,82 @@ class Sesiones:
             raise ErrorCuenta("Usuario o contraseña incorrectos.", 401)
         with self._cerrojo:
             ahora = self._reloj()
-            self._fallos = [t for t in self._fallos if ahora - t < 60]
-            if len(self._fallos) >= INTENTOS:
-                raise ErrorCuenta("Demasiados intentos. Espera un minuto.", 429)
-            try:
-                sesion = self._sesion(self.supabase.entrar(usuario, contrasena), usuario, ahora + DURACION)
-            except ErrorCuenta as error:
-                if error.estado == 401:
-                    self._fallos.append(ahora)
-                raise
+            sesion = self._sesion(self._comprobar(usuario, contrasena), usuario, ahora + DURACION)
             identificador = secrets.token_urlsafe(32)
             sesion.recordada = recordar
             self._abiertas[identificador] = sesion
             self._recordar(identificador, sesion)
             return identificador, sesion
+
+    def _comprobar(self, usuario: str, contrasena: str) -> dict:
+        """Entra en Supabase, con el freno a las contraseñas probadas a ciegas. Con el cerrojo puesto."""
+        ahora = self._reloj()
+        self._fallos = [t for t in self._fallos if ahora - t < 60]
+        if len(self._fallos) >= INTENTOS:
+            raise ErrorCuenta("Demasiados intentos. Espera un minuto.", 429)
+        try:
+            return self.supabase.entrar(usuario, contrasena)
+        except ErrorCuenta as error:
+            if error.estado == 401:
+                self._fallos.append(ahora)
+            raise
+
+    def _confirmar(self, identificador: str, contrasena) -> Sesion:
+        """La sesión, renovada tras comprobar la contraseña actual. Con el cerrojo puesto."""
+        sesion = self._abiertas[identificador]
+        if not isinstance(contrasena, str) or not 0 < len(contrasena) <= 200:
+            raise ErrorCuenta("Escribe tu contraseña actual.", 400)
+        try:
+            datos = self._comprobar(sesion.usuario, contrasena)
+        except ErrorCuenta as error:
+            if error.estado == 401:  # Un 401 cerraría la sesión en la app.
+                raise ErrorCuenta("La contraseña actual no es correcta.", 400) from None
+            raise
+        nueva = self._sesion(datos, sesion.usuario, sesion.fin)
+        nueva.recordada = sesion.recordada
+        self._guardar(identificador, nueva)
+        return nueva
+
+    def _guardar(self, identificador: str, sesion: Sesion) -> None:
+        self._abiertas[identificador] = sesion
+        self._recordar(identificador, sesion)
+
+    def cambiar_nombre(self, identificador: str, nombre) -> Sesion:
+        nombre = " ".join(nombre.split()) if isinstance(nombre, str) else ""
+        if not 0 < len(nombre) <= 60:
+            raise ErrorCuenta("Escribe un nombre de 1 a 60 letras.", 400)
+        sesion = self.de(identificador)
+        self.supabase.actualizar_usuario(sesion.token, {"data": {"nombre": nombre}})
+        with self._cerrojo:
+            sesion.nombre = nombre
+            self._recordar(identificador, sesion)
+        return sesion
+
+    def cambiar_usuario(self, identificador: str, nuevo, contrasena) -> Sesion:
+        nuevo = nuevo.strip().lower() if isinstance(nuevo, str) else ""
+        if not USUARIO_NUEVO.fullmatch(nuevo):
+            raise ErrorCuenta("El usuario lleva de 3 a 30 letras sin tilde, números, punto o guion.", 400)
+        self.de(identificador)
+        with self._cerrojo:
+            sesion = self._confirmar(identificador, contrasena)
+            self.supabase.cambiar_usuario(sesion.token, nuevo)
+            sesion.usuario = nuevo
+            self._recordar(identificador, sesion)
+            return sesion
+
+    def cambiar_contrasena(self, identificador: str, actual, nueva) -> None:
+        if not isinstance(nueva, str) or not CONTRASENA_MINIMA <= len(nueva) <= CONTRASENA_MAXIMA:
+            raise ErrorCuenta(f"La contraseña nueva lleva de {CONTRASENA_MINIMA} a {CONTRASENA_MAXIMA} caracteres.", 400)
+        if nueva == actual:
+            raise ErrorCuenta("La contraseña nueva es igual que la actual.", 400)
+        self.de(identificador)
+        with self._cerrojo:
+            sesion = self._confirmar(identificador, actual)
+            self.supabase.actualizar_usuario(sesion.token, {"password": nueva})
+            try:
+                self.supabase.salir_de_las_demas(sesion.token)
+            except ErrorCuenta:
+                pass  # La contraseña ya cambió: decir que falló sería mentir.
 
     def de(self, identificador: str | None) -> Sesion | None:
         """La sesión con el token al día, o None si hay que volver a entrar."""

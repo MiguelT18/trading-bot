@@ -12,7 +12,8 @@ USUARIOS = {"e000001": "Abcd-111", "e000002": "Efgh-222"}
 
 class Falso:
     def __init__(self):
-        self.tablas = {"chats": [], "operaciones": []}
+        self.tablas = {"chats": [], "operaciones": [], "perfiles": []}
+        self.usuarios, self.nombres, self.sin_migracion = dict(USUARIOS), {}, False
         self.pedidas, self.fallar, self.duracion, self.refrescos = [], None, 3600, 0
 
     def _error(self, peticion, codigo):
@@ -21,7 +22,7 @@ class Falso:
     def _sesion(self, usuario):
         return json.dumps({
             "access_token": f"tk-{usuario}", "refresh_token": f"rf-{usuario}", "expires_in": self.duracion,
-            "user": {"user_metadata": {"nombre": f"Persona {usuario}"}},
+            "user": {"user_metadata": {"nombre": self.nombres.get(usuario, f"Persona {usuario}")}},
         }).encode()
 
     def __call__(self, peticion):
@@ -36,17 +37,29 @@ class Falso:
                 self.refrescos += 1
                 return self._sesion(cuerpo["refresh_token"].removeprefix("rf-"))
             usuario = cuerpo["email"].split("@")[0]
-            if USUARIOS.get(usuario) != cuerpo["password"]:
+            if self.usuarios.get(usuario) != cuerpo["password"]:
                 self._error(peticion, 400)
             return self._sesion(usuario)
         if partes.path == "/auth/v1/logout":
             return b""
         dueno = (peticion.get_header("Authorization") or "").removeprefix("Bearer tk-")
-        if dueno not in USUARIOS:
+        if dueno not in self.usuarios:
             self._error(peticion, 401)
+        if partes.path == "/auth/v1/user":
+            if "password" in cuerpo:
+                self.usuarios[dueno] = cuerpo["password"]
+            self.nombres.update({dueno: cuerpo["data"]["nombre"]} if "data" in cuerpo else {})
+            return b"{}"
+        if self.sin_migracion and partes.path.rsplit("/", 1)[1] in ("perfiles", "cambiar_usuario"):
+            self._error(peticion, 404)
+        if partes.path == "/rest/v1/rpc/cambiar_usuario":
+            return self._renombrar(peticion, dueno, cuerpo["nuevo"])
         tabla = self.tablas[partes.path.rsplit("/", 1)[1]]
         propias = [f for f in tabla if f["usuario"] == dueno and self._cumple(f, filtros)]
         metodo = peticion.get_method()
+        if metodo == "POST" and partes.path.endswith("perfiles"):  # Una fila por persona: se cambia.
+            tabla[:] = [f for f in tabla if f["usuario"] != dueno] + [{"usuario": dueno, **cuerpo}]
+            return b""
         if metodo == "POST":
             vacias = {"salida": None, "cerrada": None, "resultado_r": None} if "lote" in cuerpo else {}  # Como Postgres.
             tabla.append({**vacias, "id": str(uuid.uuid4()), "usuario": dueno, "creada": "2026-12-23T00:00:00+00:00",
@@ -60,6 +73,16 @@ class Falso:
             tabla[:] = [f for f in tabla if f not in propias]
             return b""
         return json.dumps(propias).encode()
+
+    def _renombrar(self, peticion, dueno, nuevo):
+        if nuevo != dueno and nuevo in self.usuarios:
+            self._error(peticion, 409)
+        self.usuarios[nuevo] = self.usuarios.pop(dueno)
+        self.nombres[nuevo] = self.nombres.pop(dueno, f"Persona {dueno}")
+        for filas in self.tablas.values():  # En Supabase las filas cuelgan del identificador, que no cambia.
+            for fila in filas:
+                fila["usuario"] = nuevo if fila["usuario"] == dueno else fila["usuario"]
+        return b""
 
     @staticmethod
     def _cumple(fila, filtros):

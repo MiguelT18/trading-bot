@@ -54,7 +54,8 @@ class Supabase:
             return json.loads(crudo) if crudo else None
         except urllib.error.HTTPError as error:
             if error.code == 404 and ruta.startswith("/rest/"):  # La tabla no existe: falta la migración.
-                raise ErrorCuenta("Faltan las tablas en Supabase: ejecuta supabase/migrations/0003_perfil.sql "
+                cual = "0005_cuenta" if "perfiles" in ruta or "cambiar_usuario" in ruta else "0003_perfil"
+                raise ErrorCuenta(f"Falta preparar Supabase: ejecuta supabase/migrations/{cual}.sql "
                                   "en su SQL Editor.", 503) from None
             raise ErrorCuenta(f"Supabase rechazó la petición ({error.code}).", error.code) from None
         except (OSError, ValueError, HTTPException):
@@ -74,6 +75,26 @@ class Supabase:
 
     def salir(self, token: str) -> None:
         self._pedir("POST", "/auth/v1/logout?scope=local", token)
+
+    def actualizar_usuario(self, token: str, cambios: dict) -> None:
+        """La contraseña o los datos de quien tiene la sesión."""
+        self._pedir("PUT", "/auth/v1/user", token, cambios)
+
+    def salir_de_las_demas(self, token: str) -> None:
+        self._pedir("POST", "/auth/v1/logout?scope=others", token)
+
+    def cambiar_usuario(self, token: str, nuevo: str) -> None:
+        """Función de la migración 0005: el usuario de entrada es el correo interno, que la API pública no cambia."""
+        try:
+            self._pedir("POST", "/rest/v1/rpc/cambiar_usuario", token, {"nuevo": nuevo})
+        except ErrorCuenta as error:
+            if error.estado == 409:
+                raise ErrorCuenta("Ese usuario ya está cogido.", 409) from None
+            raise
+
+    def poner(self, tabla: str, token: str, fila: dict) -> None:
+        """Inserta, o cambia la fila que ya haya con la misma clave."""
+        self._pedir("POST", f"/rest/v1/{tabla}", token, fila, "resolution=merge-duplicates,return=minimal")
 
     def leer(self, tabla: str, token: str, **filtros) -> list[dict]:
         filas = self._pedir("GET", f"/rest/v1/{tabla}?{urllib.parse.urlencode(filtros)}", token)

@@ -31,6 +31,17 @@ es antes de spread, swap y comisiones.
 **Sin iniciar sesión no se puede usar Zentora** (petición de Miguel, 2026-12-23). Si faltan las dos variables del paso 2, o
 la API en marcha es anterior a las cuentas, la pantalla de acceso lo dice y no deja entrar; `POST /api/chat` responde 503.
 
+## Tu cuenta
+Desde `/perfil` (el nombre, arriba) se cambian la foto, el nombre, el usuario con el que se entra y la contraseña
+(DEC-081). Cambiar el usuario o la contraseña pide la contraseña actual, con el mismo freno que al entrar. La contraseña
+nueva lleva de 8 a 72 caracteres y al cambiarla se cierran las demás sesiones. La foto se recorta y reduce en el
+navegador a un JPEG de 192 px y se guarda en la tabla `perfiles`.
+
+**Hay que ejecutar una vez** [`0005_cuenta.sql`](../supabase/migrations/0005_cuenta.sql) en el SQL Editor de Supabase.
+Sin ella se pueden cambiar el nombre y la contraseña; la foto y el usuario avisan de que falta.
+
+No hay confirmación por correo ni forma de recuperar una contraseña olvidada: la pone de nuevo quien administra Zentora.
+
 ## Seguridad
 - La app solo habla con la API de Nexa. El navegador recibe una cookie `HttpOnly` y `SameSite=Strict` con un
   identificador al azar, nunca los tokens de Supabase.
