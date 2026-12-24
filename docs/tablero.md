@@ -34,7 +34,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | E7.2-b · Atribución de la librería del gráfico | Falta mostrar el texto del `NOTICE` de Lightweight Charts ([detalle](11-diseno-zentora.md#librería-y-atribución)). No depende del rediseño |
 | E7.12 · Más cripto, con datos de Binance | DEC-065. Después de E7.11 |
 | E7.13 · Mercados de IBKR | DEC-065. Antes de programar: coste de los datos y lista de mercados aprobada por Miguel |
-| E7.43 · Publicar Zentora en internet | Pedido de Miguel (2026-12-24). Anotada, **sin empezar**: hoy la app y la API solo atienden en este equipo |
+| E7.43 · Publicar Zentora en internet | Pedido de Miguel (2026-12-24). Anotada, **sin empezar**, y no se empieza sin E7.45: hoy la app y la API solo atienden en este equipo |
 | E7.44 · Explicar velas elegidas en el gráfico | Mejora pedida por Miguel (2026-12-24), **sin empezar**: pulsar una vela o seleccionar un tramo y que Nexa lo explique con los datos de esas velas. No bloquea E7.5 ni la 0.51.0 |
 | E7.8-a · Mejoras de la revisión de E7.8 y E12.1 | Ninguna bloquea. (1) Los dibujos se guardan en el navegador sin separar por cuenta. (2) «Borrar todo lo guardado» no borra la foto. (3) `scripts/alta_usuario.py` envía la clave de servicio siguiendo redirecciones y sin comprobar la dirección. (4) Antes de publicar (E7.43): cookie con `Secure`, Origin de un solo puerto y que `solicitudes` no revele si un correo ya pidió acceso. (5) Si Supabase aplica la contraseña nueva pero la respuesta se pierde, las otras sesiones siguen hasta que caduque su token. (6) Cambiar el nombre desde una sesión que otra acaba de cerrar reescribe su fila en `sesiones.json` o rompe la petición |
 | E11.10-a · Detalles de la revisión de E11.10 | Ninguno bloquea. (1) `comprobar` se rompe si la dirección responde un JSON que no sea un objeto o una respuesta cortada. (2) La cabecera `Server` de `/salud` dice la versión de Python (ya pasaba antes) |
@@ -96,6 +96,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Bloqueado
 | Tarea | Motivo | Qué hace falta |
 |---|---|---|
+| E7.45 · Prueba del acceso con cuentas reales (E7.8 y E12.1) | Solo la puede hacer Miguel. **Obligatoria antes de E7.43** (pedido suyo, 2026-12-24) | Comparar `pg_policies` con las migraciones y probar dos cuentas en el Supabase real: aislamiento, cambios de cuenta, sesiones, «Recordarme» y freno |
 | E7.17 · Indicadores (medias y RSI; después MACD y Bollinger) | Orden fijado por Miguel (c) | E7.14 aprobada y E7.16 |
 | E7.19 · Fibonacci y otras herramientas | Orden fijado por Miguel (e); solo si hacen falta | E7.14 aprobada, E7.18 y que Miguel las pida |
 
