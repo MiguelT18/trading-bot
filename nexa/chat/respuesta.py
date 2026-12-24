@@ -3,7 +3,7 @@
 import json
 import re
 
-from nexa.chat.cifras import nombrados
+from nexa.chat.cifras import CIFRA, MILES, nombrados
 from nexa.chat.contexto import ETIQUETAS
 
 TIPOS = ("linea", "zona", "tendencia", "flecha", "velas", "barrida", "rango", "riesgo", "texto")
@@ -14,6 +14,7 @@ MAXIMO_ETIQUETA = 30
 MAXIMO_SIN_FORMATO = 2000
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 VALLA = re.compile(r"^\s*```[a-zA-Z]*\s*|\s*```\s*$")
+TEMPORALIDAD = re.compile(r"\b(?:1|5|15|30)[mM]\b|\b[14][hHdD]\b")  # «Máximo de 1H» no es un precio.
 
 
 def _limpio(valor, maximo: int) -> str:
@@ -37,7 +38,8 @@ def _citado(crudo: dict, clave: str, citables: dict[str, dict], decimales: int) 
     if isinstance(id_, str) and id_ in citables:
         return id_, citables[id_]
     precio = crudo.get("precio")
-    if clave == "nivel" and isinstance(precio, int | float) and not isinstance(precio, bool):
+    # El tope va antes de float(), que falla con enteros enormes.
+    if clave == "nivel" and isinstance(precio, int | float) and not isinstance(precio, bool) and abs(precio) < 1e15:
         por_precio = {round(n["precio"], decimales): k for k, n in reversed(citables.items()) if "puntos" not in n}
         if id_ := por_precio.get(round(float(precio), decimales)):
             return id_, citables[id_]
@@ -82,6 +84,23 @@ def _trazado(tipo: str, crudo: dict, citables: dict[str, dict], decimales: int) 
     return id_, nivel, {}
 
 
+def _etiqueta(escrita, citables: dict[str, dict], decimales: int) -> str:
+    """La etiqueta se pinta en el gráfico: nada si nombra un id o una cifra que no es un precio calculado."""
+    texto = _limpio(escrita, MAXIMO_ETIQUETA)
+    if "_" in texto:
+        return ""
+    calculados = {
+        round(precio, decimales)
+        for n in citables.values()
+        for precio in (n.get("precio"), n.get("extremo"), n.get("hasta"), *(p["precio"] for p in n.get("puntos", ())))
+        if precio is not None
+    }
+    for cifra in CIFRA.findall(MILES.sub("", TEMPORALIDAD.sub(" ", texto))):
+        if not nombrados(cifra, decimales) & calculados:
+            return ""
+    return texto
+
+
 def _dibujo(crudo, citables: dict[str, dict], decimales: int, ultimo: float) -> dict | None:
     """Un dibujo solo existe si cita niveles calculados: ningún precio ni vela sale del modelo."""
     if not isinstance(crudo, dict) or crudo.get("tipo") not in TIPOS:
@@ -90,7 +109,7 @@ def _dibujo(crudo, citables: dict[str, dict], decimales: int, ultimo: float) -> 
         return None
     id_, nivel, mas = trazado
     por_defecto = "Riesgo y beneficio" if crudo["tipo"] == "riesgo" else ETIQUETAS[nivel["tipo"]]
-    etiqueta = _limpio(crudo.get("etiqueta"), MAXIMO_ETIQUETA) or por_defecto
+    etiqueta = _etiqueta(crudo.get("etiqueta"), citables, decimales) or por_defecto
     lado = nivel.get("lado") or ("abajo" if nivel["precio"] < ultimo else "arriba")
     return {"tipo": crudo["tipo"], "nivel": id_, "precio": nivel["precio"], "hora": nivel["hora"], "lado": lado,
             "etiqueta": etiqueta, **mas}

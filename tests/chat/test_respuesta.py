@@ -209,3 +209,20 @@ def test_un_precio_de_la_pregunta_que_es_de_una_vela_se_puede_senalar():
     paso = respuesta.interpretar(contestado, citables, 2)["pasos"][0]
     assert paso["texto"] == "Desde 45 019,85 subió."
     assert [(d["tipo"], d["precio"], d["hora"]) for d in paso["dibujos"]] == [("linea", 45019.85, 20)]
+
+
+def test_una_etiqueta_no_puede_pintar_un_precio_inventado_ni_un_id():
+    dibujos = interpretar({"pasos": [{"texto": "Mira.", "dibujos": [
+        {"tipo": "linea", "nivel": "stop", "etiqueta": mala} for mala in ("Resistencia 123.45", "zona_abajo_1", "Sube 80%")
+    ]}]})["pasos"][0]["dibujos"]
+    assert [d["etiqueta"] for d in dibujos] == ["Stop"] * 3
+    buenas = interpretar({"pasos": [{"texto": "Mira.", "dibujos": [
+        {"tipo": "linea", "nivel": "stop", "etiqueta": "Máximo de 1H"},
+        {"tipo": "texto", "precio": 98.0, "etiqueta": "Abajo, en 98"},
+    ]}]})["pasos"][0]["dibujos"]
+    assert [d["etiqueta"] for d in buenas] == ["Máximo de 1H", "Abajo, en 98"]
+
+
+def test_un_precio_enorme_del_modelo_no_rompe_la_respuesta():
+    paso = interpretar({"pasos": [{"texto": "Mira.", "dibujos": [{"tipo": "linea", "precio": 10**400}]}]})["pasos"][0]
+    assert paso["dibujos"] == []

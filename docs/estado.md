@@ -7,6 +7,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Tu cuenta (E7.40, DEC-081, en revisión):** en `/perfil`, pulsando tu nombre, se cambian foto, nombre, usuario y
   contraseña. Probado de punta a punta con un Supabase simulado, a 320-1440 px; sin teléfono real.
   La migración `0005` está aplicada en el proyecto real (2026-12-24); falta probarlo entrando con una cuenta real.
+- **Revisión de dibujos e historial (E7.24 y E7.39):** devueltas una vez (una etiqueta podía pintar un precio inventado;
+  en el historial, acciones invisibles en escritorio y dos formas de borrar sin querer). Corregido; falta la segunda revisión.
 - **Acceso y registro (E7.8 y E12.1):** revisados y aprobados (2026-12-24). Falta que Miguel los pruebe con cuentas reales.
 - **Cuenta y perfil (E7.8 y E12.1, DEC-072):** acceso con Supabase, chats y operaciones guardados y perfil del
   trader ([detalle](18-cuenta-y-perfil.md)). Módulo en `nexa/cuenta/` y rutas en `nexa/servidor/cuenta_api.py`. Pantallas de acceso,
