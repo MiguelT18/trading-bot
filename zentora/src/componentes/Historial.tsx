@@ -1,7 +1,7 @@
 "use client";
 
 // Todas las conversaciones guardadas, de la más reciente a la más antigua, como en otros asistentes.
-import { Trash2 } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "react-aria-components";
 
@@ -94,9 +94,15 @@ export default function Historial({
               </span>
             </Button>
             {porBorrar === c.id ? (
-              <Button className="discreto peligro" autoFocus onPress={() => void borrar(c)} onBlur={() => setPorBorrar("")}>
-                Eliminar
-              </Button>
+              // «No borrar» queda donde estaba la papelera: un doble toque no borra.
+              <span className="confirmar-borrado" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPorBorrar("")}>
+                <Button className="discreto peligro" onPress={() => void borrar(c)}>
+                  Eliminar
+                </Button>
+                <BotonIcono nombre="No borrar" autoFocus onPress={() => setPorBorrar("")}>
+                  <X size={16} />
+                </BotonIcono>
+              </span>
             ) : (
               <BotonIcono nombre="Eliminar la conversación" onPress={() => setPorBorrar(c.id)}>
                 <Trash2 size={16} />

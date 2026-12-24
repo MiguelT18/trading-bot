@@ -97,6 +97,9 @@ async function preguntarANexa(cuerpo: unknown, signal: AbortSignal): Promise<Res
   return { ...limpia, planes: limpiarPlanes(datos?.planes), sinGuardar: datos?.guardado === false, id };
 }
 
+// Reaccionar crea otro objeto para el mismo turno: se compara por su hora, o por el historial.
+const mismoTurno = (a: Turno, b: Turno) => a === b || (a.preguntado === b.preguntado && a.id === b.id);
+
 export default function Chat({
   seleccion,
   operacion,
@@ -318,6 +321,12 @@ export default function Chat({
       return setAviso(`No se pudo eliminar. ${(fallo as Error).message}`);
     }
     setTurnos((antes) => antes.filter((t) => t !== turno && !(turno.id && t.id === turno.id)));
+    if (editando && mismoTurno(editando, turno)) {
+      // Lo que se estaba editando ya no existe.
+      setEditando(undefined);
+      setCita("");
+      setTexto("");
+    }
     setElegido(undefined);
     setRecorrido((antes) => ({ ...RECORRIDO, vuelta: antes.vuelta + 1 }));
   }
@@ -360,7 +369,8 @@ export default function Chat({
     dictado.cortar();
     const sustituido = sugerida ? undefined : editando;
     const citado = sugerida ? "" : cita;
-    const previos = sustituido ? turnos.slice(0, turnos.indexOf(sustituido)) : turnos;
+    const desde = sustituido ? turnos.findIndex((t) => mismoTurno(t, sustituido)) : -1;
+    const previos = desde < 0 ? turnos : turnos.slice(0, desde);
     const historial: Mensaje[] = previos.flatMap((t) => [
       { rol: "usuario" as const, texto: t.pregunta },
       { rol: "nexa" as const, texto: textoDeNexa(t.pasos) },
@@ -376,7 +386,7 @@ export default function Chat({
       const respuesta = await preguntarANexa(armarPeticion(seleccion, pregunta, historial, operacion, modelo, trazosPropios, riesgoGuardado(), { conversacion: conversacion_id, cita: citado }), actual.signal);
       if (actual.signal.aborted) return;
       setTurnos((antes) => [
-        ...antes.filter((t) => t !== sustituido),
+        ...antes.filter((t) => !sustituido || !mismoTurno(t, sustituido)),
         {
           temporalidad: seleccion.temporalidad,
           pregunta,
@@ -402,7 +412,9 @@ export default function Chat({
         setEditando(undefined);
       }
       // La versión anterior se quita del historial solo cuando la nueva ya está contestada.
-      if (sustituido?.id && sustituido.id !== respuesta.id) {
+      if (sustituido?.id && !respuesta.id) {
+        setAviso("La respuesta nueva no se guardó: en el historial sigue la anterior.");
+      } else if (sustituido?.id && sustituido.id !== respuesta.id) {
         void cambiarHistorial("borrar", { ids: [sustituido.id] }).catch(() =>
           setAviso("La versión anterior sigue en el historial: no se pudo eliminar."),
         );
@@ -476,7 +488,7 @@ export default function Chat({
         {turnos.map((turno, n) => {
           const esActivo = n === activo;
           return (
-            <div key={n} className="turno" data-activo={esActivo || undefined}>
+            <div key={turno.preguntado ?? turno.id ?? n} className="turno" data-activo={esActivo || undefined}>
               <div className="mensaje del-trader">
                 <p className="burbuja mia">
                   {turno.cita && <span className="cita">{turno.cita}</span>}

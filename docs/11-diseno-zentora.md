@@ -98,8 +98,8 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   supuesto), y la mayor subida o bajada de las
   últimas 96 velas. Describen lo ocurrido, no predicen. También se citan los dibujos del trader (`tuyo_1`…, 10 como
   mucho), que la petición manda en «dibujos», y los precios de la pregunta que sean de una vela (`dicho_1`…, 3).
-- **Cómo explica:** una idea por paso y en este orden: contexto y tendencia, zonas, qué pasó en ellas, la operación si
-  la hay y qué vigilar; sin predecir ni recomendar, y diciendo cuándo los datos no bastan.
+- **Cómo explica:** contesta primero lo preguntado y usa varios pasos, uno por idea, solo al recorrer el gráfico
+  ([Cómo habla Nexa](#cómo-habla-nexa)); sin predecir ni recomendar, y diciendo cuándo los datos no bastan.
 - **La app** (`zentora/src/componentes/Chat.tsx`) pinta la respuesta como texto, nunca como HTML. El chat es una pestaña
   junto a «Operación», con estados de carga, error, sin conexión y cupo agotado. La última respuesta se ve paso a paso (y las anteriores se pueden reabrir), y cada paso
   dibuja sus líneas, flechas y notas (`capa/nexa.ts`), que se pueden borrar y recuperar. De la operación solo envía precios

@@ -94,8 +94,8 @@
   transition: opacity 0.15s;
 }
 
-.mensaje:hover > .acciones-mensaje,
-.mensaje:focus-within > .acciones-mensaje,
+.mensaje:hover .acciones-mensaje,
+.mensaje:focus-within .acciones-mensaje,
 .acciones-mensaje:has([aria-expanded="true"]),
 .acciones-mensaje[data-abierto],
 .acciones-mensaje:has(.reaccion) {
@@ -293,6 +293,12 @@
   display: flex;
   align-items: center;
   gap: var(--e2);
+}
+
+.historial .confirmar-borrado {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
 }
 
 .historial .abrir {
