@@ -190,8 +190,6 @@ dibuja otro ni se escribe «Zentora» como texto donde va la marca. Los archivos
 En móvil, la pantalla principal no enseña la marca: su título está oculto para que los controles quepan en una fila.
 `/inicio` es oscura en los dos temas y por eso le da al logotipo su azul claro.
 
-**Pendiente (E7.38):** el icono de pestaña y de móvil.
-
 ## Base de componentes
 **[React Aria Components](https://react-spectrum.adobe.com/react-aria/)** (Adobe, Apache 2.0, versión 1.23.0,
 compatible con React 19). Frente a Radix (MIT), trae además selector con búsqueda y campo numérico que entiende la

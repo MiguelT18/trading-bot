@@ -16,8 +16,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Presentación en `/inicio` (DEC-077, sin revisar):** vídeo de 67 s (`zentora/public/vsl/`, provisional) que acompaña la
   lectura, enlazado desde el acceso. Probada en un navegador sin pantalla; falta teléfono real y oír la voz. La app solo
   atiende en este equipo, así que todavía no se puede enseñar a otros por internet.
-- **Logotipo (DEC-080, E7.38):** `Logo.tsx` está en la cabecera, el acceso y `/inicio`; falta el icono de pestaña y de
-  móvil. [Cómo usarlo](17-rediseno-zentora.md#logotipo-dec-080). Es el «C · Relevo» del ZIP de Miguel adaptado a los
+- **Logotipo (DEC-080, E7.38):** en revisión. `Logo.tsx` en la cabecera, el acceso y `/inicio`, e iconos de pestaña y de
+  móvil; sin teléfono real. [Cómo usarlo](17-rediseno-zentora.md#logotipo-dec-080). Es el «C · Relevo» del ZIP de Miguel adaptado a los
   colores de la app, con el trazo algo retocado: no es una copia exacta.
 - **Perfil en rejilla (sin revisar):** `/perfil` reordenado con el resultado total y su curva como pieza principal, y un
   esqueleto mientras carga. Probado en un navegador sin pantalla con datos simulados; falta una cuenta y un teléfono reales.
