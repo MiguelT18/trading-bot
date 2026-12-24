@@ -47,15 +47,18 @@ import {
 import { claveCharla, guardarCharla, leerCharla } from "@/lib/conversaciones";
 import { SESION_TERMINADA } from "@/lib/cuenta";
 import { useConectado } from "@/lib/disposicion";
-import { cambiarHistorial, citaDe, nuevaConversacion, type Conversacion } from "@/lib/historial";
+import { cambiarHistorial, citaDe, cuandoMensaje, nuevaConversacion, type Conversacion } from "@/lib/historial";
 import { limpiarPlanes, type Plan } from "@/lib/planes";
+import { sugerencias } from "@/lib/sugerencias";
 import { abrir, esDeshacer, recorrer, RECORRIDO, type Accion } from "@/lib/pasos";
 import { TRAZOS_MAXIMOS, type Punto, type TipoTrazo, type Trazo } from "@/lib/trazos";
 
-const SUGERENCIAS = ["¿Dónde podría entrar?", "¿Qué ves en el gráfico?", "Explícame las zonas de liquidez", "¿Cómo está la tendencia?"];
+const ESPERA_SIN_CUPO_MS = 60_000; // El cupo por minuto vuelve pronto: pasado esto se deja probar otra vez.
+// Sin cupo o con los proveedores caídos no hay nada que hacer salvo esperar.
+const soloEsperar = (fallo: Fallo) => fallo.codigo === "cupo" || fallo.codigo === "caidos";
 const AVISAR_DESDE = PREGUNTA_MAXIMA - 100; // El contador solo aparece cuando empieza a importar.
 
-type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; enCache: boolean; sinFormato: boolean; sinGuardar: boolean; planes: Plan[]; id?: string; cita?: string; reaccionPregunta?: string; reaccionRespuesta?: string };
+type Turno = { temporalidad: string; pregunta: string; pasos: PasoChat[]; proveedor: string; modelo: string; deReserva: boolean; enCache: boolean; sinFormato: boolean; sinGuardar: boolean; planes: Plan[]; id?: string; cita?: string; reaccionPregunta?: string; reaccionRespuesta?: string; preguntado?: string; contestado?: string };
 
 type Charla = { conversacion?: string; turnos: Turno[]; recorrido: typeof RECORRIDO; elegido?: number; texto: string };
 
@@ -125,6 +128,12 @@ export default function Chat({
   const [cita, setCita] = useState(""); // El mensaje al que se va a responder.
   const [editando, setEditando] = useState<Turno>(); // La pregunta que se sustituirá al enviar.
   const [aviso, setAviso] = useState(""); // Un cambio del historial que no se pudo guardar.
+  const [sinCupo, setSinCupo] = useState(false); // Mientras dura no se puede enviar. Vale para todos los mercados.
+  useEffect(() => {
+    if (!sinCupo) return;
+    const espera = setTimeout(() => setSinCupo(false), ESPERA_SIN_CUPO_MS);
+    return () => clearTimeout(espera);
+  }, [sinCupo]);
   const [recorrido, setRecorrido] = useState(RECORRIDO); // Por dónde va la respuesta que se está viendo.
   const [elegido, setElegido] = useState<number>(); // Una respuesta anterior que se repasa; sin ella, la última.
   const [limpiado, setLimpiado] = useState<{ suyos: boolean; nexa: boolean }>(); // Lo último que quitó «Limpiar».
@@ -226,7 +235,8 @@ export default function Chat({
 
   useEffect(() => {
     const lista = conversacion.current;
-    if (lista) lista.scrollTop = lista.scrollHeight;
+    // Sin mensajes se queda arriba: la bienvenida se lee desde el principio.
+    if (lista) lista.scrollTop = turnos.length || pendiente || error ? lista.scrollHeight : 0;
   }, [turnos, pendiente, error]);
 
   // Al moverse por los pasos se ven el texto y sus mandos, sin saltar al final de la conversación.
@@ -286,7 +296,7 @@ export default function Chat({
       if (!limpia) return [];
       return [{
         temporalidad: t.temporalidad, pregunta: t.pregunta, pasos: limpia.pasos, proveedor: t.proveedor, modelo: t.modelo,
-        deReserva: false, enCache: false, sinFormato: false, sinGuardar: false, planes: [], id: t.id, cita: t.cita,
+        deReserva: false, enCache: false, sinFormato: false, sinGuardar: false, planes: [], id: t.id, cita: t.cita, preguntado: t.momento, contestado: t.momento,
         reaccionPregunta: t.reaccion_pregunta, reaccionRespuesta: t.reaccion_respuesta,
       }];
     });
@@ -346,7 +356,7 @@ export default function Chat({
   /** Sin argumento envía lo escrito; una sugerencia va directa y no toca lo que haya en el campo. */
   async function enviar(sugerida?: string) {
     const pregunta = (sugerida ?? texto).trim();
-    if (!seleccion || pendiente || !pregunta || !conectado) return;
+    if (!seleccion || pendiente || !pregunta || !conectado || sinCupo) return;
     dictado.cortar();
     const sustituido = sugerida ? undefined : editando;
     const citado = sugerida ? "" : cita;
@@ -359,6 +369,7 @@ export default function Chat({
     const actual = new AbortController();
     control.current = actual;
     setPendiente(pregunta);
+    const preguntado = new Date().toISOString();
     if (!sugerida) setTexto("");
     setError(undefined);
     try {
@@ -379,6 +390,8 @@ export default function Chat({
           planes: respuesta.planes,
           id: respuesta.id,
           cita: citado,
+          preguntado,
+          contestado: new Date().toISOString(),
         },
       ]);
       setElegido(undefined);
@@ -397,6 +410,7 @@ export default function Chat({
     } catch (fallo) {
       if (actual.signal.aborted) return;
       setError(fallo as Fallo);
+      if (soloEsperar(fallo as Fallo)) setSinCupo(true);
       setTexto((escrito) => escrito || pregunta); // Para reintentar sin volver a escribirla.
     }
     setPendiente("");
@@ -413,19 +427,20 @@ export default function Chat({
   return (
     <div className="chat">
       <div className="barra-chat">
-        {(hayDibujos || limpiado) && (
+        <Button className="discreto" aria-pressed={verHistorial} onPress={() => setVerHistorial(!verHistorial)}>
+          {verHistorial ? <ChevronLeft size={16} aria-hidden /> : <History size={16} aria-hidden />}
+          {verHistorial ? "Volver al chat" : "Historial"}
+        </Button>
+        <span className="hueco" />
+        {!verHistorial && (hayDibujos || limpiado) && (
           // Es el mismo botón: así el foco no se pierde al limpiar ni al deshacer.
           <Button className="discreto limpiar" onPress={limpiado && !hayDibujos ? restaurar : limpiar}>
             {limpiado && !hayDibujos ? <Undo2 size={16} aria-hidden /> : <Eraser size={16} aria-hidden />}
             {limpiado && !hayDibujos ? "Deshacer" : "Limpiar dibujos"}
           </Button>
         )}
-        <Button className="discreto" aria-pressed={verHistorial} onPress={() => setVerHistorial(!verHistorial)}>
-          {verHistorial ? <X size={16} aria-hidden /> : <History size={16} aria-hidden />}
-          {verHistorial ? "Volver al chat" : "Historial"}
-        </Button>
-        {turnos.length > 0 && !verHistorial && (
-          <Button className="discreto" onPress={() => empezarDeCero()}>
+        {!verHistorial && turnos.length > 0 && (
+          <Button className="discreto nueva" onPress={() => empezarDeCero()}>
             <Plus size={16} aria-hidden /> Nueva
           </Button>
         )}
@@ -445,12 +460,12 @@ export default function Chat({
       <div ref={conversacion} className="conversacion" role="log" aria-label="Conversación con Nexa" hidden={verHistorial}>
         {turnos.length === 0 && !pendiente && (
           <div className="bienvenida">
-            <p>Te explico el gráfico y te doy planes de entrada con el riesgo que elijas en «Ajustes». No predigo: decides tú.</p>
-            <p className="suave">Veo los precios de tu operación y de tus dibujos (nunca tu saldo).</p>
+            <p>Pregúntame por este gráfico. No predigo: decides tú.</p>
+            <p className="suave">Veo tus precios y dibujos, nunca tu saldo.</p>
             <ul>
-              {SUGERENCIAS.map((s) => (
+              {sugerencias(seleccion?.mercado).map((s) => (
                 <li key={s}>
-                  <Button className="sugerencia" isDisabled={!seleccion || !conectado} onPress={() => void enviar(s)}>
+                  <Button className="sugerencia" isDisabled={!seleccion || !conectado || sinCupo} onPress={() => void enviar(s)}>
                     {s}
                   </Button>
                 </li>
@@ -463,39 +478,44 @@ export default function Chat({
           return (
             <div key={n} className="turno" data-activo={esActivo || undefined}>
               <div className="mensaje del-trader">
-                {turno.cita && <blockquote className="cita">{turno.cita}</blockquote>}
                 <p className="burbuja mia">
+                  {turno.cita && <span className="cita">{turno.cita}</span>}
                   <span className="solo-lector">Tú: </span>
                   {turno.pregunta}
                 </p>
-                <AccionesMensaje
-                  texto={turno.pregunta}
-                  reaccion={turno.reaccionPregunta ?? ""}
-                  alResponder={() => responder(turno.pregunta)}
-                  alReaccionar={turno.id ? (r) => void reaccionar(turno, "pregunta", r) : undefined}
-                  alEditar={() => editar(turno)}
-                  alBorrar={() => void eliminar(turno)}
-                />
+                <div className="pie-mensaje">
+                  <AccionesMensaje
+                    texto={turno.pregunta}
+                    reaccion={turno.reaccionPregunta ?? ""}
+                    alResponder={() => responder(turno.pregunta)}
+                    alReaccionar={turno.id ? (r) => void reaccionar(turno, "pregunta", r) : undefined}
+                    alEditar={() => editar(turno)}
+                    alBorrar={() => void eliminar(turno)}
+                  />
+                  <time dateTime={turno.preguntado}>{cuandoMensaje(turno.preguntado)}</time>
+                </div>
               </div>
-              <div className="mensaje">
-              {!esActivo ? (
-                turno.pasos.map((paso, i) => (
-                  <p key={i} className="burbuja suya">
-                    <span className="solo-lector">Nexa: </span>
-                    {turno.pasos.length > 1 && <small>Paso {i + 1}. </small>}
-                    {paso.texto}
-                    {!turno.sinFormato && (
-                      <Button className="discreto repasar" data-ver-grafico="" onPress={() => repasar(n, i + 1)}>
-                        <ChartCandlestick size={14} aria-hidden />
-                        {turno.pasos.length > 1 ? `Ver el paso ${i + 1} en el gráfico` : "Ver en el gráfico"}
-                      </Button>
-                    )}
-                  </p>
-                ))
-              ) : (
-                <>
-                  {/* La clave hace que cada paso entre con su transición y que el lector de pantalla lo lea. */}
-                  <p key={`${recorrido.vuelta}-${recorrido.paso}`} className="burbuja suya paso" tabIndex={-1}>
+
+              <div className="mensaje de-nexa">
+                {/* Una sola tarjeta: el texto y, dentro, lo que mueve el gráfico. */}
+                <div className="tarjeta-nexa">
+                  {!esActivo ? (
+                    <>
+                      {turno.pasos.map((paso, i) => (
+                        <p key={i}>
+                          <span className="solo-lector">Nexa: </span>
+                          {paso.texto}
+                        </p>
+                      ))}
+                      {turno.pasos.some((p) => p.dibujos.length > 0) && (
+                        <Button className="discreto repasar" data-ver-grafico="" onPress={() => repasar(n, 1)}>
+                          <ChartCandlestick size={14} aria-hidden /> Ver en el gráfico
+                        </Button>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                  <p key={`${recorrido.vuelta}-${recorrido.paso}`} className="paso" tabIndex={-1}>
                     <span className="solo-lector">Nexa: </span>
                     {partirPrecios(turno.pasos[recorrido.paso - 1].texto, precios, decimales).map((trozo, i) =>
                       trozo.precio === undefined ? (
@@ -570,15 +590,22 @@ export default function Chat({
                       </BotonIcono>
                     )}
                   </div>
-                </>
-              )}
-                <AccionesMensaje
-                  texto={textoDeNexa(turno.pasos)}
-                  reaccion={turno.reaccionRespuesta ?? ""}
-                  alResponder={() => responder(textoDeNexa(turno.pasos))}
-                  alReaccionar={turno.id ? (r) => void reaccionar(turno, "respuesta", r) : undefined}
-                  alBorrar={() => void eliminar(turno)}
-                />
+                    </>
+                  )}
+                </div>
+                <div className="pie-mensaje">
+                  <span className="firma" title={[turno.modelo, turno.deReserva && "de reserva", turno.enCache && "respuesta guardada"].filter(Boolean).join(" · ")}>
+                    Nexa · <time dateTime={turno.contestado}>{cuandoMensaje(turno.contestado)}</time>
+                    {turno.proveedor && ` · ${turno.proveedor}`}
+                  </span>
+                  <AccionesMensaje
+                    texto={textoDeNexa(turno.pasos)}
+                    reaccion={turno.reaccionRespuesta ?? ""}
+                    alResponder={() => responder(textoDeNexa(turno.pasos))}
+                    alReaccionar={turno.id ? (r) => void reaccionar(turno, "respuesta", r) : undefined}
+                    alBorrar={() => void eliminar(turno)}
+                  />
+                </div>
               </div>
               {/* Solo bajo la última respuesta: los precios de las anteriores ya quedaron atrás. */}
               {n === turnos.length - 1 && turno.planes.length > 0 && (
@@ -597,14 +624,6 @@ export default function Chat({
               )}
               {esActivo && turno.sinFormato && <small className="suave">Nexa no pudo dibujar esta respuesta.</small>}
               {turno.sinGuardar && <small className="suave">No se pudo guardar en tu registro.</small>}
-              {turno.modelo && (
-                <small className="suave">
-                  Contestó {turno.proveedor ? `${turno.proveedor} · ` : ""}
-                  {turno.modelo}
-                  {turno.deReserva ? " (de reserva)" : ""}
-                  {turno.enCache ? " · respuesta guardada de hace un momento" : ""}
-                </small>
-              )}
             </div>
           );
         })}
@@ -624,15 +643,15 @@ export default function Chat({
           </div>
         )}
         {error && (
-          <div className="fallo" data-cupo={error.codigo === "cupo" || undefined}>
+          <div className="fallo" data-cupo={soloEsperar(error) || undefined}>
             <CircleAlert size={18} aria-hidden />
             <div>
-              <strong>{error.codigo === "cupo" ? "Sin cupo gratuito por ahora" : "No ha llegado respuesta"}</strong>
-              <p>{error.message}</p>
+              <strong>
+                {error.codigo === "cupo" ? "Sin cupo gratuito" : error.codigo === "caidos" ? "Nexa no disponible" : "No ha llegado respuesta"}
+              </strong>
+              {!soloEsperar(error) && <p>{error.message}</p>}
               <p className="suave">
-                {error.codigo === "cupo"
-                  ? "El gráfico y la ficha siguen funcionando. Tu pregunta está en el campo para enviarla más tarde."
-                  : "Tu pregunta sigue en el campo para volver a enviarla."}
+                {soloEsperar(error) ? (sinCupo ? "Espera un minuto." : "Ya puedes probar otra vez.") : "Tu pregunta sigue en el campo."}
               </p>
             </div>
           </div>
@@ -732,8 +751,8 @@ export default function Chat({
             type="submit"
             className="redondo enviar"
             data-oculto={!texto.trim() || undefined}
-            aria-label="Enviar"
-            isDisabled={!texto.trim() || !seleccion || Boolean(pendiente) || !conectado}
+            aria-label={sinCupo ? "Enviar (sin cupo por ahora)" : "Enviar"}
+            isDisabled={!texto.trim() || !seleccion || Boolean(pendiente) || !conectado || sinCupo}
           >
             <SendHorizontal size={20} aria-hidden />
           </Button>

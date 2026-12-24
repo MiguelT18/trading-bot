@@ -1,7 +1,11 @@
-/* Acciones de cada mensaje, cita e historial del chat. */
+/* Mensajes del chat, sus acciones, la cita y el historial. */
+
+/* Ocupan todo el ancho: así cada uno se pega a su lado. */
 .mensaje {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
+  align-items: flex-start;
   gap: var(--e1);
 }
 
@@ -9,8 +13,76 @@
   align-items: flex-end;
 }
 
-.mensaje > .burbuja {
-  max-width: 100%;
+/* Más aire entre una pregunta y la siguiente que entre pregunta y respuesta. */
+.conversacion .turno {
+  gap: var(--e3);
+}
+
+.conversacion .turno + .turno {
+  padding-block-start: var(--e2);
+}
+
+.tarjeta-nexa {
+  display: grid;
+  gap: var(--e2);
+  max-width: 92%;
+  padding: var(--e3);
+  border-radius: var(--radio-panel);
+  border-end-start-radius: var(--e1);
+  background: var(--superficie-2);
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-nexa p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.tarjeta-nexa .mandos {
+  padding-block-start: var(--e2);
+  border-block-start: 1px solid var(--superficie-3);
+}
+
+/* Los mandos, en una sola fila también en el panel estrecho. */
+@media (pointer: fine) {
+  .tarjeta-nexa .mandos .icono {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+}
+
+.tarjeta-nexa .mandos:empty {
+  display: none;
+}
+
+.tarjeta-nexa .repasar {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  padding-inline: 0;
+}
+
+/* Hora y acciones en una sola línea. */
+.pie-mensaje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 30px;
+  color: var(--suave);
+  font-size: var(--t12);
+}
+
+.del-trader .pie-mensaje {
+  justify-content: flex-end;
+}
+
+.pie-mensaje time {
+  font-variant-numeric: tabular-nums;
 }
 
 .acciones-mensaje {
@@ -18,8 +90,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
-  color: var(--suave);
-  font-size: var(--t12);
   opacity: 0; /* El sitio queda reservado: al aparecer no se mueve nada. */
   transition: opacity 0.15s;
 }
@@ -99,11 +169,10 @@
 }
 
 .cita {
-  max-width: 100%;
-  margin: 0;
+  margin-block-end: var(--e1);
   padding-inline-start: var(--e2);
-  border-inline-start: 3px solid var(--superficie-3);
-  color: var(--suave);
+  border-inline-start: 3px solid currentcolor;
+  opacity: 0.8;
   font-size: var(--t12);
   overflow: hidden;
   display: -webkit-box;
@@ -136,16 +205,68 @@
 .barra-chat {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--e2);
-  padding: 0 var(--e2);
+  align-items: center;
+  gap: var(--e1);
+  margin-block-start: -3px; /* Arriba ya hay hueco bajo las pestañas. */
+  padding: 0 var(--e2) var(--e1); /* Y abajo, aire hasta la línea. */
+  border-block-end: 1px solid var(--superficie-3);
+}
+
+.barra-chat .hueco {
+  flex: 1;
 }
 
 .barra-chat .discreto {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: var(--toque);
+  gap: 4px;
+  min-height: 34px;
+  padding-block: 0;
+  color: var(--suave);
+  font-size: var(--t12);
+  transition: color 0.15s;
+}
+
+/* Con el dedo hace falta algo más de sitio para acertar. */
+@media (pointer: coarse) {
+  .barra-chat .discreto {
+    min-height: 40px;
+  }
+}
+
+/* Al pasar por encima no se pinta el fondo: se aclara el texto y crece una línea fina debajo. */
+.barra-chat .discreto::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--e2) 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentcolor;
+  transform: scaleX(0);
+  transition: transform 0.2s ease-out;
+}
+
+.barra-chat .discreto[data-hovered] {
+  background: none;
+  color: var(--texto);
+}
+
+.barra-chat .discreto[data-hovered]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-chat .discreto,
+  .barra-chat .discreto::after {
+    transition: none;
+  }
+}
+
+.barra-chat .nueva,
+.barra-chat .nueva[data-hovered] {
+  font-weight: 700;
+  color: var(--acento);
 }
 
 .historial {
@@ -202,6 +323,83 @@
 .historial .abrir span {
   color: var(--suave);
   font-size: var(--t12);
+}
+
+/* Entrada escalonada y huecos mientras carga. */
+.historial .entra,
+.hueco-conversacion {
+  animation: entrar 0.28s ease-out backwards;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.historial li.hueco-conversacion {
+  display: grid;
+  align-items: stretch;
+  padding: var(--e3);
+  border: 1px solid var(--superficie-3);
+  border-radius: var(--radio-panel);
+}
+
+.hueco-conversacion i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--superficie-3);
+  animation: respirar 1.3s ease-in-out infinite;
+}
+
+.hueco-conversacion i + i {
+  width: 40%;
+  height: 9px;
+}
+
+@keyframes respirar {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .historial .entra,
+  .hueco-conversacion,
+  .hueco-conversacion i {
+    animation: none;
+  }
+}
+
+.chat .redondo[data-disabled],
+.chat .sugerencia[data-disabled] {
+  cursor: not-allowed;
+}
+
+/* Sugerencias: etiquetas pequeñas en filas, no una lista alta. */
+.chat .bienvenida p {
+  margin: 0;
+}
+
+.chat .bienvenida ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--e1) 0 0;
+}
+
+.chat .sugerencia {
+  min-height: 32px;
+  padding: var(--e1) var(--e3);
+  font-size: var(--t12);
+}
+
+@media (pointer: coarse) {
+  .chat .sugerencia {
+    min-height: 40px;
+  }
 }
 
 .conversacion[hidden],
