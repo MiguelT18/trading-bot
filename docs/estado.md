@@ -16,7 +16,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   lectura, enlazado desde el acceso. Probada en un navegador sin pantalla; falta teléfono real y oír la voz. La app solo
   atiende en este equipo, así que todavía no se puede enseñar a otros por internet.
 - **Logotipo (DEC-080):** elegido y guardado en `zentora/public/marca/`, con el componente `Logo.tsx`; aún no se ve en la
-  app (E7.38). [Cómo usarlo](17-rediseno-zentora.md#logotipo-dec-080).
+  app (E7.38). [Cómo usarlo](17-rediseno-zentora.md#logotipo-dec-080). Es el «C · Relevo» del ZIP de Miguel adaptado
+  a los colores de la app, con el trazo algo retocado: no es una copia exacta.
 - **Perfil en rejilla (sin revisar):** `/perfil` reordenado con el resultado total y su curva como pieza principal, y un
   esqueleto mientras carga. Probado en un navegador sin pantalla con datos simulados; falta una cuenta y un teléfono reales.
 - **«Operación» y «Ajustes» más visuales (pedido de Miguel, sin revisar):** tres pasos con icono, el de ajustar Stop y
