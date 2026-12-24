@@ -136,6 +136,17 @@ etiqueta `vX.Y.Z` en Git.
 - Nunca muevas ni borres una etiqueta subida. Si una versión sale mal, se corrige con otra nueva.
 - `1.0.0` solo cuando Miguel declare el bot estable (ver [docs/README.md](docs/README.md)).
 
+## Diseño de la interfaz (obligatorio)
+Miguel lo pide siempre: la información se capta mirando, no leyendo.
+- **Jerarquía clara:** en cada panel, una sola cosa manda (el paso que toca o la cifra que decide) y se nota por tamaño,
+  color, borde o sitio. Si todo destaca, nada destaca.
+- **Poco texto:** frases cortas; iconos, cifras grandes, colores y formas antes que párrafos. La explicación larga va en
+  una ayuda que se abre al pedirla.
+- **Lo que hay que hacer, junto a dónde se hace:** el paso resaltado lleva dentro sus campos o su botón.
+- **Sin huecos ni saltos:** nada de tarjetas medio vacías, y abrir o cerrar algo no mueve ni ensancha lo de al lado.
+- **Antes de darlo por hecho:** míralo renderizado a 320-390 px y en escritorio, en tema claro y oscuro.
+- El color nunca es la única señal, y los avisos de riesgo no se quitan para ahorrar texto.
+
 ## Reglas de seguridad
 - Solo cuentas de práctica. Pasar a real exige un DEC nuevo y la autorización expresa de Miguel.
 - No leas, muestres ni subas `.env`. No pidas el token en el chat.
