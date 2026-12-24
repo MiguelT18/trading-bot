@@ -6,7 +6,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 ## Ahora
 - **Tu cuenta (E7.40, DEC-081, en revisión):** en `/perfil`, pulsando tu nombre, se cambian foto, nombre, usuario y
   contraseña. Probado de punta a punta con un Supabase simulado, a 320-1440 px; sin teléfono real.
-  **Miguel debe ejecutar `0005_cuenta.sql` en Supabase** para la foto y el usuario. Sin probar contra el proyecto real.
+  La migración `0005` está aplicada en el proyecto real (2026-12-24); falta probarlo entrando con una cuenta real.
 - **Cuenta y perfil (E7.8 y E12.1, DEC-072), en curso:** acceso con Supabase, chats y operaciones guardados y perfil del
   trader ([detalle](18-cuenta-y-perfil.md)). Módulo en `nexa/cuenta/` y rutas en `nexa/servidor/cuenta_api.py`. Pantallas de acceso,
   «Apuntar en mi registro» y la página «/perfil» (DEC-076: cifras, gráficos, calendario de días y operaciones, con ShadCN) hechas,
@@ -45,7 +45,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   riesgo elegido en «Ajustes» (conservador, prudente o agresivo). **No está comprobado que ganen**; reglas: **supuesto**.
 - **Tono de Nexa (en revisión):** contesta primero lo preguntado y conversa; solo recorre el gráfico cuando hace falta.
 - **Historial del chat (E7.39, en revisión):** «Historial» y «Nueva» en el chat; cada mensaje se copia, se cita, se reacciona,
-  se edita (los propios) y se elimina. La migración `0004` está sin aplicar ([detalle](18-cuenta-y-perfil.md#historial-del-chat)).
+  se edita (los propios) y se elimina. La migración `0004` está aplicada ([detalle](18-cuenta-y-perfil.md#historial-del-chat)).
 - **Chat rediseñado (en revisión):** tus mensajes a la derecha, cada uno con su hora (con fecha si no es de hoy) y sus
   acciones; sin cupo, el aviso es de una línea y no deja enviar durante un minuto. El historial carga por tandas y las preguntas sugeridas cambian según el mercado.
 - **Mercados en Zentora:** 12 reales (BTCUSD, ETHUSD, oro, plata, 4 pares de divisas y 4 índices bursátiles), con velas en

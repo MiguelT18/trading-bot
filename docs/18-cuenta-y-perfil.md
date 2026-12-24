@@ -37,7 +37,7 @@ Desde `/perfil` (el nombre, arriba) se cambian la foto, el nombre, el usuario co
 nueva lleva de 8 a 72 caracteres y al cambiarla se cierran las demás sesiones. La foto se recorta y reduce en el
 navegador a un JPEG de 192 px y se guarda en la tabla `perfiles`.
 
-**Hay que ejecutar una vez** [`0005_cuenta.sql`](../supabase/migrations/0005_cuenta.sql) en el SQL Editor de Supabase.
+La foto y el usuario necesitan [`0005_cuenta.sql`](../supabase/migrations/0005_cuenta.sql), aplicada el 2026-12-24.
 Sin ella se pueden cambiar el nombre y la contraseña; la foto y el usuario avisan de que falta.
 
 No hay confirmación por correo ni forma de recuperar una contraseña olvidada: la pone de nuevo quien administra Zentora.
@@ -63,5 +63,5 @@ No hay confirmación por correo ni forma de recuperar una contraseña olvidada: 
 ## Historial del chat
 Cada pregunta guardada pertenece a una conversación. La app las lista (`GET /api/chats`), borra preguntas o
 conversaciones enteras (`/api/chats/borrar`) y guarda reacciones (`/api/chats/reaccion`), siempre solo lo propio. La
-migración `0004_conversaciones.sql` añade la conversación y las reacciones; **sin aplicarla**, el historial agrupa por
+migración `0004_conversaciones.sql` (aplicada el 2026-12-24) añade la conversación y las reacciones; sin ella, el historial agrupa por
 mercado y día, se puede borrar y las reacciones no se guardan.
