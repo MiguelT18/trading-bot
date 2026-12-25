@@ -55,6 +55,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   Probado con respuestas simuladas, no con el modelo real.
 - **Nexa cambia la temporalidad (E7.51, en revisión):** el gráfico pasa a la que nombra el paso que se lee. Probado con
   respuestas simuladas, no con el modelo real.
+- **Activo sobre el gráfico (E7.52, en revisión):** mercado y temporalidad arriba a la izquierda, desde 1024 px.
 - **Historial del chat (E7.39):** «Historial» y «Nueva» en el chat; cada mensaje se copia, se cita, se reacciona,
   se edita (los propios) y se elimina. La migración `0004` está aplicada ([detalle](18-cuenta-y-perfil.md#historial-del-chat)).
 - **Chat rediseñado (en revisión):** tus mensajes a la derecha, cada uno con su hora (con fecha si no es de hoy) y sus

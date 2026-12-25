@@ -2491,9 +2491,23 @@ button {
   .tendencia {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    gap: var(--e2);
+    gap: var(--e2) var(--e4);
     padding: var(--e1) var(--e2) var(--e2);
+  }
+
+  .activo strong {
+    font-size: var(--t16);
+  }
+
+  /* La nota se va al extremo; lo demás, junto al activo. */
+  .tendencia .suave {
+    margin-inline-start: auto;
+  }
+
+  .tendencia {
+    justify-content: flex-start;
   }
 
   .pie {

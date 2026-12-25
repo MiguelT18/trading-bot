@@ -72,6 +72,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.52 · Activo sobre el gráfico | Pedido de Miguel (2026-12-24): mercado y temporalidad arriba a la izquierda, junto a la tendencia (desde 1024 px). Commit `feat(zentora): mostrar el activo sobre el gráfico` | Cambiar de mercado y de temporalidad: el rótulo cambia |
 | E7.51 · Nexa cambia la temporalidad | Pedido de Miguel (2026-12-24): el gráfico pasa solo a la temporalidad que nombra el paso; si compara dos en el mismo, no cambia. Commit `feat(zentora): seguir la temporalidad que nombra Nexa` | Preguntar por la tendencia y recorrer los pasos: el gráfico cambia; cambiar a mano no se deshace |
 | E7.50 · Velas al cambiar de mercado | Pedido de Miguel (2026-12-24): el eje de precios quedaba fijo y las velas del mercado nuevo, fuera de la vista. Commit `fix(grafico): mostrar las velas al cambiar de mercado` | Estirar el eje de precios de BTCUSD y cambiar a EURUSD: las velas se ven |
 | E7.49 · Respuestas breves y enteras | Pedido de Miguel (2026-12-24): se quita el corte a 600 caracteres; lo largo sigue en otro paso. Commit `fix(ia): no cortar las respuestas de Nexa` | Con la API reiniciada, pedir un análisis y un plan: se leen enteros y sin relleno |

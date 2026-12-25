@@ -324,6 +324,14 @@ export default function Grafico() {
         )}
         <div className="lienzo">
           <p className="tendencia">
+            {/* Lo primero que se lee: de qué activo y en qué temporalidad es el gráfico. */}
+            <span className="activo">
+              {seleccion && (
+                <>
+                  <strong>{seleccion.mercado}</strong> {seleccion.temporalidad}
+                </>
+              )}
+            </span>
             <span>{analisis.tendencia}</span>
             {eventos[0] && (
               <span className="proximo">
