@@ -64,7 +64,7 @@ def crear(
             if origen.scheme != "http" or origen.hostname not in LOCALES:
                 return self._json(HTTPStatus.FORBIDDEN, {"error": "Origen no permitido."})
             ruta = urlsplit(self.path).path
-            if ruta != "/api/chat" and ruta not in cuenta_api.RUTAS_POST:
+            if ruta not in ("/api/chat", "/api/solicitud") and ruta not in cuenta_api.RUTAS_POST:
                 return self._json(HTTPStatus.NOT_FOUND, {"error": "No existe."})
             if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
                 return self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Debe ser application/json."})
@@ -76,6 +76,11 @@ def crear(
                 return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "La petición es demasiado grande."})
             if ruta == "/api/chat":
                 return self._chat(contenido)
+            if ruta == "/api/solicitud":
+                # Next añade al final la dirección de quien pide; el tope total no depende de ella.
+                reenviado = self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
+                estado, respuesta_ = cuenta_api.apuntar(cuenta, contenido, reenviado or self.client_address[0])
+                return self._json(HTTPStatus(estado), respuesta_)
             self._cuenta("POST", ruta, contenido)
             if ruta in ("/api/chats/borrar", "/api/registro/borrar") and cuenta is not None:
                 try:

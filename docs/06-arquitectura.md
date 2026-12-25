@@ -28,6 +28,7 @@ nexa/                             Nexa, el agente de IA de Zentora: mercado, an�
   cuenta/                         Acceso con Supabase, registro de chats y operaciones de cada trader y su perfil (E7.8 y E12.1, DEC-072).
     conversaciones.py             El historial del chat: agrupa las preguntas guardadas en conversaciones (E12.1).
     foto.py                       La foto de perfil: un JPEG pequeño que la app ya manda recortado, guardado en la tabla `perfiles`.
+    lista.py                      Lista de espera: valida la solicitud, frena a los bots y la inserta en `solicitudes` con la clave pública.
     perfil.py                     El perfil del trader: cuentas sencillas sobre lo que ha guardado y preguntado. Describe, no predice (E12.1).
     recordadas.py                 Las sesiones que se pidió recordar, en un archivo fuera del proyecto para que sigan tras reiniciar la API.
     registro.py                   Lo que se guarda de cada persona: sus preguntas al chat y las operaciones que decide apuntar (E12.1).
@@ -113,6 +114,7 @@ tests/                            Pruebas del servicio de Python.
     test_cambios.py               Pruebas de «Tu cuenta»: nombre, usuario, contraseña y foto, con un Supabase de mentira.
     test_conversaciones.py        Pruebas del historial: agrupar, borrar, reaccionar y que cada quien solo toque lo suyo.
     test_cuenta.py                Pruebas del acceso, del registro y del perfil, con un Supabase de mentira.
+    test_lista.py                 Pruebas de la lista de espera: éxito, error, correo repetido, campo trampa y límite de envíos.
   laboratorio/                    Pruebas de laboratorio.
     test_azar.py                  Pruebas de la referencia al azar.
     test_btc.py                   Pruebas de la medición base en BTC (E8.3), con velas de 5m inventadas.

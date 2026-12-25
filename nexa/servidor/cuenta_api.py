@@ -7,6 +7,7 @@ from http.cookies import CookieError, SimpleCookie
 from pathlib import Path
 
 from nexa.cuenta import foto as fotos
+from nexa.cuenta.lista import Lista
 from nexa.cuenta.recordadas import Recordadas, archivo_de_sesiones
 from nexa.cuenta.registro import Registro, leer_operacion
 from nexa.cuenta.sesiones import DURACION, Sesion, Sesiones
@@ -40,6 +41,7 @@ def identificador(cabecera: str | None) -> str | None:
 class Cuenta:
     def __init__(self, supabase: Supabase, recordadas: Recordadas | None = None):
         self.sesiones, self.registro = Sesiones(supabase, recordadas=recordadas), Registro(supabase)
+        self.lista = Lista(supabase)
 
     @classmethod
     def de_env(cls, archivo: Path = Path(".env")) -> "Cuenta | None":
@@ -54,6 +56,23 @@ class Cuenta:
         if sesion is None:
             raise ErrorCuenta("Tu sesión terminó. Recarga la página para iniciar sesión.", 401)
         return sesion
+
+
+def apuntar(cuenta: Cuenta | None, cuerpo: bytes, visitante: str) -> tuple[int, dict]:
+    """La lista de espera: se usa sin sesión y no crea cuenta ni da acceso."""
+    try:
+        if cuenta is None:
+            raise ErrorCuenta("La lista de espera no está disponible ahora.", 503)
+        try:
+            datos = json.loads(cuerpo)
+        except (ValueError, RecursionError):
+            raise ErrorCuenta("El cuerpo no es JSON.", 400) from None
+        if not isinstance(datos, dict):
+            raise ErrorCuenta("El cuerpo debe ser un objeto JSON.", 400)
+        cuenta.lista.apuntar(datos, visitante)
+        return HTTPStatus.OK, {}
+    except ErrorCuenta as error:
+        return error.estado, {"error": str(error)}
 
 
 def atender(

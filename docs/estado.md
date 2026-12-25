@@ -4,6 +4,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 (para eso está el [CHANGELOG](../CHANGELOG.md)).
 
 ## Ahora
+- **Lista de espera (E7.9, en curso):** `POST /api/solicitud` guarda nombre y correo en `solicitudes` con la clave pública,
+  sin sesión, con campo trampa y tope de envíos (**supuesto**: 5 cada 10 minutos por visitante y 30 por hora). Un correo
+  repetido responde igual. Sin migración nueva. Probado con un Supabase simulado; falta probarlo con el real.
 - **Tu cuenta (E7.40, DEC-081, en revisión):** en `/perfil`, pulsando tu nombre, se cambian foto, nombre, usuario y
   contraseña. Probado de punta a punta con un Supabase simulado, a 320-1440 px; sin teléfono real.
   La migración `0005` está aplicada en el proyecto real (2026-12-24); falta probarlo entrando con una cuenta real.
