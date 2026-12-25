@@ -40,6 +40,7 @@ import {
   partirPrecios,
   sinCopiar,
   PREGUNTA_MAXIMA,
+  temporalidadDe,
   textoDeNexa,
   unirDictado,
   type Mensaje,
@@ -109,6 +110,8 @@ export default function Chat({
   alCopiar,
   alPonerPlan,
   alCambiarMercado,
+  temporalidades,
+  alCambiarTemporalidad,
   alLimpiar,
   alRestaurar,
   decimales,
@@ -121,6 +124,8 @@ export default function Chat({
   alCopiar: (nuevos: { tipo: TipoTrazo; puntos: Punto[] }[]) => void;
   alPonerPlan: (plan: Plan) => void;
   alCambiarMercado: (mercado: string) => void; // Al abrir una conversación de otro mercado.
+  temporalidades: readonly string[];
+  alCambiarTemporalidad: (temporalidad: string) => void; // La del paso que se enseña.
   alLimpiar: () => void; // Quita los dibujos del trader en este mercado.
   alRestaurar: () => void;
   decimales: number;
@@ -162,10 +167,22 @@ export default function Chat({
   const porCopiar = sinCopiar(suyos, trazosPropios);
   const sinSitio = porCopiar.length > TRAZOS_MAXIMOS - trazosPropios.length;
   const precios = trazos.flatMap((d) => [d.precio, d.precio2, d.precio3].filter((p) => p !== undefined));
-  const mandar = (accion: Accion) => setRecorrido((antes) => recorrer(antes, accion, visto?.pasos.length ?? 0));
+  // Solo al llegar una respuesta o al moverse por ella: si el trader cambia después a mano, se respeta.
+  function ensenar(pasos: PasoChat[], paso: number) {
+    const temporalidad = temporalidadDe(pasos[paso - 1]?.texto ?? "", temporalidades);
+    if (temporalidad) alCambiarTemporalidad(temporalidad);
+  }
+
+  function mandar(accion: Accion) {
+    const total = visto?.pasos.length ?? 0;
+    const despues = recorrer(recorrido, accion, total);
+    if (visto && despues.vuelta !== recorrido.vuelta) ensenar(visto.pasos, despues.paso);
+    setRecorrido((antes) => recorrer(antes, accion, total));
+  }
 
   function repasar(turno: number, paso: number) {
     alPaso.current = true;
+    ensenar(turnos[turno].pasos, paso);
     setElegido(turno);
     setRecorrido((antes) => abrir(antes, paso));
     setLimpiado(undefined);
@@ -406,6 +423,7 @@ export default function Chat({
       ]);
       setElegido(undefined);
       setRecorrido((antes) => ({ ...RECORRIDO, vuelta: antes.vuelta + 1 }));
+      ensenar(respuesta.pasos, 1);
       setLimpiado(undefined);
       if (!sugerida) {
         setCita("");

@@ -138,6 +138,19 @@ export function limpiarRespuesta(datos: unknown): RespuestaChat | null {
   };
 }
 
+const NOMBRADA = /(?<![\w.,])(1m|5m|15m|30m|1[Hh]|4[Hh]|1[Dd])(?!\w)|(?<![Dd]entro )\bde (1|5|15|30) ?min(?:utos?)?\b|\bde (1|4) horas?\b/g;
+
+/** La temporalidad de la que habla un paso, para enseñarla; nada si no nombra ninguna o compara varias. */
+export function temporalidadDe(texto: string, opciones: readonly string[]): string | undefined {
+  const nombradas = new Set(
+    [...texto.matchAll(NOMBRADA)].map(([, corta, minutos, horas]) =>
+      minutos ? `${minutos}m` : horas ? `${horas}H` : corta.replace(/[hd]$/, (u) => u.toUpperCase()),
+    ),
+  );
+  const [unica] = nombradas;
+  return nombradas.size === 1 && opciones.includes(unica) ? unica : undefined;
+}
+
 /** Los dibujos de los pasos que ya se han mostrado. */
 export const dibujosHasta = (pasos: PasoChat[], visibles: number): DibujoChat[] =>
   pasos.slice(0, visibles).flatMap((paso) => paso.dibujos);

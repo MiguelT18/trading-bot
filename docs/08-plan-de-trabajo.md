@@ -143,6 +143,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.48 | **Ayudas sin zona sensible de más:** con ratón, la «i» solo se abre encima del icono | Acercar el ratón no la abre; en táctil sigue siendo de 44 px |
 | E7.49 | **Respuestas breves y enteras:** Nexa va al grano y lo largo se reparte en pasos | Ningún mensaje acaba cortado con «…» y no se pierde información de la pregunta |
 | E7.50 | **Velas al cambiar de mercado:** el mercado o la temporalidad elegidos se abren con las velas a la vista | Tras estirar el eje de precios o ir al pasado, el mercado nuevo se ve en sus últimas velas |
+| E7.51 | **Nexa cambia la temporalidad:** el gráfico pasa a la que nombra el paso que se lee | Al llegar la respuesta o moverse por sus pasos; un cambio a mano se respeta |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de

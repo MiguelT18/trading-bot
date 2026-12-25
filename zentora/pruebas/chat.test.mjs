@@ -117,3 +117,15 @@ test("se copian líneas, zonas y tendencias, no lo demás", () => {
   const copias = copiables([dibujo, { ...dibujo, tipo: "zona", precio2: 1.2 }, { ...dibujo, tipo: "flecha" }]);
   assert.deepEqual(copias.map((c) => [c.tipo, c.puntos.length]), [["horizontal", 1], ["zona", 2]]);
 });
+
+test("cada paso enseña la temporalidad que nombra, y ninguna si compara dos", async () => {
+  const { temporalidadDe } = await import("../src/lib/chat.ts");
+  const de = (texto) => temporalidadDe(texto, ["1m", "5m", "15m", "30m", "1H", "4H", "1D"]);
+  assert.equal(de("La tendencia de 15m es alcista."), "15m");
+  assert.equal(de("En el gráfico de 15 minutos sube; en 15m se ve claro."), "15m");
+  assert.equal(de("La de 4h es bajista."), "4H");
+  assert.equal(de("La tendencia de 1 hora es lateral."), "1H");
+  assert.equal(de("La de 1H está lateral y la de 15m, alcista."), undefined);
+  assert.equal(de("Dentro de 30 minutos sale el dato; el precio está en 1,15 y sin 5mil."), undefined);
+  assert.equal(temporalidadDe("La de 30m sube.", ["15m"]), undefined);
+});

@@ -297,6 +297,9 @@ export default function Grafico() {
 
   const elegir = (clave: keyof Seleccion) => (valor: string) =>
     setSeleccion((antes) => antes && { ...antes, [clave]: valor });
+  // La que pide Nexa: con la misma no se toca nada, para no volver a cargar las velas.
+  const ponerTemporalidad = (temporalidad: string) =>
+    setSeleccion((antes) => (antes && antes.temporalidad !== temporalidad ? { ...antes, temporalidad } : antes));
   const aviso = !conectado
     ? { icono: <WifiOff size={16} aria-hidden />, texto: "Sin conexión. Se muestran los últimos datos recibidos." }
     : estado.tipo === "error" && hayVelas
@@ -412,7 +415,7 @@ export default function Grafico() {
               {mercado && !mercado.grupo && <Noticias mercado={mercado.nombre} />}
               </>
             ),
-            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alPonerPlan={ponerPlan} alCambiarMercado={elegir("mercado")} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
+            chat: <Chat seleccion={seleccion} operacion={operacion} modelo={modelo} capa={capa} trazosPropios={dibujos.trazos} alCopiar={dibujos.copiar} alPonerPlan={ponerPlan} alCambiarMercado={elegir("mercado")} temporalidades={opciones?.temporalidades ?? []} alCambiarTemporalidad={ponerTemporalidad} alLimpiar={() => dibujos.cambiar({ accion: "borrarTodos" })} alRestaurar={() => dibujos.cambiar({ accion: "deshacer" })} decimales={mercado?.decimales ?? 2} />,
             ajustes: (
               <Ajustes
                 modelos={opciones?.modelos_chat ?? []}

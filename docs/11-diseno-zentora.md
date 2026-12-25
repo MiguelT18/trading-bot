@@ -101,6 +101,8 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
   mucho), que la petición manda en «dibujos», y los precios de la pregunta que sean de una vela (`dicho_1`…, 3).
 - **Cómo explica:** contesta primero lo preguntado y usa varios pasos, uno por idea, solo al recorrer el gráfico
   ([Cómo habla Nexa](#cómo-habla-nexa)); sin predecir ni recomendar, y diciendo cuándo los datos no bastan.
+- **Temporalidad:** si el paso que se enseña nombra una sola, el gráfico cambia a ella (al llegar la respuesta o al
+  moverse por los pasos; un cambio a mano se respeta).
 - **La app** (`zentora/src/componentes/Chat.tsx`) pinta la respuesta como texto, nunca como HTML. El chat es una pestaña
   junto a «Operación», con estados de carga, error, sin conexión y cupo agotado. La última respuesta se ve paso a paso (y las anteriores se pueden reabrir), y cada paso
   dibuja sus líneas, flechas y notas (`capa/nexa.ts`), que se pueden borrar y recuperar. De la operación solo envía precios
