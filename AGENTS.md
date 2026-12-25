@@ -58,6 +58,8 @@ Todos los comandos de Python se ejecutan desde la raíz.
 - Zentora son dos servicios, cada uno en su terminal: la API `python -m nexa servir` (`--puerto`, 8765) y la
   interfaz `cd zentora && npm install && npm run dev` (http://127.0.0.1:3000; `NEXA_API` si la API está en
   otra dirección). Antes de confirmar cambios en `zentora/`: `npm test`, `npm run typecheck` y `npm run build`
+- **«Levanta los servidores de desarrollo»** incluye siempre los dos: la API de Nexa y la interfaz de Zentora (no
+  incluye `vigilar`, `operar` ni `nexa.nube`, que envían órdenes)
 - Tendencia por temporalidades: `python -m nexa temporalidades --mercado EURUSD` (sin `--mercado`, cada
   mercado por separado; `--n` fija las velas medidas)
 - Alta de un usuario aceptado en Zentora: `python scripts/alta_usuario.py <correo> "<nombre>"`
