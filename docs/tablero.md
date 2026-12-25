@@ -111,7 +111,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
-| E7.46 · Rediseño de la presentación (DEC-083) | Aprobada en la segunda revisión (2026-12-24) |  |
+| E7.46 · Rediseño de la presentación (DEC-083) | 2026-12-24 | Revisor (agente). Devuelta una vez (tres fallos) y **aprobada** con `1469a0d`. pytest 716, `npm test` (82); sin teléfono real |
 | E7.5 · Preguntar a Nexa sobre el gráfico | 2026-12-24 | Revisor (agente), dentro de E7.24 y E7.39: se pregunta y Nexa responde marcando en el gráfico. **No cubre** una vela, hora, patrón o tramo concreto ni la parte visible (E7.44). Sin probar con un modelo real |
 | E7.39 · Historial del chat, acciones en los mensajes y tono | 2026-12-24 | Revisor (agente). Devuelta una vez (tres fallos) y **aprobada** con `c1e8ca6`. pytest 699, ruff, contexto, `npm test` (71) y `typecheck` ok; probado en navegador con servicios simulados. Sin teléfono real ni Safari. Detalles en E7.24-a |
 | E7.15, E7.16 y E7.18 · Capa propia, herramientas de dibujo y Nexa comentando dibujos | 2026-12-24 | Revisor (agente). Devueltas una vez y **aprobadas** con `56f255e`. Ratón y dedo emulado; sin teléfono real. Detalles en E7.24-a |
