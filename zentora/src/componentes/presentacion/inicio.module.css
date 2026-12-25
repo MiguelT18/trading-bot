@@ -1,39 +1,33 @@
-/* La presentación es siempre oscura y tiene sus propios colores: no depende del tema de la app. El body no se desplaza,
-   así que lo hace la página. */
+/* La presentación es siempre oscura y fija sus colores: no depende del tema de la app. El body no se desplaza, así que
+   lo hace la página. */
 .pagina {
-  --tinta: #eef0fa;
-  --gris: #b4b9d4;
-  --azul: #9db1ff;
-  --jade: #4fd1b0;
-  --malva: #c89bff;
-  --noche: #0b0c14;
-  --solido: #171a28;
-  --cristal: rgb(255 255 255 / 0.07);
-  --filo: rgb(255 255 255 / 0.16);
+  --fondo: #0b0c10;
+  --superficie-1: #15171d;
+  --superficie-3: #2b2f3a;
+  --texto: #eceef4;
+  --suave: #a2a7b8;
+  --acento: #9db1ff;
+  --sobre-acento: #0b0f24;
+  --jade: #3fbf9f;
+  --sube: #3fbf9f;
+  --baja: #ff7a72;
+  --zona: #c9a86a;
   position: relative;
-  isolation: isolate;
   height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-gutter: stable; /* Al desbloquear no cambia el ancho. */
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
-  background: var(--noche);
-  color: var(--tinta);
+  background: var(--fondo);
+  color: var(--texto);
+  color-scheme: dark;
   font-size: 1rem;
-  line-height: 1.6;
-  scroll-timeline: --pagina block;
-  timeline-scope: --pagina;
+  line-height: 1.5;
 }
 
-.pagina h1,
-.pagina h2,
-.pagina h3,
-.pagina p,
-.pagina dl,
-.pagina dd,
-.pagina ul {
-  margin: 0;
-  padding: 0;
+.pagina[data-bloqueada],
+:global(html[data-previa]) .pagina {
+  overflow: hidden;
 }
 
 .pagina h1,
@@ -44,135 +38,122 @@
   text-wrap: balance;
 }
 
+.pagina h2 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  font-weight: 800;
+}
+
 .pagina a {
   color: inherit;
 }
 
-/* Gradientes de fondo: tres manchas que se desplazan más despacio que el texto. */
-.aurora {
-  position: fixed;
-  inset: -20%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 34% at 18% 22%, rgb(73 92 214 / 0.55), transparent 70%),
-    radial-gradient(32% 30% at 84% 30%, rgb(136 74 180 / 0.42), transparent 70%),
-    radial-gradient(40% 34% at 64% 86%, rgb(28 140 128 / 0.42), transparent 70%);
+.pagina [data-fuera],
+.pagina [data-fuera] * {
+  animation-play-state: paused !important;
 }
 
-.avance {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 40;
-  height: 3px;
-  background: linear-gradient(90deg, var(--azul), var(--malva), var(--jade));
-  transform-origin: left;
-  scale: 0 1;
+.pagina a.boton,
+.pagina button.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--acento);
+  color: var(--sobre-acento);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
 }
 
-/* Glassmorfismo: barra y tarjetas de lectura. */
-.barra,
-.cristal,
-.controles {
-  border: 1px solid var(--filo);
-  background: var(--cristal);
-  backdrop-filter: blur(18px) saturate(140%);
+.pagina .boton:hover {
+  filter: brightness(1.08);
+}
+
+/* Portada */
+
+.portada {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: 0 16px 40px;
 }
 
 .barra {
-  position: sticky;
-  top: 10px;
-  z-index: 30;
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 20px;
-  width: min(72rem, 100% - 24px);
-  margin: 10px auto 0;
-  padding: 6px 6px 6px 18px;
-  border-radius: 999px;
-}
-
-.logo {
-  display: flex;
-  margin-inline-end: auto;
-  --acento: var(--azul); /* La página es oscura en los dos temas. */
+  justify-content: space-between;
+  width: min(76rem, 100%);
+  min-height: 64px;
 }
 
 .barra a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  color: var(--suave);
+  font-weight: 600;
   text-decoration: none;
-  white-space: nowrap;
 }
 
-.pagina a.entrar,
-.pagina a.accion {
-  padding: 0 20px;
-  border-radius: 999px;
-  background: linear-gradient(110deg, var(--azul), var(--malva));
-  color: #0b0f24;
-  font-weight: 700;
+.barra a:hover {
+  color: var(--texto);
 }
 
-.portada {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* Sin esto, el ancho propio del vídeo ensancha la columna. */
-  justify-items: center;
-  gap: 16px;
-  padding: clamp(20px, 4vh, 64px) 16px 40px;
+.logo {
+  display: flex;
+}
+
+.centro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vh, 28px);
+  width: 100%;
+}
+
+.centro h1 {
+  font-size: clamp(1.9rem, min(4.2vw, 6.4vh), 3.3rem);
+  font-weight: 800;
   text-align: center;
 }
 
-.portada h1 {
-  max-width: 18ch;
-  padding-bottom: 0.08em;
-  background: linear-gradient(100deg, #fff 20%, var(--azul) 50%, var(--malva) 72%, var(--jade));
-  background-clip: text;
-  color: transparent;
-  font-size: clamp(2.1rem, min(6vw, 8vh), 4.25rem);
-  font-weight: 800;
-}
-
-.portada > p {
-  max-width: 46ch;
-  color: var(--gris);
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
-  text-wrap: pretty;
-}
-
-/* El hueco conserva el sitio de la portada cuando el vídeo se va a un lado. */
-.hueco {
-  /* Que el vídeo y su botón quepan en la primera pantalla. Sin `perspective` ni `transform` aquí: atraparían al vídeo
-     acoplado, que se fija a la ventana. */
-  width: min(64rem, 100%, max(30rem, (100dvh - 22rem) * 1.78));
-  margin-top: 8px;
+/* El vídeo cabe en la primera pantalla: su ancho sale también del alto que queda. */
+.marco {
+  position: relative;
+  width: min(100%, max(20rem, (100dvh - 270px) * 16 / 9));
   aspect-ratio: 16 / 9;
-  margin-bottom: 68px;
-}
-
-.escenario {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  text-align: start;
 }
 
 .pantalla {
-  position: relative;
-  padding: 8px;
-  border-radius: 22px;
-  background: linear-gradient(140deg, rgb(157 177 255 / 0.6), rgb(200 155 255 / 0.18) 40%, rgb(79 209 176 / 0.5));
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--fondo);
 }
 
 .pantalla video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 15px;
-  background: var(--noche);
+  height: 100%;
+  object-fit: cover;
   cursor: pointer;
+  transition: filter 280ms;
+}
+
+.marco:hover video {
+  filter: brightness(1.12);
 }
 
 .pantalla video::cue {
@@ -180,367 +161,746 @@
   font-family: "Figtree Variable", system-ui, sans-serif;
 }
 
-.pagina button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-.pagina .empezar,
-.pagina .seguir {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 9%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  min-height: 52px;
-  margin-inline: auto;
-  padding: 0 24px;
+.pagina .pantalla button {
   border: 0;
-  border-radius: 999px;
-  background: linear-gradient(110deg, var(--azul), var(--malva));
-  color: #0b0f24;
-  font-weight: 700;
-  box-shadow: 0 10px 34px rgb(157 177 255 / 0.45);
+  background: none;
+  color: var(--texto);
 }
 
-.pagina .seguir {
-  bottom: auto;
-  top: 16px;
-  inset-inline: auto 16px;
-  min-height: 44px;
+.mandos {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 40px 14px 6px;
+  background: linear-gradient(transparent, rgb(5 6 10 / 0.92) 60%);
 }
 
-/* Acoplado, el botón se aparta a la esquina para no tapar lo que se está leyendo (el texto sigue en su nombre). */
-.pagina [data-sitio="lado"] .empezar,
-.pagina [data-sitio="lado"] .seguir {
-  inset: 16px 16px auto auto;
-  justify-content: center;
-  gap: 0;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  font-size: 0;
-}
-
-.controles {
+.fila {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 999px;
+  gap: 2px;
 }
 
-.controles button {
+.pagina .pantalla .fila button {
   display: grid;
   flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 0;
   border-radius: 50%;
-  background: none;
 }
 
-.controles button:hover {
-  background: var(--cristal);
+.pagina .pantalla .fila button:hover {
+  background: rgb(255 255 255 / 0.12);
 }
 
-.controles button[aria-pressed="true"] {
-  color: var(--azul);
+.pagina .pantalla .fila button[aria-disabled="true"] {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.pagina .pantalla .fila button[aria-pressed="true"] {
+  color: var(--acento);
 }
 
 .tiempo {
-  min-width: 3ch;
-  font-size: 0.8rem;
+  margin-inline: 8px auto;
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .linea {
   position: relative;
-  flex: 1;
-  min-width: 40px;
+  margin: 0 8px;
 }
 
 .linea input {
   display: block;
   width: 100%;
-  height: 44px;
+  height: 22px;
   margin: 0;
   appearance: none;
   background: none;
   cursor: pointer;
 }
 
+.linea input:disabled {
+  cursor: default;
+}
+
 .linea input::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--azul) var(--hecho), rgb(255 255 255 / 0.2) var(--hecho));
+  background: linear-gradient(90deg, var(--acento) var(--hecho), rgb(255 255 255 / 0.25) var(--hecho));
 }
 
 .linea input::-webkit-slider-thumb {
-  width: 14px;
-  height: 14px;
-  margin-top: -4.5px;
+  width: 13px;
+  height: 13px;
+  margin-top: -4px;
   appearance: none;
   border-radius: 50%;
   background: #fff;
 }
 
+.linea input:disabled::-webkit-slider-thumb {
+  visibility: hidden;
+}
+
 .linea input::-moz-range-track {
   height: 5px;
   border-radius: 3px;
-  background: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.25);
 }
 
 .linea input::-moz-range-progress {
   height: 5px;
-  background: var(--azul);
+  background: var(--acento);
 }
 
 .linea input::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   border: 0;
   border-radius: 50%;
   background: #fff;
 }
 
-.marcas {
+.linea input:disabled::-moz-range-thumb {
+  visibility: hidden;
+}
+
+/* La marca de la mitad. */
+.linea i {
   position: absolute;
-  inset: 0;
+  top: 5px;
+  left: 50%;
+  width: 3px;
+  height: 11px;
+  border-radius: 2px;
+  background: #fff;
   pointer-events: none;
 }
 
-.marcas i {
+.pagina .globo {
   position: absolute;
-  top: calc(50% - 2.5px);
-  width: 2px;
-  height: 5px;
-  background: var(--noche);
+  bottom: 68px;
+  left: 56px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--superficie-3);
+  font-size: 0.8rem;
 }
 
-/* Acoplado: arriba en pantallas estrechas, a la derecha con sitio. */
-.escenario[data-sitio="lado"],
-.escenario[data-sitio="esquina"] {
-  position: fixed;
-  z-index: 20;
-}
-
-.escenario[data-sitio="lado"] {
-  top: 72px;
-  inset-inline: 8px;
-  padding: 0 0 6px;
-  border-radius: 24px;
-  background: rgb(11 12 20 / 0.88);
-}
-
-.escenario[data-sitio="esquina"] {
-  right: 12px;
-  bottom: 12px;
-  width: min(22rem, 100% - 24px);
-}
-
-.escenario[data-sitio="esquina"] .controles {
+.pagina .globo:empty {
   display: none;
 }
 
-.historia {
-  width: min(78rem, 100%);
-  margin: 0 auto;
-  padding-inline: 16px;
-}
-
-.capitulo {
-  display: flex;
-  align-items: flex-end;
-  min-height: 100dvh;
-  padding-bottom: 8dvh;
-}
-
-.capitulo .cristal {
-  width: 100%;
-}
-
-.cristal {
+/* El botón redondo del reproductor: empezar o ver otra vez. */
+.pagina .pantalla button.grande {
+  position: absolute;
+  inset: 0;
   display: grid;
-  gap: 14px;
-  padding: clamp(20px, 3vw, 34px);
-  border-radius: 26px;
-  transition:
-    border-color 300ms,
-    background-color 300ms;
-}
-
-.capitulo[data-actual] .cristal {
-  border-color: rgb(157 177 255 / 0.55);
-  background: rgb(157 177 255 / 0.12);
-}
-
-.cristal h2,
-.duo > h2 {
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
-  font-weight: 800;
-}
-
-.cristal p {
-  color: var(--gris);
-  text-wrap: pretty;
-}
-
-.cristal ul {
-  display: grid;
-  gap: 8px;
-  list-style: none;
-}
-
-.cristal li {
-  display: grid;
-  grid-template-columns: 10px 1fr;
+  place-content: center;
+  justify-items: center;
   gap: 12px;
+  width: 100%;
+  background: rgb(8 9 13 / 0.72);
+  font-weight: 600;
+  animation: surge 280ms ease-out;
 }
 
-.cristal li::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  margin-top: 0.5em;
-  border-radius: 3px;
-  background: linear-gradient(135deg, var(--azul), var(--jade));
+.grande span {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 1.5px solid rgb(157 177 255 / 0.55);
+  border-radius: 50%;
+  background: rgb(157 177 255 / 0.12);
+  color: var(--acento);
+  box-shadow: 0 0 28px rgb(157 177 255 / 0.28);
+  transition:
+    transform 200ms,
+    background-color 200ms,
+    color 200ms;
 }
 
-/* Zentora y Nexa: fondo sólido, que el neumorfismo lo necesita. */
-.duo {
+.grande:hover span {
+  background: var(--acento);
+  color: var(--sobre-acento);
+  transform: scale(1.07);
+}
+
+.bajo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+  text-align: center;
+}
+
+.bajo p {
+  color: var(--suave);
+}
+
+.pagina .baja {
+  position: absolute;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--suave);
+  font-size: 0.85rem;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 600ms,
+    transform 600ms,
+    visibility 600ms;
+  visibility: hidden;
+}
+
+.pagina .baja[data-visible] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+/* La red de puntos, detrás de todo; se apaga hacia los bordes. */
+.red {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask: linear-gradient(transparent, #000 15%, #000 75%, transparent);
+}
+
+/* Neón: un contorno encendido y dos luces que lo recorren. */
+.neonVideo,
+.neonTarjeta {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.neonVideo {
+  inset: -1.5px;
+  z-index: 1;
+  width: calc(100% + 3px);
+  height: calc(100% + 3px);
+}
+
+.neonTarjeta {
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+}
+
+.neonVideo rect,
+.neonTarjeta rect {
+  fill: none;
+}
+
+.luz {
+  stroke: var(--acento);
+  stroke-dasharray: 22 78;
+  stroke-linecap: round;
+  animation: vuelta 16s linear infinite;
+  transition: opacity 280ms;
+}
+
+.luz.segunda {
+  stroke: var(--jade);
+  animation-delay: -8s;
+}
+
+/* El resplandor son trazos cada vez más anchos y tenues, sin filtros: un desenfoque en movimiento se recalcula en cada
+   fotograma y la animación pasaba de 57 a 15 por segundo. */
+.ancha {
+  stroke-width: 16;
+  opacity: 0.1;
+}
+
+.halo {
+  stroke-width: 8;
+  opacity: 0.25;
+}
+
+.media {
+  stroke-width: 3.5;
+}
+
+.pagina .alma {
+  stroke: #fff;
+  stroke-width: 1.5;
+  opacity: 0.9;
+}
+
+.tubo {
+  stroke: var(--acento);
+  stroke-width: 2;
+  opacity: 0.45;
+  transition: opacity 280ms;
+}
+
+.tuboMezcla,
+.llenoFino,
+.llenoAncho {
+  opacity: 0;
+  transition: opacity 280ms;
+}
+
+.tuboMezcla {
+  stroke-width: 3;
+}
+
+.llenoFino {
+  stroke-width: 5;
+  filter: blur(2px);
+}
+
+.llenoAncho {
+  stroke-width: 11;
+  filter: blur(9px);
+}
+
+/* Con el cursor o el teclado en el vídeo, las luces se paran y se enciende todo el contorno con los dos colores. */
+.marco:hover .luz,
+.marco:has(:focus-visible) .luz {
+  opacity: 0;
+  animation-play-state: paused;
+}
+
+.marco:hover .tubo,
+.marco:has(:focus-visible) .tubo {
+  opacity: 0;
+}
+
+.marco:hover :is(.tuboMezcla, .llenoFino, .llenoAncho),
+.marco:has(:focus-visible) :is(.tuboMezcla, .llenoFino, .llenoAncho) {
+  opacity: 1;
+}
+
+/* Zentora y Nexa */
+
+.duo,
+.limites,
+.lista {
   display: grid;
   gap: 32px;
-  padding: clamp(56px, 10vh, 110px) max(16px, (100% - 70rem) / 2);
-  background: var(--solido);
-  text-align: center;
+  width: min(80rem, 100%);
+  margin: 0 auto;
+  padding: clamp(56px, 10vh, 110px) clamp(16px, 3.5vw, 56px);
 }
 
 .pareja {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
   gap: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  text-align: start;
 }
 
-.borde {
-  padding: 28px;
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
   border: 2px solid transparent;
   border-radius: 28px;
   background:
-    linear-gradient(var(--solido), var(--solido)) padding-box,
-    linear-gradient(130deg, var(--azul), transparent 45%, var(--jade)) border-box;
+    linear-gradient(var(--fondo), var(--fondo)) padding-box,
+    linear-gradient(130deg, var(--acento), transparent 45%, #4fd1b0) border-box;
 }
 
-.borde h3 {
-  margin-bottom: 10px;
-  font-size: 1.35rem;
+.tarjeta h3 {
+  font-size: 1.4rem;
 }
 
-.borde p {
-  color: var(--gris);
+.tarjeta > p {
+  max-width: 44ch;
+  margin-top: 6px;
+  color: var(--suave);
 }
 
-.cifras {
+.tarjeta small {
+  margin-top: 8px;
+  color: var(--suave);
+  font-size: 0.75rem;
+}
+
+/* En las tarjetas las luces son más suaves. */
+.neonTarjeta .luz {
+  animation-duration: 14s;
+}
+
+.neonTarjeta .segunda {
+  animation-delay: -7s;
+}
+
+.neonTarjeta .ancha {
+  stroke-width: 10;
+  opacity: 0.04;
+}
+
+.neonTarjeta .halo {
+  stroke-width: 5;
+  opacity: 0.08;
+}
+
+.neonTarjeta .media {
+  stroke-width: 2;
+  opacity: 0.45;
+}
+
+.neonTarjeta .alma {
+  stroke-width: 1;
+  opacity: 0.25;
+}
+
+.tarjeta:is(:hover, :focus-within) .ancha {
+  opacity: 0.12;
+}
+
+.tarjeta:is(:hover, :focus-within) .halo {
+  opacity: 0.22;
+}
+
+.tarjeta:is(:hover, :focus-within) .media {
+  opacity: 0.85;
+}
+
+.tarjeta:is(:hover, :focus-within) .alma {
+  opacity: 0.75;
+}
+
+.escena {
+  flex: 1;
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--superficie-1);
+}
+
+.escena svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.escena ol {
   display: grid;
-  gap: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-}
-
-/* Neumorfismo: la pieza sale del mismo color que el fondo, con luz arriba y sombra abajo. */
-.relieve {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
   gap: 4px;
-  padding: 26px 20px;
-  border-radius: 28px;
-  background: var(--solido);
-  box-shadow:
-    -8px -8px 18px rgb(255 255 255 / 0.055),
-    10px 10px 22px rgb(0 0 0 / 0.55);
-}
-
-.relieve dt {
-  color: var(--gris);
+  margin: 10px 0 0;
+  padding: 0;
   font-size: 0.9rem;
-  text-wrap: balance;
+  list-style: none;
 }
 
-.relieve dd {
-  color: var(--azul);
-  font-size: 3rem;
-  font-weight: 800;
-  line-height: 1;
+.paso {
+  display: flex;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 8px;
 }
 
-.cierre {
+.paso b {
+  color: var(--acento);
+}
+
+.sube {
+  fill: var(--superficie-1);
+  stroke: var(--sube);
+  stroke-width: 1.5;
+}
+
+.cae {
+  fill: var(--baja);
+  stroke: var(--baja);
+  stroke-width: 1.5;
+}
+
+.zona {
+  fill: var(--zona);
+  font-size: 11px;
+}
+
+.zona rect {
+  opacity: 0.18;
+}
+
+.stop {
+  stroke: var(--baja);
+  stroke-dasharray: 6 5;
+}
+
+.rotulo {
+  fill: var(--baja);
+  font-size: 12px;
+}
+
+.precio {
+  fill: none;
+  stroke: var(--suave);
+  stroke-width: 2;
+}
+
+.tendencia {
+  stroke: var(--acento);
+  stroke-width: 2.5;
+}
+
+.marca {
+  fill: var(--acento);
+  opacity: 0.2;
+}
+
+.punto {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 2;
+}
+
+/* Lo que no hace */
+
+.limites ul {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 16px 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.limites li {
+  display: flex;
+  gap: 12px;
+  font-size: 1.1rem;
+}
+
+.limites svg {
+  flex: none;
+  color: var(--acento);
+}
+
+/* Lista de espera */
+
+.lista {
   justify-items: center;
-  gap: 40px;
-  padding: clamp(64px, 14vh, 140px) 16px 40px;
+  gap: 16px;
+  max-width: 36rem;
   text-align: center;
 }
 
-.cierre .cristal {
-  justify-items: center;
-  width: min(40rem, 100%);
+.lista > p {
+  color: var(--suave);
 }
 
-.pagina .cierre a.accion {
-  display: inline-flex;
+.lista form {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  margin-top: 8px;
+  text-align: start;
+}
+
+.campo {
+  display: grid;
+  gap: 6px;
+}
+
+.campo label {
+  font-weight: 600;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--superficie-3);
+  border-radius: 8px;
+  background: var(--superficie-1);
+  font-size: 1rem;
+}
+
+.campo input[aria-invalid] {
+  border-color: var(--baja);
+}
+
+.campo span,
+.pagina .fallo {
+  color: var(--baja);
+  font-size: 0.875rem;
+}
+
+.pagina .fallo:empty {
+  display: none;
+}
+
+.trampa {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pagina .hecho {
+  display: flex;
   align-items: center;
-  min-height: 52px;
-  text-decoration: none;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--jade);
+  border-radius: 10px;
+  color: var(--texto);
+  text-align: start;
 }
 
-.cierre footer {
-  color: var(--gris);
+.hecho svg {
+  flex: none;
+  color: var(--jade);
+}
+
+.uso {
+  font-size: 0.85rem;
+}
+
+.lista footer {
+  margin-top: 48px;
+  color: var(--suave);
   font-size: 0.85rem;
 }
 
 .pagina :focus-visible {
-  outline: 2px solid var(--azul);
+  outline: 2px solid var(--acento);
   outline-offset: 3px;
 }
 
-@media (min-width: 64rem) {
-  .capitulo {
-    align-items: center;
-    width: min(24rem, 32%);
-    padding-bottom: 0;
+/* Móvil y tableta en vertical: el vídeo a todo el ancho. */
+@media (orientation: portrait) {
+  .marco {
+    width: min(100%, 52rem);
   }
 
-  .escenario[data-sitio="lado"] {
-    top: 50%;
-    inset-inline: auto max(16px, (100vw - 78rem) / 2 + 16px);
-    width: min(50rem, 62vw);
-    padding: 0;
-    background: none;
-    translate: 0 -50%;
+  .bajo {
+    flex-direction: column;
   }
 }
 
 @media (max-width: 30rem) {
-  .barra > a:not(.entrar) {
-    display: none;
+  .tiempo {
+    visibility: hidden;
   }
 
-  .tiempo {
-    display: none;
+  .mandos {
+    padding: 8px 4px 0;
+  }
+
+  .pagina .globo {
+    bottom: 60px;
+    left: 8px;
   }
 }
 
-/* Con poca altura, el vídeo acoplado taparía la lectura: se queda en la portada. */
-@media (max-height: 34rem) {
-  .escenario[data-sitio="lado"] {
-    position: static;
-    translate: none;
+/* Con muy poca altura (móvil apaisado, zoom alto) se aprieta todo. */
+@media (max-height: 34rem) and (orientation: landscape) {
+  .barra {
+    min-height: 48px;
+  }
+
+  .centro {
+    gap: 8px;
+  }
+
+  .centro h1 {
+    font-size: 1.4rem;
+  }
+
+  .marco {
+    width: min(100%, max(20rem, (100dvh - 200px) * 16 / 9));
+  }
+}
+
+.gira {
+  animation: giro 900ms linear infinite;
+}
+
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vuelta {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes surge {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Las escenas de las tarjetas: entran, se quedan y vuelven a empezar. Sin movimiento, se ven completas. */
+@media (prefers-reduced-motion: no-preference) {
+  .entra {
+    animation: entrar 11s ease-out infinite both;
+  }
+
+  .extiende {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: extender 11s ease-out infinite both;
+  }
+
+  .paso {
+    animation: encender 11s ease-out infinite both;
+  }
+}
+
+@keyframes entrar {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  6%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes extender {
+  0% {
+    transform: scaleX(0);
+  }
+  12%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes encender {
+  0% {
+    opacity: 0.35;
+    background: transparent;
+  }
+  6%,
+  90% {
+    opacity: 1;
+    background: #1f222b;
+  }
+  97%,
+  100% {
+    opacity: 0.35;
+    background: transparent;
   }
 }
 
@@ -548,70 +908,18 @@
   .pagina {
     scroll-behavior: auto;
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  .escenario[data-sitio="lado"],
-  .escenario[data-sitio="esquina"] {
-    animation: acoplar 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  .pagina *,
+  .pagina *::before {
+    animation: none !important;
+    transition: none !important;
   }
 
-  @supports (animation-timeline: view()) {
-    .avance {
-      animation: llenar linear both;
-      animation-timeline: --pagina;
-    }
-
-    .aurora {
-      animation: derivar linear both;
-      animation-timeline: --pagina;
-    }
-
-    /* La portada llega inclinada y se endereza al bajar un poco. */
-    .escenario[data-sitio="portada"] {
-      animation: enderezar linear both;
-      animation-timeline: --pagina;
-      animation-range: 0 320px;
-    }
-
-    .cristal,
-    .borde,
-    .relieve {
-      animation: aparecer linear both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 70%;
-    }
+  .luz {
+    display: none;
   }
-}
 
-@keyframes llenar {
-  to {
-    scale: 1 1;
-  }
-}
-
-@keyframes derivar {
-  to {
-    transform: translate3d(-6%, -12%, 0) rotate(8deg);
-  }
-}
-
-@keyframes enderezar {
-  from {
-    transform: perspective(1400px) rotateX(16deg) scale(0.94);
-  }
-}
-
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    transform: translateY(48px) scale(0.96);
-  }
-}
-
-@keyframes acoplar {
-  from {
-    opacity: 0;
-    scale: 0.9;
+  .tubo {
+    opacity: 0.8;
   }
 }

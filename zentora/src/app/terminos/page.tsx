@@ -42,6 +42,7 @@ export default function Terminos() {
 
         <h2>Qué se guarda</h2>
         <ul>
+          <li>Si te apuntas a la lista de espera, tu nombre y tu correo, solo para revisar tu solicitud y responderte.</li>
           <li>Tu nombre y tu correo, para identificar la cuenta, y tu foto de perfil si pones una.</li>
           <li>Tus preguntas a Nexa, sus respuestas y las operaciones que decidas apuntar. No se guarda tu saldo.</li>
           <li>En tu navegador: una cookie de sesión, tus dibujos, tus ajustes y los últimos precios vistos.</li>

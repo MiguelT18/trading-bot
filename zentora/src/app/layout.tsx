@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import "@fontsource-variable/figtree/wght.css"; // Va dentro de la app: no se pide a Google.
 import "./globals.css";
+import { PREVIA } from "@/lib/puerta";
 
 export const metadata: Metadata = {
   title: "Zentora",
@@ -30,6 +31,7 @@ export default function Disposicion({ children }: { children: ReactNode }) {
     <html lang="es" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: TEMA }} />
+        <script dangerouslySetInnerHTML={{ __html: PREVIA }} />
       </head>
       <body>{children}</body>
     </html>

@@ -23,9 +23,11 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   pedir una cuenta y página `/terminos` (borrador sin revisión legal). Probada con sesión simulada, sin teléfono real. Corregido: un estilo de las tarjetas le
   encogía la letra y a 360 px el formulario se salía de su caja.
 - **Rutas (DEC-082, sin revisar):** `/` presentación, `/auth` acceso y `/app` la app; `/inicio` ya no existe.
-- **Presentación en `/` (DEC-077, sin revisar):** vídeo de 67 s (`zentora/public/vsl/`, provisional) que acompaña la
-  lectura, enlazado desde el acceso. Probada en un navegador sin pantalla; falta teléfono real y oír la voz. La app solo
-  atiende en este equipo, así que todavía no se puede enseñar a otros por internet.
+- **Presentación en `/` (E7.46, DEC-083, en revisión):** primera pantalla con el vídeo en un reproductor propio; el
+  desplazamiento se bloquea hasta verlo o saltarlo («Saltar», a partir de la mitad) y se suelta solo si falla o no
+  avanza en 8 s. Neón en los bordes, red de puntos de fondo, tarjetas animadas y lista de espera. El vídeo es el
+  anterior (67 s): Miguel hará otro aparte. Probada en Edge sin pantalla; falta teléfono real. La app solo atiende en
+  este equipo: hasta publicarla (E7.43) la lista no recibe a nadie de fuera.
 - **Logotipo (DEC-080, E7.38):** en revisión. `Logo.tsx` en la cabecera, el acceso y la presentación, e iconos de pestaña y de
   móvil; sin teléfono real. [Cómo usarlo](17-rediseno-zentora.md#logotipo-dec-080). Es el «C · Relevo» del ZIP de Miguel adaptado a los
   colores de la app, con el trazo algo retocado: no es una copia exacta.
