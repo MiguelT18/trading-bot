@@ -80,7 +80,7 @@ La barra de controles va **debajo del gráfico**, donde alcanza el pulgar, y sus
 ### Mosaico (DEC-073)
 Desde 1024 px, cuatro piezas separadas: arriba, a todo lo ancho, la barra del usuario («En vivo», tema y menú de la
 cuenta: mi perfil, ajustes, tema y cerrar sesión); debajo, a la izquierda, los controles del gráfico (mercado,
-temporalidad, «Dibujar» y «Capas», solo con icono hasta 1280 px) y el gráfico; a la derecha, el panel de siempre.
+temporalidad y «Dibujar», solo con icono hasta 1280 px) y el gráfico; a la derecha, el panel de siempre.
 «Mi perfil» abre una ventana (hoja inferior por debajo de 1024 px) y «Ajustes», su pestaña del panel; el panel no tiene pestaña de perfil. Por debajo de 1024 px no hay barra aparte: el icono de la cuenta va
 con los controles, para no quitar alto al gráfico.
 
@@ -104,10 +104,11 @@ Un botón «i» junto a lo que necesita explicación (en la ficha: ganancia por 
 al pasar el ratón, al enfocar con el teclado y al tocar; se cierra con Escape o fuera. Dice qué es y cómo afecta a la
 operación, con sus cifras.
 
-### Capas
-Dos grupos. «En el gráfico»: una fila por capa con icono, muestra de su trazo, nombre corto e interruptor, y «Ocultar
-todas» o «Mostrar todas»; las zonas llevan a la vista «No son entradas». «Tendencia»: una fila por temporalidad. Las
-explicaciones largas están en la ayuda de cada capa y del grupo.
+### Capas del gráfico
+No tienen botón en la barra (petición de Miguel, 2026-12-24): van en «Ajustes», en «En el gráfico», con una tarjeta
+por capa (icono, muestra de su trazo y nombre) y «Ocultar todas» o «Mostrar todas»; las zonas llevan a la vista «No son
+entradas» y la explicación larga está en la ayuda de cada una. La tendencia se lee sobre el gráfico desde 1024 px; por
+debajo ya no se muestra.
 
 ### Quitar una operación
 Un diálogo propio dice qué operación se quita, con «Cancelar» (con el foco) y «Quitar», y la casilla «No volver a
@@ -128,7 +129,7 @@ el gráfico se desplaza hasta ello y vuelve después, igual al avanzar que al re
 para señalarlos. Los dibujos siguen al cambiar de temporalidad, con el aviso de en cuál se calcularon. «Copiar a mis dibujos» convierte en tuyos las líneas, zonas y tendencias del paso.
 
 En la cabecera del chat, «Limpiar dibujos» quita los de Nexa y los del trader en ese mercado, y el mismo botón los
-devuelve. Las zonas y barridas automáticas no: se ocultan en «Capas».
+devuelve. Las zonas y barridas automáticas no: se ocultan en «Ajustes».
 
 ### Lo que se recuerda
 En el navegador quedan el mercado, la pregunta antes de quitar, la temporalidad, la pestaña elegida, las capas, el panel plegado y su ancho, el modelo

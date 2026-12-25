@@ -1,6 +1,6 @@
 "use client";
 
-// Lo que abren «Dibujar» y «Capas»: un panel junto al botón en amplia y una hoja inferior en compacta (E7.33).
+// Lo que abre «Dibujar»: un panel junto al botón en amplia y una hoja inferior en compacta (E7.33).
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, Dialog, Modal, ModalOverlay, Popover } from "react-aria-components";

@@ -134,7 +134,9 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
   abierto al cambiarlo. Visto en Edge sin pantalla a 1440 px.
 - **Aspecto del gráfico (E7.35, DEC-079, en revisión):** botón para elegir velas, velas rellenas, barras, línea o área;
   se recuerda en este navegador. Visto en Edge sin pantalla a 360 y 1440 px; sin teléfono real.
-- **«Dibujar» y «Capas» (E7.33, en revisión):** tarjetas en columnas iguales, en hoja inferior por debajo de 1024 px.
+- **«Dibujar» (E7.33, en revisión):** tarjetas en columnas iguales, en hoja inferior por debajo de 1024 px.
+- **Capas en «Ajustes» (E7.47, pedido de Miguel, en revisión):** ya no hay botón «Capas» ni lista de tendencias; por
+  debajo de 1024 px la tendencia no se ve. Visto en Edge sin pantalla a 360 y 1440 px, en los dos temas; sin teléfono real.
 - **Ayudas (E7.32, en revisión):** se abren por encima de todo y ninguna caja las recorta.
 - **Gráfico (DEC-069):** sin motor propio, sobre Lightweight Charts. Los indicadores (E7.17) quedan para después.
   Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).

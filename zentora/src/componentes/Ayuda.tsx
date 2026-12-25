@@ -54,7 +54,7 @@ export default function Ayuda({ nombre, children }: { nombre: string; children: 
     const fuera = (e: Event) => !caja.current!.contains(e.target as Node) && cerrar();
     const escape = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      e.stopPropagation(); // Dentro de «Capas», Escape cierra primero la ayuda.
+      e.stopPropagation(); // Dentro de un emergente, Escape cierra primero la ayuda.
       cerrar();
     };
     document.addEventListener("pointerdown", fuera, true);

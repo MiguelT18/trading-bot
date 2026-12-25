@@ -810,7 +810,7 @@ button {
   width: 20rem;
 }
 
-/* «Dibujar» y «Capas» (E7.33): secciones separadas por aire, sin líneas, y tarjetas en columnas iguales. */
+/* «Dibujar» (E7.33): secciones separadas por aire, sin líneas, y tarjetas en columnas iguales. */
 .emergente {
   display: grid;
   gap: var(--e6);
@@ -996,23 +996,6 @@ button {
 .muestra.de-zona {
   height: 0;
   border-block-start: 2px dotted var(--zona);
-}
-
-.tendencias li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0 var(--e2);
-  min-height: var(--toque);
-  padding: var(--e2) var(--e3);
-  border-radius: var(--radio-panel);
-  background: var(--superficie-3);
-}
-
-.tendencias small {
-  grid-column: 2;
-  color: var(--suave);
-  font-size: var(--t12);
 }
 
 .interruptor {
@@ -2181,20 +2164,8 @@ button {
   }
 }
 
-/* Con la cuenta en la barra, en un teléfono no cabe el texto de «Capas». */
-@media (max-width: 26rem) {
-  .barra .texto-capas {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
 /* Amplia pero justa: junto al panel, los controles del gráfico caben en una fila con los botones solo con icono. */
 @media (min-width: 64rem) and (max-width: 80rem) and (min-height: 31.25rem) {
-  .barra .texto-capas,
   .barra .texto-dibujar,
   .barra .texto-aspecto {
     position: absolute;
@@ -2234,14 +2205,6 @@ button {
   .barra .control {
     min-width: var(--toque);
     padding-inline: var(--e2);
-  }
-
-  .barra .texto-capas {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   .pestana span {
@@ -2418,7 +2381,6 @@ button {
     background: var(--superficie-3);
   }
 
-  .barra .texto-capas,
   .barra .texto-dibujar,
   .barra .texto-aspecto {
     position: absolute;

@@ -10,7 +10,7 @@ import { useCuenta } from "@/componentes/Acceso";
 import Ajustes, { AUTOMATICO } from "@/componentes/Ajustes";
 import Apuntar from "@/componentes/Apuntar";
 import BotonAspecto from "@/componentes/Aspecto";
-import { BotonCapas, useAnalisis } from "@/componentes/Analisis";
+import { useAnalisis } from "@/componentes/Analisis";
 import Barridas from "@/componentes/Barridas";
 import Chat from "@/componentes/Chat";
 import { BarraDibujo, BotonDibujar, useDibujos } from "@/componentes/Dibujar";
@@ -369,7 +369,6 @@ export default function Grafico() {
           <span className="hueco" />
           <BotonAspecto valor={aspecto} alElegir={setAspecto} />
           <BotonDibujar dibujos={dibujos} decimales={mercado?.decimales ?? 2} />
-          <BotonCapas {...analisis} />
         </div>
 
         <Panel
@@ -420,6 +419,8 @@ export default function Grafico() {
                 modelo={modelo}
                 confirmar={confirmar}
                 alConfirmar={setConfirmar}
+                capas={analisis.capas}
+                setCapas={analisis.setCapas}
                 alElegir={(nuevo) => {
                   setModelo(nuevo);
                   localStorage.setItem("zentora-modelo", nuevo);

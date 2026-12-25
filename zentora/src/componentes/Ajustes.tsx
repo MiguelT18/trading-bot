@@ -1,15 +1,17 @@
 "use client";
 
-// Ajustes: el riesgo que asume Nexa, confirmar al quitar y el modelo del chat (E7.4-b, por defecto «Automático»).
+// Ajustes: el riesgo que asume Nexa, las capas del gráfico, confirmar al quitar y el modelo del chat (E7.4-b, por defecto «Automático»).
 import { Bot, LogOut, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button, Switch } from "react-aria-components";
 
 import { useCuenta } from "@/componentes/Acceso";
 import AjusteRiesgo from "@/componentes/AjusteRiesgo";
+import { AjusteCapas } from "@/componentes/Analisis";
 import Ayuda from "@/componentes/Ayuda";
 import Selector from "@/componentes/Selector";
 import { useAmplia } from "@/lib/disposicion";
+import type { Capas } from "@/lib/api";
 import { ponerTema, useTema } from "@/lib/tema";
 
 export const AUTOMATICO = "";
@@ -21,12 +23,16 @@ export default function Ajustes({
   alElegir,
   confirmar,
   alConfirmar,
+  capas,
+  setCapas,
 }: {
   modelos: string[];
   modelo: string;
   alElegir: (modelo: string) => void;
   confirmar: boolean;
   alConfirmar: (confirmar: boolean) => void;
+  capas: Capas;
+  setCapas: (capas: Capas) => void;
 }) {
   const amplia = useAmplia();
   const cuenta = useCuenta();
@@ -58,6 +64,9 @@ export default function Ajustes({
       )}
       <section className="grupo" aria-label="Riesgo que asume Nexa">
         <AjusteRiesgo />
+      </section>
+      <section className="grupo" aria-label="Capas del gráfico">
+        <AjusteCapas capas={capas} setCapas={setCapas} />
       </section>
       <section className="grupo" aria-label="Otros ajustes">
         <Switch className="interruptor" isSelected={confirmar} onChange={alConfirmar}>

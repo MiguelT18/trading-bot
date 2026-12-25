@@ -139,6 +139,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.44 | **Explicar velas elegidas:** pulsar una vela o seleccionar un tramo y que Nexa lo explique con los datos de esas velas. Mejora sin empezar; no bloquea E7.5 | La explicación usa las velas elegidas y no inventa precios |
 | E7.45 | **Prueba del acceso con cuentas reales (Miguel):** obligatoria antes de E7.43 | Políticas iguales a las migraciones y ninguna cuenta ve lo de otra |
 | E7.46 | **Rediseño de la presentación (`/`):** primera pantalla con un vídeo que se reproduce solo (scroll bloqueado hasta que acaba o se salta, sin poder atrapar a nadie), tarjetas de Zentora y Nexa animadas, sin cifras y con la lista de espera (E7.9). Oscura, un solo acento. Primero una propuesta que aprueba Miguel | Propuesta aprobada; desbloqueo y formulario con pruebas; vista de 390 a 1920 px y con zoom; revisor |
+| E7.47 | **Capas en «Ajustes»:** las zonas y las barridas se muestran u ocultan desde ahí; se quita el botón «Capas» | La barra no lo lleva y los avisos de las zonas siguen a la vista |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de
