@@ -71,7 +71,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
-| E7.46 y E7.9 · Presentación nueva y lista de espera (DEC-083) | Pedido de Miguel (2026-12-24), maqueta aprobada. Commits `feat(api): guardar solicitudes…` y `feat(zentora): rediseñar la presentación…`. Devuelta una vez (2026-12-24); arreglos en `fix(zentora): corregir lo que halló la revisión…` | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; abrir `/` en una pestaña nueva; apuntarse (con la API reiniciada) y ver la fila en `solicitudes` |
+| E7.9 · Lista de espera | Código aprobado en la segunda revisión (2026-12-24). Falta su entregable: una solicitud real en Supabase | Reiniciar la API, apuntarse en `/` y ver la fila en `solicitudes` |
 | E7.53 · Mano al arrastrar el gráfico | Pedido de Miguel (2026-12-24). Commit `feat(zentora): mostrar la mano al arrastrar el gráfico` | Pasar el ratón por las velas y arrastrar; acercarse a Stop y a un dibujo |
 | E7.52 · Activo sobre el gráfico | Pedido de Miguel (2026-12-24): mercado y temporalidad arriba a la izquierda, junto a la tendencia (desde 1024 px). Commit `feat(zentora): mostrar el activo sobre el gráfico` | Cambiar de mercado y de temporalidad: el rótulo cambia |
 | E7.51 · Nexa cambia la temporalidad | Pedido de Miguel (2026-12-24): el gráfico pasa solo a la temporalidad que nombra el paso; si compara dos en el mismo, no cambia. Commit `feat(zentora): seguir la temporalidad que nombra Nexa` | Preguntar por la tendencia y recorrer los pasos: el gráfico cambia; cambiar a mano no se deshace |
@@ -111,6 +111,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## Hecho
 | Tarea | Fecha | Revisada por |
 |---|---|---|
+| E7.46 · Rediseño de la presentación (DEC-083) | Aprobada en la segunda revisión (2026-12-24) |  |
 | E7.5 · Preguntar a Nexa sobre el gráfico | 2026-12-24 | Revisor (agente), dentro de E7.24 y E7.39: se pregunta y Nexa responde marcando en el gráfico. **No cubre** una vela, hora, patrón o tramo concreto ni la parte visible (E7.44). Sin probar con un modelo real |
 | E7.39 · Historial del chat, acciones en los mensajes y tono | 2026-12-24 | Revisor (agente). Devuelta una vez (tres fallos) y **aprobada** con `c1e8ca6`. pytest 699, ruff, contexto, `npm test` (71) y `typecheck` ok; probado en navegador con servicios simulados. Sin teléfono real ni Safari. Detalles en E7.24-a |
 | E7.15, E7.16 y E7.18 · Capa propia, herramientas de dibujo y Nexa comentando dibujos | 2026-12-24 | Revisor (agente). Devueltas una vez y **aprobadas** con `56f255e`. Ratón y dedo emulado; sin teléfono real. Detalles en E7.24-a |
