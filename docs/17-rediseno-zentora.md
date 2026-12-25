@@ -191,6 +191,19 @@ dibuja otro ni se escribe «Zentora» como texto donde va la marca. Los archivos
 En móvil, la pantalla principal no enseña la marca: su título está oculto para que los controles quepan en una fila.
 La presentación (`/`) es oscura en los dos temas y por eso le da al logotipo su azul claro.
 
+### Presentación (DEC-083)
+Ruta `/`, siempre oscura. Cuatro partes: portada, «Zentora y Nexa», «Lo que no hace» y la lista de espera. Sin cifras.
+
+- **Portada:** titular arriba, vídeo en el centro y debajo la frase y el botón. Cabe entera en la primera pantalla.
+- **Desbloqueo:** la primera vez no se desplaza hasta que el vídeo termina o se salta («Saltar», al pasar de la mitad).
+  Se suelta solo si falla, no puede arrancar o no avanza en 8 s. No bloquea con menos movimiento, al entrar con ancla ni
+  si ya se vio en la sesión (solo cuenta verlo o saltarlo). El botón «Unirme a la lista de espera» también desbloquea.
+- **Reproductor propio:** pausa, saltar, sonido (empieza mudo), subtítulos y pantalla completa.
+- **Neón:** dos luces (lavanda y verde) recorren el borde del vídeo (16 s) y, más suaves, los de las tarjetas (14 s).
+  Con el cursor o el teclado en el vídeo se paran y se enciende todo el contorno. Sin filtros en movimiento, por coste.
+- **Fondo:** red de puntos unidos, en un lienzo, a 30 fotogramas por segundo; quieta con menos movimiento.
+- **Lista de espera:** nombre y correo; un repetido ve el mismo aviso que uno nuevo.
+
 ## Base de componentes
 **[React Aria Components](https://react-spectrum.adobe.com/react-aria/)** (Adobe, Apache 2.0, versión 1.23.0,
 compatible con React 19). Frente a Radix (MIT), trae además selector con búsqueda y campo numérico que entiende la

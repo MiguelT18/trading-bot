@@ -67,11 +67,11 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 | Tarea | Desde | Agente |
 |---|---|---|
 | E7.14 · Rediseño de la interfaz ([propuesta](17-rediseno-zentora.md): pantalla principal aprobada; chat hecho, espera a Miguel) | 2026-12-22 | Claude |
-| E7.46 · Rediseño de la presentación, con la lista de espera de E7.9 (propuesta en espera de Miguel) | 2026-12-24 | Claude |
 
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.46 y E7.9 · Presentación nueva y lista de espera (DEC-083) | Pedido de Miguel (2026-12-24), maqueta aprobada. Commits `feat(api): guardar solicitudes…` y `feat(zentora): rediseñar la presentación…` | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; abrir `/` en una pestaña nueva; apuntarse (con la API reiniciada) y ver la fila en `solicitudes` |
 | E7.53 · Mano al arrastrar el gráfico | Pedido de Miguel (2026-12-24). Commit `feat(zentora): mostrar la mano al arrastrar el gráfico` | Pasar el ratón por las velas y arrastrar; acercarse a Stop y a un dibujo |
 | E7.52 · Activo sobre el gráfico | Pedido de Miguel (2026-12-24): mercado y temporalidad arriba a la izquierda, junto a la tendencia (desde 1024 px). Commit `feat(zentora): mostrar el activo sobre el gráfico` | Cambiar de mercado y de temporalidad: el rótulo cambia |
 | E7.51 · Nexa cambia la temporalidad | Pedido de Miguel (2026-12-24): el gráfico pasa solo a la temporalidad que nombra el paso; si compara dos en el mismo, no cambia. Commit `feat(zentora): seguir la temporalidad que nombra Nexa` | Preguntar por la tendencia y recorrer los pasos: el gráfico cambia; cambiar a mano no se deshace |
