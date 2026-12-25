@@ -7,19 +7,31 @@ from nexa.chat.cifras import CIFRA, MILES, nombrados
 from nexa.chat.contexto import ETIQUETAS
 
 TIPOS = ("linea", "zona", "tendencia", "flecha", "velas", "barrida", "rango", "riesgo", "texto")
-MAXIMO_PASOS = 5
+MAXIMO_PASOS = 8  # Del modelo; se le piden 5, y lo que sobre de ahí no se pierde.
 MAXIMO_DIBUJOS = 6  # Por paso.
-MAXIMO_TEXTO = 600
+MAXIMO_TEXTO = 500  # Lo que pase de aquí sigue en otro paso: nunca se corta.
 MAXIMO_ETIQUETA = 30
-MAXIMO_SIN_FORMATO = 2000
+FIN_DE_FRASE = re.compile(r"(?<!EE\.)(?<=[.!?:;])\s+")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 VALLA = re.compile(r"^\s*```[a-zA-Z]*\s*|\s*```\s*$")
 TEMPORALIDAD = re.compile(r"\b(?:1|5|15|30)[mM]\b|\b[14][hHdD]\b")  # «Máximo de 1H» no es un precio.
 
 
-def _limpio(valor, maximo: int) -> str:
-    texto = CONTROL.sub("", valor).strip() if isinstance(valor, str) else ""
-    return texto if len(texto) <= maximo else texto[: maximo - 1].rstrip() + "…"
+def _limpio(valor) -> str:
+    return CONTROL.sub("", valor).strip() if isinstance(valor, str) else ""
+
+
+def _partir(texto: str) -> list[str]:
+    """El texto entero en trozos que caben en un paso, separados por frases; si una no cabe, por palabras."""
+    trozos = []
+    while len(texto) > MAXIMO_TEXTO:
+        ventana = texto[: MAXIMO_TEXTO + 1]
+        cortes = [m.start() for m in FIN_DE_FRASE.finditer(ventana)]
+        corte = cortes[-1] if cortes else ventana.rfind(" ")
+        corte = corte if corte > 0 else MAXIMO_TEXTO
+        trozos.append(texto[:corte].rstrip())
+        texto = texto[corte:].lstrip()
+    return [*trozos, texto]
 
 
 def _objeto(texto: str):
@@ -86,7 +98,9 @@ def _trazado(tipo: str, crudo: dict, citables: dict[str, dict], decimales: int) 
 
 def _etiqueta(escrita, citables: dict[str, dict], decimales: int) -> str:
     """La etiqueta se pinta en el gráfico: nada si nombra un id o una cifra que no es un precio calculado."""
-    texto = _limpio(escrita, MAXIMO_ETIQUETA)
+    texto = _limpio(escrita)
+    if len(texto) > MAXIMO_ETIQUETA:  # En el gráfico no hay sitio para más.
+        texto = texto[: MAXIMO_ETIQUETA - 1].rstrip() + "…"
     if "_" in texto:
         return ""
     calculados = {
@@ -206,7 +220,7 @@ def interpretar(texto: str, citables: dict[str, dict], decimales: int) -> dict:
     pasos = []
     crudos = objeto.get("pasos") if isinstance(objeto, dict) else None
     for crudo in crudos[:MAXIMO_PASOS] if isinstance(crudos, list) else []:
-        escrito = _limpio(crudo.get("texto"), MAXIMO_TEXTO) if isinstance(crudo, dict) else ""
+        escrito = _limpio(crudo.get("texto")) if isinstance(crudo, dict) else ""
         if not escrito:
             continue
         dibujos = crudo.get("dibujos")
@@ -215,8 +229,9 @@ def interpretar(texto: str, citables: dict[str, dict], decimales: int) -> dict:
         hechos = [d for d in validos if d] or _de_los_precios(escrito, citables, decimales, ultimo)
         if all(d["tipo"] == "texto" for d in hechos):  # Una nota suelta no señala de qué habla el paso.
             hechos = (_de_las_palabras(escrito, citables, decimales, ultimo) + hechos)[:MAXIMO_DIBUJOS]
-        pasos.append({"texto": _sin_ids(escrito, citables, decimales), "dibujos": hechos})
+        # Los trozos de un paso largo comparten sus dibujos: siguen en pantalla mientras se lee.
+        pasos += [{"texto": t, "dibujos": hechos} for t in _partir(_sin_ids(escrito, citables, decimales))]
     if pasos:
         return {"formato": "json", "pasos": pasos}
-    escrito = _limpio(VALLA.sub("", texto), MAXIMO_SIN_FORMATO) or "No pude leer la respuesta del modelo."
-    return {"formato": "texto", "pasos": [{"texto": escrito, "dibujos": []}]}
+    escrito = _limpio(VALLA.sub("", texto)) or "No pude leer la respuesta del modelo."
+    return {"formato": "texto", "pasos": [{"texto": t, "dibujos": []} for t in _partir(escrito)]}

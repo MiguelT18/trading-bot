@@ -69,6 +69,18 @@ def test_pone_limites_a_los_pasos_a_los_dibujos_y_a_los_textos():
     assert len(largo["texto"]) == respuesta.MAXIMO_TEXTO and len(largo["dibujos"][0]["etiqueta"]) == respuesta.MAXIMO_ETIQUETA
 
 
+def test_un_texto_largo_se_reparte_en_pasos_sin_cortar_nada():
+    frases = [f"La frase {n} habla de EE. UU. y del precio 49.945,69 sin acabarse antes." for n in range(20)]
+    texto = " ".join(frases)
+    resultado = interpretar({"pasos": [{"texto": texto, "dibujos": [{"tipo": "linea", "nivel": "stop"}]}]})
+    pasos = resultado["pasos"]
+    assert len(pasos) > 1 and " ".join(p["texto"] for p in pasos) == texto
+    assert all(len(p["texto"]) <= respuesta.MAXIMO_TEXTO and p["texto"].endswith("antes.") for p in pasos)
+    assert all(p["dibujos"] == pasos[0]["dibujos"] for p in pasos)
+    suelto = interpretar(texto)  # Sin JSON también llega entero.
+    assert suelto["formato"] == "texto" and " ".join(p["texto"] for p in suelto["pasos"]) == texto
+
+
 def test_salta_los_pasos_sin_texto_y_ignora_lo_que_rodea_al_json():
     resultado = interpretar('Claro:\n{"pasos": [{"texto": ""}, 5, {"texto": "Vale."}]}\nEspero que sirva.')
     assert resultado["formato"] == "json" and [p["texto"] for p in resultado["pasos"]] == ["Vale."]

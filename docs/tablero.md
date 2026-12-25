@@ -72,6 +72,7 @@ trabajo](10-proceso-de-trabajo.md). Cada tarea aparece en **una sola** columna.
 ## En revisión
 | Tarea | Resumen y commits | Cómo comprobarlo |
 |---|---|---|
+| E7.49 · Respuestas breves y enteras | Pedido de Miguel (2026-12-24): se quita el corte a 600 caracteres; lo largo sigue en otro paso. Commit `fix(ia): no cortar las respuestas de Nexa` | Con la API reiniciada, pedir un análisis y un plan: se leen enteros y sin relleno |
 | E7.48 · Ayudas solo encima del icono | Pedido de Miguel (2026-12-24): con ratón, el botón «i» pasa de 44 a 24 px sin mover el icono. Commit `fix(zentora): abrir las ayudas solo encima del icono` | En «Ajustes», acercar el ratón a una «i» sin tocarla: no se abre |
 | E7.47 · Capas en «Ajustes» | Pedido de Miguel (2026-12-24): sin botón «Capas»; zonas y barridas en «Ajustes». La lista de tendencias desaparece. Commit `feat(zentora): pasar las capas del gráfico a «Ajustes»` | En `zentora/`, `npm test`, `typecheck` y `build`; ocultar y mostrar las capas en «Ajustes» a 360 y 1440 px |
 | E7.11 · Sintéticos en Zentora | DEC-065 y DEC-075, pedida por Miguel (2026-12-23). 45 índices con velas, ficha, dibujos y chat; la ventana de mercados con pestañas. Commits `feat(api)` y `feat(zentora)` | `python -m pytest`; en `zentora/`, `npm test`, `typecheck` y `build`; abrir «Boom 500» y «Step 100» |

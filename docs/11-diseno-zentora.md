@@ -90,7 +90,8 @@ Explica lo que se ve en el gráfico (E4.2 sigue sin hacer: no da señales de ent
 - **Qué contesta** (`nexa/chat/respuesta.py`): un JSON con pasos (`texto` y `dibujos`), hasta 5 pasos y 6 dibujos por
   paso. Tipos: `zona`, `linea`, `tendencia`, `flecha`, `velas`, `barrida`, `rango`, `riesgo` y `texto`. Un dibujo cita
   niveles por su id (o por un precio que coincide con uno) y **los precios y las horas los pone el programa**; lo que no
-  existe o no encaja con el tipo se descarta. Si un paso llega sin dibujos, se marcan los niveles cuyo precio nombra el
+  existe o no encaja con el tipo se descarta. Se le piden respuestas breves; un texto de más de 500 caracteres no se corta:
+  sigue en otro paso, separado por frases y con los mismos dibujos. Si un paso llega sin dibujos, se marcan los niveles cuyo precio nombra el
   texto y, si no nombra ninguno, lo que menciona (tendencia, zonas, barridas u operación). Si el JSON no vale, se muestra solo el texto.
 - **Qué puede señalar además** (`nexa/analisis/dibujos.py`): el ancho de cada zona (el margen con el que se juntan los
   giros), las líneas de tendencia (desde el máximo y el mínimo de las últimas 96 velas hasta el giro posterior que deja a

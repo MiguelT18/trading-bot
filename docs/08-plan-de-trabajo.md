@@ -141,6 +141,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.46 | **Rediseño de la presentación (`/`):** primera pantalla con un vídeo que se reproduce solo (scroll bloqueado hasta que acaba o se salta, sin poder atrapar a nadie), tarjetas de Zentora y Nexa animadas, sin cifras y con la lista de espera (E7.9). Oscura, un solo acento. Primero una propuesta que aprueba Miguel | Propuesta aprobada; desbloqueo y formulario con pruebas; vista de 390 a 1920 px y con zoom; revisor |
 | E7.47 | **Capas en «Ajustes»:** las zonas y las barridas se muestran u ocultan desde ahí; se quita el botón «Capas» | La barra no lo lleva y los avisos de las zonas siguen a la vista |
 | E7.48 | **Ayudas sin zona sensible de más:** con ratón, la «i» solo se abre encima del icono | Acercar el ratón no la abre; en táctil sigue siendo de 44 px |
+| E7.49 | **Respuestas breves y enteras:** Nexa va al grano y lo largo se reparte en pasos | Ningún mensaje acaba cortado con «…» y no se pierde información de la pregunta |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de
