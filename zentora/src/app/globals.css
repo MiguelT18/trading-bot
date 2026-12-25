@@ -1309,6 +1309,23 @@ button {
   outline-offset: -10px;
 }
 
+/* Con ratón, la ayuda solo se abre encima del icono; los 44 px son para el dedo. Los márgenes no mueven nada. */
+@media (hover: hover) and (pointer: fine) {
+  .info {
+    width: 24px;
+    height: 24px;
+    margin: -2px 0 -2px 2px;
+  }
+
+  .info:focus-visible {
+    outline-offset: 0;
+  }
+
+  .capa .info {
+    margin: -2px 0 0;
+  }
+}
+
 /* En la capa superior (popover): la posición la calcula Ayuda.tsx. */
 .info-texto {
   position: fixed;

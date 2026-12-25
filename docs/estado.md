@@ -137,7 +137,8 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **«Dibujar» (E7.33, en revisión):** tarjetas en columnas iguales, en hoja inferior por debajo de 1024 px.
 - **Capas en «Ajustes» (E7.47, pedido de Miguel, en revisión):** ya no hay botón «Capas» ni lista de tendencias; por
   debajo de 1024 px la tendencia no se ve. Visto en Edge sin pantalla a 360 y 1440 px, en los dos temas; sin teléfono real.
-- **Ayudas (E7.32, en revisión):** se abren por encima de todo y ninguna caja las recorta.
+- **Ayudas (E7.32, en revisión):** se abren por encima de todo y ninguna caja las recorta. Con ratón solo se abren
+  encima de la «i» (E7.48, en revisión; medido en Edge sin pantalla).
 - **Gráfico (DEC-069):** sin motor propio, sobre Lightweight Charts. Los indicadores (E7.17) quedan para después.
   Falta mostrar el texto de atribución de la librería (E7.2-b). [Plan](11-diseno-zentora.md#gráfico-dec-069).
 - **Chat de Nexa (E7.4-e, DEC-067):** `nexa/chat/modelo.py` prueba Groq, Gemini y OpenRouter, en ese orden (DEC-074) y solo en sus

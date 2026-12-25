@@ -102,7 +102,7 @@ lista salga llena.
 ### Ayudas
 Un botón «i» junto a lo que necesita explicación (en la ficha: ganancia por cada 1 arriesgado, spread y swap). Se abre
 al pasar el ratón, al enfocar con el teclado y al tocar; se cierra con Escape o fuera. Dice qué es y cómo afecta a la
-operación, con sus cifras.
+operación, con sus cifras. Con ratón, la zona sensible del botón es de 24 px; en pantallas táctiles, de 44 px.
 
 ### Capas del gráfico
 No tienen botón en la barra (petición de Miguel, 2026-12-24): van en «Ajustes», en «En el gráfico», con una tarjeta
