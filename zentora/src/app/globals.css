@@ -557,6 +557,16 @@ button {
   touch-action: none;
 }
 
+/* La mano: abierta para desplazar el gráfico y cerrada mientras se arrastra. Sobre una línea o un dibujo mandan los
+   cursores que ponen las capas. */
+.grafico main {
+  cursor: grab;
+}
+
+.grafico main:active {
+  cursor: grabbing;
+}
+
 .barridas {
   position: absolute;
   inset: 0;

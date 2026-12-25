@@ -145,6 +145,7 @@ etapa 4 esté hecha, a la par que la 5. Detalle en IDEA-014.
 | E7.50 | **Velas al cambiar de mercado:** el mercado o la temporalidad elegidos se abren con las velas a la vista | Tras estirar el eje de precios o ir al pasado, el mercado nuevo se ve en sus últimas velas |
 | E7.51 | **Nexa cambia la temporalidad:** el gráfico pasa a la que nombra el paso que se lee | Al llegar la respuesta o moverse por sus pasos; un cambio a mano se respeta |
 | E7.52 | **Activo sobre el gráfico:** el mercado y la temporalidad, arriba a la izquierda, con la tendencia | Desde 1024 px se lee sin abrir nada |
+| E7.53 | **Mano al arrastrar el gráfico:** cursor abierto sobre las velas y cerrado mientras se arrastra | Los ejes, las líneas y los dibujos conservan su cursor |
 
 **Seguridad del inicio de sesión (DEC-035):** cada usuario recibe su propia contraseña aleatoria
 con el formato `LLLL-DDD` y no se le obliga a cambiarla. Como ese formato tiene unos 33 bits de
