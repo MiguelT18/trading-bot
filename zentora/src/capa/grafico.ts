@@ -15,6 +15,7 @@ export type { Arrastre };
 export type Capa = ReturnType<typeof crearCapa>;
 export type Sitio = { x: number; y: number };
 
+const HUECO = 14; // Velas libres a la derecha: «Entrada» y «Objetivo» no tapan la última.
 const FUENTE = '"Figtree Variable", system-ui, sans-serif';
 
 const coloresDelGrafico = () => ({
@@ -30,7 +31,7 @@ export function crearCapa(
     autoSize: true,
     ...coloresDelGrafico(),
     rightPriceScale: { borderVisible: false },
-    timeScale: { timeVisible: true, secondsVisible: false, borderVisible: false, rightOffset: 14 }, // Sitio para «Entrada» y «Objetivo» sin tapar la última vela.
+    timeScale: { timeVisible: true, secondsVisible: false, borderVisible: false, rightOffset: HUECO },
     localization: { locale: "es-ES" },
   });
   api.applyOptions({ layout: { fontSize: 12 } });
@@ -64,7 +65,13 @@ export function crearCapa(
       zonas.repintar();
     },
     ponerVelas(nuevas: readonly Vela[]) {
+      // Vacío es que cambia el mercado o la temporalidad. Quien estiró o arrastró el eje de precios lo dejó fijo, y
+      // las velas nuevas quedarían fuera de la vista.
+      if (nuevas.length === 0) api.priceScale("right").applyOptions({ autoScale: true });
+      const primeras = serie.data().length === 0;
       serie.setData(nuevas as never);
+      // Aunque se estuviera mirando el pasado, lo recién elegido se abre en sus últimas velas, con el mismo zoom.
+      if (primeras && nuevas.length > 0) api.timeScale().scrollToPosition(HUECO, false);
       aspecto.llenar();
       nexa.otrasVelas();
     },
