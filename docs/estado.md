@@ -25,7 +25,7 @@ Foto del momento actual. Se **reescribe** para reflejar la realidad, no es un hi
 - **Rutas (DEC-082, sin revisar):** `/` presentación, `/auth` acceso y `/app` la app; `/inicio` ya no existe.
 - **Presentación en `/` (E7.46, DEC-083, en revisión):** primera pantalla con el vídeo en un reproductor propio; el
   desplazamiento se bloquea hasta verlo o saltarlo («Saltar», a partir de la mitad) y se suelta solo si falla o no
-  avanza en 8 s. Neón en los bordes, red de puntos de fondo, tarjetas animadas y lista de espera. El vídeo es el
+  avanza en 8 s. Neón en los bordes, red de puntos de fondo, tarjetas animadas y lista de espera. Corregidos los tres fallos de la primera revisión; en revisión otra vez. El vídeo es el
   anterior (67 s): Miguel hará otro aparte. Probada en Edge sin pantalla; falta teléfono real. La app solo atiende en
   este equipo: hasta publicarla (E7.43) la lista no recibe a nadie de fuera.
 - **Logotipo (DEC-080, E7.38):** en revisión. `Logo.tsx` en la cabecera, el acceso y la presentación, e iconos de pestaña y de

@@ -39,7 +39,7 @@ export default function ListaEspera() {
       <h2 id="titulo-lista">Únete a la lista de espera</h2>
       <p>El acceso es por invitación. Apuntarte no crea una cuenta.</p>
       {estado === "hecho" ? (
-        <p className={css.hecho} role="status">
+        <p className={css.hecho} role="status" tabIndex={-1} ref={(nodo) => nodo?.focus({ preventScroll: true })}>
           <CircleCheck size={28} aria-hidden />
           Solicitud recibida. Si te aceptamos, te escribiremos con tu acceso.
         </p>

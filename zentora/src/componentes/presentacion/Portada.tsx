@@ -39,6 +39,10 @@ export default function Portada({ bloqueado, alBloquear }: Props) {
   const [mudo, setMudo] = useState(true);
   const [subtitulos, setSubtitulos] = useState(true);
   const [aviso, setAviso] = useState(false);
+  const [frase, setFrase] = useState("");
+  const pista = useRef<HTMLTrackElement>(null);
+  const quiere = useRef(false); // Se está viendo: nadie lo paró ni lo saltó.
+  const conFoco = useRef(false);
   const abierta = bloqueado === false;
   const libre = abierta || puedeSaltar(segundo, duracion);
 
@@ -60,18 +64,20 @@ export default function Portada({ bloqueado, alBloquear }: Props) {
     const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // En pantallas estrechas los subtítulos taparían el vídeo: se activan con su botón.
     if (matchMedia("(max-width: 30rem)").matches) setSubtitulos(false);
-    if (!bloquea({ reducido, visto: yaVisto(), ancla: location.hash })) return alBloquear(false);
+    const pagina = zona.current!.parentElement!;
+    const usando = pagina.scrollTop > 0 || pagina.contains(document.activeElement);
+    const entrada = { reducido, visto: yaVisto(), ancla: location.hash, usando, alto: innerHeight };
+    if (!bloquea(entrada)) return alBloquear(false);
     alBloquear(true);
-    zona.current?.parentElement?.scrollTo({ top: 0, behavior: "instant" }); // Por si se desplazó mientras cargaba.
     actual.esperar();
     if (v.error) actual.abrir("fallo");
     else
-      v.play().catch((error: DOMException) => {
+      (quiere.current = true), v.play().catch((error: DOMException) => {
         if (error.name !== "AbortError") actual.abrir("fallo");
       });
     const visibilidad = () => {
       if (document.hidden) actual.quieto();
-      else if (!v.ended) {
+      else if (quiere.current && !v.ended) {
         actual.esperar();
         void v.play().catch(() => actual.abrir("fallo"));
       }
@@ -83,20 +89,20 @@ export default function Portada({ bloqueado, alBloquear }: Props) {
     };
   }, [alBloquear, zona]);
 
+  // Los subtítulos se dibujan aquí: los del navegador tapaban los mandos o cortaban la frase.
   useEffect(() => {
-    const pista = video.current?.textTracks[0];
-    // Parado en un fotograma no hay voz que subtitular: el texto solo taparía la imagen.
-    if (pista) pista.mode = subtitulos && sonando ? "showing" : "hidden";
-  }, [subtitulos, sonando]);
+    const texto = pista.current!.track;
+    texto.mode = "hidden"; // Carga las frases y avisa de cuál toca, sin dibujarla.
+    const leer = () => setFrase((texto.activeCues?.[0] as VTTCue | undefined)?.text ?? "");
+    texto.addEventListener("cuechange", leer);
+    return () => texto.removeEventListener("cuechange", leer);
+  }, []);
 
-  // Por encima de los controles.
-  const subirSubtitulos = () => {
-    for (const cue of Array.from(video.current?.textTracks[0]?.cues ?? []) as VTTCue[]) {
-      cue.snapToLines = false;
-      cue.line = 62;
-    }
-  };
+  // El botón grande y los mandos se sustituyen entre sí: que el foco del teclado no se pierda por el camino.
+  const recordarFoco = () => (conFoco.current = !!pantalla.current?.contains(document.activeElement));
   const reproducir = () => {
+    recordarFoco();
+    quiere.current = true;
     setAcabado(false);
     void video.current!.play().catch(() => puerta.current?.abrir("fallo"));
   };
@@ -104,9 +110,12 @@ export default function Portada({ bloqueado, alBloquear }: Props) {
     const v = video.current!;
     if (v.paused) return reproducir();
     puerta.current?.quieto();
+    quiere.current = false;
     v.pause();
   };
   const terminar = (motivo: "fin" | "saltar") => {
+    recordarFoco();
+    quiere.current = false;
     video.current!.pause();
     setAcabado(true);
     puerta.current?.abrir(motivo);
@@ -117,7 +126,9 @@ export default function Portada({ bloqueado, alBloquear }: Props) {
     setTimeout(() => setAviso(false), 2500);
   };
   const aLaLista = (evento: React.MouseEvent) => {
+    if (evento.ctrlKey || evento.metaKey || evento.shiftKey) return; // Abrir en otra pestaña o ventana.
     evento.preventDefault();
+    quiere.current = false;
     puerta.current?.abrir("enlace");
     video.current?.pause();
     // Tras el siguiente pintado, cuando la sección ya no está inerte.
@@ -132,6 +143,11 @@ export default function Portada({ bloqueado, alBloquear }: Props) {
     else movil?.webkitEnterFullscreen?.();
   };
   const parado = !sonando && (acabado || (!empezado && abierta));
+  useEffect(() => {
+    if (!conFoco.current) return;
+    conFoco.current = false;
+    pantalla.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [parado]);
 
   return (
     <header ref={zona} className={css.portada}>
@@ -170,8 +186,10 @@ export default function Portada({ bloqueado, alBloquear }: Props) {
               onEnded={() => terminar("fin")}
               onError={() => puerta.current?.abrir("fallo")}
             >
-              <track kind="captions" src="/vsl/zentora.vtt" srcLang="es" label="Español" onLoad={subirSubtitulos} />
+              <track ref={pista} kind="captions" src="/vsl/zentora.vtt" srcLang="es" label="Español" />
             </video>
+            {/* Parado no hay voz que subtitular: el texto solo taparía la imagen. */}
+            {subtitulos && sonando && frase && <p className={css.voz}>{frase}</p>}
 
             {parado ? (
               <button type="button" className={css.grande} onClick={() => {

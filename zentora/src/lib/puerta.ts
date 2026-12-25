@@ -3,9 +3,15 @@ export const ESPERA_MS = 8000; // Sin avanzar este tiempo, el vídeo no puede re
 
 export type Motivo = "fin" | "saltar" | "fallo" | "lento" | "enlace";
 
-/** No se bloquea con menos movimiento, si ya se vio en esta sesión o si se entra a una sección. */
-export const bloquea = ({ reducido, visto, ancla }: { reducido: boolean; visto: boolean; ancla: string }) =>
-  !reducido && !visto && !ancla;
+/** Con menos alto que esto, la portada no cabe entera y bloquearla dejaría el botón fuera de alcance. */
+export const ALTO_MINIMO = 320;
+
+type Entrada = { reducido: boolean; visto: boolean; ancla: string; usando?: boolean; alto?: number };
+
+/** No se bloquea con menos movimiento, si ya se vio, al entrar a una sección, si quien visita ya se desplazó o está
+ * en un campo (la app tardó en cargar) ni en una ventana demasiado baja. */
+export const bloquea = ({ reducido, visto, ancla, usando = false, alto = ALTO_MINIMO }: Entrada) =>
+  !reducido && !visto && !ancla && !usando && alto >= ALTO_MINIMO;
 
 /** Solo cuenta como visto si se vio: un fallo o un atasco no dejan de bloquear la próxima vez. */
 export const cuentaComoVisto = (motivo: Motivo) => motivo === "fin" || motivo === "saltar";
@@ -14,7 +20,7 @@ export const cuentaComoVisto = (motivo: Motivo) => motivo === "fin" || motivo ==
 // principio con las mismas reglas, y suelta solo si la app no llega a tomar el relevo.
 export const VISTO = "zentora-video-visto";
 export const PREVIA =
-  `try{if(location.pathname==="/"&&!location.hash&&!matchMedia("(prefers-reduced-motion: reduce)").matches` +
+  `try{if(location.pathname==="/"&&!location.hash&&innerHeight>=${ALTO_MINIMO}&&!matchMedia("(prefers-reduced-motion: reduce)").matches` +
   `&&!sessionStorage.getItem("${VISTO}")){document.documentElement.dataset.previa="";` +
   `setTimeout(function(){delete document.documentElement.dataset.previa},${ESPERA_MS * 2})}}catch(e){}`;
 

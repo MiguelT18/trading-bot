@@ -156,9 +156,21 @@
   filter: brightness(1.12);
 }
 
-.pantalla video::cue {
+.pagina .voz {
+  position: absolute;
+  inset: auto 3% 84px;
+  width: fit-content;
+  max-width: 94%;
+  margin: 0 auto;
+  padding: 3px 10px;
+  border-radius: 6px;
   background: rgb(8 9 16 / 0.82);
-  font-family: "Figtree Variable", system-ui, sans-serif;
+  color: var(--texto);
+  font-size: clamp(0.8rem, 2.2vmin, 1.15rem);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
 }
 
 .pagina .pantalla button {
@@ -791,6 +803,8 @@
 @media (max-width: 30rem) {
   .tiempo {
     visibility: hidden;
+    width: 0;
+    margin-inline: 0 auto;
   }
 
   .mandos {

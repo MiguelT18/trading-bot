@@ -77,7 +77,8 @@ def crear(
             if ruta == "/api/chat":
                 return self._chat(contenido)
             if ruta == "/api/solicitud":
-                # Next añade al final la dirección de quien pide; el tope total no depende de ella.
+                # El último tramo lo pone el proxy del alojamiento; sin él (en local) se puede inventar, porque Next no
+                # lo añade si ya viene. El tope total no depende de esto. Comprobarlo al publicar (E7.43).
                 reenviado = self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
                 estado, respuesta_ = cuenta_api.apuntar(cuenta, contenido, reenviado or self.client_address[0])
                 return self._json(HTTPStatus(estado), respuesta_)

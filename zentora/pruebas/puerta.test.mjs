@@ -55,13 +55,14 @@ test("solo se da por visto al terminar o saltar", () => {
 
 test("antes de que cargue la app ya bloquea, con las mismas reglas, y suelta solo", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
-  const probar = ({ ruta = "/", ancla = "", reducido = false, visto = null } = {}) => {
+  const probar = ({ ruta = "/", ancla = "", reducido = false, visto = null, alto = 768 } = {}) => {
     const datos = {};
-    new Function("location", "matchMedia", "sessionStorage", "document", PREVIA)(
+    new Function("location", "matchMedia", "sessionStorage", "document", "innerHeight", PREVIA)(
       { pathname: ruta, hash: ancla },
       () => ({ matches: reducido }),
       { getItem: () => visto },
       { documentElement: { dataset: datos } },
+      alto,
     );
     return datos;
   };
@@ -69,7 +70,14 @@ test("antes de que cargue la app ya bloquea, con las mismas reglas, y suelta sol
   assert.ok("previa" in datos);
   t.mock.timers.tick(ESPERA_MS * 2);
   assert.ok(!("previa" in datos));
-  for (const caso of [{ ruta: "/app" }, { ancla: "#lista" }, { reducido: true }, { visto: "1" }]) {
+  for (const caso of [{ ruta: "/app" }, { ancla: "#lista" }, { reducido: true }, { visto: "1" }, { alto: 256 }]) {
     assert.deepEqual(probar(caso), {}, JSON.stringify(caso));
   }
+});
+
+test("no bloquea a quien ya se desplazó o escribe, ni en una ventana muy baja", () => {
+  const entrada = { reducido: false, visto: false, ancla: "" };
+  assert.equal(bloquea({ ...entrada, usando: false, alto: 390 }), true);
+  assert.equal(bloquea({ ...entrada, usando: true }), false);
+  assert.equal(bloquea({ ...entrada, alto: 256 }), false);
 });
